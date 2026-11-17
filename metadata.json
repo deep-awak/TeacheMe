@@ -1,6 +1,0 @@
-{
-  "name": "TeachMe — Les Enfants du Soleil Madagascar",
-  "description": "Plateforme collaborative d'apprentissage entre pairs pour les étudiants bénéficiaires de l'ONG Les Enfants du Soleil Madagascar.",
-  "requestFramePermissions": ["camera", "microphone", "display-capture"],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
