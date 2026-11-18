@@ -1,7 +1,10 @@
 import cookieParser from 'cookie-parser';
 import dotenv from 'dotenv';
 import express from 'express';
+import fs from 'node:fs';
 import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Server as SocketIOServer } from 'socket.io';
 import { compose } from './server/compose.js';
 import { registerLiveHandlers } from './server/live/signaling.js';
@@ -19,6 +22,25 @@ async function startServer() {
 
   // Mount API routes
   app.use('/api', container.apiRouter);
+  app.get('/healthz', (_req, res) => {
+    res.status(200).json({ ok: true, service: 'teachme' });
+  });
+
+  if (container.config.nodeEnv === 'production') {
+    const frontendDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../frontend/dist');
+    const indexPath = path.join(frontendDist, 'index.html');
+    if (!fs.existsSync(indexPath)) {
+      throw new Error(`Build frontend introuvable : ${indexPath}`);
+    }
+    app.use(express.static(frontendDist, { index: false }));
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api/') || req.path.startsWith('/socket.io/')) {
+        next();
+        return;
+      }
+      res.sendFile(indexPath);
+    });
+  }
 
   // Attach real-time Socket.IO WebRTC signaling on port 3000
   const io = new SocketIOServer(server, {

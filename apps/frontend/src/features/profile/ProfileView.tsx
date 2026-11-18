@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Award, BookOpenCheck, CalendarCheck, Medal, Save, Trophy, Vote } from 'lucide-react';
+import { Award, BookOpenCheck, Medal, Save } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { HttpApiError } from '../../lib/httpClient';
 import type { ProfileBadge, ProfileBadgeCategory, ProfileLearningData } from '../../shared/schemas';
+import { ProfileAvatar } from '../../components/ui/ProfileAvatar';
 
 const badgeLabels: Record<ProfileBadgeCategory, string> = {
   QUIZ: 'Quiz',
@@ -11,12 +12,12 @@ const badgeLabels: Record<ProfileBadgeCategory, string> = {
   ELECTION: 'Vie de classe',
 };
 
-function badgeIcon(category: ProfileBadgeCategory) {
-  if (category === 'CONCOURS') return Trophy;
-  if (category === 'EVENEMENT') return CalendarCheck;
-  if (category === 'ELECTION') return Vote;
-  return BookOpenCheck;
-}
+const badgeMedals: Record<ProfileBadgeCategory, { x: number; y: number }> = {
+  QUIZ: { x: 22, y: 177 },
+  CONCOURS: { x: 22, y: 23 },
+  EVENEMENT: { x: 346, y: 177 },
+  ELECTION: { x: 454, y: 177 },
+};
 
 function GradeTrendChart({
   bulletins,
@@ -96,12 +97,19 @@ function GradeTrendChart({
 }
 
 function BadgeCard({ badge }: { badge: ProfileBadge }) {
-  const Icon = badgeIcon(badge.category);
+  const medal = badgeMedals[badge.category];
   return (
     <li className="flex items-start gap-3 rounded-xl border border-[#E7E3DD] bg-white p-3.5">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FDF2EE] text-[#C43914]">
-        <Icon className="h-5 w-5" />
-      </span>
+      <span
+        aria-hidden="true"
+        className="h-[74px] w-[54px] shrink-0 rounded-lg bg-[#10062B]"
+        style={{
+          backgroundImage: 'url(/images/achievement-medals.png)',
+          backgroundPosition: `${-medal.x / 2}px ${-medal.y / 2}px`,
+          backgroundRepeat: 'no-repeat',
+          backgroundSize: '285px 175px',
+        }}
+      />
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold text-[#1E2430]">{badge.title}</span>
         <span className="mt-0.5 block text-xs leading-relaxed text-[#788296]">{badge.description}</span>
@@ -121,6 +129,7 @@ export function ProfileView() {
   const [nomComplet, setNomComplet] = useState(user?.nomComplet ?? '');
   const [classeId, setClasseId] = useState(user?.classeId ?? classes[0]?.id ?? '');
   const [bio, setBio] = useState(user?.bio ?? '');
+  const [avatarId, setAvatarId] = useState(user?.avatarId ?? 0);
   const [saving, setSaving] = useState(false);
   const [learning, setLearning] = useState<ProfileLearningData | null>(null);
   const [learningLoading, setLearningLoading] = useState(true);
@@ -151,6 +160,7 @@ export function ProfileView() {
         nomComplet,
         classeId: classeId || classes[0]?.id || '',
         bio,
+        avatarId,
       });
       setUser(res.user);
       notify('Profil mis à jour.', 'success');
@@ -168,8 +178,6 @@ export function ProfileView() {
   const averageChange = latestBulletin && previousBulletin
     ? latestBulletin.average - previousBulletin.average
     : null;
-  const profileInitials = user.nomComplet.trim().split(/\s+/).slice(0, 2).map((part) => part[0] ?? '').join('').toLocaleUpperCase('fr');
-
   return (
     <div className="space-y-6">
       <div>
@@ -181,9 +189,7 @@ export function ProfileView() {
         <div className="relative overflow-hidden rounded-2xl bg-[#C43914] p-6 text-white shadow-sm sm:p-8">
           <div className="absolute -right-10 -top-16 h-48 w-48 rounded-full border-[24px] border-white/10" />
           <div className="relative flex items-center gap-5">
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-4 border-white/75 bg-white/15 text-3xl font-bold">
-              {profileInitials}
-            </div>
+            <ProfileAvatar avatarId={avatarId} name={user.nomComplet} size="xl" className="border-4 border-white/75 shadow-sm" />
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/75">Mon espace d’apprentissage</p>
               <h3 className="mt-1 truncate font-display text-2xl font-bold">{user.nomComplet}</h3>
@@ -345,6 +351,26 @@ export function ProfileView() {
             className="w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3.5 py-2.5 text-sm"
           />
         </div>
+        <fieldset>
+          <legend className="text-sm font-medium text-[#1E2430]">Portrait de profil</legend>
+          <p className="mt-1 text-xs text-[#788296]">
+            Choisissez un portrait illustré, local et adapté à tous les âges. Votre choix sera enregistré avec le profil.
+          </p>
+          <div className="mt-3 grid grid-cols-6 gap-2 sm:grid-cols-8 md:grid-cols-12">
+            {Array.from({ length: 24 }, (_, index) => (
+              <button
+                key={index}
+                type="button"
+                aria-label={`Choisir le portrait ${index + 1}`}
+                aria-pressed={avatarId === index}
+                onClick={() => setAvatarId(index)}
+                className={`flex justify-center rounded-full p-1 transition ${avatarId === index ? 'ring-2 ring-[#C43914] ring-offset-2' : 'hover:bg-[#FAF9F7]'}`}
+              >
+                <ProfileAvatar avatarId={index} name={`portrait ${index + 1}`} size="md" />
+              </button>
+            ))}
+          </div>
+        </fieldset>
         <div className="flex justify-end">
           <button
             type="submit"

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useApp, type NavTab } from '../../context/AppContext';
 import { BrandMark } from '../ui/BrandMark';
+import { ProfileAvatar } from '../ui/ProfileAvatar';
 
 type NavItem = {
   id: NavTab;
@@ -129,12 +130,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="p-4 border-t border-[#E7E3DD] space-y-3">
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-[#1E2430] truncate">{user.nomComplet}</p>
-              <p className="text-xs text-[#525C6E] truncate">
-                {roleLabel}
-                {user.classeNom ? ` · ${user.classeNom}` : ''}
-              </p>
+            <div className="flex items-center gap-3">
+              <ProfileAvatar avatarId={user.avatarId} name={user.nomComplet} />
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-[#1E2430] truncate">{user.nomComplet}</p>
+                <p className="text-xs text-[#525C6E] truncate">
+                  {roleLabel}
+                  {user.classeNom ? ` · ${user.classeNom}` : ''}
+                </p>
+              </div>
             </div>
             <button
               type="button"

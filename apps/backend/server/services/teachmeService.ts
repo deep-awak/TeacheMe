@@ -231,7 +231,9 @@ const ensureClassCommunityStudent = (actor: StoredUser): void => {
 
 const communityPerson = (db: TeachMeDatabase, userId: string) => {
   const person = db.users.find((candidate) => candidate.id === userId);
-  return person ? { id: person.id, nomComplet: person.nomComplet } : null;
+  if (!person) return null;
+  const publicPerson = toPublicUser(person, db.classes);
+  return { id: person.id, nomComplet: person.nomComplet, avatarId: publicPerson.avatarId };
 };
 
 const toGlobalPublication = (
@@ -273,6 +275,8 @@ const toGlobalPublication = (
     contenu: publication.contenu,
     author,
     createdAt: publication.createdAt,
+    imageKey: publication.imageKey,
+    videoId: publication.videoId,
     eventStartsAt: publication.eventStartsAt,
     eventFormat: publication.eventFormat,
     eventLieu: publication.eventLieu,
@@ -292,6 +296,8 @@ const toGlobalPublication = (
 
 function toPublicUser(user: StoredUser, classes: SchoolClass[]): PublicUser {
   const cls = user.classeId ? classes.find((c) => c.id === user.classeId) : undefined;
+  let avatarHash = 0;
+  for (const character of user.id) avatarHash = (avatarHash * 31 + character.charCodeAt(0)) | 0;
   return {
     id: user.id,
     identifiant: user.identifiant,
@@ -302,6 +308,7 @@ function toPublicUser(user: StoredUser, classes: SchoolClass[]): PublicUser {
     classeId: user.classeId,
     classeNom: cls ? cls.nom : null,
     bio: user.bio,
+    avatarId: user.avatarId ?? (Math.abs(avatarHash) % 24),
     createdAt: user.createdAt,
     emailVerified: Boolean(user.emailVerifiedAt),
     emailVerificationRequired: user.requiresEmailVerification ?? !user.emailVerifiedAt,
@@ -613,6 +620,7 @@ export function createTeachMeService(deps: TeachMeServiceDeps) {
         user.nomComplet = input.nomComplet;
         if (cls) user.classeId = cls.id;
         if (typeof input.bio === 'string') user.bio = input.bio;
+        if (input.avatarId !== undefined) user.avatarId = input.avatarId;
         assignStudentToClassGroup(db, user);
         return toPublicUser(user, db.classes);
       });
@@ -996,6 +1004,8 @@ export function createTeachMeService(deps: TeachMeServiceDeps) {
           titre: input.titre,
           contenu: input.contenu,
           createdAt: new Date().toISOString(),
+          imageKey: input.imageKey,
+          videoId: input.videoId,
           eventStartsAt: input.eventStartsAt ?? null,
           eventFormat: input.eventFormat ?? null,
           eventLieu: input.eventLieu ?? null,

@@ -65,6 +65,7 @@ export const UpdateProfileSchema = z.object({
   nomComplet: z.string().trim().min(2).max(80),
   classeId: z.string().min(1),
   bio: z.string().trim().max(280).optional(),
+  avatarId: z.number().int().min(0).max(23).optional(),
 });
 export type UpdateProfileInput = z.infer<typeof UpdateProfileSchema>;
 
@@ -166,10 +167,15 @@ export type EventFormat = z.infer<typeof EventFormatSchema>;
 export const AdminPublicationTypeSchema = z.enum(['ANNONCE', 'LECON', 'QUIZ', 'CONCOURS', 'EVENEMENT']);
 export type AdminPublicationType = z.infer<typeof AdminPublicationTypeSchema>;
 
+export const PublicationImageKeySchema = z.enum(['COLLABORATION', 'ORIENTATION']);
+export type PublicationImageKey = z.infer<typeof PublicationImageKeySchema>;
+
 export const CreateAdminPublicationSchema = z.object({
   type: AdminPublicationTypeSchema,
   titre: z.string().trim().min(4, 'Titre trop court').max(120),
   contenu: z.string().trim().min(10, 'Le contenu doit contenir au moins 10 caractères').max(4000),
+  imageKey: PublicationImageKeySchema.optional(),
+  videoId: z.string().regex(/^[A-Za-z0-9_-]{11}$/, 'Identifiant YouTube invalide').optional(),
   quizOptions: z.array(z.string().trim().min(1).max(160)).max(6).optional(),
   quizCorrectIndex: z.coerce.number().int().min(0).optional(),
   eventStartsAt: z.string().datetime().optional(),
@@ -247,6 +253,7 @@ export type PublicUser = {
   classeId: string | null;
   classeNom: string | null;
   bio: string;
+  avatarId: number;
   createdAt: string;
   emailVerified: boolean;
   emailVerificationRequired?: boolean;
@@ -317,6 +324,7 @@ export type DelegateElection = {
 export type CommunityPerson = {
   id: string;
   nomComplet: string;
+  avatarId: number;
 };
 
 export type CommunityGroupSummary = {
@@ -355,6 +363,8 @@ export type GlobalPublication = {
   contenu: string;
   author: CommunityPerson;
   createdAt: string;
+  imageKey?: PublicationImageKey;
+  videoId?: string;
   eventStartsAt?: string | null;
   eventFormat?: EventFormat | null;
   eventLieu?: string | null;

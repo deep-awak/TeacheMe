@@ -12,6 +12,7 @@ import type {
   EventFormat,
   AdminPublicationType,
   ProfileBadge,
+  PublicationImageKey,
   SchoolClass,
   SessionFeedback,
   SessionStatus,
@@ -30,6 +31,7 @@ export type StoredUser = {
   statut: AccountStatus;
   classeId: string | null;
   bio: string;
+  avatarId?: number;
   createdAt: string;
   emailVerifiedAt?: string | null;
   emailVerificationTokenHash?: string | null;
@@ -78,6 +80,8 @@ export type StoredGlobalPublication = {
   titre: string;
   contenu: string;
   createdAt: string;
+  imageKey?: PublicationImageKey;
+  videoId?: string;
   eventStartsAt?: string | null;
   eventFormat?: EventFormat | null;
   eventLieu?: string | null;

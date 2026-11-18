@@ -119,12 +119,10 @@ export async function createPrismaDataStore(deps: {
     return row ? normalizeData(JSON.parse(JSON.stringify(row.payload)) as TeachMeDatabase) : null;
   };
 
-  let database = await readPersisted();
+  const database = await readPersisted();
   if (!database) {
-    database = createEmptyTeachMeDatabase();
+    await persist(normalizeData(createEmptyTeachMeDatabase()));
   }
-
-  await persist(database);
 
   let writeQueue: Promise<unknown> = Promise.resolve();
 

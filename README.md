@@ -2,7 +2,7 @@
 
 TeachMe est une plateforme pédagogique de l’ONG **Les Enfants du Soleil Madagascar**. Elle regroupe les comptes élèves, les classes, les actualités, les quiz et concours, les événements, les élections de délégués, les sessions Live, les ressources et le suivi scolaire.
 
-> Les comptes et raccourcis décrits dans ce document sont réservés au développement local. N’utilisez pas les mots de passe de démonstration en production.
+> Les comptes et mots de passe de démonstration publiés ici sont destinés aux tests locaux uniquement. Pour une base distante, configurez un mot de passe admin dédié et ne réutilisez jamais les identifiants de démo sur des données réelles.
 
 ## Sommaire
 
@@ -14,19 +14,20 @@ TeachMe est une plateforme pédagogique de l’ONG **Les Enfants du Soleil Madag
 - [Données et stockage](#données-et-stockage)
 - [API et temps réel](#api-et-temps-réel)
 - [Configuration](#configuration)
+- [Déploiement démo sur Render et Aiven](#déploiement-démo-sur-render-et-aiven)
 - [Commandes et tests](#commandes-et-tests)
 
 ## Démarrage local
 
 Prérequis : Node.js, npm et PostgreSQL en local.
 
-1. Préparez l’environnement backend :
+1. Créez `apps/backend/.env` avec au minimum votre URL PostgreSQL locale :
 
    ```bash
-   cp apps/backend/.env.example apps/backend/.env
+   DATABASE_URL=postgresql://postgres:mot-de-passe@localhost:5432/teachme
    ```
 
-   Modifiez `DATABASE_URL` dans `apps/backend/.env` pour pointer vers votre base PostgreSQL locale.
+   Adaptez le nom de base et les identifiants à votre installation. Les autres variables de développement ont des valeurs par défaut ; voir la section Configuration.
 
 2. Générez le client Prisma et créez/mettez à jour les tables :
 
@@ -41,7 +42,7 @@ Prérequis : Node.js, npm et PostgreSQL en local.
    npm run demo:seed
    ```
 
-   Le seed est idempotent et refuse les bases hors localhost ainsi que l’environnement `production`.
+   Le seed est idempotent et refuse les bases distantes par défaut. Un seed distant de données fictives exige une autorisation explicite, un mot de passe admin dédié et ne doit jamais viser une base réelle.
 
 4. Démarrez les deux applications :
 
@@ -63,7 +64,7 @@ Prérequis : Node.js, npm et PostgreSQL en local.
 | Élève Terminale | `demo.terminale` | `TeachMe_Eleve!2026` |
 | Comptes de groupe | `demo.etudiant0001` à `demo.etudiant1000` | `TeachMe_Eleve!2026` |
 
-Le seed ajoute notamment une salle Live immédiatement accessible, des classes et groupes, des actualités, un quiz, un concours, des événements et des bulletins scolaires fictifs chiffrés pour les élèves de la salle Live. Ces bulletins de démonstration sont explicitement consentis pour l’affichage de leurs résumés dans le profil.
+Le seed ajoute notamment une salle Live immédiatement accessible, des classes et groupes, des actualités, un quiz, un concours, des événements et trois bulletins fictifs chiffrés pour chaque compte élève `demo.*` (1 003 comptes élèves au total avec les trois profils nommés). Ces bulletins de démonstration sont explicitement consentis pour l’affichage de leurs résumés dans le profil. Chaque compte élève de démonstration reçoit aussi des badges fictifs et un portrait illustré.
 
 ### Scénario suggéré
 
@@ -91,7 +92,9 @@ Remplacez `192.168.1.20` par l’adresse LAN de l’ordinateur. Les chemins des 
 
 ## Profil, notes et badges
 
-Le profil montre l’évolution des moyennes générales par période, les notes par matière du dernier bulletin autorisé et les badges du compte connecté. Le graphique est construit avec les résultats enregistrés dans les bulletins ; il n’existe pas actuellement de module séparé de saisie d’examens.
+Le profil montre l’évolution des moyennes générales par période, les notes par matière du dernier bulletin autorisé et les badges du compte connecté. Le graphique est construit avec les résultats enregistrés dans les bulletins ; il n’existe pas actuellement de module séparé de saisie d’examens. Dans **Informations personnelles**, chaque compte peut choisir parmi 24 portraits illustrés locaux et les modifier sans dépendre d’un service d’images externe. Les portraits sont volontairement adaptés à tous les âges.
+
+Les comptes de démonstration sont préremplis avec des notes et badges explicitement fictifs afin de faire apparaître le graphique et les cartes de réussite immédiatement. Ne copiez jamais ces données sur des comptes réels.
 
 Les bulletins complets restent chiffrés avec AES-256-GCM et leur déchiffrement complet reste réservé au superadmin, avec journalisation des accès. Au dépôt d’un bulletin, le bénéficiaire peut donner séparément son accord pour que **son propre profil** affiche uniquement sa moyenne et ses notes par matière. L’établissement, l’appréciation et le bulletin complet ne sont pas renvoyés par l’API du profil. Les bulletins antérieurs à cette autorisation ne sont pas inclus dans le graphique.
 
@@ -183,7 +186,7 @@ Les fichiers téléversés sont placés sous `STORAGE_LOCAL_DIR`; seul leur iden
 ### Règles des principales fonctionnalités
 
 - **Classes et groupes** : affectation des élèves à des groupes de 25 maximum ; les élections de délégué sont rattachées à ces groupes.
-- **Actualités** : publications admin visibles par les élèves, réactions/commentaires, quiz à réponse unique, concours à choix multiples, inscriptions aux événements et fil de groupe.
+- **Actualités** : publications admin visibles par les élèves, réactions/commentaires, illustrations locales, vidéos YouTube en mode confidentialité renforcée, quiz à réponse unique, concours à choix multiples, inscriptions aux événements et fil de groupe.
 - **Concours** : une bonne réponse gagne le badge si elle est la première enregistrée par le backend.
 - **Élections** : votes secrets, un vote par membre ; les résultats ne sont publiés qu’à la clôture. Les raccourcis de clôture sont réservés au mode démo local.
 - **Sessions Live** : l’animateur choisit les classes cibles et les horaires ; seules les classes ciblées peuvent s’inscrire. Le tirage automatique intervient cinq minutes avant le début et les identités des participants ne sont visibles qu’à partir de cette échéance. Le cycle serveur met ensuite la session en direct puis la termine à l’heure prévue.
@@ -196,7 +199,7 @@ Toutes les routes HTTP sont préfixées par `/api`. Les routes privées utilisen
 
 | Domaine | Routes principales |
 |---|---|
-| Santé et classes | `GET /sante`, `GET /classes` |
+| Santé et classes | `GET /healthz`, `GET /sante`, `GET /classes` |
 | Inscription | `POST /auth/register`, `/auth/verify-email`, `/auth/resend-verification`, `/auth/login`, `/auth/logout`, `GET /auth/me` |
 | Profil | `PUT /profile`, `GET /profile/learning` |
 | Communauté | `GET /community`, création de publications/commentaires, réactions, votes, réponses quiz/concours, inscription aux événements |
@@ -211,7 +214,7 @@ Socket.IO écoute sur `/socket.io`. Une connexion doit présenter le cookie Teac
 
 ## Configuration
 
-Le fichier modèle est `apps/backend/.env.example` :
+Créez `apps/backend/.env` pour le développement local ou configurez ces variables dans le panneau de votre hébergeur :
 
 | Variable | Rôle |
 |---|---|
@@ -227,6 +230,89 @@ Le fichier modèle est `apps/backend/.env.example` :
 | `VITE_DEV_HTTPS_CERT`, `VITE_DEV_HTTPS_KEY` | Certificat et clé HTTPS Vite, chemins relatifs à `apps/frontend` |
 
 En production, `SESSION_SECRET`, `BULLETIN_ENCRYPTION_KEY`, la configuration email et une `APP_URL` HTTPS sont exigés. La clé locale de développement est déterministe pour garder les bulletins de test déchiffrables après redémarrage ; elle ne doit pas servir en production.
+
+## Déploiement démo sur Render et Aiven
+
+Cette procédure vise une **démo publique avec des données fictives**, pas une mise en production avec de vrais élèves. Les offres gratuites peuvent redémarrer, suspendre ou supprimer des ressources et n’offrent pas de disponibilité garantie. Consultez les [limites Render gratuites](https://render.com/docs/free), les [Cron Jobs Render](https://render.com/docs/cronjobs) et le [tarif PostgreSQL Aiven](https://aiven.io/pricing/postgresql) avant de commencer.
+
+### 1. Créer PostgreSQL sur Aiven
+
+1. Créez un compte Aiven, puis **Create service → PostgreSQL → Free**. Le niveau Free affiché par Aiven inclut actuellement 1 CPU, 1 Go de RAM et 1 Go de stockage ; le fournisseur et la région ne sont pas sélectionnables et il n’y a pas de connection pooling.
+2. Attendez l’état **Running**, puis ouvrez **Quick connect** et copiez la chaîne PostgreSQL TLS. Elle contient les identifiants : gardez-la privée et préservez `sslmode=require`.
+3. Préparez le schéma depuis la racine du dépôt, après avoir défini `DATABASE_URL` à la chaîne Aiven :
+
+   ```bash
+   npm run db:generate
+   npm run db:push
+   ```
+
+`db:push` crée les tables nécessaires. Sauvegardez la chaîne Aiven pour l’étape Render ; ne la mettez pas dans Git.
+
+### 2. Déployer l’application sur Render
+
+Le backend sert aussi le build du frontend en production : un seul Web Service évite les problèmes de cookies et de CORS entre deux domaines.
+
+1. Poussez le dépôt sur GitHub/GitLab et, dans Render, choisissez **New → Web Service** puis connectez ce dépôt.
+2. Laissez **Root Directory** vide (racine du monorepo).
+3. Configurez :
+
+   | Champ Render | Valeur |
+   |---|---|
+   | Build Command | `npm ci && npm run db:generate && npm run build` |
+   | Start Command | `npm run start --workspace apps/backend` |
+   | Health Check Path | `/healthz` |
+   | Instance Type | `Free` pour une démo avec démarrage à froid |
+
+4. Ajoutez ces variables d’environnement dans Render :
+
+   | Variable | Valeur |
+   |---|---|
+   | `NODE_ENV` | `production` |
+   | `DATABASE_URL` | chaîne TLS copiée depuis Aiven |
+   | `APP_URL` | URL HTTPS Render exacte de ce service, par ex. `https://teachme-demo.onrender.com` |
+   | `SESSION_SECRET` | valeur aléatoire privée d’au moins 32 caractères ; par exemple `openssl rand -hex 32` |
+   | `BULLETIN_ENCRYPTION_KEY` | clé privée générée une seule fois avec `openssl rand -base64 32` |
+   | `SMTP_HOST`, `SMTP_FROM`, `SMTP_PORT` | informations d’un fournisseur email SMTP |
+   | `SMTP_SECURE` | `false` pour le port 2525 |
+   | `SMTP_USER`, `SMTP_PASSWORD` | identifiants SMTP, si requis par le fournisseur |
+
+   Render bloque les sorties SMTP sur les ports 25, 465 et 587 pour les services gratuits. Choisissez un fournisseur compatible avec le port 2525 ; sinon la vérification email devra être adaptée à un fournisseur email via HTTPS. `PORT` est fourni par Render.
+
+5. Lancez le déploiement. Le contrôle `/healthz` confirme que le processus HTTP est actif. Les nouvelles routes du frontend continuent de fonctionner sous le même domaine et l’API reste sous `/api`.
+
+**Conservez `BULLETIN_ENCRYPTION_KEY` en lieu sûr et ne la changez pas après avoir enregistré des bulletins.** Sans la même clé, les bulletins déjà chiffrés ne pourront plus être déchiffrés. `STORAGE_LOCAL_DIR` est sur le disque éphémère Render gratuit : les pièces jointes téléversées peuvent disparaître lors d’un redémarrage ou d’un déploiement. Les images d’actualités de démonstration, elles, sont livrées avec l’application.
+
+### 3. Charger les comptes et données fictifs (facultatif)
+
+Le seed refuse les bases distantes par défaut. Ne l’exécutez que sur une base Aiven **vide, dédiée à la démo**, jamais sur une base contenant des élèves ou des données réelles. Il crée 1 000 comptes `demo.etudiant...`, les comptes `demo.cm2`, `demo.3e`, `demo.terminale`, des bulletins et des badges fictifs.
+
+Pour autoriser explicitement ce seed distant depuis votre poste, exportez temporairement la chaîne Aiven, **la même clé `BULLETIN_ENCRYPTION_KEY` que Render**, et un mot de passe admin propre à ce déploiement (20 caractères minimum) :
+
+```bash
+export DATABASE_URL='postgresql://...aivencloud.com:.../defaultdb?sslmode=require'
+export BULLETIN_ENCRYPTION_KEY='la-même-clé-base64-que-sur-render'
+export ALLOW_REMOTE_DEMO_SEED=true
+read -rsp 'Mot de passe admin dédié (20 caractères minimum) : ' DEMO_ADMIN_PASSWORD
+printf '\n'
+export DEMO_ADMIN_PASSWORD
+NODE_ENV=development npm run demo:seed
+unset DATABASE_URL BULLETIN_ENCRYPTION_KEY ALLOW_REMOTE_DEMO_SEED DEMO_ADMIN_PASSWORD
+```
+
+Le compte admin distant n’utilise donc pas le mot de passe local publié dans ce README. Le mot de passe des comptes élèves de démonstration est partagé et destiné uniquement aux données fictives ; ne rendez pas ces comptes accessibles si vous introduisez des données personnelles. Le panneau de commandes accélérées reste désactivé sur Render en `production` ; les sessions et élections y suivent leur calendrier normal.
+
+### 4. Sommeil gratuit et cron
+
+- **Render Free endort le Web Service après 15 minutes sans trafic entrant** ; le premier visiteur peut attendre environ une minute. Render peut aussi redémarrer le service et limite les instances gratuites à 750 heures par mois. La salle Live et les traitements horaires en mémoire ne fonctionnent donc pas en continu.
+- **Un Cron Render n’est pas gratuit** : le tarif officiel indique un minimum de 1 USD par mois et par Cron Job. Si vous acceptez ce coût, créez un Cron Job sur le même dépôt, avec une commande qui se termine :
+
+  ```bash
+  curl --fail --silent --show-error --max-time 10 "$TEACHEME_URL/healthz" >/dev/null
+  ```
+
+  Laissez aussi **Root Directory** vide, utilisez `npm ci` comme Build Command et `curl --fail --silent --show-error --max-time 10 "$TEACHME_URL/healthz" >/dev/null` comme Command. Définissez `TEACHME_URL` à l’URL HTTPS Render et choisissez `*/10 * * * *`. Cela génère du trafic entrant régulier et peut éviter la mise en veille par inactivité, mais **ne garantit pas** l’absence de redémarrage, d’interruption ni de dépassement des limites gratuites. Le Cron ne maintient pas Aiven en vie et ne remplace ni les sauvegardes ni un plan avec disponibilité garantie.
+- Aiven PostgreSQL est un service séparé du backend Render ; aucun cron applicatif n’est requis pour « réveiller » la base. Le niveau gratuit reste limité (notamment 1 Go et pas de pooling) et n’est pas adapté à une base de production.
+- Pour un service toujours disponible, des sessions Live fiables, des emails transactionnels et des données d’élèves, choisissez un plan d’hébergement payant avec sauvegardes et stockage persistant. N’utilisez pas les comptes de démo ni les identifiants partagés pour cela.
 
 ## Commandes et tests
 

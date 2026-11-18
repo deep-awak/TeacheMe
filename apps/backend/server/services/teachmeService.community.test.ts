@@ -193,6 +193,36 @@ test('event registrations and first correct contest responses award profile badg
   assert.equal(firstStudentBadges.some((badge) => badge.category === 'EVENEMENT'), true);
 });
 
+test('profiles can change their illustrated avatar and admin news can include curated media', async () => {
+  const { service } = createTestService();
+  const user = await service.updateProfile('student-one', {
+    nomComplet: 'Utilisateur student-one',
+    classeId: 'cls-college-3e',
+    bio: '',
+    avatarId: 17,
+  });
+  assert.equal(user.avatarId, 17);
+
+  const invalidVideo = CreateAdminPublicationSchema.safeParse({
+    type: 'ANNONCE',
+    titre: 'Une vidéo pédagogique',
+    contenu: 'Une publication de démonstration avec un lien vidéo.',
+    videoId: 'https://example.com/video',
+  });
+  assert.equal(invalidVideo.success, false);
+
+  const publication = await service.createAdminPublication('admin', CreateAdminPublicationSchema.parse({
+    type: 'LECON',
+    titre: 'Découverte des sciences',
+    contenu: 'Une publication illustrée pour la démonstration.',
+    imageKey: 'COLLABORATION',
+    videoId: 'sCouWwl0wBw',
+  }));
+  assert.equal(publication.imageKey, 'COLLABORATION');
+  assert.equal(publication.videoId, 'sCouWwl0wBw');
+  assert.equal(Number.isInteger(publication.author.avatarId), true);
+});
+
 test('local demo controls start a registered session and close a real delegate vote immediately', async () => {
   const { service, store } = createTestService(true);
   const now = new Date();

@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { BookOpen, CalendarDays, Check, CircleHelp, LoaderCircle, Mail, Megaphone, Play, Plus, Search, ShieldCheck, Trophy, UserX, Vote } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { HttpApiError } from '../../lib/httpClient';
+import { ProfileAvatar } from '../../components/ui/ProfileAvatar';
+import { publicationImageOptions } from '../community/PublicationMedia';
 import {
   CreateBeneficiarySchema,
   type AccountStatus,
@@ -44,6 +46,8 @@ export function AdminView() {
   const [publicationType, setPublicationType] = useState<AdminPublicationType>('ANNONCE');
   const [publicationTitle, setPublicationTitle] = useState('');
   const [publicationContent, setPublicationContent] = useState('');
+  const [publicationImageKey, setPublicationImageKey] = useState('');
+  const [publicationVideoId, setPublicationVideoId] = useState('');
   const [quizOptions, setQuizOptions] = useState(['', '', '', '']);
   const [quizCorrectIndex, setQuizCorrectIndex] = useState(0);
   const [eventStartsAt, setEventStartsAt] = useState('');
@@ -166,6 +170,8 @@ export function AdminView() {
       type: publicationType,
       titre: publicationTitle,
       contenu: publicationContent,
+      ...(publicationImageKey ? { imageKey: publicationImageKey } : {}),
+      ...(publicationVideoId.trim() ? { videoId: publicationVideoId.trim() } : {}),
       ...(publicationType === 'QUIZ' || publicationType === 'CONCOURS'
         ? {
             quizOptions: options.map((entry) => entry.option),
@@ -191,6 +197,8 @@ export function AdminView() {
       await http.createAdminPublication(parsed.data);
       setPublicationTitle('');
       setPublicationContent('');
+      setPublicationImageKey('');
+      setPublicationVideoId('');
       setQuizOptions(['', '', '', '']);
       setQuizCorrectIndex(0);
       setEventStartsAt('');
@@ -413,6 +421,19 @@ export function AdminView() {
           </select>
           <input required minLength={4} maxLength={120} value={publicationTitle} onChange={(event) => setPublicationTitle(event.target.value)} placeholder="Titre" className="w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm" />
           <textarea required minLength={10} maxLength={4000} rows={4} value={publicationContent} onChange={(event) => setPublicationContent(event.target.value)} placeholder={publicationType === 'QUIZ' || publicationType === 'CONCOURS' ? 'Question ou consigne…' : 'Contenu de la publication…'} className="w-full resize-y rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="space-y-1 text-xs font-medium text-[#525C6E]">
+              Illustration (facultative)
+              <select value={publicationImageKey} onChange={(event) => setPublicationImageKey(event.target.value)} className="w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm">
+                <option value="">Aucune illustration</option>
+                {publicationImageOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            </label>
+            <label className="space-y-1 text-xs font-medium text-[#525C6E]">
+              Vidéo YouTube (facultative)
+              <input value={publicationVideoId} onChange={(event) => setPublicationVideoId(event.target.value)} maxLength={11} placeholder="Identifiant de 11 caractères" className="w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm" />
+            </label>
+          </div>
           {(publicationType === 'QUIZ' || publicationType === 'CONCOURS') && (
             <fieldset className="space-y-2 rounded-xl border border-[#E7E3DD] p-4">
               <legend className="px-1 text-sm font-semibold text-[#1E2430]">Réponses proposées — sélectionnez la bonne réponse</legend>
@@ -580,7 +601,9 @@ export function AdminView() {
         {visibleUsers.map((m) => (
           <div key={m.id} className="p-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-              <div>
+              <div className="flex items-center gap-3">
+                <ProfileAvatar avatarId={m.avatarId} name={m.nomComplet} />
+                <div>
                 <span className="font-semibold text-[#1E2430]">{m.nomComplet}</span>
                 <span className="text-[#525C6E]">
                   {' '}· <code className="font-mono">{m.identifiant}</code> · {m.classeNom ?? '—'} ·{' '}
@@ -593,6 +616,7 @@ export function AdminView() {
                       ? 'Email non vérifié (non requis)'
                       : 'Email à vérifier'}
                 </p>
+                </div>
               </div>
               <div className="flex items-center gap-3 shrink-0">
                 <span

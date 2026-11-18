@@ -18,12 +18,14 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { HttpApiError } from '../../lib/httpClient';
+import { ProfileAvatar } from '../../components/ui/ProfileAvatar';
 import type {
   ClassCommunity,
   CommunityElection,
   CommunityPost,
   GlobalPublication,
 } from '../../shared/schemas';
+import { PublicationMedia } from './PublicationMedia';
 
 const errorMessage = (error: unknown, fallback: string) =>
   error instanceof HttpApiError || error instanceof Error ? error.message : fallback;
@@ -152,12 +154,10 @@ function PostCard({
     }
   };
 
-  const initials = post.author.nomComplet.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toLocaleUpperCase('fr')).join('');
-
   return (
     <article className="rounded-2xl border border-[#E7E3DD] bg-white shadow-sm">
       <div className="flex items-center gap-3 px-5 pt-5">
-        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FDF2EE] text-sm font-bold text-[#A82E0E]">{initials}</span>
+        <ProfileAvatar avatarId={post.author.avatarId} name={post.author.nomComplet} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-[#1E2430]">{post.author.nomComplet}</p>
           <p className="text-xs text-[#788296]">Délégué · Groupe {post.groupOrdinal} · {new Date(post.createdAt).toLocaleString('fr-FR')}</p>
@@ -182,10 +182,9 @@ function PostCard({
       {post.comments.length > 0 && (
         <ul className="space-y-3 px-5 pb-3">
           {post.comments.map((item) => {
-            const commentInitials = item.author.nomComplet.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toLocaleUpperCase('fr')).join('');
             return (
               <li key={item.id} className="flex items-start gap-2.5">
-                <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F3F1ED] text-[10px] font-bold text-[#525C6E]">{commentInitials}</span>
+                <ProfileAvatar avatarId={item.author.avatarId} name={item.author.nomComplet} size="sm" />
                 <div className="min-w-0 rounded-2xl bg-[#F3F1ED] px-3.5 py-2.5">
                   <p className="text-xs font-semibold text-[#1E2430]">{item.author.nomComplet}</p>
                   <p className="mt-0.5 whitespace-pre-wrap break-words text-sm text-[#303847]">{item.content}</p>
@@ -262,9 +261,7 @@ function GlobalPublicationCard({
   return (
     <article className="overflow-hidden rounded-2xl border border-[#E7E3DD] bg-white shadow-sm">
       <div className="flex items-center gap-3 px-5 pt-5">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FDF2EE] text-[#C43914]">
-          {publication.type === 'QUIZ' ? <CircleHelp className="h-5 w-5" /> : publication.type === 'CONCOURS' ? <Trophy className="h-5 w-5" /> : publication.type === 'LECON' ? <BookOpen className="h-5 w-5" /> : publication.type === 'EVENEMENT' ? <CalendarDays className="h-5 w-5" /> : <Megaphone className="h-5 w-5" />}
-        </span>
+        <ProfileAvatar avatarId={publication.author.avatarId} name={publication.author.nomComplet} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-[#1E2430]">{publication.author.nomComplet}</p>
           <p className="text-xs text-[#788296]">{typeLabel} · {new Date(publication.createdAt).toLocaleString('fr-FR')}</p>
@@ -274,6 +271,9 @@ function GlobalPublicationCard({
       <div className="px-5 py-4">
         <h3 className="font-display text-lg font-semibold text-[#1E2430]">{publication.titre}</h3>
         <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[#303847]">{publication.contenu}</p>
+        <div className="mt-4">
+          <PublicationMedia imageKey={publication.imageKey} videoId={publication.videoId} title={publication.titre} />
+        </div>
         {publication.type === 'EVENEMENT' && (
           <div className="mt-4 space-y-3">
             <div className="flex flex-wrap gap-2 text-xs text-[#525C6E]">
@@ -344,7 +344,7 @@ function GlobalPublicationCard({
         <ul className="space-y-3 px-5 pb-3">
           {publication.comments.map((item) => (
             <li key={item.id} className="flex items-start gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F3F1ED] text-[10px] font-bold text-[#525C6E]">{item.author.nomComplet.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toLocaleUpperCase('fr')).join('')}</span>
+              <ProfileAvatar avatarId={item.author.avatarId} name={item.author.nomComplet} size="sm" />
               <div className="min-w-0 rounded-2xl bg-[#F3F1ED] px-3.5 py-2.5">
                 <p className="text-xs font-semibold text-[#1E2430]">{item.author.nomComplet}</p>
                 <p className="mt-0.5 whitespace-pre-wrap break-words text-sm text-[#303847]">{item.content}</p>
