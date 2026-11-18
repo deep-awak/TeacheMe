@@ -190,7 +190,7 @@ Les applications, les contrats et les tests sont des workspaces npm distincts. `
 Il existe deux parcours d’inscription :
 
 1. **Étudiant externe** : le frontend charge les classes via `GET /api/classes`, puis envoie `POST /api/auth/register`. Le backend valide le formulaire avec `RegisterSchema`, vérifie l’unicité de l’identifiant et de l’email, vérifie la classe, hache le mot de passe avec scrypt, crée le compte actif et l’affecte à un groupe. La réponse ouvre une session.
-2. **Bénéficiaire créé par l’ONG** : un superadmin appelle `POST /api/admin/beneficiaries`. Le compte est en attente ; le backend stocke le hash du jeton de vérification, envoie un lien de 24 heures par SMTP et ne stocke pas le jeton en clair. `POST /api/auth/verify-email` vérifie le jeton, enregistre le mot de passe choisi, active le compte et ouvre une session.
+2. **Bénéficiaire créé par l’ONG** : un superadmin appelle `POST /api/admin/beneficiaries`. Le compte est en attente ; le backend stocke le hash du jeton de vérification, envoie un lien de 24 heures via l’API Resend et ne stocke pas le jeton en clair. `POST /api/auth/verify-email` vérifie le jeton, enregistre le mot de passe choisi, active le compte et ouvre une session.
 
 La connexion utilise `POST /api/auth/login`. Le token signé est placé dans un cookie `teachme_session` `HttpOnly`, `SameSite=Lax` et `Secure` en HTTPS/production. `GET /api/auth/me` restaure le compte au chargement ; `POST /api/auth/logout` efface le cookie. Les routes privées passent par `requireAuth`. Les routes d’authentification, d’inscription, de propositions d’événements et d’écriture communautaire ont des limites de débit.
 
@@ -249,10 +249,11 @@ Créez `apps/backend/.env` pour le développement local ou configurez ces variab
 | `GITHUB_MEDIA_REPO` | Dépôt de médias public (ex. `lurevia-media`) |
 | `GITHUB_MEDIA_BRANCH` | Branche cible (défaut `main`) |
 | `GITHUB_MEDIA_TOKEN` | Token privé avec permission Contents: Read and write sur ce dépôt |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Envoi des vérifications email |
+| `RESEND_API_KEY` | Clé secrète Resend utilisée uniquement par le backend |
+| `RESEND_FROM_EMAIL` | Expéditeur sur un domaine vérifié dans Resend (ex. `TeachMe <noreply@votredomaine.com>`) |
 | `VITE_DEV_HTTPS_CERT`, `VITE_DEV_HTTPS_KEY` | Certificat et clé HTTPS Vite, chemins relatifs à `apps/frontend` |
 
-En production, `SESSION_SECRET`, `BULLETIN_ENCRYPTION_KEY`, la configuration email et une `APP_URL` HTTPS sont exigés. La clé locale de développement est déterministe pour garder les bulletins de test déchiffrables après redémarrage ; elle ne doit pas servir en production.
+En production, `SESSION_SECRET`, `BULLETIN_ENCRYPTION_KEY`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL` et une `APP_URL` HTTPS sont exigés. L’envoi email passe par l’API Resend en HTTPS, pas par SMTP. Ne mettez jamais la clé Resend dans le frontend, Git ou un message. La clé locale de développement est déterministe pour garder les bulletins de test déchiffrables après redémarrage ; elle ne doit pas servir en production.
 
 ## Déploiement démo sur Render et Aiven
 
@@ -295,15 +296,14 @@ Le backend sert aussi le build du frontend en production : un seul Web Service �
    | `APP_URL` | URL HTTPS Render exacte de ce service, par ex. `https://teachme-demo.onrender.com` |
    | `SESSION_SECRET` | valeur aléatoire privée d’au moins 32 caractères ; par exemple `openssl rand -hex 32` |
    | `BULLETIN_ENCRYPTION_KEY` | **pour la base Aiven déjà seedée**, recopiez la valeur existante dans `apps/backend/.env` ; ne la régénérez pas |
-   | `SMTP_HOST`, `SMTP_FROM`, `SMTP_PORT` | informations d’un fournisseur email SMTP |
-   | `SMTP_SECURE` | `false` pour le port 2525 |
-   | `SMTP_USER`, `SMTP_PASSWORD` | identifiants SMTP, si requis par le fournisseur |
+   | `RESEND_API_KEY` | clé API Resend, conservée comme secret Render |
+   | `RESEND_FROM_EMAIL` | expéditeur sur un domaine vérifié dans Resend, par ex. `TeachMe <noreply@votredomaine.com>` |
    | `GITHUB_MEDIA_OWNER` | `lurevia` |
    | `GITHUB_MEDIA_REPO` | `lurevia-media` |
    | `GITHUB_MEDIA_BRANCH` | `main` |
    | `GITHUB_MEDIA_TOKEN` | token GitHub privé avec Contents: Read and write, limité au dépôt médias |
 
-   Render bloque les sorties SMTP sur les ports 25, 465 et 587 pour les services gratuits. Choisissez un fournisseur compatible avec le port 2525 ; sinon la vérification email devra être adaptée à un fournisseur email via HTTPS. `PORT` est fourni par Render.
+   Resend envoie les emails via HTTPS (port 443), compatible avec Render Free. Vérifiez le domaine expéditeur dans Resend et configurez les enregistrements DNS indiqués par Resend avant d’envoyer des emails aux utilisateurs. `onboarding@resend.dev` est réservé aux tests et ne convient pas à l’envoi de vérifications aux autres utilisateurs. `PORT` est fourni par Render.
 
    L’ajout d’un média à un cours public crée un commit dans le dépôt GitHub et rend le fichier accessible publiquement. Les PDF de bulletins, ressources privées et enregistrements Live ne passent pas par cette intégration. Un fichier supprimé du dépôt peut rester dans l’historique Git.
 

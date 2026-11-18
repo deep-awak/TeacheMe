@@ -19,12 +19,8 @@ const EnvSchema = z.object({
   STORAGE_LOCAL_DIR: z.string().default(path.resolve(process.cwd(), 'data/uploads')),
   DATABASE_URL: z.string().url(),
   APP_URL: z.string().url().default('http://localhost:5173'),
-  SMTP_HOST: optionalNonEmptyString,
-  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
-  SMTP_SECURE: z.enum(['true', 'false']).optional(),
-  SMTP_USER: optionalNonEmptyString,
-  SMTP_PASSWORD: optionalSecret,
-  SMTP_FROM: optionalNonEmptyString,
+  RESEND_API_KEY: optionalSecret,
+  RESEND_FROM_EMAIL: optionalNonEmptyString,
   MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(250).default(50),
   GITHUB_MEDIA_OWNER: optionalNonEmptyString,
   GITHUB_MEDIA_REPO: optionalNonEmptyString,
@@ -40,12 +36,8 @@ export type AppConfig = Readonly<{
   storageLocalDir: string;
   databaseUrl: string;
   appUrl: string;
-  smtpHost: string | null;
-  smtpPort: number;
-  smtpSecure: boolean;
-  smtpUser: string | null;
-  smtpPassword: string | null;
-  smtpFrom: string | null;
+  resendApiKey: string | null;
+  resendFromEmail: string | null;
   maxUploadBytes: number;
   githubMedia: {
     owner: string;
@@ -74,20 +66,13 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     if (!parsed.BULLETIN_ENCRYPTION_KEY) {
       throw new Error('BULLETIN_ENCRYPTION_KEY est obligatoire en production.');
     }
-    if (!parsed.SMTP_HOST || !parsed.SMTP_FROM) {
-      throw new Error('SMTP_HOST et SMTP_FROM sont obligatoires en production.');
+    if (!parsed.RESEND_API_KEY || !parsed.RESEND_FROM_EMAIL) {
+      throw new Error('RESEND_API_KEY et RESEND_FROM_EMAIL sont obligatoires en production.');
     }
     if (!parsed.APP_URL.startsWith('https://')) {
       throw new Error('APP_URL doit utiliser HTTPS en production.');
     }
   }
-  if (
-    parsed.NODE_ENV === 'production' &&
-    Boolean(parsed.SMTP_USER) !== Boolean(parsed.SMTP_PASSWORD)
-  ) {
-    throw new Error('SMTP_USER et SMTP_PASSWORD doivent être définis ensemble.');
-  }
-
   // Keep encrypted data usable across local restarts without embedding production secrets.
   const localDevelopmentKey = crypto
     .createHash('sha256')
@@ -115,12 +100,8 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     storageLocalDir: parsed.STORAGE_LOCAL_DIR,
     databaseUrl: parsed.DATABASE_URL,
     appUrl: parsed.APP_URL.replace(/\/+$/, ''),
-    smtpHost: parsed.SMTP_HOST ?? null,
-    smtpPort: parsed.SMTP_PORT,
-    smtpSecure: parsed.SMTP_SECURE === 'true' || (parsed.SMTP_SECURE === undefined && parsed.SMTP_PORT === 465),
-    smtpUser: parsed.SMTP_USER ?? null,
-    smtpPassword: parsed.SMTP_PASSWORD ?? null,
-    smtpFrom: parsed.SMTP_FROM ?? null,
+    resendApiKey: parsed.RESEND_API_KEY ?? null,
+    resendFromEmail: parsed.RESEND_FROM_EMAIL ?? null,
     maxUploadBytes: parsed.MAX_UPLOAD_MB * 1024 * 1024,
     githubMedia: hasGitHubMediaConfig
       ? {

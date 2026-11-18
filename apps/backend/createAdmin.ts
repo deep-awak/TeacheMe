@@ -19,18 +19,7 @@ async function main(): Promise<void> {
     throw new Error('Cette commande doit être lancée dans un terminal interactif.');
   }
 
-  const bootstrapEnv = { ...process.env };
-  for (const name of [
-    'SMTP_HOST',
-    'SMTP_PORT',
-    'SMTP_SECURE',
-    'SMTP_USER',
-    'SMTP_PASSWORD',
-    'SMTP_FROM',
-  ]) {
-    delete bootstrapEnv[name];
-  }
-  const app = await compose(bootstrapEnv);
+  const app = await compose(process.env);
   const prompt = createInterface({ input: stdin, output: stdout });
 
   try {
