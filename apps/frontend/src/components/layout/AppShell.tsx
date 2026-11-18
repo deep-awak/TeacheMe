@@ -15,24 +15,7 @@ import {
 import { useApp, type NavTab } from '../../context/AppContext';
 import { BrandMark } from '../ui/BrandMark';
 import { ProfileAvatar } from '../ui/ProfileAvatar';
-
-type NavItem = {
-  id: NavTab;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  visible: boolean;
-};
-
-const TAB_TITLES: Record<NavTab, string> = {
-  dashboard: 'Tableau de bord',
-  community: 'Actualités de la classe',
-  courses: 'Cours & Classes',
-  library: 'Bibliothèque privée',
-  sessions: 'Sessions d’entraide',
-  bulletins: 'Bulletins scolaires',
-  admin: 'Administration ONG',
-  profile: 'Mon profil',
-};
+import { TAB_TITLES, type NavItem } from './shellNavigation';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, activeTab, setActiveTab, logout } = useApp();

@@ -126,28 +126,30 @@ apps/
         profile/               # profil, notes autorisées et badges
         sessions/              # planification, inscription, tirage et avis
       lib/httpClient.ts        # client HTTP typé
-      shared/schemas.ts       # contrats Zod et types partagés frontend/backend
     vite.config.ts
   backend/
-    prisma/schema.prisma
-    server.ts                  # Express, Socket.IO et cycle des sessions
-    seedDemoData.ts
+    prisma/                    # schéma Prisma découpé par domaine
+    server.ts                   # Express, Socket.IO et cycle des sessions
+    seedDemoData.ts             # orchestrateur du seed de démonstration
     server/
-      compose.ts               # composition des dépendances
-      config.ts                # validation de l’environnement
-      routes/apiRouter.ts      # routes HTTP, validation et middleware
-      services/teachmeService.ts
+      compose.ts                # composition des dépendances
+      config.ts                 # validation de l’environnement
+      routes/                   # routes HTTP par domaine
+      services/                 # services métier par domaine
       store/
-        jsonStore.ts           # types du domaine, groupes et état initial
+        jsonStore.ts            # accès et types de l’état métier
         prismaStore.ts         # transactions PostgreSQL et persistance JSON
-      security/                # mots de passe, tokens et chiffrement
-      storage/fileStorage.ts   # fichiers locaux
-      live/signaling.ts        # autorisation des salles et signalisation temps réel
+      security/                 # mots de passe, tokens et chiffrement
+      storage/fileStorage.ts    # fichiers locaux
+      live/                     # autorisation et événements des salles Live
+packages/
+  shared/src/                   # contrats Zod et types par domaine
+  tests/backend/services/       # tests backend regroupés dans leur workspace
 README.md
 package.json
 ```
 
-Les deux applications sont des workspaces npm. Les schémas et types partagés sont définis dans `apps/frontend/src/shared/schemas.ts` et importés aussi par le backend.
+Les applications, les contrats et les tests sont des workspaces npm distincts. `@teachme/shared` contient les contrats Zod et types indépendamment du frontend et du backend. Le backend importe ce package, jamais les fichiers de l’interface.
 
 ### Frontend
 
@@ -161,9 +163,9 @@ Les deux applications sont des workspaces npm. Les schémas et types partagés s
 ### Backend
 
 - `server.ts` démarre Express et Socket.IO, installe les middlewares JSON/cookies et lance la vérification périodique des horaires de session.
-- `server/compose.ts` construit le store PostgreSQL, le service de domaine, l’envoi d’email, le stockage des fichiers, le chiffrement et les tokens.
-- `server/routes/apiRouter.ts` applique authentification, limites de débit, validation Zod, upload et traduction centralisée des erreurs.
-- `server/services/teachmeService.ts` porte les règles de compte, classe, quiz, événements, bulletins, votes, badges et sessions. Les routes délèguent la logique métier à ce service.
+- `server/compose.ts` injecte les dépendances du stockage PostgreSQL, des services métier, de l’email, des fichiers, du chiffrement et des tokens.
+- `server/routes/` regroupe les routes par domaine ; les contrôles d’accès, limites de débit et validations restent à la frontière HTTP.
+- `server/services/` sépare les règles métier par domaine, avec les dépendances fournies par la composition du backend.
 - `server/live/signaling.ts` vérifie le cookie de session, l’état de la salle et le droit de rejoindre avant de relayer les messages WebRTC, le chat et les mises à jour des participants.
 
 ### Inscription et authentification
@@ -177,7 +179,7 @@ La connexion utilise `POST /api/auth/login`. Le token signé est placé dans un 
 
 ### Données et stockage
 
-Le schéma Prisma est [apps/backend/prisma/schema.prisma](/home/mahery/Documents/projet/TeacheMe/apps/backend/prisma/schema.prisma). Il contient des modèles relationnels historiques ainsi que `TeachMeState`. **Dans le code applicatif actuel, la source de vérité métier est le JSON `payload` de la ligne `teachme_state`**, et non toutes les tables historiques du schéma.
+Le schéma Prisma est organisé dans [apps/backend/prisma/](./apps/backend/prisma/) : `schema.prisma` déclare le générateur et la source de données, les fichiers adjacents définissent les modèles et enums par domaine. Il contient des modèles relationnels historiques ainsi que `TeachMeState`. **Dans le code applicatif actuel, la source de vérité métier est le JSON `payload` de la ligne `teachme_state`**, et non toutes les tables historiques du schéma.
 
 `server/store/jsonStore.ts` décrit l’état métier : utilisateurs, classes, cours, ressources, dossiers, sessions, avis, bulletins chiffrés, audit des bulletins, propositions et actualités, groupes de classe, publications globales, élections et badges. `prismaStore.ts` lit et écrit cet état dans PostgreSQL. Chaque mise à jour est sérialisée et exécutée dans une transaction qui verrouille la ligne `teachme_state` (`SELECT ... FOR UPDATE`). Les comptes sont également synchronisés dans la table Prisma `users` pour l’unicité et l’indexation.
 
@@ -258,7 +260,7 @@ Le backend sert aussi le build du frontend en production : un seul Web Service �
 
    | Champ Render | Valeur |
    |---|---|
-   | Build Command | `npm ci && npm run db:generate && npm run build` |
+   | Build Command | `npm ci --include=dev && npm run db:generate && npm run build` |
    | Start Command | `npm run start --workspace apps/backend` |
    | Health Check Path | `/healthz` |
    | Instance Type | `Free` pour une démo avec démarrage à froid |
@@ -271,7 +273,7 @@ Le backend sert aussi le build du frontend en production : un seul Web Service �
    | `DATABASE_URL` | chaîne TLS copiée depuis Aiven |
    | `APP_URL` | URL HTTPS Render exacte de ce service, par ex. `https://teachme-demo.onrender.com` |
    | `SESSION_SECRET` | valeur aléatoire privée d’au moins 32 caractères ; par exemple `openssl rand -hex 32` |
-   | `BULLETIN_ENCRYPTION_KEY` | clé privée générée une seule fois avec `openssl rand -base64 32` |
+   | `BULLETIN_ENCRYPTION_KEY` | **pour la base Aiven déjà seedée**, recopiez la valeur existante dans `apps/backend/.env` ; ne la régénérez pas |
    | `SMTP_HOST`, `SMTP_FROM`, `SMTP_PORT` | informations d’un fournisseur email SMTP |
    | `SMTP_SECURE` | `false` pour le port 2525 |
    | `SMTP_USER`, `SMTP_PASSWORD` | identifiants SMTP, si requis par le fournisseur |
@@ -280,7 +282,9 @@ Le backend sert aussi le build du frontend en production : un seul Web Service �
 
 5. Lancez le déploiement. Le contrôle `/healthz` confirme que le processus HTTP est actif. Les nouvelles routes du frontend continuent de fonctionner sous le même domaine et l’API reste sous `/api`.
 
-**Conservez `BULLETIN_ENCRYPTION_KEY` en lieu sûr et ne la changez pas après avoir enregistré des bulletins.** Sans la même clé, les bulletins déjà chiffrés ne pourront plus être déchiffrés. `STORAGE_LOCAL_DIR` est sur le disque éphémère Render gratuit : les pièces jointes téléversées peuvent disparaître lors d’un redémarrage ou d’un déploiement. Les images d’actualités de démonstration, elles, sont livrées avec l’application.
+`npm ci --include=dev` est nécessaire même avec `NODE_ENV=production` : Vite et son plugin Tailwind sont des dépendances de développement requises pendant la compilation du frontend.
+
+**Conservez `BULLETIN_ENCRYPTION_KEY` en lieu sûr et ne la changez pas après avoir enregistré des bulletins.** Sans la même clé, les bulletins déjà chiffrés ne pourront plus être déchiffrés. Si vous déployez une base neuve sans bulletin, générez une clé avec `openssl rand -base64 32` et enregistrez-la durablement dans Render. `STORAGE_LOCAL_DIR` est sur le disque éphémère Render gratuit : les pièces jointes téléversées peuvent disparaître lors d’un redémarrage ou d’un déploiement. Les images d’actualités de démonstration, elles, sont livrées avec l’application.
 
 ### 3. Charger les comptes et données fictifs (facultatif)
 
@@ -322,7 +326,8 @@ Depuis la racine :
 npm run dev          # backend et frontend
 npm run dev:backend
 npm run dev:frontend
-npm run lint         # vérification TypeScript des deux workspaces
+npm run lint         # vérification TypeScript des applications et tests
+npm test             # tests regroupés dans packages/tests
 npm run build        # build frontend et vérification backend
 npm run db:generate  # génération Prisma
 npm run db:push      # synchronisation du schéma PostgreSQL
@@ -330,8 +335,4 @@ npm run db:studio    # Prisma Studio
 npm run demo:seed    # données locales de démonstration
 ```
 
-Tests backend ciblés :
-
-```bash
-node --import tsx --test apps/backend/server/services/teachmeService.community.test.ts apps/backend/server/services/teachmeService.sessions.test.ts
-```
+Les tests backend sont maintenus dans `packages/tests` et se lancent avec `npm test`.

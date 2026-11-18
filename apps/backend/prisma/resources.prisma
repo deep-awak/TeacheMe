@@ -1,0 +1,52 @@
+// ---------- BIBLIOTHÈQUE ----------
+
+model Resource {
+  id               Int               @id @default(autoincrement())
+  ownerId          Int               @map("owner_id")
+  subjectId        Int?              @map("subject_id")
+  title            String
+  description      String?
+  type             ResourceType
+  fileUrl          String            @map("file_url")
+  fileSize         Int?              @map("file_size") // en octets
+  visibility       Visibility        @default(PRIVATE)
+  moderationStatus ModerationStatus? @map("moderation_status") // requis si PUBLISHED
+  moderatedById    Int?              @map("moderated_by_id")
+  moderatedAt      DateTime?         @map("moderated_at")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+
+  owner     User               @relation("ResourceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  moderator User?              @relation("ResourceModerator", fields: [moderatedById], references: [id])
+  subject   Subject?           @relation(fields: [subjectId], references: [id])
+  shares    ResourceShare[]
+  downloads ResourceDownload[]
+
+  @@index([visibility, moderationStatus])
+  @@map("resources")
+}
+
+model ResourceShare {
+  resourceId Int      @map("resource_id")
+  userId     Int      @map("user_id")
+  sharedAt   DateTime @default(now()) @map("shared_at")
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([resourceId, userId])
+  @@map("resource_shares")
+}
+
+model ResourceDownload {
+  id           Int      @id @default(autoincrement())
+  resourceId   Int      @map("resource_id")
+  userId       Int      @map("user_id")
+  downloadedAt DateTime @default(now()) @map("downloaded_at")
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([resourceId])
+  @@map("resource_downloads")
+}

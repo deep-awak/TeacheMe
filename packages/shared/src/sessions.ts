@@ -1,0 +1,115 @@
+import { z } from 'zod';
+import type { SessionStatus } from './common.js';
+import type { DelegateElectionStatus } from './community-types.js';
+
+const SessionDateTimeSchema = z.string().min(1, 'Date et heure requises').refine(
+  (value) => Number.isFinite(Date.parse(value)),
+  'Date et heure invalides',
+);
+
+export const CreateSessionSchema = z.object({
+  matiere: z.string().trim().min(2, 'Matière requise').max(60),
+  theme: z.string().trim().min(4, 'Thème requis').max(140),
+  classeIds: z.array(z.string().min(1)).min(1).optional(),
+  classeId: z.string().min(1).optional(),
+  dateHeure: SessionDateTimeSchema,
+  dateFin: SessionDateTimeSchema.optional(),
+  dureeMinutes: z.coerce.number().int().min(15).max(180).default(60),
+  nbPlaces: z.coerce.number().int().min(5, 'Minimum 5 places').max(10, 'Maximum 10 places').default(5),
+}).refine((value) => Boolean(value.classeIds?.length || value.classeId), {
+  path: ['classeIds'],
+  message: 'Veuillez choisir au moins une classe cible.',
+}).transform((value) => {
+  const start = Date.parse(value.dateHeure);
+  const end = value.dateFin
+    ? Date.parse(value.dateFin)
+    : start + value.dureeMinutes * 60_000;
+  return {
+    matiere: value.matiere,
+    theme: value.theme,
+    classeIds: value.classeIds ?? (value.classeId ? [value.classeId] : []),
+    dateHeure: new Date(start).toISOString(),
+    dateFin: new Date(end).toISOString(),
+    nbPlaces: value.nbPlaces,
+  };
+}).superRefine((value, context) => {
+  const durationMinutes = (Date.parse(value.dateFin) - Date.parse(value.dateHeure)) / 60_000;
+  if (!Number.isInteger(durationMinutes) || durationMinutes < 15 || durationMinutes > 180) {
+    context.addIssue({
+      code: 'custom',
+      path: ['dateFin'],
+      message: 'La durée doit être comprise entre 15 et 180 minutes.',
+    });
+  }
+  if (new Set(value.classeIds).size !== value.classeIds.length) {
+    context.addIssue({
+      code: 'custom',
+      path: ['classeIds'],
+      message: 'Une classe ne peut être sélectionnée qu’une seule fois.',
+    });
+  }
+});
+export type CreateSessionInput = z.infer<typeof CreateSessionSchema>;
+
+export const CreateFeedbackSchema = z.object({
+  note: z.coerce.number().int().min(1).max(5),
+  commentaire: z.string().trim().min(5, 'Merci d’écrire un bref retour (min. 5 caractères)').max(500),
+});
+export type CreateFeedbackInput = z.infer<typeof CreateFeedbackSchema>;
+
+export type StudySession = {
+  id: string;
+  animateurId: string;
+  animateurNom: string;
+  animateurIdentifiant: string;
+  classeId: string;
+  classeIds: string[];
+  classeNom: string;
+  classeNoms: string[];
+  matiere: string;
+  theme: string;
+  dateHeure: string;
+  dateFin: string;
+  dureeMinutes: number;
+  nbPlaces: number;
+  statut: SessionStatus;
+  inscritsIds: string[];
+  selectionnesIds: string[];
+  inscritsCount: number;
+  selectionnesCount: number;
+  isInscrit: boolean;
+  isSelectionne: boolean;
+  participantsVisible: boolean;
+  inscritsDetails?: Array<{ id: string; nomComplet: string; identifiant: string; selectionne: boolean }>;
+  feedbackCount?: number;
+  averageRating?: number | null;
+  createdAt: string;
+};
+
+export type DemoElectionSummary = {
+  id: string;
+  className: string;
+  groupOrdinal: number;
+  memberCount: number;
+  status: DelegateElectionStatus;
+  closesAt: string;
+  winnerName: string | null;
+};
+
+export type DemoOverview = {
+  enabled: boolean;
+  sessions: StudySession[];
+  elections: DemoElectionSummary[];
+};
+
+export type SessionFeedback = {
+  id: string;
+  sessionId: string;
+  auteurId: string;
+  auteurNom: string;
+  animateurId: string;
+  note: number;
+  commentaire: string;
+  createdAt: string;
+};
+

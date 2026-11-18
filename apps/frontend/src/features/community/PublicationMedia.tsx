@@ -1,4 +1,4 @@
-import type { PublicationImageKey } from '../../shared/schemas';
+import type { PublicationImageKey } from '@teachme/shared';
 
 export const publicationImageOptions: Array<{ value: PublicationImageKey; label: string }> = [
   { value: 'COLLABORATION', label: 'Échange et collaboration' },

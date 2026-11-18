@@ -1,0 +1,138 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { CreateAdminPublicationSchema } from '@teachme/shared';
+import { ConflictError } from '../../../../apps/backend/server/errors.js';
+import { createTestService } from './community-test-support.js';
+
+test('admin quiz publications are class-wide, reveal results after answering, and accept one answer', async () => {
+  const { service } = createTestService();
+  const quizInput = CreateAdminPublicationSchema.parse({
+    type: 'QUIZ',
+    titre: 'Calcul mental',
+    contenu: 'Combien font 7 fois 8 ?',
+    quizOptions: ['54', '56', '64'],
+    quizCorrectIndex: 1,
+  });
+  const quiz = await service.createAdminPublication('admin', quizInput);
+  const studentFeed = await service.getClassCommunity('student-one');
+  const quizBeforeAnswer = studentFeed.globalPublications.find((item) => item.id === quiz.id);
+  assert.ok(quizBeforeAnswer?.quiz);
+  assert.equal(quizBeforeAnswer.quiz.correctAnswerIndex, undefined);
+  assert.equal(quizBeforeAnswer.quiz.responseCounts, undefined);
+
+  const response = await service.answerGlobalQuiz('student-one', quiz.id, 1);
+  assert.equal(response.quiz?.myAnswerIndex, 1);
+  assert.equal(response.quiz?.correctAnswerIndex, 1);
+  assert.deepEqual(response.quiz?.responseCounts, [0, 1, 0]);
+  const studentBadges = (await service.getProfileLearning('student-one')).badges;
+  assert.equal(studentBadges.some((badge) => badge.category === 'QUIZ'), true);
+  await assert.rejects(
+    service.answerGlobalQuiz('student-one', quiz.id, 0),
+    ConflictError,
+  );
+  const otherStudentFeed = await service.getClassCommunity('student-two');
+  const quizForOtherStudent = otherStudentFeed.globalPublications.find((item) => item.id === quiz.id);
+  assert.equal(quizForOtherStudent?.quiz?.correctAnswerIndex, undefined);
+  assert.equal(quizForOtherStudent?.quiz?.responseCounts, undefined);
+
+  await service.toggleCommunityPostLike('student-two', quiz.id);
+  await service.createCommunityComment('student-two', quiz.id, { content: 'Merci pour le quiz !' });
+  const updatedFeed = await service.getClassCommunity('student-two');
+  const updatedQuiz = updatedFeed.globalPublications.find((item) => item.id === quiz.id);
+  assert.equal(updatedQuiz?.likedByMe, true);
+  assert.equal(updatedQuiz?.comments[0]?.content, 'Merci pour le quiz !');
+});
+
+test('student learning profile returns only consented grades and badges belonging to that student', async () => {
+  const { service, store } = createTestService();
+  await store.update((db) => {
+    db.bulletins.push(
+      {
+        id: 'student-one-consented',
+        etudiantId: 'student-one',
+        periode: 'Trimestre 1',
+        encryptedPayload: JSON.stringify({
+          moyenneGenerale: 14.25,
+          matieresNotes: 'Mathématiques : 15/20\nFrançais : 13,5/20',
+          etablissement: 'Privé',
+          appreciation: 'Privée',
+        }),
+        fingerprint: 'fingerprint-one',
+        attachmentStorageKey: null,
+        attachmentName: null,
+        profileSummaryConsent: true,
+        createdAt: '2026-01-01T00:00:00.000Z',
+      },
+      {
+        id: 'student-one-no-consent',
+        etudiantId: 'student-one',
+        periode: 'Trimestre 2',
+        encryptedPayload: JSON.stringify({ moyenneGenerale: 18, matieresNotes: 'Sciences : 18/20' }),
+        fingerprint: 'fingerprint-two',
+        attachmentStorageKey: null,
+        attachmentName: null,
+        profileSummaryConsent: false,
+        createdAt: '2026-02-01T00:00:00.000Z',
+      },
+      {
+        id: 'student-two-consented',
+        etudiantId: 'student-two',
+        periode: 'Trimestre 1',
+        encryptedPayload: JSON.stringify({ moyenneGenerale: 19, matieresNotes: 'Sciences : 19/20' }),
+        fingerprint: 'fingerprint-three',
+        attachmentStorageKey: null,
+        attachmentName: null,
+        profileSummaryConsent: true,
+        createdAt: '2026-01-02T00:00:00.000Z',
+      },
+    );
+    db.profileBadges.push({
+      id: 'badge-student-one',
+      userId: 'student-one',
+      code: 'quiz-first-correct',
+      title: 'Premier quiz réussi',
+      description: 'Bonne réponse.',
+      category: 'QUIZ',
+      earnedAt: '2026-01-03T00:00:00.000Z',
+    });
+  });
+
+  const learning = await service.getProfileLearning('student-one');
+  assert.equal(learning.bulletins.length, 1);
+  assert.equal(learning.bulletins[0]?.average, 14.25);
+  assert.deepEqual(learning.bulletins[0]?.subjects, [
+    { name: 'Mathématiques', score: 15 },
+    { name: 'Français', score: 13.5 },
+  ]);
+  assert.equal(JSON.stringify(learning).includes('Privée'), false);
+  assert.equal(JSON.stringify(learning).includes('student-two'), false);
+  assert.equal(learning.badges.length, 1);
+});
+
+test('event registrations and first correct contest responses award profile badges', async () => {
+  const { service } = createTestService();
+  const event = await service.createAdminPublication('admin', CreateAdminPublicationSchema.parse({
+    type: 'EVENEMENT',
+    titre: 'Rencontre des métiers',
+    contenu: 'Rencontrez des bénévoles et découvrez plusieurs métiers.',
+  }));
+  const registeredEvent = await service.participateInEvent('student-one', event.id);
+  assert.equal(registeredEvent.isRegisteredForEvent, true);
+  assert.equal(registeredEvent.eventParticipantCount, 1);
+
+  const contest = await service.createAdminPublication('admin', CreateAdminPublicationSchema.parse({
+    type: 'CONCOURS',
+    titre: 'Défi de calcul',
+    contenu: 'Répondez juste le plus vite possible.',
+    quizOptions: ['2', '4'],
+    quizCorrectIndex: 1,
+  }));
+  await service.answerGlobalQuiz('student-one', contest.id, 1);
+  await service.answerGlobalQuiz('student-two', contest.id, 1);
+  const firstStudentBadges = (await service.getProfileLearning('student-one')).badges;
+  const secondStudentBadges = (await service.getProfileLearning('student-two')).badges;
+  assert.equal(firstStudentBadges.some((badge) => badge.category === 'CONCOURS'), true);
+  assert.equal(secondStudentBadges.some((badge) => badge.category === 'CONCOURS'), false);
+  assert.equal(firstStudentBadges.some((badge) => badge.category === 'EVENEMENT'), true);
+});
+

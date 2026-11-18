@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CreateSessionSchema } from '../../../frontend/src/shared/schemas.js';
-import { createTeachMeService } from './teachmeService.js';
+import { CreateSessionSchema } from '@teachme/shared';
+import { createTeachMeService } from '../../../../apps/backend/server/services/teachmeService.js';
 import {
   createEmptyTeachMeDatabase,
   ensureDefaultSchoolClasses,
   type DataStore,
   type StoredUser,
   type TeachMeDatabase,
-} from '../store/jsonStore.js';
+} from '../../../../apps/backend/server/store/jsonStore.js';
 
 function createTestService() {
   let database = createEmptyTeachMeDatabase();

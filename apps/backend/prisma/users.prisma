@@ -1,0 +1,48 @@
+// ---------- UTILISATEURS ----------
+
+model User {
+  id                           Int       @id @default(autoincrement())
+  appId                        String?   @unique @map("app_id")
+  username                     String    @unique
+  email                        String?   @unique
+  password                     String
+  fullName                     String?   @map("full_name")
+  accountStatus                String    @default("EN_ATTENTE") @map("account_status")
+  emailVerifiedAt              DateTime? @map("email_verified_at")
+  emailVerificationTokenHash   String?   @unique @map("email_verification_token_hash")
+  emailVerificationExpiresAt   DateTime? @map("email_verification_expires_at")
+  requiresPasswordSetup        Boolean   @default(false) @map("requires_password_setup")
+  role                         Role      @default(USER)
+  isActive                     Boolean   @default(true) @map("is_active")
+  createdAt                    DateTime  @default(now()) @map("created_at")
+  updatedAt                    DateTime  @updatedAt @map("updated_at")
+
+  profile            Profile?
+  subjects           UserSubject[]
+  createdSessions    Session[]           @relation("SessionCreator")
+  participations     SessionParticipant[]
+  feedbacksWritten   SessionFeedback[]   @relation("FeedbackAuthor")
+  feedbacksReceived  SessionFeedback[]   @relation("FeedbackAnimator")
+  resources          Resource[]          @relation("ResourceOwner")
+  moderatedResources Resource[]          @relation("ResourceModerator")
+  resourcesShared    ResourceShare[]
+  downloads          ResourceDownload[]
+  publications       Publication[]       @relation("Publisher")
+  academicRecords    AcademicRecord[]
+
+  @@map("users")
+}
+
+model Profile {
+  userId       Int       @id @map("user_id")
+  firstName    String    @map("first_name")
+  lastName     String    @map("last_name")
+  genre        Genre?
+  birthDate    DateTime? @map("birth_date") @db.Date
+  schoolName   String?   @map("school_name")
+  currentClass String?   @map("current_class")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}

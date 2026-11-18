@@ -1,0 +1,45 @@
+// ---------- SUIVI SCOLAIRE (visible admin uniquement) ----------
+
+model AcademicRecord {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @map("user_id")
+  schoolYear  String   @map("school_year") // ex. "2026-2027"
+  className   String   @map("class_name")
+  average     Decimal? @db.Decimal(4, 2)
+  classAverage Decimal? @map("class_average") @db.Decimal(4, 2)
+  isRepeating Boolean  @default(false) @map("is_repeating") // redoublement
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  grades Grade[]
+  report SchoolReport?
+
+  @@unique([userId, schoolYear])
+  @@map("academic_records")
+}
+
+model Grade {
+  id               Int      @id @default(autoincrement())
+  academicRecordId Int      @map("academic_record_id")
+  subjectId        Int      @map("subject_id")
+  term             String?  // trimestre / semestre
+  value            Decimal  @db.Decimal(4, 2)
+  maxValue         Decimal  @default(20) @map("max_value") @db.Decimal(4, 2)
+
+  academicRecord AcademicRecord @relation(fields: [academicRecordId], references: [id], onDelete: Cascade)
+  subject        Subject        @relation(fields: [subjectId], references: [id])
+
+  @@unique([academicRecordId, subjectId, term])
+  @@map("grades")
+}
+
+model SchoolReport {
+  id               Int      @id @default(autoincrement())
+  academicRecordId Int      @unique @map("academic_record_id")
+  fileUrl          String   @map("file_url")
+  uploadedAt       DateTime @default(now()) @map("uploaded_at")
+
+  academicRecord AcademicRecord @relation(fields: [academicRecordId], references: [id], onDelete: Cascade)
+
+  @@map("school_reports")
+}

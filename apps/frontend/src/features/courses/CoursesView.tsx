@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { BookOpen, Plus } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { HttpApiError } from '../../lib/httpClient';
-import type { Course } from '../../shared/schemas';
+import type { Course } from '@teachme/shared';
+import { CourseForm } from './CourseForm';
 
 export function CoursesView() {
   const { http, user, classes, notify, refreshPublicCourses } = useApp();
@@ -110,115 +111,26 @@ export function CoursesView() {
       </div>
 
       {showForm && (
-        <form
+        <CourseForm
+          classes={classes}
+          classId={effectiveClassId}
+          title={titre}
+          subject={matiere}
+          description={description}
+          videoId={videoId}
+          videoCredit={videoCredit}
+          isPublic={isPublic}
+          isSuperadmin={user?.role === 'SUPERADMIN'}
+          saving={saving}
+          onClassIdChange={setClasseId}
+          onTitleChange={setTitre}
+          onSubjectChange={setMatiere}
+          onDescriptionChange={setDescription}
+          onVideoIdChange={setVideoId}
+          onVideoCreditChange={setVideoCredit}
+          onPublicChange={setIsPublic}
           onSubmit={handleCreate}
-          className="bg-white rounded-2xl border border-[#E7E3DD] p-6 space-y-4"
-        >
-          <h3 className="font-display font-semibold text-base text-[#1E2430]">
-            Nouveau cours pédagogique
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-xs font-medium text-[#525C6E] mb-1">Titre du cours</label>
-              <input
-                type="text"
-                required
-                value={titre}
-                onChange={(e) => setTitre(e.target.value)}
-                placeholder="Ex: Suites numériques"
-                className="w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[#525C6E] mb-1">Matière</label>
-              <input
-                type="text"
-                required
-                value={matiere}
-                onChange={(e) => setMatiere(e.target.value)}
-                placeholder="Ex: Mathématiques"
-                className="w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[#525C6E] mb-1">Classe</label>
-              <select
-                value={effectiveClassId}
-                onChange={(e) => setClasseId(e.target.value)}
-                className="w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm"
-              >
-                {classes.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.nom}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-[#525C6E] mb-1">Objectifs et contenu</label>
-            <textarea
-              required
-              rows={2}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Notions abordées, exercices recommandés..."
-              className="w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm"
-            />
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="course-video-id" className="block text-xs font-medium text-[#525C6E] mb-1">
-                Identifiant de la vidéo YouTube (facultatif)
-              </label>
-              <input
-                id="course-video-id"
-                type="text"
-                inputMode="text"
-                pattern="[A-Za-z0-9_-]{11}"
-                value={videoId}
-                onChange={(event) => setVideoId(event.target.value)}
-                placeholder="Ex. dQw4w9WgXcQ"
-                className="w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm"
-              />
-              <p className="mt-1 text-xs text-[#788296]">Collez uniquement les 11 caractères après « v= » dans l’adresse YouTube.</p>
-            </div>
-            <div>
-              <label htmlFor="course-video-credit" className="block text-xs font-medium text-[#525C6E] mb-1">
-                Source de la vidéo (facultatif)
-              </label>
-              <input
-                id="course-video-credit"
-                type="text"
-                maxLength={80}
-                value={videoCredit}
-                onChange={(event) => setVideoCredit(event.target.value)}
-                placeholder="Ex. Khan Academy Francophone"
-                className="w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm"
-              />
-            </div>
-          </div>
-          {user?.role === 'SUPERADMIN' && (
-            <label className="flex items-start gap-2 text-sm text-[#525C6E]">
-              <input
-                type="checkbox"
-                checked={isPublic}
-                onChange={(event) => setIsPublic(event.target.checked)}
-                className="mt-0.5 accent-[#C43914]"
-              />
-              <span>Rendre ce cours accessible publiquement sur la page d’accueil.</span>
-            </label>
-          )}
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-4 py-2 rounded-lg bg-[#C43914] hover:bg-[#A82E0E] text-white text-sm font-medium whitespace-nowrap"
-            >
-              {saving ? 'Enregistrement...' : 'Publier le cours'}
-            </button>
-          </div>
-        </form>
+        />
       )}
 
       {loading ? (

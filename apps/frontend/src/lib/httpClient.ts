@@ -1,14 +1,9 @@
 import type {
-  AccountStatus,
   ClassCommunity,
-  DemoElectionSummary,
-  DemoOverview,
   BulletinAuditEntry,
   BulletinSummary,
   Course,
   CourseIllustration,
-  CreateAdminPublicationInput,
-  CreateBeneficiaryInput,
   CreateCommunityCommentInput,
   CreateCommunityPostInput,
   CreateEventProposalInput,
@@ -29,7 +24,8 @@ import type {
   SessionFeedback,
   StudySession,
   UpdateProfileInput,
-} from '../shared/schemas';
+} from '@teachme/shared';
+import { createAdminApi } from './adminApi';
 
 export class HttpApiError extends Error {
   public readonly status: number;
@@ -123,45 +119,7 @@ export function createHttpClient(baseUrl = '/api') {
       request<{ user: PublicUser }>('/profile', { method: 'PUT', body: JSON.stringify(input) }),
     getProfileLearning: () => request<{ learning: ProfileLearningData }>('/profile/learning'),
 
-    // Admin
-    getDemoOverview: () => request<DemoOverview>('/admin/demo'),
-    launchDemoSession: (sessionId: string) =>
-      request<{ session: StudySession }>(`/admin/demo/sessions/${encodeURIComponent(sessionId)}/launch`, {
-        method: 'POST',
-      }),
-    closeDemoElection: (electionId: string) =>
-      request<{ election: DemoElectionSummary }>(
-        `/admin/demo/elections/${encodeURIComponent(electionId)}/close`,
-        { method: 'POST' },
-      ),
-    listAdminUsers: () => request<{ users: PublicUser[] }>('/admin/users'),
-    createBeneficiary: (input: CreateBeneficiaryInput) =>
-      request<{ user: PublicUser; message: string }>('/admin/beneficiaries', {
-        method: 'POST',
-        body: JSON.stringify(input),
-      }),
-    setUserStatus: (userId: string, statut: AccountStatus) =>
-      request<{ user: PublicUser }>(`/admin/users/${userId}/status`, {
-        method: 'PATCH',
-        body: JSON.stringify({ statut }),
-      }),
-    createClass: (nom: string, niveau: string) =>
-      request<{ classe: SchoolClass }>('/admin/classes', {
-        method: 'POST',
-        body: JSON.stringify({ nom, niveau }),
-      }),
-    listEventProposals: () => request<{ proposals: EventProposal[] }>('/admin/event-proposals'),
-    listAdminPublications: () => request<{ publications: GlobalPublication[] }>('/admin/publications'),
-    createAdminPublication: (input: CreateAdminPublicationInput) =>
-      request<{ publication: GlobalPublication }>('/admin/publications', {
-        method: 'POST',
-        body: JSON.stringify(input),
-      }),
-    publishEventProposal: (proposalId: string) =>
-      request<{ publication: GlobalPublication }>(
-        `/admin/event-proposals/${encodeURIComponent(proposalId)}/publish`,
-        { method: 'POST' },
-      ),
+    ...createAdminApi(request),
 
     // Courses
     listCourses: (classeId?: string) =>

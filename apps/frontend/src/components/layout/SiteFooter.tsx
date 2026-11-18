@@ -1,4 +1,3 @@
-import { useState, type FormEvent } from 'react';
 import {
   ArrowUp,
   ArrowUpRight,
@@ -15,6 +14,7 @@ import {
   Youtube,
 } from 'lucide-react';
 import { BrandMark } from '../ui/BrandMark';
+import { NewsletterSignup } from './NewsletterSignup';
 
 type SiteFooterProps = {
   onNavigatePage: (page: 'conditions' | 'regles') => void;
@@ -45,17 +45,6 @@ const socialLinks = [
 ];
 
 export function SiteFooter({ onNavigatePage, onNavigateSection }: SiteFooterProps) {
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-
-  const requestNewsletterSubscription = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const subject = encodeURIComponent('Demande d’inscription à la newsletter TeachMe');
-    const body = encodeURIComponent(
-      `Bonjour,\n\nJe souhaite recevoir les actualités de TeachMe à l’adresse ${newsletterEmail.trim()}.\n\nMerci.`,
-    );
-    window.location.href = `mailto:contact@eds-madagascar.org?subject=${subject}&body=${body}`;
-  };
-
   return (
     <footer className="bg-[#262626] text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.2fr_0.85fr_1fr_1.15fr] lg:gap-12 lg:px-10 lg:py-14">
@@ -154,37 +143,7 @@ export function SiteFooter({ onNavigatePage, onNavigateSection }: SiteFooterProp
           </ul>
         </nav>
 
-        <section>
-          <h2 className="border-b border-[#C43914] pb-3 font-display text-sm font-semibold uppercase tracking-[0.12em] text-white">
-            Abonnez-vous à notre newsletter
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-white/65">
-            Recevez les nouvelles de l’association et les actualités de TeachMe.
-          </p>
-          <form onSubmit={requestNewsletterSubscription} className="mt-5 space-y-3">
-            <label htmlFor="footer-newsletter-email" className="sr-only">
-              Votre adresse e-mail
-            </label>
-            <input
-              id="footer-newsletter-email"
-              type="email"
-              required
-              value={newsletterEmail}
-              onChange={(event) => setNewsletterEmail(event.target.value)}
-              placeholder="Votre adresse e-mail"
-              className="w-full border border-white/15 bg-white px-3 py-3 text-sm text-[#1E2430] outline-none placeholder:text-[#788296] focus:border-[#E45A38] focus:ring-2 focus:ring-[#E45A38]/30"
-            />
-            <button
-              type="submit"
-              className="w-full rounded-md bg-[#C43914] px-4 py-3 text-xs font-semibold uppercase tracking-wide text-white transition hover:bg-[#A82E0E]"
-            >
-              Demander l’inscription
-            </button>
-          </form>
-          <p className="mt-2 text-xs leading-relaxed text-white/50">
-            Votre application e-mail s’ouvrira pour envoyer la demande d’inscription.
-          </p>
-        </section>
+        <NewsletterSignup />
       </div>
 
       <div className="border-t border-white/10 bg-[#2D2D2D] px-5 py-5 sm:px-8 lg:px-10">
