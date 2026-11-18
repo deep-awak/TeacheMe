@@ -23,6 +23,7 @@ export async function createPrismaDataStore(deps: {
     db.libraryFolders ??= [];
     db.eventProposals ??= [];
     db.profileBadges ??= [];
+    db.assessments ??= [];
     ensureDefaultSchoolClasses(db);
     ensureClassGroups(db);
     for (const resource of db.resources) resource.folderId ??= null;

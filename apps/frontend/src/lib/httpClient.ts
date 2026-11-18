@@ -1,5 +1,6 @@
 import type {
   ClassCommunity,
+  CreateAssessmentInput,
   BulletinAuditEntry,
   BulletinSummary,
   Course,
@@ -19,10 +20,12 @@ import type {
   LoginInput,
   PublicUser,
   ProfileLearningData,
+  PublicMinistryNewsItem,
   RegisterInput,
   VerifyEmailInput,
   SchoolClass,
   SessionFeedback,
+  StudentAssessment,
   StudySession,
   UpdateProfileInput,
 } from '@teachme/shared';
@@ -76,6 +79,18 @@ export function createHttpClient(baseUrl = '/api') {
         body: JSON.stringify(input),
       }),
     getClassCommunity: () => request<{ community: ClassCommunity }>('/community'),
+    listClassAssessments: () => request<{ assessments: StudentAssessment[] }>('/assessments'),
+    submitAssessment: (id: string, answers: number[]) =>
+      request<{ assessment: StudentAssessment }>(`/assessments/${encodeURIComponent(id)}/submit`, {
+        method: 'POST',
+        body: JSON.stringify({ answers }),
+      }),
+    createAssessment: (input: CreateAssessmentInput) =>
+      request<{ assessment: { id: string } }>('/admin/assessments', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
+    getMinistryNews: () => request<{ news: PublicMinistryNewsItem[] }>('/public/ministry-news'),
     createCommunityPost: (groupId: string, input: CreateCommunityPostInput) =>
       request<{ ok: boolean }>(`/community/groups/${encodeURIComponent(groupId)}/posts`, {
         method: 'POST',

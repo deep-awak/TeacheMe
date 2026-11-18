@@ -133,6 +133,20 @@ export const toGlobalPublication = (
           isRegisteredForEvent: publication.eventParticipantIds?.includes(actorId) ?? false,
         }
       : {}),
+    ...(publication.type === 'CONCOURS' && publication.classeId
+      ? {
+          contestGroupScores: db.classGroups
+            .filter((group) => group.classeId === publication.classeId)
+            .map((group) => ({
+              ordinal: group.ordinal,
+              score: publication.quizResponses.filter((response) =>
+                group.memberIds.includes(response.userId) &&
+                response.optionIndex === publication.quizCorrectIndex,
+              ).length,
+            }))
+            .sort((left, right) => right.score - left.score || left.ordinal - right.ordinal),
+        }
+      : {}),
     ...(quiz ? { quiz } : {}),
   };
 };

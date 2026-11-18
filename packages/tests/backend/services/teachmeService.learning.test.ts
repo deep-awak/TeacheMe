@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CreateAdminPublicationSchema } from '@teachme/shared';
+import { CreateAdminPublicationSchema, curriculumReferencesForClass } from '@teachme/shared';
 import { ConflictError, ForbiddenError } from '../../../../apps/backend/server/errors.js';
 import { createTestService } from './community-test-support.js';
 
@@ -64,6 +64,64 @@ test('class program courses retain their school year, chapter and resource type'
     item.chapitre === 'Nombres et calculs',
   ), true);
   assert.equal((await service.listCourses('student-two')).some((item) => item.id === course.id), true);
+});
+
+test('French curriculum references map all standard classes to their published grade cycle', () => {
+  for (const grade of ['CP', 'CE1', 'CE2']) {
+    assert.match(curriculumReferencesForClass(grade)[0]?.gradeBand ?? '', /Cycle 2/);
+  }
+  for (const grade of ['CM1', 'CM2', '6e']) {
+    assert.match(curriculumReferencesForClass(grade)[0]?.gradeBand ?? '', /Cycle 3/);
+  }
+  for (const grade of ['5e', '4e', '3e']) {
+    assert.match(curriculumReferencesForClass(grade)[0]?.gradeBand ?? '', /Cycle 4/);
+  }
+  for (const grade of ['Seconde', 'Première', 'Terminale']) {
+    assert.equal(curriculumReferencesForClass(grade).length, 2);
+  }
+});
+
+test('class coding contests expose correct-answer standings between groups', async () => {
+  const { service, store } = createTestService();
+  await store.update((db) => {
+    db.classGroups.push(
+      {
+        id: 'contest-group-one',
+        classeId: 'cls-college-3e',
+        ordinal: 1,
+        memberIds: ['student-one'],
+        delegateId: null,
+        electionId: 'contest-election-one',
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: 'contest-group-two',
+        classeId: 'cls-college-3e',
+        ordinal: 2,
+        memberIds: ['student-two'],
+        delegateId: null,
+        electionId: 'contest-election-two',
+        createdAt: new Date().toISOString(),
+      },
+    );
+  });
+  const contest = await service.createAdminPublication('admin', CreateAdminPublicationSchema.parse({
+    type: 'CONCOURS',
+    titre: 'Défi de logique',
+    contenu: 'Suivez la boucle et choisissez le résultat final.',
+    classeId: 'cls-college-3e',
+    quizOptions: ['2', '4'],
+    quizCorrectIndex: 1,
+  }));
+  await service.answerGlobalQuiz('student-one', contest.id, 1);
+  await service.answerGlobalQuiz('student-two', contest.id, 0);
+
+  const feed = await service.getClassCommunity('student-two');
+  const result = feed.globalPublications.find((publication) => publication.id === contest.id);
+  assert.deepEqual(result?.contestGroupScores, [
+    { ordinal: 1, score: 1 },
+    { ordinal: 2, score: 0 },
+  ]);
 });
 
 test('student learning profile returns only consented grades and badges belonging to that student', async () => {

@@ -47,6 +47,20 @@ for (const [index, schoolClass] of schoolClasses.entries()) {
     likedByIds: [],
     comments: [],
   });
+  addPublication(db, {
+    id: `demo-publication-code-challenge-${schoolClass.id}`,
+    authorId: admin.id,
+    classeId: schoolClass.id,
+    type: 'CONCOURS',
+    titre: `Défi de logique · ${schoolClass.nom}`,
+    contenu: 'Défi de démonstration sans exécution de code : une boucle additionne les entiers de 1 à 4 inclus. Quelle valeur obtient-on à la fin ?',
+    createdAt: nowIso,
+    quizOptions: ['6', '8', '10', '12'],
+    quizCorrectIndex: 2,
+    quizResponses: [],
+    likedByIds: [],
+    comments: [],
+  });
 }
 
 addPublication(db, {

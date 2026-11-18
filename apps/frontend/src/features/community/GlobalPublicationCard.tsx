@@ -104,6 +104,18 @@ export function GlobalPublicationCard({ publication, busy, onLike, onComment, on
             ) : <p className="text-xs text-[#788296]">{quiz.responseCount} réponse{quiz.responseCount === 1 ? '' : 's'} · résultats affichés après votre participation</p>}
           </form>
         )}
+        {publication.type === 'CONCOURS' && publication.contestGroupScores && publication.contestGroupScores.length > 0 && (
+          <section aria-label="Classement du concours entre groupes" className="mt-5 rounded-xl bg-[#FAF9F7] p-4">
+            <h4 className="text-sm font-semibold text-[#1E2430]">Classement des groupes · bonnes réponses</h4>
+            <ol className="mt-2 space-y-1.5">
+              {publication.contestGroupScores.map((group, index) => (
+                <li key={group.ordinal} className="flex items-center justify-between text-sm text-[#525C6E]">
+                  <span>{index + 1}. Groupe {group.ordinal}</span><strong className="text-[#A82E0E]">{group.score} pt</strong>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
       </div>
       <div className="mx-5 flex items-center justify-between border-b border-[#EEEAE5] pb-3 text-xs text-[#788296]">
         <span>{publication.likeCount} J’aime</span><span>{publication.comments.length} commentaire{publication.comments.length === 1 ? '' : 's'}</span>

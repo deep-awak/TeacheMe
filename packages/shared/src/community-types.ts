@@ -96,6 +96,7 @@ export type GlobalPublication = {
   comments: CommunityComment[];
   eventParticipantCount?: number;
   isRegisteredForEvent?: boolean;
+  contestGroupScores?: Array<{ ordinal: number; score: number }>;
   quiz?: {
     options: string[];
     responseCount: number;

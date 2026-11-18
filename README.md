@@ -69,6 +69,10 @@ Le seed ajoute notamment une salle Live immédiatement accessible, des groupes e
 
 L’espace élève sépare **Actualités** et **Programme scolaire**. Les actualités publiées pour une classe ne sont visibles que par ses élèves, tandis que les annonces sans classe cible restent globales. Le programme liste, par année scolaire et par type, les leçons, exercices, examens et concours accessibles à tous les groupes de la classe. Le seed crée des exemples fictifs pour chaque classe afin de montrer ces catégories; ils ne constituent pas un programme officiel et doivent être remplacés par des ressources validées par l’équipe pédagogique.
 
+Le programme affiche aussi des liens Éduscol classés par niveau (cycles 2, 3 et 4, puis français et mathématiques au lycée) comme **comparaison avec la France uniquement**. Le [Ministère de l’Éducation nationale de Madagascar](https://www.education.gov.mg/) renvoie vers sa bibliothèque numérique « Programmes d’études », mais aucune API publique de programme n’a été identifiée; TeachMe ne copie donc pas ces contenus et n’affiche pas le programme français comme programme malgache. Les actualités publiques du ministère sont récupérées via son API WordPress (`/wp-json/wp/v2/posts`) et affichées sous forme de titres liés à la source, sans être transformées en événements.
+
+Les concours de programmation de démonstration sont des défis de logique/QCM sans exécution de code fourni par les élèves; les résultats corrects sont agrégés par groupe. Le superadmin peut aussi planifier un examen QCM pour une classe, définir une période d’ouverture et consulter les scores individuels. Chaque élève ne peut soumettre qu’une tentative pendant la période.
+
 ### Scénario suggéré
 
 1. Connectez trois comptes dans trois profils de navigateur isolés (par exemple Chrome normal, Chrome privé et Firefox) sur `http://localhost:5173`.

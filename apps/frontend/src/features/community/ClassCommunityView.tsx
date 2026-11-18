@@ -7,6 +7,7 @@ import { ElectionCard } from './ElectionCard';
 import { GlobalPublicationCard } from './GlobalPublicationCard';
 import { useCommunityActions } from './useCommunityActions';
 import { ClassProgramView } from './ClassProgramView';
+import { MinistryNewsPanel } from './MinistryNewsPanel';
 
 export function ClassCommunityView() {
   const { http, user, notify } = useApp();
@@ -116,6 +117,7 @@ export function ClassCommunityView() {
               onVote={(election) => void actions.handleVote(election)}
             />
           )}
+          <MinistryNewsPanel />
           {feedItems.length === 0 ? (
             <section className="rounded-2xl border border-dashed border-[#D9D4CC] bg-white px-6 py-12 text-center">
               <MessageCircle className="mx-auto h-9 w-9 text-[#C43914]" />

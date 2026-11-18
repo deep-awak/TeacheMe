@@ -11,7 +11,7 @@ export function createEmptyTeachMeDatabase(): TeachMeDatabase {
   const database: TeachMeDatabase = {
     users: [], classes: [], courses: [], resources: [], libraryFolders: [], sessions: [],
     feedbacks: [], bulletins: [], bulletinAudits: [], eventProposals: [], classGroups: [],
-    communityPosts: [], globalPublications: [], delegateElections: [], profileBadges: [],
+    communityPosts: [], globalPublications: [], delegateElections: [], profileBadges: [], assessments: [],
   };
   ensureDefaultSchoolClasses(database);
   ensureDefaultLibraryFolders(database);

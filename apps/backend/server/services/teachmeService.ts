@@ -20,6 +20,7 @@ import { DemoControlService } from './teachmeService.demoControls.js';
 import { SessionFeedbackService } from './teachmeService.sessionFeedback.js';
 import { BulletinService } from './teachmeService.bulletins.js';
 import { BulletinAuditService } from './teachmeService.bulletinAudit.js';
+import { AssessmentService } from './teachmeService.assessments.js';
 
 export function createTeachMeService(deps: TeachMeServiceDeps) {
   const runtime = createTeachMeServiceRuntime(deps);
@@ -44,6 +45,7 @@ export function createTeachMeService(deps: TeachMeServiceDeps) {
     ...new SessionFeedbackService(runtime).operations(),
     ...new BulletinService(runtime).operations(),
     ...new BulletinAuditService(runtime).operations(),
+    ...new AssessmentService(runtime).operations(),
   };
 }
 

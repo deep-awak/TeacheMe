@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AccountStatusSchema, CreateClassSchema, CreateAdminPublicationSchema, CreateBeneficiarySchema } from '@teachme/shared';
+import { AccountStatusSchema, CreateAssessmentSchema, CreateClassSchema, CreateAdminPublicationSchema, CreateBeneficiarySchema } from '@teachme/shared';
 import type { ApiRouteContext } from './apiRouteContext.js';
 
 export function registerAdminRoutes(context: ApiRouteContext): void {
@@ -68,6 +68,17 @@ export function registerAdminRoutes(context: ApiRouteContext): void {
       const input = parseOrThrow(CreateAdminPublicationSchema, req.body);
       const publication = await service.createAdminPublication(req.userId ?? '', input);
       res.status(201).json({ publication });
+    }),
+  );
+
+  router.post(
+    '/admin/assessments',
+    requireAuth,
+    communityWriteLimiter,
+    wrap(async (req, res) => {
+      const input = parseOrThrow(CreateAssessmentSchema, req.body);
+      const assessment = await service.createAssessment(req.userId ?? '', input);
+      res.status(201).json({ assessment });
     }),
   );
 

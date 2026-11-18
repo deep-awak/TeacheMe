@@ -1,5 +1,6 @@
 import { useApp } from '../../context/AppContext';
 import { AdminClassesPanel } from './AdminClassesPanel';
+import { AdminAssessmentsPanel } from './AdminAssessmentsPanel';
 import { AdminDemoPanel } from './AdminDemoPanel';
 import { AdminProposalPanel } from './AdminProposalPanel';
 import { AdminPublicationPanel } from './AdminPublicationPanel';
@@ -69,6 +70,7 @@ export function AdminView() {
         onPlaceChange={actions.setEventLieu}
         onSubmit={(event) => void actions.handleCreatePublication(event)}
       />
+      <AdminAssessmentsPanel classes={classes} />
       <AdminProposalPanel
         proposals={data.eventProposals}
         loading={data.eventProposalsLoading}

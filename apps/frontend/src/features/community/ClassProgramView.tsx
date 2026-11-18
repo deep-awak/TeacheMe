@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookOpen, CalendarDays, ClipboardCheck, LoaderCircle, RefreshCw, Trophy } from 'lucide-react';
-import { currentSchoolYear, type Course, type CourseResourceType } from '@teachme/shared';
+import { BookOpen, CalendarDays, ClipboardCheck, ExternalLink, LoaderCircle, RefreshCw, Trophy } from 'lucide-react';
+import { currentSchoolYear, curriculumReferencesForClass, type Course, type CourseResourceType } from '@teachme/shared';
 import { useApp } from '../../context/AppContext';
 import { CourseAssets } from '../courses/CourseAssets';
+import { ClassAssessmentsPanel } from './ClassAssessmentsPanel';
 
 const resourceTypes: Array<{ value: CourseResourceType | 'TOUT'; label: string }> = [
   { value: 'TOUT', label: 'Tout le programme' },
@@ -64,6 +65,7 @@ export function ClassProgramView() {
     (course.anneeScolaire ?? currentSchoolYear(new Date(course.createdAt))) === schoolYear &&
     (resourceType === 'TOUT' || (course.typeRessource ?? 'LECON') === resourceType),
   );
+  const curriculumReferences = curriculumReferencesForClass(user?.classeNom);
 
   return (
     <section className="space-y-5">
@@ -82,6 +84,27 @@ export function ClassProgramView() {
           </label>
         </div>
       </header>
+
+      {curriculumReferences.length > 0 && (
+        <aside className="rounded-2xl border border-[#F3CFC4] bg-[#FDF2EE] p-5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#A82E0E]">Comparaison internationale · France</p>
+          <p className="mt-2 text-sm leading-relaxed text-[#525C6E]">
+            Ces liens renvoient aux programmes publiés par Éduscol. Ils servent de comparaison et ne remplacent pas le programme officiel de Madagascar.
+          </p>
+          <ul className="mt-3 space-y-2">
+            {curriculumReferences.map((reference) => (
+              <li key={reference.url}>
+                <a href={reference.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-[#A82E0E] underline">
+                  {reference.title} <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+                <span className="ml-2 text-xs text-[#788296]">{reference.gradeBand}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+
+      <ClassAssessmentsPanel />
 
       <nav className="flex flex-wrap gap-2" aria-label="Filtrer le programme par type">
         {resourceTypes.map((item) => (

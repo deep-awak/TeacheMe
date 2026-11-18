@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CreateCommunityCommentSchema, CreateCommunityPostSchema, CreateDelegateVoteSchema, CreateEventProposalSchema } from '@teachme/shared';
 import type { ApiRouteContext } from './apiRouteContext.js';
+import { fetchMinistryNews } from '../services/publicEducationSources.js';
 
 export function registerPublicRoutes(context: ApiRouteContext): void {
   const { router, service, requireAuth, parseOrThrow, wrap, eventProposalLimiter, communityWriteLimiter } = context;
@@ -8,6 +9,14 @@ export function registerPublicRoutes(context: ApiRouteContext): void {
   router.get('/sante', (_req, res) => {
     res.json({ ok: true, service: 'teachme-api' });
   });
+
+  router.get(
+    '/public/ministry-news',
+    wrap(async (_req, res) => {
+      const news = await fetchMinistryNews();
+      res.json({ news });
+    }),
+  );
 
   // Public list of classes for registration form
   router.get(
@@ -34,6 +43,33 @@ export function registerPublicRoutes(context: ApiRouteContext): void {
     wrap(async (req, res) => {
       const community = await service.getClassCommunity(req.userId ?? '');
       res.json({ community });
+    }),
+  );
+
+  router.get(
+    '/assessments',
+    requireAuth,
+    wrap(async (req, res) => {
+      const assessments = await service.listClassAssessments(req.userId ?? '');
+      res.json({ assessments });
+    }),
+  );
+
+  router.post(
+    '/assessments/:id/submit',
+    requireAuth,
+    communityWriteLimiter,
+    wrap(async (req, res) => {
+      const { answers } = parseOrThrow(
+        z.object({ answers: z.array(z.number().int().min(0).max(5)).min(1).max(20) }),
+        req.body,
+      );
+      const assessment = await service.submitAssessment(
+        req.userId ?? '',
+        String(req.params.id),
+        answers,
+      );
+      res.json({ assessment });
     }),
   );
 
