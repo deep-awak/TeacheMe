@@ -65,7 +65,9 @@ Prérequis : Node.js, npm et PostgreSQL en local.
 | Élève Terminale | `demo.terminale` | `TeachMe_Eleve!2026` |
 | Comptes de groupe | `demo.etudiant0001` à `demo.etudiant1000` | `TeachMe_Eleve!2026` |
 
-Le seed ajoute notamment une salle Live immédiatement accessible, des classes et groupes, des actualités, un quiz, un concours, des événements et trois bulletins fictifs chiffrés pour chaque compte élève `demo.*` (1 003 comptes élèves au total avec les trois profils nommés). Ces bulletins de démonstration sont explicitement consentis pour l’affichage de leurs résumés dans le profil. Chaque compte élève de démonstration reçoit aussi des badges fictifs et un portrait illustré.
+Le seed ajoute notamment une salle Live immédiatement accessible, des groupes et une élection clôturée avec son délégué élu pour chaque classe, des actualités, un quiz, un concours, des événements et trois bulletins fictifs chiffrés pour chaque compte élève `demo.*` (1 003 comptes élèves au total avec les trois profils nommés). Ces bulletins de démonstration sont explicitement consentis pour l’affichage de leurs résumés dans le profil. Chaque compte élève de démonstration reçoit aussi des badges fictifs et un portrait illustré; le délégué élu reçoit le badge de délégué.
+
+L’espace élève sépare **Actualités** et **Programme scolaire**. Les actualités publiées pour une classe ne sont visibles que par ses élèves, tandis que les annonces sans classe cible restent globales. Le programme liste, par année scolaire et par type, les leçons, exercices, examens et concours accessibles à tous les groupes de la classe. Le seed crée des exemples fictifs pour chaque classe afin de montrer ces catégories; ils ne constituent pas un programme officiel et doivent être remplacés par des ressources validées par l’équipe pédagogique.
 
 ### Scénario suggéré
 
@@ -73,7 +75,7 @@ Le seed ajoute notamment une salle Live immédiatement accessible, des classes e
 2. Connectez `demo.admin` dans un navigateur et deux comptes `demo.etudiant...` sélectionnés pour la salle dans les autres. Le seed affiche la liste exacte des élèves autorisés après **Salle Live immédiate**.
 3. Avec le superadmin, ouvrez **Sessions**, puis **Salle Live de test — bienvenue !**. Les élèves sélectionnés rejoignent la même salle. Autorisez caméra et micro si le navigateur le demande.
 4. Dans **Administration ONG**, utilisez le panneau **Commandes de démonstration** pour relancer immédiatement le tirage et démarrer une session ayant des inscrits. Le raccourci ne fabrique pas d’inscriptions : les élèves doivent d’abord s’inscrire.
-5. Dans le fil de classe, les élèves peuvent répondre au quiz, tenter le concours, s’inscrire à un événement et voter pour leur délégué. Revenez au panneau admin pour clôturer une urne après les vrais votes. Le résultat et le badge de délégué sont produits à partir des votes enregistrés.
+5. Dans **Actualités**, les élèves peuvent répondre au quiz, tenter le concours, s’inscrire à un événement et voter pour leur délégué. Dans **Programme scolaire**, ils filtrent les ressources de leur classe par année ou par type. Revenez au panneau admin pour clôturer une urne après les vrais votes. Le résultat et le badge de délégué sont produits à partir des votes enregistrés.
 6. Dans **Mon profil**, consultez les moyennes et les notes par matière des bulletins de démonstration ainsi que les badges obtenus.
 
 Les commandes accélérées ne sont activées que lorsque le backend est en `development` **et** que `DATABASE_URL` vise `localhost`, `127.0.0.1` ou `::1`. Elles ne sont pas disponibles en production. La clôture anticipée d’une urne compte les votes déjà déposés ; elle ne crée pas de faux bulletins.
@@ -148,6 +150,7 @@ apps/
     prisma/                    # schéma Prisma découpé par domaine
     server.ts                   # Express, Socket.IO et cycle des sessions
     seedDemoData.ts             # orchestrateur du seed de démonstration
+    seedDemoElections.ts        # élections clôturées et délégué par classe
     server/
       compose.ts                # composition des dépendances
       config.ts                 # validation de l’environnement
