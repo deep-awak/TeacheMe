@@ -15,6 +15,16 @@ export const CreateCourseSchema = z.object({
 export const CourseIllustrationSchema = z.enum(['fractions', 'equations', 'mouvement']);
 export type CourseIllustration = z.infer<typeof CourseIllustrationSchema>;
 
+export type CourseAsset = {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  url: string;
+  path: string;
+  uploadedAt: string;
+};
+
 export type Course = {
   id: string;
   titre: string;
@@ -28,5 +38,6 @@ export type Course = {
   videoId?: string;
   videoCredit?: string;
   illustration?: CourseIllustration;
+  assets?: CourseAsset[];
 };
 

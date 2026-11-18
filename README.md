@@ -200,7 +200,7 @@ Le schéma Prisma est organisé dans [apps/backend/prisma/](./apps/backend/prism
 
 `server/store/jsonStore.ts` décrit l’état métier : utilisateurs, classes, cours, ressources, dossiers, sessions, avis, bulletins chiffrés, audit des bulletins, propositions et actualités, groupes de classe, publications globales, élections et badges. `prismaStore.ts` lit et écrit cet état dans PostgreSQL. Chaque mise à jour est sérialisée et exécutée dans une transaction qui verrouille la ligne `teachme_state` (`SELECT ... FOR UPDATE`). Les comptes sont également synchronisés dans la table Prisma `users` pour l’unicité et l’indexation.
 
-Les fichiers téléversés sont placés sous `STORAGE_LOCAL_DIR`; seul leur identifiant de stockage est gardé dans l’état métier. Les extensions acceptées sont vérifiées à partir du contenu et du type de document.
+Les fichiers privés de bibliothèque et les pièces jointes de bulletins restent sous `STORAGE_LOCAL_DIR`; leurs identifiants seuls sont conservés dans l’état métier. Les médias ajoutés à un cours explicitement public par le superadmin sont envoyés dans `lurevia/lurevia-media/teachme/{images,videos,pdf}` via l’API GitHub. Ces fichiers sont publics et restent dans l’historique Git; ne publiez que du contenu pédagogique autorisé. L’application n’enregistre pas encore les sessions Live; cette fonction nécessitera un stockage privé R2.
 
 ### Règles des principales fonctionnalités
 
@@ -224,7 +224,7 @@ Toutes les routes HTTP sont préfixées par `/api`. Les routes privées utilisen
 | Communauté | `GET /community`, création de publications/commentaires, réactions, votes, réponses quiz/concours, inscription aux événements |
 | Administration | comptes, statut, classes, actualités et publication des propositions d’événements |
 | Démo locale | `GET /admin/demo`, lancement immédiat d’un tirage/session, clôture immédiate d’une urne |
-| Cours | `GET /courses/public`, `GET /courses`, `POST /courses` |
+| Cours | `GET /courses/public`, `GET /courses`, `POST /courses`, `POST /courses/:id/assets` (média public du superadmin) |
 | Bibliothèque | liste, dépôt, partage, téléchargement, déplacement en dossier et suppression |
 | Sessions | `GET/POST /sessions`, inscription, tirage normal, annulation et avis |
 | Bulletins | liste des résumés, dépôt, déchiffrement superadmin et audit |
@@ -245,6 +245,10 @@ Créez `apps/backend/.env` pour le développement local ou configurez ces variab
 | `BULLETIN_ENCRYPTION_KEY` | Clé AES-256 encodée en base64, 32 octets ; obligatoire en production |
 | `STORAGE_LOCAL_DIR` | Dossier des fichiers téléversés |
 | `MAX_UPLOAD_MB` | Taille maximale d’un transfert |
+| `GITHUB_MEDIA_OWNER` | Propriétaire du dépôt de médias (ex. `lurevia`) |
+| `GITHUB_MEDIA_REPO` | Dépôt de médias public (ex. `lurevia-media`) |
+| `GITHUB_MEDIA_BRANCH` | Branche cible (défaut `main`) |
+| `GITHUB_MEDIA_TOKEN` | Token privé avec permission Contents: Read and write sur ce dépôt |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Envoi des vérifications email |
 | `VITE_DEV_HTTPS_CERT`, `VITE_DEV_HTTPS_KEY` | Certificat et clé HTTPS Vite, chemins relatifs à `apps/frontend` |
 
@@ -294,8 +298,14 @@ Le backend sert aussi le build du frontend en production : un seul Web Service �
    | `SMTP_HOST`, `SMTP_FROM`, `SMTP_PORT` | informations d’un fournisseur email SMTP |
    | `SMTP_SECURE` | `false` pour le port 2525 |
    | `SMTP_USER`, `SMTP_PASSWORD` | identifiants SMTP, si requis par le fournisseur |
+   | `GITHUB_MEDIA_OWNER` | `lurevia` |
+   | `GITHUB_MEDIA_REPO` | `lurevia-media` |
+   | `GITHUB_MEDIA_BRANCH` | `main` |
+   | `GITHUB_MEDIA_TOKEN` | token GitHub privé avec Contents: Read and write, limité au dépôt médias |
 
    Render bloque les sorties SMTP sur les ports 25, 465 et 587 pour les services gratuits. Choisissez un fournisseur compatible avec le port 2525 ; sinon la vérification email devra être adaptée à un fournisseur email via HTTPS. `PORT` est fourni par Render.
+
+   L’ajout d’un média à un cours public crée un commit dans le dépôt GitHub et rend le fichier accessible publiquement. Les PDF de bulletins, ressources privées et enregistrements Live ne passent pas par cette intégration. Un fichier supprimé du dépôt peut rester dans l’historique Git.
 
 5. Lancez le déploiement. Le contrôle `/healthz` confirme que le processus HTTP est actif. Les nouvelles routes du frontend continuent de fonctionner sous le même domaine et l’API reste sous `/api`.
 

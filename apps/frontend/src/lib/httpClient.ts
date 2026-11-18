@@ -135,6 +135,14 @@ export function createHttpClient(baseUrl = '/api') {
       illustration?: CourseIllustration;
     }) =>
       request<{ course: Course }>('/courses', { method: 'POST', body: JSON.stringify(input) }),
+    uploadCourseAsset: (courseId: string, file: File) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      return request<{ course: Course }>(`/courses/${encodeURIComponent(courseId)}/assets`, {
+        method: 'POST',
+        body: formData,
+      });
+    },
 
     // Library
     listLibrary: () => request<{ folders: LibraryFolder[]; owned: LibraryResource[]; sharedWithMe: LibraryResource[] }>('/library'),

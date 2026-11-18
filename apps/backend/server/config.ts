@@ -26,6 +26,10 @@ const EnvSchema = z.object({
   SMTP_PASSWORD: optionalSecret,
   SMTP_FROM: optionalNonEmptyString,
   MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(250).default(50),
+  GITHUB_MEDIA_OWNER: optionalNonEmptyString,
+  GITHUB_MEDIA_REPO: optionalNonEmptyString,
+  GITHUB_MEDIA_BRANCH: optionalNonEmptyString,
+  GITHUB_MEDIA_TOKEN: optionalSecret,
 });
 
 export type AppConfig = Readonly<{
@@ -43,11 +47,26 @@ export type AppConfig = Readonly<{
   smtpPassword: string | null;
   smtpFrom: string | null;
   maxUploadBytes: number;
+  githubMedia: {
+    owner: string;
+    repo: string;
+    branch: string;
+    token: string;
+  } | null;
   demoMode: boolean;
 }>;
 
 export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
   const parsed = EnvSchema.parse(env);
+  const hasGitHubMediaConfig = Boolean(
+    parsed.GITHUB_MEDIA_OWNER || parsed.GITHUB_MEDIA_REPO || parsed.GITHUB_MEDIA_TOKEN,
+  );
+  if (
+    hasGitHubMediaConfig &&
+    (!parsed.GITHUB_MEDIA_OWNER || !parsed.GITHUB_MEDIA_REPO || !parsed.GITHUB_MEDIA_TOKEN)
+  ) {
+    throw new Error('GITHUB_MEDIA_OWNER, GITHUB_MEDIA_REPO et GITHUB_MEDIA_TOKEN doivent être définis ensemble.');
+  }
   if (parsed.NODE_ENV === 'production') {
     if (!parsed.SESSION_SECRET || parsed.SESSION_SECRET.length < 32) {
       throw new Error('SESSION_SECRET doit contenir au moins 32 caractères en production.');
@@ -103,6 +122,14 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     smtpPassword: parsed.SMTP_PASSWORD ?? null,
     smtpFrom: parsed.SMTP_FROM ?? null,
     maxUploadBytes: parsed.MAX_UPLOAD_MB * 1024 * 1024,
+    githubMedia: hasGitHubMediaConfig
+      ? {
+          owner: parsed.GITHUB_MEDIA_OWNER!,
+          repo: parsed.GITHUB_MEDIA_REPO!,
+          branch: parsed.GITHUB_MEDIA_BRANCH ?? 'main',
+          token: parsed.GITHUB_MEDIA_TOKEN!,
+        }
+      : null,
     demoMode,
   });
 }

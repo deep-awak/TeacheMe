@@ -5,6 +5,7 @@ import { createSessionTokenService, type SessionTokenService } from './security/
 import { createRegistrationEmailService } from './services/emailService.js';
 import { createTeachMeService, type TeachMeService } from './services/teachmeService.js';
 import { createLocalFileStorage } from './storage/fileStorage.js';
+import { createGitHubMediaStorage } from './storage/githubMediaStorage.js';
 import type { DataStore } from './store/jsonStore.js';
 import { createPrismaDataStore } from './store/prismaStore.js';
 
@@ -21,6 +22,9 @@ export async function compose(env: NodeJS.ProcessEnv): Promise<AppContainer> {
   const hasher = createPasswordHasher();
   const encryption = createAesGcmEncryption(config.bulletinKeyBase64);
   const fileStorage = createLocalFileStorage(config.storageLocalDir);
+  const publicMediaStorage = config.githubMedia
+    ? createGitHubMediaStorage(config.githubMedia)
+    : null;
   const tokenService = createSessionTokenService(config.sessionSecret);
   const store = await createPrismaDataStore({
     databaseUrl: config.databaseUrl,
@@ -30,6 +34,7 @@ export async function compose(env: NodeJS.ProcessEnv): Promise<AppContainer> {
     hasher,
     encryption,
     fileStorage,
+    publicMediaStorage,
     demoMode: config.demoMode,
   });
   const emailService = createRegistrationEmailService(config);

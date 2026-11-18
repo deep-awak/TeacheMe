@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, BookOpen, ChevronRight, ExternalLink, FileText, NotebookPen, Play } from 'lucide-react';
 import type { Course } from '@teachme/shared';
+import { CourseAssets } from './CourseAssets';
 
 type PlayerTab = 'overview' | 'notes' | 'resources';
 const validVideoId = (value: string | undefined) => Boolean(value && /^[A-Za-z0-9_-]{11}$/.test(value));
@@ -59,7 +60,12 @@ export function CourseLessonContent({
         ) : activeTab === 'notes' ? (
           <div className="max-w-3xl"><label htmlFor="course-notes" className="font-display text-lg font-semibold">Mes notes personnelles</label><p className="mt-2 text-sm text-[#788296]">Notez ici les idées importantes pendant votre cours.</p><textarea id="course-notes" rows={6} value={notes} onChange={(event) => onNotesChange(event.target.value)} placeholder="Écrivez vos notes..." className="mt-4 w-full resize-y rounded-xl border border-[#E7E3DD] bg-white p-4 text-sm leading-relaxed text-[#1E2430] outline-none transition focus:border-[#C43914] focus:ring-2 focus:ring-[#C43914]/10" /></div>
         ) : (
-          <div className="max-w-3xl"><h2 className="font-display text-lg font-semibold">Ressources du cours</h2><p className="mt-2 text-sm text-[#525C6E]">{course.videoCredit ? `Vidéo proposée par ${course.videoCredit}.` : 'Ressource vidéo du cours.'}</p>{videoId && <a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#E7E3DD] bg-white px-4 py-3 text-sm font-semibold text-[#A82E0E] transition hover:border-[#F3CFC4] hover:bg-[#FDF2EE]"><ExternalLink className="h-4 w-4" />Ouvrir la vidéo sur YouTube<ArrowUpRight className="h-4 w-4" /></a>}</div>
+          <div className="max-w-3xl">
+            <h2 className="font-display text-lg font-semibold">Ressources du cours</h2>
+            <p className="mt-2 text-sm text-[#525C6E]">{course.videoCredit ? `Vidéo proposée par ${course.videoCredit}.` : 'Ressources pédagogiques publiées.'}</p>
+            {videoId && <a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#E7E3DD] bg-white px-4 py-3 text-sm font-semibold text-[#A82E0E] transition hover:border-[#F3CFC4] hover:bg-[#FDF2EE]"><ExternalLink className="h-4 w-4" />Ouvrir la vidéo sur YouTube<ArrowUpRight className="h-4 w-4" /></a>}
+            <CourseAssets assets={course.assets ?? []} />
+          </div>
         )}
       </section>
       {courseIndex >= 0 && courseIndex < courses.length - 1 && (

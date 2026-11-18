@@ -10,6 +10,7 @@ type CourseFormProps = {
   videoId: string;
   videoCredit: string;
   isPublic: boolean;
+  assetFile: File | null;
   isSuperadmin: boolean;
   saving: boolean;
   onClassIdChange: (value: string) => void;
@@ -19,6 +20,7 @@ type CourseFormProps = {
   onVideoIdChange: (value: string) => void;
   onVideoCreditChange: (value: string) => void;
   onPublicChange: (value: boolean) => void;
+  onAssetChange: (value: File | null) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 };
 
@@ -31,6 +33,7 @@ export function CourseForm({
   videoId,
   videoCredit,
   isPublic,
+  assetFile,
   isSuperadmin,
   saving,
   onClassIdChange,
@@ -40,6 +43,7 @@ export function CourseForm({
   onVideoIdChange,
   onVideoCreditChange,
   onPublicChange,
+  onAssetChange,
   onSubmit,
 }: CourseFormProps) {
   return (
@@ -77,10 +81,27 @@ export function CourseForm({
         </label>
       </div>
       {isSuperadmin && (
-        <label className="flex items-start gap-2 text-sm text-[#525C6E]">
-          <input type="checkbox" checked={isPublic} onChange={(event) => onPublicChange(event.target.checked)} className="mt-0.5 accent-[#C43914]" />
-          <span>Rendre ce cours accessible publiquement sur la page d’accueil.</span>
-        </label>
+        <div className="space-y-3">
+          <label className="flex items-start gap-2 text-sm text-[#525C6E]">
+            <input type="checkbox" checked={isPublic} onChange={(event) => onPublicChange(event.target.checked)} className="mt-0.5 accent-[#C43914]" />
+            <span>Rendre ce cours accessible publiquement sur la page d’accueil.</span>
+          </label>
+          {isPublic && (
+            <label className="block text-xs font-medium text-[#525C6E]">
+              Ajouter un média public (image, vidéo ou PDF)
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,application/pdf"
+                onChange={(event) => onAssetChange(event.target.files?.[0] ?? null)}
+                className="mt-1 block w-full text-sm"
+              />
+              <span className="mt-1 block text-xs text-[#788296]">
+                Dépôt public GitHub, dossier teachme/, 50 Mo max. Ne joignez aucun document personnel.
+              </span>
+              {assetFile && <span className="mt-1 block text-xs">{assetFile.name}</span>}
+            </label>
+          )}
+        </div>
       )}
       <div className="flex justify-end">
         <button type="submit" disabled={saving} className="px-4 py-2 rounded-lg bg-[#C43914] hover:bg-[#A82E0E] text-white text-sm font-medium whitespace-nowrap">

@@ -1,7 +1,8 @@
 import { createTeachMeService } from '../../../../apps/backend/server/services/teachmeService.js';
+import type { PublicMediaStorage } from '../../../../apps/backend/server/storage/githubMediaStorage.js';
 import { createEmptyTeachMeDatabase, type DataStore, type StoredUser, type TeachMeDatabase } from '../../../../apps/backend/server/store/jsonStore.js';
 
-export function createTestService(demoMode = false) {
+export function createTestService(demoMode = false, publicMediaStorage?: PublicMediaStorage) {
   let database = createEmptyTeachMeDatabase();
   const addUser = (id: string, role: StoredUser['role'], classeId: string | null): void => {
     database.users.push({
@@ -44,6 +45,7 @@ export function createTestService(demoMode = false) {
       delete: async () => {},
       exists: async () => false,
     },
+    publicMediaStorage,
     demoMode,
   });
   return { service, store };

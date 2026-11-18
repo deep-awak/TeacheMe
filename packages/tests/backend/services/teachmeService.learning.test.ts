@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CreateAdminPublicationSchema } from '@teachme/shared';
-import { ConflictError } from '../../../../apps/backend/server/errors.js';
+import { ConflictError, ForbiddenError } from '../../../../apps/backend/server/errors.js';
 import { createTestService } from './community-test-support.js';
 
 test('admin quiz publications are class-wide, reveal results after answering, and accept one answer', async () => {
@@ -134,5 +134,47 @@ test('event registrations and first correct contest responses award profile badg
   assert.equal(firstStudentBadges.some((badge) => badge.category === 'CONCOURS'), true);
   assert.equal(secondStudentBadges.some((badge) => badge.category === 'CONCOURS'), false);
   assert.equal(firstStudentBadges.some((badge) => badge.category === 'EVENEMENT'), true);
+});
+
+test('only the superadmin can upload assets to a public course', async () => {
+  let uploadCount = 0;
+  const { service } = createTestService(false, {
+    put: async () => {
+      uploadCount += 1;
+      return { path: 'teachme/images/test.png', url: 'https://example.test/test.png' };
+    },
+  });
+  const privateCourse = await service.createCourse('admin', {
+    titre: 'Cours privé',
+    matiere: 'Mathématiques',
+    classeId: 'cls-college-3e',
+    description: 'Un cours réservé à la classe.',
+    isPublic: false,
+  });
+  const image = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+  await assert.rejects(
+    service.uploadPublicCourseAsset('admin', privateCourse.id, { originalName: 'lesson.png', buffer: image }),
+    ForbiddenError,
+  );
+  await assert.rejects(
+    service.uploadPublicCourseAsset('student-one', privateCourse.id, { originalName: 'lesson.png', buffer: image }),
+    ForbiddenError,
+  );
+  assert.equal(uploadCount, 0);
+
+  const publicCourse = await service.createCourse('admin', {
+    titre: 'Cours public',
+    matiere: 'Mathématiques',
+    classeId: 'cls-college-3e',
+    description: 'Un cours pédagogique public.',
+    isPublic: true,
+  });
+  const updated = await service.uploadPublicCourseAsset('admin', publicCourse.id, {
+    originalName: 'lesson.png',
+    buffer: image,
+  });
+  assert.equal(uploadCount, 1);
+  assert.equal(updated.assets?.[0]?.url, 'https://example.test/test.png');
 });
 

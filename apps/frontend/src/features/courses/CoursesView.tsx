@@ -4,6 +4,7 @@ import { useApp } from '../../context/AppContext';
 import { HttpApiError } from '../../lib/httpClient';
 import type { Course } from '@teachme/shared';
 import { CourseForm } from './CourseForm';
+import { CourseAdminCard } from './CourseAdminCard';
 
 export function CoursesView() {
   const { http, user, classes, notify, refreshPublicCourses } = useApp();
@@ -20,6 +21,8 @@ export function CoursesView() {
   const [videoCredit, setVideoCredit] = useState('');
   const [isPublic, setIsPublic] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [assetFile, setAssetFile] = useState<File | null>(null);
+  const [uploadingCourseId, setUploadingCourseId] = useState<string | null>(null);
 
   const loadCourses = useCallback(async () => {
     setLoading(true);
@@ -39,11 +42,25 @@ export function CoursesView() {
 
   const effectiveClassId = classeId || user?.classeId || classes[0]?.id || '';
 
+  const uploadAsset = async (courseId: string, file: File) => {
+    setUploadingCourseId(courseId);
+    try {
+      await http.uploadCourseAsset(courseId, file);
+      notify('Média public ajouté sur GitHub.', 'success');
+      await loadCourses();
+      await refreshPublicCourses();
+    } catch (err) {
+      notify(err instanceof HttpApiError ? err.message : 'Envoi du média impossible.', 'error');
+    } finally {
+      setUploadingCourseId(null);
+    }
+  };
+
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     try {
-      await http.createCourse({
+      const { course } = await http.createCourse({
         titre,
         matiere,
         classeId: effectiveClassId,
@@ -52,14 +69,29 @@ export function CoursesView() {
         videoId: videoId.trim() || undefined,
         videoCredit: videoCredit.trim() || undefined,
       });
+      let uploadFailed = false;
+      if (assetFile) {
+        try {
+          await http.uploadCourseAsset(course.id, assetFile);
+        } catch (err) {
+          uploadFailed = true;
+          notify(
+            err instanceof HttpApiError
+              ? `Cours créé, mais le média n’a pas été envoyé : ${err.message}`
+              : 'Cours créé, mais le média n’a pas été envoyé.',
+            'error',
+          );
+        }
+      }
       setTitre('');
       setMatiere('');
       setDescription('');
       setVideoId('');
       setVideoCredit('');
       setIsPublic(false);
+      setAssetFile(null);
       setShowForm(false);
-      notify('Cours ajouté à la classe.', 'success');
+      if (!uploadFailed) notify('Cours ajouté à la classe.', 'success');
       await loadCourses();
       if (user?.role === 'SUPERADMIN' && isPublic) {
         await refreshPublicCourses();
@@ -120,6 +152,7 @@ export function CoursesView() {
           videoId={videoId}
           videoCredit={videoCredit}
           isPublic={isPublic}
+          assetFile={assetFile}
           isSuperadmin={user?.role === 'SUPERADMIN'}
           saving={saving}
           onClassIdChange={setClasseId}
@@ -128,7 +161,8 @@ export function CoursesView() {
           onDescriptionChange={setDescription}
           onVideoIdChange={setVideoId}
           onVideoCreditChange={setVideoCredit}
-          onPublicChange={setIsPublic}
+          onPublicChange={(value) => { setIsPublic(value); if (!value) setAssetFile(null); }}
+          onAssetChange={setAssetFile}
           onSubmit={handleCreate}
         />
       )}
@@ -150,24 +184,13 @@ export function CoursesView() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {courses.map((course) => (
-            <article
+            <CourseAdminCard
               key={course.id}
-              className="bg-white rounded-2xl border border-[#E7E3DD] p-6 flex flex-col justify-between gap-4"
-            >
-              <div className="space-y-2">
-                <p className="text-xs font-medium text-[#A82E0E]">
-                  {course.matiere} · {course.classeNom}
-                  {course.isPublic && <span className="ml-2 rounded-full bg-[#FDF2EE] px-2 py-0.5 text-[#A82E0E]">Public</span>}
-                </p>
-                <h3 className="font-display font-semibold text-lg text-[#1E2430]">
-                  {course.titre}
-                </h3>
-                <p className="text-sm text-[#525C6E] leading-relaxed">{course.description}</p>
-              </div>
-              <p className="text-xs text-[#788296] pt-3 border-t border-[#E7E3DD]">
-                Proposé par {course.auteurNom}
-              </p>
-            </article>
+              course={course}
+              isSuperadmin={user?.role === 'SUPERADMIN'}
+              uploading={uploadingCourseId === course.id}
+              onUpload={uploadAsset}
+            />
           ))}
         </div>
       )}

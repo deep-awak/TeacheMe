@@ -1,5 +1,6 @@
 import type { EncryptionService, PasswordHasher } from '../security/crypto.js';
 import type { FileStorage } from '../storage/fileStorage.js';
+import type { PublicMediaStorage } from '../storage/githubMediaStorage.js';
 import type { DataStore } from '../store/jsonStore.js';
 
 export type TeachMeServiceDeps = {
@@ -7,6 +8,7 @@ export type TeachMeServiceDeps = {
   hasher: PasswordHasher;
   encryption: EncryptionService;
   fileStorage: FileStorage;
+  publicMediaStorage?: PublicMediaStorage | null;
   randomSource?: () => number;
   demoMode?: boolean;
 };
