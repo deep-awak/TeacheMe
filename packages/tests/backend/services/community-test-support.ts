@@ -45,6 +45,7 @@ export function createTestService(demoMode = false, publicMediaStorage?: PublicM
       delete: async () => {},
       exists: async () => false,
     },
+    verificationPepper: 'test-verification-pepper',
     publicMediaStorage,
     demoMode,
   });

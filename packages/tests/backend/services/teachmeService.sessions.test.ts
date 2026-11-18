@@ -56,6 +56,7 @@ function createTestService() {
       delete: async () => {},
       exists: async () => false,
     },
+    verificationPepper: 'test-verification-pepper',
     randomSource: () => 0,
   });
 

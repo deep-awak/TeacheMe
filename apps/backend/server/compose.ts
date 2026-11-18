@@ -34,6 +34,7 @@ export async function compose(env: NodeJS.ProcessEnv): Promise<AppContainer> {
     hasher,
     encryption,
     fileStorage,
+    verificationPepper: config.sessionSecret,
     publicMediaStorage,
     demoMode: config.demoMode,
   });

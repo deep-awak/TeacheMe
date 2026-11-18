@@ -8,7 +8,7 @@ import * as community from './teachmeService.communityHelpers.js';
 import * as sessions from './teachmeService.sessionHelpers.js';
 
 export function createTeachMeServiceRuntime(deps: TeachMeServiceDeps) {
-  const { store, hasher } = deps;
+  const { store, hasher, verificationPepper } = deps;
   const rng = deps.randomSource ?? Math.random;
   const demoMode = deps.demoMode ?? false;
   const { SESSION_REGISTRATION_CUTOFF_MS, getSessionEnd, advanceSessionSchedule } = { ...user, ...community, ...sessions };
@@ -42,12 +42,23 @@ export function createTeachMeServiceRuntime(deps: TeachMeServiceDeps) {
     return user;
   };
 
-  const createVerificationToken = (): { token: string; tokenHash: string; expiresAt: string } => {
-    const token = crypto.randomBytes(32).toString('base64url');
+  const hashVerificationCode = (userId: string, code: string): string =>
+    crypto.createHmac('sha256', verificationPepper).update(`${userId}:${code}`).digest('hex');
+
+  const verificationCodeMatches = (userId: string, code: string, storedHash: string): boolean => {
+    const expected = Buffer.from(storedHash, 'hex');
+    const actual = Buffer.from(hashVerificationCode(userId, code), 'hex');
+    return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+  };
+
+  const createVerificationCode = (
+    userId: string,
+  ): { code: string; tokenHash: string; expiresAt: string } => {
+    const code = crypto.randomInt(0, 1_000_000).toString().padStart(6, '0');
     return {
-      token,
-      tokenHash: crypto.createHash('sha256').update(token).digest('hex'),
-      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      code,
+      tokenHash: hashVerificationCode(userId, code),
+      expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
     };
   };
 
@@ -72,11 +83,12 @@ export function createTeachMeServiceRuntime(deps: TeachMeServiceDeps) {
       classeId: string | null;
     },
     role: UserRole,
-  ): Promise<{ user: StoredUser; token: string }> => {
-    const token = createVerificationToken();
+  ): Promise<{ user: StoredUser; code: string }> => {
+    const id = `usr-${crypto.randomUUID()}`;
+    const verification = createVerificationCode(id);
     const initialPasswordHash = await hasher.hash(crypto.randomBytes(48).toString('base64url'));
     const user: StoredUser = {
-      id: `usr-${crypto.randomUUID()}`,
+      id,
       identifiant: input.identifiant.trim().toLowerCase(),
       emailFoyer: input.emailFoyer.trim().toLowerCase(),
       nomComplet: input.nomComplet.trim(),
@@ -87,16 +99,16 @@ export function createTeachMeServiceRuntime(deps: TeachMeServiceDeps) {
       bio: '',
       createdAt: new Date().toISOString(),
       emailVerifiedAt: null,
-      emailVerificationTokenHash: token.tokenHash,
-      emailVerificationExpiresAt: token.expiresAt,
+      emailVerificationTokenHash: verification.tokenHash,
+      emailVerificationExpiresAt: verification.expiresAt,
       requiresPasswordSetup: true,
       requiresEmailVerification: true,
     };
-    return { user, token: token.token };
+    return { user, code: verification.code };
   };
 
 
-  return { ...deps, rng, demoMode, processScheduledSessions, findUserOrThrow, createVerificationToken, assertUniqueCredentials, makePendingUser, ...user, ...community, ...sessions };
+  return { ...deps, rng, demoMode, processScheduledSessions, findUserOrThrow, createVerificationCode, verificationCodeMatches, assertUniqueCredentials, makePendingUser, ...user, ...community, ...sessions };
 }
 
 export type TeachMeServiceRuntime = ReturnType<typeof createTeachMeServiceRuntime>;

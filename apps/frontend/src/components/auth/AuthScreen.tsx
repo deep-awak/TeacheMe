@@ -28,7 +28,8 @@ export function AuthScreen() {
   const [regPassword, setRegPassword] = useState('');
   const [regPasswordConfirmation, setRegPasswordConfirmation] = useState('');
   const [regConsent, setRegConsent] = useState(false);
-  const [verificationToken, setVerificationToken] = useState('');
+  const [verificationEmail, setVerificationEmail] = useState('');
+  const [verificationCode, setVerificationCode] = useState('');
   const [verificationPassword, setVerificationPassword] = useState('');
   const [verificationPasswordConfirmation, setVerificationPasswordConfirmation] = useState('');
   const [resendEmail, setResendEmail] = useState('');
@@ -41,14 +42,6 @@ export function AuthScreen() {
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
-  useEffect(() => {
-    const token = new URLSearchParams(window.location.hash.slice(1)).get('verifyEmail');
-    if (!token) return;
-    setVerificationToken(token);
-    setMode('verify');
-    setAuthOpen(true);
-    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
   }, []);
   useEffect(() => {
     if (!authOpen) return;
@@ -123,7 +116,8 @@ export function AuthScreen() {
     http, setUser, notify, setSubmitting, setError: setErrorMsg, setMode,
     loginIdentifiant, loginPassword, regIdentifiant, regEmailFoyer, regNomComplet,
     regClasseId, regPassword, regPasswordConfirmation, regConsent,
-    verificationToken, verificationPassword, verificationPasswordConfirmation, resendEmail,
+    verificationEmail, verificationCode, verificationPassword, verificationPasswordConfirmation, resendEmail,
+    setVerificationEmail, setVerificationCode,
   });
 
   return (
@@ -144,7 +138,8 @@ export function AuthScreen() {
           loginIdentifiant={loginIdentifiant} loginPassword={loginPassword}
           regIdentifiant={regIdentifiant} regEmailFoyer={regEmailFoyer} regNomComplet={regNomComplet}
           regClasseId={regClasseId} regPassword={regPassword} regPasswordConfirmation={regPasswordConfirmation}
-          regConsent={regConsent} verificationPassword={verificationPassword}
+          regConsent={regConsent} verificationEmail={verificationEmail} verificationCode={verificationCode}
+          verificationPassword={verificationPassword}
           verificationPasswordConfirmation={verificationPasswordConfirmation} resendEmail={resendEmail}
           onClose={() => setAuthOpen(false)} onModeChange={(nextMode) => { setMode(nextMode); setErrorMsg(null); }}
           onLoginIdChange={setLoginIdentifiant} onLoginPasswordChange={setLoginPassword}
@@ -152,9 +147,11 @@ export function AuthScreen() {
           onRegisterNameChange={setRegNomComplet} onRegisterClassChange={setRegClasseId}
           onRegisterPasswordChange={setRegPassword} onRegisterConfirmationChange={setRegPasswordConfirmation}
           onConsentChange={setRegConsent} onVerificationPasswordChange={setVerificationPassword}
+          onVerificationEmailChange={setVerificationEmail}
+          onVerificationCodeChange={(value) => setVerificationCode(value.replace(/\D/g, '').slice(0, 6))}
           onVerificationConfirmationChange={setVerificationPasswordConfirmation}
           onResendEmailChange={setResendEmail}
-          onResendEmailStart={() => { setResendEmail(regEmailFoyer); setMode('resend'); setErrorMsg(null); }}
+          onResendEmailStart={() => { setResendEmail(verificationEmail || regEmailFoyer); setMode('resend'); setErrorMsg(null); }}
           onRetryClasses={() => void refreshClasses()}
           onLogin={authActions.handleLogin} onRegister={authActions.handleRegister}
           onVerify={authActions.handleVerifyEmail} onResend={authActions.handleResendVerification}

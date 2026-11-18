@@ -189,8 +189,8 @@ Les applications, les contrats et les tests sont des workspaces npm distincts. `
 
 Il existe deux parcours d’inscription :
 
-1. **Étudiant externe** : le frontend charge les classes via `GET /api/classes`, puis envoie `POST /api/auth/register`. Le backend valide le formulaire avec `RegisterSchema`, vérifie l’unicité de l’identifiant et de l’email, vérifie la classe, hache le mot de passe avec scrypt, crée le compte actif et l’affecte à un groupe. La réponse ouvre une session.
-2. **Bénéficiaire créé par l’ONG** : un superadmin appelle `POST /api/admin/beneficiaries`. Le compte est en attente ; le backend stocke le hash du jeton de vérification, envoie un lien de 24 heures via l’API Resend et ne stocke pas le jeton en clair. `POST /api/auth/verify-email` vérifie le jeton, enregistre le mot de passe choisi, active le compte et ouvre une session.
+1. **Étudiant externe** : le frontend charge les classes via `GET /api/classes`, puis envoie `POST /api/auth/register`. Le backend valide le formulaire avec `RegisterSchema`, vérifie l’unicité de l’identifiant et de l’email, vérifie la classe, hache le mot de passe avec scrypt et crée le compte en attente. Resend envoie un code à 6 chiffres valable 10 minutes. `POST /api/auth/verify-email` valide le code, active le compte, l’affecte à un groupe et ouvre une session.
+2. **Bénéficiaire créé par l’ONG** : un superadmin appelle `POST /api/admin/beneficiaries`. Le compte est en attente ; le backend stocke un HMAC du code de vérification, envoyé via l’API Resend et valable 10 minutes. Le bénéficiaire choisit son mot de passe en saisissant ce code sur `POST /api/auth/verify-email`.
 
 La connexion utilise `POST /api/auth/login`. Le token signé est placé dans un cookie `teachme_session` `HttpOnly`, `SameSite=Lax` et `Secure` en HTTPS/production. `GET /api/auth/me` restaure le compte au chargement ; `POST /api/auth/logout` efface le cookie. Les routes privées passent par `requireAuth`. Les routes d’authentification, d’inscription, de propositions d’événements et d’écriture communautaire ont des limites de débit.
 
@@ -219,7 +219,7 @@ Toutes les routes HTTP sont préfixées par `/api`. Les routes privées utilisen
 | Domaine | Routes principales |
 |---|---|
 | Santé et classes | `GET /healthz`, `GET /sante`, `GET /classes` |
-| Inscription | `POST /auth/register`, `/auth/verify-email`, `/auth/resend-verification`, `/auth/login`, `/auth/logout`, `GET /auth/me` |
+| Inscription | `POST /auth/register` envoie un code à 6 chiffres, `/auth/verify-email` le valide, `/auth/resend-verification` en renvoie un, puis `/auth/login`, `/auth/logout`, `GET /auth/me` |
 | Profil | `PUT /profile`, `GET /profile/learning` |
 | Communauté | `GET /community`, création de publications/commentaires, réactions, votes, réponses quiz/concours, inscription aux événements |
 | Administration | comptes, statut, classes, actualités et publication des propositions d’événements |

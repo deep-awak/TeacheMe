@@ -22,10 +22,13 @@ type Props = {
   regPassword: string;
   regPasswordConfirmation: string;
   regConsent: boolean;
-  verificationToken: string;
+  verificationEmail: string;
+  verificationCode: string;
   verificationPassword: string;
   verificationPasswordConfirmation: string;
   resendEmail: string;
+  setVerificationEmail: (email: string) => void;
+  setVerificationCode: (code: string) => void;
 };
 
 export function useAuthActions(props: Props) {
@@ -67,9 +70,16 @@ export function useAuthActions(props: Props) {
     props.setSubmitting(true);
     try {
       const response = await props.http.register(parsed.data);
-      props.setUser(response.user);
+      props.setVerificationEmail(parsed.data.emailFoyer);
+      props.setVerificationCode('');
+      props.setMode('verify');
       props.notify(response.message, 'success');
     } catch (error) {
+      if (error instanceof HttpApiError && error.status === 503) {
+        props.setVerificationEmail(parsed.data.emailFoyer);
+        props.setVerificationCode('');
+        props.setMode('verify');
+      }
       props.setError(error instanceof HttpApiError ? error.message : 'Inscription impossible.');
     } finally {
       props.setSubmitting(false);
@@ -82,7 +92,11 @@ export function useAuthActions(props: Props) {
       props.setError('Les deux mots de passe ne correspondent pas.');
       return;
     }
-    const parsed = VerifyEmailSchema.safeParse({ token: props.verificationToken, password: props.verificationPassword });
+    const parsed = VerifyEmailSchema.safeParse({
+      email: props.verificationEmail,
+      code: props.verificationCode,
+      ...(props.verificationPassword ? { password: props.verificationPassword } : {}),
+    });
     if (!parsed.success) {
       props.setError(parsed.error.issues[0]?.message ?? 'Lien ou mot de passe invalide.');
       return;
@@ -109,8 +123,10 @@ export function useAuthActions(props: Props) {
     props.setSubmitting(true);
     try {
       const response = await props.http.resendVerification(parsed.data.email);
+      props.setVerificationEmail(parsed.data.email);
+      props.setVerificationCode('');
       props.notify(response.message, 'success');
-      props.setMode('login');
+      props.setMode('verify');
     } catch (error) {
       props.setError(error instanceof HttpApiError ? error.message : 'Envoi impossible.');
     } finally {

@@ -8,6 +8,7 @@ export type TeachMeServiceDeps = {
   hasher: PasswordHasher;
   encryption: EncryptionService;
   fileStorage: FileStorage;
+  verificationPepper: string;
   publicMediaStorage?: PublicMediaStorage | null;
   randomSource?: () => number;
   demoMode?: boolean;

@@ -11,9 +11,13 @@ export function registerAuthProfileRoutes(context: ApiRouteContext): void {
     registrationLimiter,
     wrap(async (req, res) => {
       const input = parseOrThrow(RegisterSchema, req.body);
-      const user = await service.register(input);
-      setSessionCookie(req, res, user.id);
-      res.status(201).json({ user, message: 'Compte créé et activé. Bienvenue sur TeachMe !' });
+      const { user, verificationCode } = await service.register(input);
+      await emailService.sendVerification({
+        email: user.emailFoyer,
+        name: user.nomComplet,
+        code: verificationCode,
+      });
+      res.status(201).json({ user, message: 'Compte créé. Saisissez le code envoyé par email pour l’activer.' });
     }),
   );
 
@@ -22,7 +26,7 @@ export function registerAuthProfileRoutes(context: ApiRouteContext): void {
     emailLimiter,
     wrap(async (req, res) => {
       const input = parseOrThrow(VerifyEmailSchema, req.body);
-      const user = await service.verifyEmail(input.token, input.password);
+      const user = await service.verifyEmail(input.email, input.code, input.password);
       setSessionCookie(req, res, user.id);
       res.json({ user });
     }),

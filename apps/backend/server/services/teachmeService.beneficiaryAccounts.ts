@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { ensureDefaultLibraryFolders, type StoredUser } from '../store/jsonStore.js';
+import { assignStudentToClassGroup, ensureDefaultLibraryFolders, type StoredUser } from '../store/jsonStore.js';
 import { ConflictError, ForbiddenError, ValidationError } from '../errors.js';
 import type { CreateBeneficiaryInput, PublicUser } from '@teachme/shared';
 import type { TeachMeServiceRuntime } from './teachmeService.runtime.js';
@@ -8,7 +8,7 @@ export class BeneficiaryAccountService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}
 
   operations() {
-    const { store, hasher, findUserOrThrow, createVerificationToken, assertUniqueCredentials, makePendingUser, toPublicUser } = this.runtime;
+    const { store, hasher, findUserOrThrow, createVerificationCode, verificationCodeMatches, assertUniqueCredentials, makePendingUser, toPublicUser } = this.runtime;
     return {
     async bootstrapSuperadmin(input: {
       identifiant: string;
@@ -51,8 +51,8 @@ export class BeneficiaryAccountService {
     async createBeneficiary(
       actorId: string,
       input: CreateBeneficiaryInput,
-    ): Promise<{ user: PublicUser; verificationToken: string }> {
-      const { user, token } = await makePendingUser(input, 'ETUDIANT_BENEFICIAIRE');
+    ): Promise<{ user: PublicUser; verificationCode: string }> {
+      const { user, code } = await makePendingUser(input, 'ETUDIANT_BENEFICIAIRE');
       return store.update((db) => {
         const actor = findUserOrThrow(db, actorId);
         if (actor.role !== 'SUPERADMIN') {
@@ -63,47 +63,53 @@ export class BeneficiaryAccountService {
         if (!cls) throw new ValidationError('La classe sélectionnée n’existe pas.');
         db.users.push(user);
         ensureDefaultLibraryFolders(db);
-        return { user: toPublicUser(user, db.classes), verificationToken: token };
+        return { user: toPublicUser(user, db.classes), verificationCode: code };
       });
     },
 
-    async verifyEmail(token: string, newPassword: string): Promise<PublicUser> {
-      const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
-      const passwordHash = await hasher.hash(newPassword);
-      return store.update((db) => {
-        const user = db.users.find((candidate) => candidate.emailVerificationTokenHash === tokenHash);
+    async verifyEmail(email: string, code: string, newPassword?: string): Promise<PublicUser> {
+      const normalizedEmail = email.trim().toLowerCase();
+      return store.update(async (db) => {
+        const user = db.users.find((candidate) => candidate.emailFoyer.toLowerCase() === normalizedEmail);
         const expiresAt = user?.emailVerificationExpiresAt
           ? Date.parse(user.emailVerificationExpiresAt)
           : Number.NaN;
         if (
           !user ||
+          !user.emailVerificationTokenHash ||
+          !verificationCodeMatches(user.id, code, user.emailVerificationTokenHash) ||
           !Number.isFinite(expiresAt) ||
           expiresAt <= Date.now()
         ) {
-          throw new ValidationError('Ce lien de vérification est invalide ou expiré.');
+          throw new ValidationError('Le code de vérification est invalide ou expiré.');
         }
-        user.passwordHash = passwordHash;
+        if (user.requiresPasswordSetup && !newPassword) {
+          throw new ValidationError('Choisissez un mot de passe pour activer ce compte.');
+        }
+        if (newPassword) user.passwordHash = await hasher.hash(newPassword);
         user.emailVerifiedAt = new Date().toISOString();
         user.emailVerificationTokenHash = null;
         user.emailVerificationExpiresAt = null;
         user.requiresPasswordSetup = false;
         user.requiresEmailVerification = false;
         if (user.statut !== 'SUSPENDU') user.statut = 'VALIDE';
+        if (user.role === 'ETUDIANT_EXTERNE') assignStudentToClassGroup(db, user);
+        ensureDefaultLibraryFolders(db);
         return toPublicUser(user, db.classes);
       });
     },
 
     async prepareVerificationResend(
       email: string,
-    ): Promise<{ email: string; name: string; token: string } | null> {
+    ): Promise<{ email: string; name: string; code: string } | null> {
       const normalizedEmail = email.trim().toLowerCase();
-      const token = createVerificationToken();
       return store.update((db) => {
         const user = db.users.find((candidate) => candidate.emailFoyer.toLowerCase() === normalizedEmail);
         if (!user || user.emailVerifiedAt || user.requiresEmailVerification === false) return null;
-        user.emailVerificationTokenHash = token.tokenHash;
-        user.emailVerificationExpiresAt = token.expiresAt;
-        return { email: user.emailFoyer, name: user.nomComplet, token: token.token };
+        const verification = createVerificationCode(user.id);
+        user.emailVerificationTokenHash = verification.tokenHash;
+        user.emailVerificationExpiresAt = verification.expiresAt;
+        return { email: user.emailFoyer, name: user.nomComplet, code: verification.code };
       });
     },
     };

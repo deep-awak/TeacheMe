@@ -30,16 +30,18 @@ test('sends verification email through Resend HTTPS with escaped user content', 
     await service.sendVerification({
       email: 'student@example.com',
       name: '<Student>',
-      token: 'verification-token',
+      code: '012345',
     });
 
     assert.equal(requestUrl, 'https://api.resend.com/emails');
     assert.equal(new Headers(requestHeaders).get('authorization'), 'Bearer re_test_secret');
-    const message = JSON.parse(requestBody) as { to: string[]; html: string; from: string };
+    const message = JSON.parse(requestBody) as { to: string[]; html: string; text: string; from: string };
     assert.deepEqual(message.to, ['student@example.com']);
     assert.equal(message.from, 'TeachMe <noreply@example.com>');
     assert.match(message.html, /&lt;Student&gt;/);
     assert.doesNotMatch(message.html, /<Student>/);
+    assert.match(message.text, /012345/);
+    assert.match(message.text, /10 minutes/);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -52,7 +54,7 @@ test('reports Resend HTTP and transport failures as service unavailable', async 
   try {
     globalThis.fetch = async () => new Response('{}', { status: 403 });
     await assert.rejects(
-      service.sendVerification({ email: 'student@example.com', name: 'Student', token: 'token' }),
+      service.sendVerification({ email: 'student@example.com', name: 'Student', code: '123456' }),
       (error: unknown) =>
         error instanceof ServiceUnavailableError && error.message.includes('HTTP 403'),
     );
@@ -61,7 +63,7 @@ test('reports Resend HTTP and transport failures as service unavailable', async 
       throw new TypeError('network unavailable');
     };
     await assert.rejects(
-      service.sendVerification({ email: 'student@example.com', name: 'Student', token: 'token' }),
+      service.sendVerification({ email: 'student@example.com', name: 'Student', code: '123456' }),
       ServiceUnavailableError,
     );
   } finally {
@@ -74,7 +76,7 @@ test('requires Resend configuration before sending and in production', async () 
     createConfig({ RESEND_API_KEY: '', RESEND_FROM_EMAIL: '' }),
   );
   await assert.rejects(
-    service.sendVerification({ email: 'student@example.com', name: 'Student', token: 'token' }),
+    service.sendVerification({ email: 'student@example.com', name: 'Student', code: '123456' }),
     ServiceUnavailableError,
   );
 

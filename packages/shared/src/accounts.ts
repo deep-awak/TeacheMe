@@ -41,8 +41,9 @@ export const LoginSchema = z.object({
 export type LoginInput = z.infer<typeof LoginSchema>;
 
 export const VerifyEmailSchema = z.object({
-  token: z.string().length(43, 'Lien de vérification invalide').regex(/^[A-Za-z0-9_-]+$/),
-  password: z.string().min(12, 'Le mot de passe doit contenir au moins 12 caractères').max(128),
+  email: z.string().trim().toLowerCase().email('Adresse email invalide').max(254),
+  code: z.string().length(6, 'Le code doit contenir 6 chiffres').regex(/^\d{6}$/, 'Le code doit contenir 6 chiffres'),
+  password: z.string().min(12, 'Le mot de passe doit contenir au moins 12 caractères').max(128).optional(),
 });
 export type VerifyEmailInput = z.infer<typeof VerifyEmailSchema>;
 

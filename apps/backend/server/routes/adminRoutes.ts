@@ -96,13 +96,13 @@ export function registerAdminRoutes(context: ApiRouteContext): void {
     emailLimiter,
     wrap(async (req, res) => {
       const input = parseOrThrow(CreateBeneficiarySchema, req.body);
-      const { user, verificationToken } = await service.createBeneficiary(req.userId ?? '', input);
+      const { user, verificationCode } = await service.createBeneficiary(req.userId ?? '', input);
       await emailService.sendVerification({
         email: user.emailFoyer,
         name: user.nomComplet,
-        token: verificationToken,
+        code: verificationCode,
       });
-      res.status(201).json({ user, message: 'Compte bénéficiaire créé. Un email de vérification a été envoyé.' });
+      res.status(201).json({ user, message: 'Compte bénéficiaire créé. Un code de vérification a été envoyé par email.' });
     }),
   );
 
