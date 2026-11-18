@@ -41,6 +41,9 @@ export class CommunityPostService {
         ensureClassCommunityStudent(actor);
         const globalPublication = db.globalPublications.find((candidate) => candidate.id === postId);
         if (globalPublication) {
+          if (globalPublication.classeId && globalPublication.classeId !== actor.classeId) {
+            throw new NotFoundError('Actualité de cette classe introuvable.');
+          }
           globalPublication.comments.push({
             id: `comment-${crypto.randomUUID()}`,
             authorId: actor.id,
@@ -70,6 +73,9 @@ export class CommunityPostService {
         ensureClassCommunityStudent(actor);
         const globalPublication = db.globalPublications.find((candidate) => candidate.id === postId);
         if (globalPublication) {
+          if (globalPublication.classeId && globalPublication.classeId !== actor.classeId) {
+            throw new NotFoundError('Actualité de cette classe introuvable.');
+          }
           const likeIndex = globalPublication.likedByIds.indexOf(actor.id);
           if (likeIndex >= 0) {
             globalPublication.likedByIds.splice(likeIndex, 1);

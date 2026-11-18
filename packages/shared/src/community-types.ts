@@ -79,6 +79,8 @@ export type CommunityPost = {
 export type GlobalPublication = {
   id: string;
   type: AdminPublicationType;
+  classeId?: string | null;
+  classeNom?: string | null;
   titre: string;
   contenu: string;
   author: CommunityPerson;

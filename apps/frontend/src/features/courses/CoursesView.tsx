@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { BookOpen, Plus } from 'lucide-react';
+import { currentSchoolYear, type CourseResourceType } from '@teachme/shared';
 import { useApp } from '../../context/AppContext';
 import { HttpApiError } from '../../lib/httpClient';
 import type { Course } from '@teachme/shared';
@@ -17,6 +18,9 @@ export function CoursesView() {
   const [matiere, setMatiere] = useState('');
   const [classeId, setClasseId] = useState('');
   const [description, setDescription] = useState('');
+  const [schoolYear, setSchoolYear] = useState(currentSchoolYear());
+  const [resourceType, setResourceType] = useState<CourseResourceType>('LECON');
+  const [chapter, setChapter] = useState('');
   const [videoId, setVideoId] = useState('');
   const [videoCredit, setVideoCredit] = useState('');
   const [isPublic, setIsPublic] = useState(false);
@@ -65,6 +69,9 @@ export function CoursesView() {
         matiere,
         classeId: effectiveClassId,
         description,
+        anneeScolaire: schoolYear,
+        typeRessource: resourceType,
+        chapitre: chapter.trim() || undefined,
         isPublic: user?.role === 'SUPERADMIN' && isPublic,
         videoId: videoId.trim() || undefined,
         videoCredit: videoCredit.trim() || undefined,
@@ -86,6 +93,7 @@ export function CoursesView() {
       setTitre('');
       setMatiere('');
       setDescription('');
+      setChapter('');
       setVideoId('');
       setVideoCredit('');
       setIsPublic(false);
@@ -149,6 +157,9 @@ export function CoursesView() {
           title={titre}
           subject={matiere}
           description={description}
+          schoolYear={schoolYear}
+          resourceType={resourceType}
+          chapter={chapter}
           videoId={videoId}
           videoCredit={videoCredit}
           isPublic={isPublic}
@@ -159,6 +170,9 @@ export function CoursesView() {
           onTitleChange={setTitre}
           onSubjectChange={setMatiere}
           onDescriptionChange={setDescription}
+          onSchoolYearChange={setSchoolYear}
+          onResourceTypeChange={setResourceType}
+          onChapterChange={setChapter}
           onVideoIdChange={setVideoId}
           onVideoCreditChange={setVideoCredit}
           onPublicChange={(value) => { setIsPublic(value); if (!value) setAssetFile(null); }}

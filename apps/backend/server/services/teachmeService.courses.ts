@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { ForbiddenError, NotFoundError, ServiceUnavailableError, ValidationError } from '../errors.js';
 import type { Course, CourseAsset } from '@teachme/shared';
+import { currentSchoolYear } from '@teachme/shared';
 import {
   detectCourseMedia,
   MAX_PUBLIC_COURSE_MEDIA_BYTES,
@@ -20,6 +21,8 @@ export class CourseService {
         .filter((course) => course.isPublic === true)
         .map((course) => ({
           ...course,
+          anneeScolaire: course.anneeScolaire ?? currentSchoolYear(new Date(course.createdAt)),
+          typeRessource: course.typeRessource ?? 'LECON',
           auteurNom: 'Équipe TeachMe',
           classeNom: db.classes.find((schoolClass) => schoolClass.id === course.classeId)?.nom ?? 'Classe',
         }));
@@ -39,6 +42,8 @@ export class CourseService {
 
       return visible.map((c) => ({
         ...c,
+        anneeScolaire: c.anneeScolaire ?? currentSchoolYear(new Date(c.createdAt)),
+        typeRessource: c.typeRessource ?? 'LECON',
         classeNom: db.classes.find((cls) => cls.id === c.classeId)?.nom ?? 'Classe',
       }));
     },
@@ -50,6 +55,9 @@ export class CourseService {
         matiere: string;
         classeId: string;
         description: string;
+        anneeScolaire?: string;
+        typeRessource?: Course['typeRessource'];
+        chapitre?: string;
         isPublic: boolean;
         videoId?: string;
         videoCredit?: string;
@@ -71,6 +79,9 @@ export class CourseService {
           matiere: input.matiere,
           classeId: cls.id,
           classeNom: cls.nom,
+          anneeScolaire: input.anneeScolaire ?? currentSchoolYear(),
+          typeRessource: input.typeRessource ?? 'LECON',
+          chapitre: input.chapitre?.trim() || undefined,
           description: input.description,
           auteurNom: actor.nomComplet,
           createdAt: new Date().toISOString(),

@@ -21,6 +21,7 @@ export const CreateAdminPublicationSchema = z.object({
   type: AdminPublicationTypeSchema,
   titre: z.string().trim().min(4, 'Titre trop court').max(120),
   contenu: z.string().trim().min(10, 'Le contenu doit contenir au moins 10 caractères').max(4000),
+  classeId: z.string().min(1).optional(),
   imageKey: PublicationImageKeySchema.optional(),
   videoId: z.string().regex(/^[A-Za-z0-9_-]{11}$/, 'Identifiant YouTube invalide').optional(),
   quizOptions: z.array(z.string().trim().min(1).max(160)).max(6).optional(),

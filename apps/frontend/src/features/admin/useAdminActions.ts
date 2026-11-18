@@ -17,6 +17,7 @@ export function useAdminActions(data: AdminData) {
   const [beneficiaryClassId, setBeneficiaryClassId] = useState('');
   const [beneficiaryConsent, setBeneficiaryConsent] = useState(false);
   const [publicationType, setPublicationType] = useState<AdminPublicationType>('ANNONCE');
+  const [publicationClassId, setPublicationClassId] = useState('');
   const [publicationTitle, setPublicationTitle] = useState('');
   const [publicationContent, setPublicationContent] = useState('');
   const [publicationImageKey, setPublicationImageKey] = useState('');
@@ -85,6 +86,7 @@ export function useAdminActions(data: AdminData) {
       type: publicationType,
       titre: publicationTitle,
       contenu: publicationContent,
+      ...(publicationClassId ? { classeId: publicationClassId } : {}),
       ...(publicationImageKey ? { imageKey: publicationImageKey } : {}),
       ...(publicationVideoId.trim() ? { videoId: publicationVideoId.trim() } : {}),
       ...(publicationType === 'QUIZ' || publicationType === 'CONCOURS'
@@ -104,6 +106,7 @@ export function useAdminActions(data: AdminData) {
       await http.createAdminPublication(parsed.data);
       setPublicationTitle('');
       setPublicationContent('');
+      setPublicationClassId('');
       setPublicationImageKey('');
       setPublicationVideoId('');
       setQuizOptions(['', '', '', '']);
@@ -166,6 +169,7 @@ export function useAdminActions(data: AdminData) {
     beneficiaryName, setBeneficiaryName, beneficiaryUsername, setBeneficiaryUsername,
     beneficiaryEmail, setBeneficiaryEmail, beneficiaryClassId, setBeneficiaryClassId,
     beneficiaryConsent, setBeneficiaryConsent, publicationType, setPublicationType,
+    publicationClassId, setPublicationClassId,
     publicationTitle, setPublicationTitle, publicationContent, setPublicationContent,
     publicationImageKey, setPublicationImageKey, publicationVideoId, setPublicationVideoId,
     quizOptions, setQuizOptions, quizCorrectIndex, setQuizCorrectIndex,

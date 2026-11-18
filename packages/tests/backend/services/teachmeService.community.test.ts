@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CreateAdminPublicationSchema, CreateEventProposalSchema } from '@teachme/shared';
-import { ConflictError, ForbiddenError } from '../../../../apps/backend/server/errors.js';
+import { ConflictError, ForbiddenError, NotFoundError } from '../../../../apps/backend/server/errors.js';
 import { createTestService } from './community-test-support.js';
 
 test('profiles can change their illustrated avatar and admin news can include curated media', async () => {
@@ -32,6 +32,56 @@ test('profiles can change their illustrated avatar and admin news can include cu
   assert.equal(publication.imageKey, 'COLLABORATION');
   assert.equal(publication.videoId, 'sCouWwl0wBw');
   assert.equal(Number.isInteger(publication.author.avatarId), true);
+});
+
+test('class feeds include their class news and global announcements but hide other classes', async () => {
+  const { service, store } = createTestService();
+  await store.update((db) => {
+    db.users.push({
+      id: 'student-other-class',
+      identifiant: 'student-other-class',
+      emailFoyer: 'other-class@example.test',
+      nomComplet: 'Élève autre classe',
+      passwordHash: 'hash',
+      role: 'ETUDIANT_EXTERNE',
+      statut: 'VALIDE',
+      classeId: 'cls-primaire-cm2',
+      bio: '',
+      createdAt: new Date().toISOString(),
+    });
+  });
+  const classNews = await service.createAdminPublication('admin', CreateAdminPublicationSchema.parse({
+    type: 'ANNONCE',
+    titre: 'Information pour la troisième',
+    contenu: 'Cette annonce concerne uniquement la classe de troisième.',
+    classeId: 'cls-college-3e',
+  }));
+  const otherClassNews = await service.createAdminPublication('admin', CreateAdminPublicationSchema.parse({
+    type: 'ANNONCE',
+    titre: 'Information pour le CM2',
+    contenu: 'Cette annonce concerne uniquement la classe de CM2.',
+    classeId: 'cls-primaire-cm2',
+  }));
+  const globalNews = await service.createAdminPublication('admin', CreateAdminPublicationSchema.parse({
+    type: 'ANNONCE',
+    titre: 'Information pour tous',
+    contenu: 'Cette annonce est visible par toutes les classes.',
+  }));
+
+  const feed = await service.getClassCommunity('student-one');
+  const visibleIds = feed.globalPublications.map((publication) => publication.id);
+  assert.ok(visibleIds.includes(classNews.id));
+  assert.ok(visibleIds.includes(globalNews.id));
+  assert.ok(!visibleIds.includes(otherClassNews.id));
+
+  await assert.rejects(
+    service.createCommunityComment('student-other-class', classNews.id, { content: 'Commentaire hors classe.' }),
+    NotFoundError,
+  );
+  await assert.rejects(
+    service.toggleCommunityPostLike('student-other-class', classNews.id),
+    NotFoundError,
+  );
 });
 
 test('local demo controls start a registered session and close a real delegate vote immediately', async () => {

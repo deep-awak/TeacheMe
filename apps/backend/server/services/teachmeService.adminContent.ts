@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { ConflictError, ForbiddenError, NotFoundError } from '../errors.js';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../errors.js';
 import type { CreateAdminPublicationInput, GlobalPublication, CreateEventProposalInput, EventProposal, PublicUser } from '@teachme/shared';
 import { type StoredGlobalPublication } from '../store/jsonStore.js';
 import type { TeachMeServiceRuntime } from './teachmeService.runtime.js';
@@ -49,10 +49,14 @@ export class AdminContentService {
         if (actor.role !== 'SUPERADMIN') {
           throw new ForbiddenError('Réservé au superadmin de l’ONG.');
         }
+        if (input.classeId && !db.classes.some((schoolClass) => schoolClass.id === input.classeId)) {
+          throw new ValidationError('Classe introuvable pour cette actualité.');
+        }
         const publication: StoredGlobalPublication = {
           id: `publication-${crypto.randomUUID()}`,
           authorId: actor.id,
           type: input.type,
+          classeId: input.classeId ?? null,
           titre: input.titre,
           contenu: input.contenu,
           createdAt: new Date().toISOString(),

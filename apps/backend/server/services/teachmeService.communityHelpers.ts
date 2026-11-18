@@ -110,6 +110,10 @@ export const toGlobalPublication = (
   return {
     id: publication.id,
     type: publication.type,
+    classeId: publication.classeId ?? null,
+    classeNom: publication.classeId
+      ? db.classes.find((schoolClass) => schoolClass.id === publication.classeId)?.nom ?? null
+      : null,
     titre: publication.titre,
     contenu: publication.contenu,
     author,

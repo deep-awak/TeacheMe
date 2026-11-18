@@ -56,7 +56,7 @@ export function GlobalPublicationCard({ publication, busy, onLike, onComment, on
           <p className="truncate text-sm font-semibold text-[#1E2430]">{publication.author.nomComplet}</p>
           <p className="text-xs text-[#788296]">{typeLabel} · {new Date(publication.createdAt).toLocaleString('fr-FR')}</p>
         </div>
-        <span className="rounded-full bg-[#FDF2EE] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#A82E0E]">Toute la classe</span>
+        <span className="rounded-full bg-[#FDF2EE] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#A82E0E]">{publication.classeNom ? `Classe ${publication.classeNom}` : 'Toutes les classes'}</span>
       </div>
       <div className="px-5 py-4">
         <h3 className="font-display text-lg font-semibold text-[#1E2430]">{publication.titre}</h3>

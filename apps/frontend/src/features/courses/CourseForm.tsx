@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react';
-import { type SchoolClass } from '@teachme/shared';
+import { type CourseResourceType, type SchoolClass } from '@teachme/shared';
 
 type CourseFormProps = {
   classes: SchoolClass[];
@@ -7,6 +7,9 @@ type CourseFormProps = {
   title: string;
   subject: string;
   description: string;
+  schoolYear: string;
+  resourceType: CourseResourceType;
+  chapter: string;
   videoId: string;
   videoCredit: string;
   isPublic: boolean;
@@ -17,6 +20,9 @@ type CourseFormProps = {
   onTitleChange: (value: string) => void;
   onSubjectChange: (value: string) => void;
   onDescriptionChange: (value: string) => void;
+  onSchoolYearChange: (value: string) => void;
+  onResourceTypeChange: (value: CourseResourceType) => void;
+  onChapterChange: (value: string) => void;
   onVideoIdChange: (value: string) => void;
   onVideoCreditChange: (value: string) => void;
   onPublicChange: (value: boolean) => void;
@@ -30,6 +36,9 @@ export function CourseForm({
   title,
   subject,
   description,
+  schoolYear,
+  resourceType,
+  chapter,
   videoId,
   videoCredit,
   isPublic,
@@ -40,6 +49,9 @@ export function CourseForm({
   onTitleChange,
   onSubjectChange,
   onDescriptionChange,
+  onSchoolYearChange,
+  onResourceTypeChange,
+  onChapterChange,
   onVideoIdChange,
   onVideoCreditChange,
   onPublicChange,
@@ -50,6 +62,16 @@ export function CourseForm({
     <form onSubmit={onSubmit} className="bg-white rounded-2xl border border-[#E7E3DD] p-6 space-y-4">
       <h3 className="font-display font-semibold text-base text-[#1E2430]">Nouveau cours pédagogique</h3>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <label className="block text-xs font-medium text-[#525C6E]">
+          Type de ressource
+          <select value={resourceType} onChange={(event) => onResourceTypeChange(event.target.value as CourseResourceType)} className="mt-1 w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm">
+            <option value="LECON">Leçon</option><option value="EXERCICE">Exercice</option><option value="EXAMEN">Examen</option><option value="CONCOURS">Concours</option>
+          </select>
+        </label>
+        <label className="block text-xs font-medium text-[#525C6E]">
+          Année scolaire
+          <input required pattern="[0-9]{4}-[0-9]{4}" value={schoolYear} onChange={(event) => onSchoolYearChange(event.target.value)} placeholder="2026-2027" className="mt-1 w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm" />
+        </label>
         <label className="block text-xs font-medium text-[#525C6E]">
           Titre du cours
           <input required value={title} onChange={(event) => onTitleChange(event.target.value)} placeholder="Ex: Suites numériques" className="mt-1 w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm" />
@@ -65,6 +87,10 @@ export function CourseForm({
           </select>
         </label>
       </div>
+      <label className="block text-xs font-medium text-[#525C6E]">
+        Chapitre ou partie du programme (facultatif)
+        <input maxLength={120} value={chapter} onChange={(event) => onChapterChange(event.target.value)} placeholder="Ex. Nombres et calculs" className="mt-1 w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm" />
+      </label>
       <label className="block text-xs font-medium text-[#525C6E]">
         Objectifs et contenu
         <textarea required rows={2} value={description} onChange={(event) => onDescriptionChange(event.target.value)} placeholder="Notions abordées, exercices recommandés..." className="mt-1 w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm" />

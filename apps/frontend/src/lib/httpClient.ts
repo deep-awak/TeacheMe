@@ -4,6 +4,7 @@ import type {
   BulletinSummary,
   Course,
   CourseIllustration,
+  CourseResourceType,
   CreateCommunityCommentInput,
   CreateCommunityPostInput,
   CreateEventProposalInput,
@@ -129,6 +130,9 @@ export function createHttpClient(baseUrl = '/api') {
       matiere: string;
       classeId: string;
       description: string;
+      anneeScolaire?: string;
+      typeRessource?: CourseResourceType;
+      chapitre?: string;
       isPublic?: boolean;
       videoId?: string;
       videoCredit?: string;

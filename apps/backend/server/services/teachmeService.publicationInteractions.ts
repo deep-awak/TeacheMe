@@ -20,6 +20,7 @@ export class PublicationInteractionService {
         const publication = db.globalPublications.find(
           (candidate) =>
             candidate.id === publicationId &&
+            (!candidate.classeId || candidate.classeId === actor.classeId) &&
             (candidate.type === 'QUIZ' || candidate.type === 'CONCOURS'),
         );
         if (!publication?.quizOptions) throw new NotFoundError('Quiz introuvable.');
@@ -69,7 +70,10 @@ export class PublicationInteractionService {
         assertValidatedAccount(actor);
         ensureClassCommunityStudent(actor);
         const publication = db.globalPublications.find(
-          (candidate) => candidate.id === publicationId && candidate.type === 'EVENEMENT',
+          (candidate) =>
+            candidate.id === publicationId &&
+            (!candidate.classeId || candidate.classeId === actor.classeId) &&
+            candidate.type === 'EVENEMENT',
         );
         if (!publication) throw new NotFoundError('Événement introuvable.');
         publication.eventParticipantIds ??= [];

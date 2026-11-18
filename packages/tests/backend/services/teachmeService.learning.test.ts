@@ -43,6 +43,29 @@ test('admin quiz publications are class-wide, reveal results after answering, an
   assert.equal(updatedQuiz?.comments[0]?.content, 'Merci pour le quiz !');
 });
 
+test('class program courses retain their school year, chapter and resource type', async () => {
+  const { service } = createTestService();
+  const course = await service.createCourse('admin', {
+    titre: 'Fractions équivalentes',
+    matiere: 'Mathématiques',
+    classeId: 'cls-college-3e',
+    description: 'Comparer des fractions à partir de représentations simples.',
+    anneeScolaire: '2026-2027',
+    typeRessource: 'EXERCICE',
+    chapitre: 'Nombres et calculs',
+    isPublic: false,
+  });
+
+  const program = await service.listCourses('student-one');
+  assert.equal(program.some((item) =>
+    item.id === course.id &&
+    item.anneeScolaire === '2026-2027' &&
+    item.typeRessource === 'EXERCICE' &&
+    item.chapitre === 'Nombres et calculs',
+  ), true);
+  assert.equal((await service.listCourses('student-two')).some((item) => item.id === course.id), true);
+});
+
 test('student learning profile returns only consented grades and badges belonging to that student', async () => {
   const { service, store } = createTestService();
   await store.update((db) => {

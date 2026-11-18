@@ -56,6 +56,7 @@ export type StoredGlobalPublication = {
   id: string;
   authorId: string;
   type: AdminPublicationType;
+  classeId?: string | null;
   titre: string;
   contenu: string;
   createdAt: string;

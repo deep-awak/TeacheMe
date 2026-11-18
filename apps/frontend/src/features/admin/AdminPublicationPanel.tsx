@@ -1,10 +1,12 @@
 import type { FormEvent } from 'react';
 import { BookOpen, CalendarDays, CircleHelp, LoaderCircle, Megaphone, Plus, Trophy } from 'lucide-react';
-import type { AdminPublicationType, GlobalPublication } from '@teachme/shared';
+import type { AdminPublicationType, GlobalPublication, SchoolClass } from '@teachme/shared';
 import { publicationImageOptions } from '../community/PublicationMedia';
 
 type Props = {
   type: AdminPublicationType;
+  classeId: string;
+  classes: SchoolClass[];
   title: string;
   content: string;
   imageKey: string;
@@ -18,6 +20,7 @@ type Props = {
   publications: GlobalPublication[];
   loading: boolean;
   onTypeChange: (value: AdminPublicationType) => void;
+  onClassChange: (value: string) => void;
   onTitleChange: (value: string) => void;
   onContentChange: (value: string) => void;
   onImageChange: (value: string) => void;
@@ -35,10 +38,16 @@ export function AdminPublicationPanel(props: Props) {
   return (
     <section className="space-y-5 rounded-2xl border border-[#E7E3DD] bg-white p-6">
       <div>
-        <h3 className="font-display text-base font-semibold text-[#1E2430]">Publier une actualité pour tous les élèves</h3>
-        <p className="mt-1 text-sm text-[#525C6E]">Les annonces, leçons, quiz et événements apparaîtront dans le fil de chaque classe.</p>
+        <h3 className="font-display text-base font-semibold text-[#1E2430]">Publier une actualité de classe</h3>
+        <p className="mt-1 text-sm text-[#525C6E]">Choisissez une classe ou diffusez l’actualité à toutes les classes.</p>
       </div>
       <form onSubmit={props.onSubmit} className="space-y-3">
+        <label className="block text-xs font-medium text-[#525C6E]">Destinataires
+          <select value={props.classeId} onChange={(event) => props.onClassChange(event.target.value)} className="mt-1 w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm sm:w-72">
+            <option value="">Toutes les classes</option>
+            {props.classes.map((schoolClass) => <option key={schoolClass.id} value={schoolClass.id}>{schoolClass.nom} · {schoolClass.niveau}</option>)}
+          </select>
+        </label>
         <select value={type} onChange={(event) => props.onTypeChange(event.target.value as AdminPublicationType)} className="w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm sm:w-64">
           <option value="ANNONCE">Annonce</option><option value="LECON">Leçon</option><option value="QUIZ">Quiz à choix multiples</option><option value="CONCOURS">Concours (première bonne réponse)</option><option value="EVENEMENT">Événement</option>
         </select>
@@ -76,7 +85,7 @@ export function AdminPublicationPanel(props: Props) {
           </div>
         )}
         <button type="submit" disabled={busy} className="inline-flex items-center gap-2 rounded-lg bg-[#C43914] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#A82E0E] disabled:opacity-60">
-          {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}Publier pour tous les élèves
+          {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}{props.classeId ? 'Publier pour cette classe' : 'Publier pour toutes les classes'}
         </button>
       </form>
       <div className="border-t border-[#E7E3DD] pt-4">
@@ -88,7 +97,7 @@ export function AdminPublicationPanel(props: Props) {
                 <span className="mt-0.5 text-[#C43914]">{publication.type === 'QUIZ' ? <CircleHelp className="h-4 w-4" /> : publication.type === 'CONCOURS' ? <Trophy className="h-4 w-4" /> : publication.type === 'LECON' ? <BookOpen className="h-4 w-4" /> : publication.type === 'EVENEMENT' ? <CalendarDays className="h-4 w-4" /> : <Megaphone className="h-4 w-4" />}</span>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-[#1E2430]">{publication.titre}</p>
-                  <p className="text-xs text-[#788296]">{publication.type} · {new Date(publication.createdAt).toLocaleString('fr-FR')}</p>
+                  <p className="text-xs text-[#788296]">{publication.type} · {publication.classeNom ? `Classe ${publication.classeNom}` : 'Toutes les classes'} · {new Date(publication.createdAt).toLocaleString('fr-FR')}</p>
                 </div>
                 {(publication.type === 'QUIZ' || publication.type === 'CONCOURS') && <span className="text-xs text-[#525C6E]">{publication.quiz?.responseCount ?? 0} réponse(s)</span>}
               </li>

@@ -42,6 +42,8 @@ export function AdminView() {
       />
       <AdminPublicationPanel
         type={actions.publicationType}
+        classeId={actions.publicationClassId}
+        classes={classes}
         title={actions.publicationTitle}
         content={actions.publicationContent}
         imageKey={actions.publicationImageKey}
@@ -55,6 +57,7 @@ export function AdminView() {
         publications={data.publications}
         loading={data.publicationsLoading}
         onTypeChange={actions.setPublicationType}
+        onClassChange={actions.setPublicationClassId}
         onTitleChange={actions.setPublicationTitle}
         onContentChange={actions.setPublicationContent}
         onImageChange={actions.setPublicationImageKey}

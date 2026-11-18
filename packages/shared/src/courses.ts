@@ -1,11 +1,21 @@
 import { z } from 'zod';
 
+export const CourseResourceTypeSchema = z.enum(['LECON', 'EXERCICE', 'EXAMEN', 'CONCOURS']);
+export type CourseResourceType = z.infer<typeof CourseResourceTypeSchema>;
+
+export function currentSchoolYear(date = new Date()): string {
+  const startYear = date.getFullYear() - (date.getMonth() < 8 ? 1 : 0);
+  return `${startYear}-${startYear + 1}`;
+}
 
 export const CreateCourseSchema = z.object({
   titre: z.string().trim().min(3, 'Titre requis').max(100),
   matiere: z.string().trim().min(2, 'Matière requise').max(60),
   classeId: z.string().min(1, 'Classe requise'),
   description: z.string().trim().min(5, 'Description requise').max(400),
+  anneeScolaire: z.string().regex(/^\d{4}-\d{4}$/, 'Format attendu : AAAA-AAAA').optional(),
+  typeRessource: CourseResourceTypeSchema.optional(),
+  chapitre: z.string().trim().max(120).optional(),
   isPublic: z.boolean().default(false),
   videoId: z.string().trim().regex(/^[A-Za-z0-9_-]{11}$/, 'Identifiant YouTube invalide').optional(),
   videoCredit: z.string().trim().max(80).optional(),
@@ -31,6 +41,9 @@ export type Course = {
   matiere: string;
   classeId: string;
   classeNom?: string;
+  anneeScolaire?: string;
+  typeRessource?: CourseResourceType;
+  chapitre?: string;
   description: string;
   auteurNom: string;
   createdAt: string;

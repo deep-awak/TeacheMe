@@ -13,25 +13,39 @@ function addPublication(db: TeachMeDatabase, publication: TeachMeDatabase['globa
 export function seedDemoContent(db: TeachMeDatabase, admin: StoredUser, schoolClasses: TeachMeDatabase['classes'], now: Date, nowIso: string): void {
 for (const [index, schoolClass] of schoolClasses.entries()) {
   const sessionId = `demo-session-${schoolClass.id}`;
-  if (db.sessions.some((session) => session.id === sessionId)) continue;
-  const sessionStart = new Date(now.getTime() + (index + 1) * 24 * 60 * 60 * 1000);
-  sessionStart.setHours(15, 0, 0, 0);
-  const sessionEnd = new Date(sessionStart.getTime() + 60 * 60 * 1000);
-  db.sessions.push({
-    id: sessionId,
-    animateurId: admin.id,
+  if (!db.sessions.some((session) => session.id === sessionId)) {
+    const sessionStart = new Date(now.getTime() + (index + 1) * 24 * 60 * 60 * 1000);
+    sessionStart.setHours(15, 0, 0, 0);
+    const sessionEnd = new Date(sessionStart.getTime() + 60 * 60 * 1000);
+    db.sessions.push({
+      id: sessionId,
+      animateurId: admin.id,
+      classeId: schoolClass.id,
+      classeIds: [schoolClass.id],
+      matiere: index % 2 === 0 ? 'Mathématiques' : 'Français',
+      theme: `Session de démonstration · ${schoolClass.nom}`,
+      dateHeure: sessionStart.toISOString(),
+      dateFin: sessionEnd.toISOString(),
+      dureeMinutes: 60,
+      nbPlaces: 10,
+      statut: 'OUVERTE',
+      inscritsIds: [],
+      selectionnesIds: [],
+      createdAt: nowIso,
+    });
+  }
+
+  addPublication(db, {
+    id: `demo-publication-class-${schoolClass.id}`,
+    authorId: admin.id,
     classeId: schoolClass.id,
-    classeIds: [schoolClass.id],
-    matiere: index % 2 === 0 ? 'Mathématiques' : 'Français',
-    theme: `Session de démonstration · ${schoolClass.nom}`,
-    dateHeure: sessionStart.toISOString(),
-    dateFin: sessionEnd.toISOString(),
-    dureeMinutes: 60,
-    nbPlaces: 10,
-    statut: 'OUVERTE',
-    inscritsIds: [],
-    selectionnesIds: [],
+    type: 'ANNONCE',
+    titre: `Bienvenue dans l’espace ${schoolClass.nom}`,
+    contenu: `Cette actualité est réservée à la classe ${schoolClass.nom}. Les leçons et exercices sont disponibles dans l’onglet Programme scolaire.`,
     createdAt: nowIso,
+    quizResponses: [],
+    likedByIds: [],
+    comments: [],
   });
 }
 

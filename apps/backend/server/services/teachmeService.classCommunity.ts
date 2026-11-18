@@ -87,6 +87,7 @@ export class ClassCommunityService {
           .sort((left, right) => right.startedAt.localeCompare(left.startedAt));
 
         const globalPublications = db.globalPublications
+          .filter((publication) => !publication.classeId || publication.classeId === actor.classeId)
           .map((publication) => toGlobalPublication(db, publication, actor.id))
           .filter((publication): publication is GlobalPublication => publication !== null)
           .sort((left, right) => right.createdAt.localeCompare(left.createdAt));
