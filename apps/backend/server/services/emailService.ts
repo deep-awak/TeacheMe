@@ -6,6 +6,20 @@ export type RegistrationEmailService = {
 };
 
 const RESEND_EMAILS_URL = 'https://api.resend.com/emails';
+const EMAIL_ADDRESS_PATTERN = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
+
+async function getResendErrorMessage(response: Response): Promise<string | null> {
+  try {
+    const body = await response.text();
+    const payload: unknown = JSON.parse(body);
+    if (typeof payload !== 'object' || payload === null || !('message' in payload)) return null;
+    const message = payload.message;
+    if (typeof message !== 'string' || !message.trim()) return null;
+    return message.replace(EMAIL_ADDRESS_PATTERN, '[email redacted]').slice(0, 300);
+  } catch {
+    return null;
+  }
+}
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => {
@@ -54,9 +68,15 @@ export function createRegistrationEmailService(config: AppConfig): RegistrationE
         );
       }
       if (!response.ok) {
-        console.error(`Resend verification email failed with HTTP ${response.status}.`);
+        const detail = await getResendErrorMessage(response);
+        console.error(
+          `Resend verification email failed with HTTP ${response.status}.${detail ? ` ${detail}` : ''}`,
+        );
+        const guidance = response.status === 403
+          ? ' Vérifiez la clé API, l’expéditeur et les restrictions de destinataires de votre compte Resend.'
+          : '';
         throw new ServiceUnavailableError(
-          `Le compte est enregistré en attente, mais Resend a refusé l’envoi (HTTP ${response.status}).`,
+          `Le compte est enregistré en attente, mais Resend a refusé l’envoi (HTTP ${response.status}).${guidance}`,
         );
       }
     },

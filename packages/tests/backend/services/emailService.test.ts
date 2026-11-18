@@ -49,15 +49,23 @@ test('sends verification email through Resend HTTPS with escaped user content', 
 
 test('reports Resend HTTP and transport failures as service unavailable', async () => {
   const originalFetch = globalThis.fetch;
+  const originalConsoleError = console.error;
   const service = createRegistrationEmailService(createConfig());
+  const loggedMessages: string[] = [];
 
   try {
-    globalThis.fetch = async () => new Response('{}', { status: 403 });
+    console.error = (message?: unknown) => loggedMessages.push(String(message));
+    globalThis.fetch = async () => new Response(JSON.stringify({
+      message: 'Testing email recipient is not allowed: student@example.com',
+    }), { status: 403 });
     await assert.rejects(
       service.sendVerification({ email: 'student@example.com', name: 'Student', code: '123456' }),
-      (error: unknown) =>
-        error instanceof ServiceUnavailableError && error.message.includes('HTTP 403'),
+      (error: unknown) => error instanceof ServiceUnavailableError &&
+        error.message.includes('HTTP 403') &&
+        error.message.includes('restrictions de destinataires'),
     );
+    assert.match(loggedMessages[0] ?? '', /Testing email recipient is not allowed/);
+    assert.doesNotMatch(loggedMessages[0] ?? '', /student@example\.com/);
 
     globalThis.fetch = async () => {
       throw new TypeError('network unavailable');
@@ -68,6 +76,7 @@ test('reports Resend HTTP and transport failures as service unavailable', async 
     );
   } finally {
     globalThis.fetch = originalFetch;
+    console.error = originalConsoleError;
   }
 });
 
