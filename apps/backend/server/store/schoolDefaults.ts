@@ -1,4 +1,3 @@
-import type { CourseIllustration } from '@teachme/shared';
 import type { TeachMeDatabase } from './models.js';
 
 const defaultClassDefinitions = [
@@ -28,71 +27,6 @@ export function ensureDefaultSchoolClasses(db: TeachMeDatabase): void {
     if (!alreadyExists) {
       db.classes.push({ ...definition, createdAt: new Date().toISOString() });
     }
-  }
-}
-
-export function ensureDefaultPublicCourses(db: TeachMeDatabase): void {
-  const defaultCourses: Array<{
-    id: string;
-    titre: string;
-    matiere: string;
-    classeId: string;
-    classeNom: string;
-    description: string;
-    videoId: string;
-    videoCredit: string;
-    illustration: CourseIllustration;
-  }> = [
-    {
-      id: 'course-public-fractions-cm2',
-      titre: 'Fractions simples et nombres décimaux',
-      matiere: 'Mathématiques',
-      classeId: 'cls-primaire-cm2',
-      classeNom: 'CM2',
-      description: 'Découvre comment lire, représenter et comparer des fractions, puis fais le lien avec les nombres décimaux.',
-      videoId: 'sCouWwl0wBw',
-      videoCredit: 'Khan Academy Francophone',
-      illustration: 'fractions',
-    },
-    {
-      id: 'course-public-equations-3e',
-      titre: 'Les équations du premier degré',
-      matiere: 'Mathématiques',
-      classeId: 'cls-college-3e',
-      classeNom: '3e',
-      description: 'Apprends à résoudre une équation simple et à vérifier si une valeur est bien une solution.',
-      videoId: 'XjljdgMLlRU',
-      videoCredit: 'Khan Academy Francophone',
-      illustration: 'equations',
-    },
-    {
-      id: 'course-public-projectile-seconde',
-      titre: 'Le mouvement d’un projectile',
-      matiere: 'Physique',
-      classeId: 'cls-lycee-seconde',
-      classeNom: 'Seconde',
-      description: 'Observe le mouvement d’un projectile et comprends le rôle de sa vitesse initiale horizontale.',
-      videoId: 'LxNL71rsZjY',
-      videoCredit: 'Khan Academy Francophone',
-      illustration: 'mouvement',
-    },
-  ];
-
-  const now = new Date().toISOString();
-  for (const course of defaultCourses) {
-    const existing = db.courses.find((candidate) => candidate.id === course.id);
-    if (existing) {
-      existing.videoId ??= course.videoId;
-      existing.videoCredit ??= course.videoCredit;
-      existing.illustration ??= course.illustration;
-      continue;
-    }
-    db.courses.push({
-      ...course,
-      auteurNom: 'Khan Academy Francophone',
-      createdAt: now,
-      isPublic: true,
-    });
   }
 }
 

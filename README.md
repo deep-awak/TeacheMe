@@ -8,6 +8,7 @@ TeachMe est une plateforme pédagogique de l’ONG **Les Enfants du Soleil Madag
 
 - [Démarrage local](#démarrage-local)
 - [Démonstration ONG](#démonstration-ong)
+- [Nettoyer les données de démonstration](#nettoyer-les-données-de-démonstration)
 - [Profil, notes et badges](#profil-notes-et-badges)
 - [Architecture](#architecture)
 - [Inscription et authentification](#inscription-et-authentification)
@@ -76,6 +77,22 @@ Le seed ajoute notamment une salle Live immédiatement accessible, des classes e
 6. Dans **Mon profil**, consultez les moyennes et les notes par matière des bulletins de démonstration ainsi que les badges obtenus.
 
 Les commandes accélérées ne sont activées que lorsque le backend est en `development` **et** que `DATABASE_URL` vise `localhost`, `127.0.0.1` ou `::1`. Elles ne sont pas disponibles en production. La clôture anticipée d’une urne compte les votes déjà déposés ; elle ne crée pas de faux bulletins.
+
+### Nettoyer les données de démonstration
+
+La commande suivante est réservée à une base distante, exige une confirmation explicite, et conserve `demo.admin` ainsi que les classes. Elle supprime les autres comptes et les données de démonstration (cours, sessions, bulletins, badges, publications et groupes). Les dossiers par défaut du superadmin sont recréés automatiquement.
+
+```bash
+npm run admin:clean-demo --workspace apps/backend -- --keep=demo.admin --confirm=DELETE_DEMO_DATA_KEEP_SUPERADMIN
+```
+
+Le mot de passe existant du superadmin est conservé; il n’est pas possible de le retrouver à partir de son hash. Pour le changer sans exposer le nouveau mot de passe, lancez cette commande depuis le dépôt avec `apps/backend/.env` configuré pour la base voulue :
+
+```bash
+npm run admin:reset-password --workspace apps/backend
+```
+
+La saisie est masquée et le hash est mis à jour en une transaction dans l’état TeachMe et la table `users`.
 
 ### Test vidéo depuis un autre appareil
 

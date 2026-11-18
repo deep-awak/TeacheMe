@@ -1,7 +1,6 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import {
   createEmptyTeachMeDatabase,
-  ensureDefaultPublicCourses,
   ensureDefaultSchoolClasses,
   ensureClassGroups,
   ensureDefaultLibraryFolders,
@@ -25,7 +24,6 @@ export async function createPrismaDataStore(deps: {
     db.eventProposals ??= [];
     db.profileBadges ??= [];
     ensureDefaultSchoolClasses(db);
-    ensureDefaultPublicCourses(db);
     ensureClassGroups(db);
     for (const resource of db.resources) resource.folderId ??= null;
     for (const publication of db.globalPublications) publication.eventParticipantIds ??= [];

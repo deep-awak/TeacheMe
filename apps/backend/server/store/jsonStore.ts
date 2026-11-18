@@ -1,10 +1,10 @@
 export * from './models.js';
-export { ensureDefaultSchoolClasses, ensureDefaultPublicCourses } from './schoolDefaults.js';
+export { ensureDefaultSchoolClasses } from './schoolDefaults.js';
 export { CLASS_GROUP_CAPACITY, DELEGATE_ELECTION_DURATION_MS, startDelegateElection, assignStudentToClassGroup, ensureClassGroups } from './classGroups.js';
 export { ensureDefaultLibraryFolders } from './libraryDefaults.js';
 
 import type { TeachMeDatabase } from './models.js';
-import { ensureDefaultSchoolClasses, ensureDefaultPublicCourses } from './schoolDefaults.js';
+import { ensureDefaultSchoolClasses } from './schoolDefaults.js';
 import { ensureDefaultLibraryFolders } from './libraryDefaults.js';
 
 export function createEmptyTeachMeDatabase(): TeachMeDatabase {
@@ -14,7 +14,6 @@ export function createEmptyTeachMeDatabase(): TeachMeDatabase {
     communityPosts: [], globalPublications: [], delegateElections: [], profileBadges: [],
   };
   ensureDefaultSchoolClasses(database);
-  ensureDefaultPublicCourses(database);
   ensureDefaultLibraryFolders(database);
   return database;
 }
