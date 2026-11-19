@@ -5,5 +5,6 @@ coverage/
 .env.*
 !.env.example
 apps/backend/data/
+data/teachme-local.json
 apps/frontend/certs/
 .vscode/
