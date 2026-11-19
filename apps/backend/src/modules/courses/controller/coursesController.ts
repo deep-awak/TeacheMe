@@ -1,16 +1,33 @@
-import { CreateCourseSchema } from '@teachme/shared';
+import { CourseResourceTypeSchema, CreateCourseSchema } from '@teachme/shared';
+import { z } from 'zod';
 import type { ApiController, ApiControllerContext } from '@/types/apiRouteContext.js';
+import { CursorPaginationSchema } from '@/validators/cursorPagination.js';
 
 export function createCoursesController(context: ApiControllerContext) {
   const { service, parseOrThrow } = context;
   const controller = {
-    listPublic: async (_req, res) => {
-      const courses = await service.listPublicCourses();
+    listPublic: async (req, res) => {
+      const query = parseOrThrow(CursorPaginationSchema.extend({
+        courseId: z.string().trim().min(1).optional(),
+        search: z.string().trim().max(100).optional(),
+        classeId: z.string().trim().min(1).optional(),
+        anneeScolaire: z.string().regex(/^\d{4}-\d{4}$/).optional(),
+        matiere: z.string().trim().max(60).optional(),
+        typeRessource: CourseResourceTypeSchema.optional(),
+      }), req.query);
+      const courses = await service.listPublicCourses(query);
       res.json({ courses });
     },
     list: async (req, res) => {
-      const classId = typeof req.query.classeId === 'string' ? req.query.classeId : undefined;
-      const courses = await service.listCourses(req.userId ?? '', classId);
+      const query = parseOrThrow(CursorPaginationSchema.extend({
+        courseId: z.string().trim().min(1).optional(),
+        search: z.string().trim().max(100).optional(),
+        classeId: z.string().trim().min(1).optional(),
+        anneeScolaire: z.string().regex(/^\d{4}-\d{4}$/).optional(),
+        matiere: z.string().trim().max(60).optional(),
+        typeRessource: CourseResourceTypeSchema.optional(),
+      }), req.query);
+      const courses = await service.listCourses(req.userId ?? '', query);
       res.json({ courses });
     },
     create: async (req, res) => {

@@ -2,12 +2,17 @@ import { z } from 'zod';
 import { ValidationError } from '@/lib/errors.js';
 import { CreateLibraryFolderSchema, MoveLibraryResourceSchema, ShareResourceSchema } from '@teachme/shared';
 import type { ApiController, ApiControllerContext } from '@/types/apiRouteContext.js';
+import { CursorPaginationSchema } from '@/validators/cursorPagination.js';
 
 export function createLibraryController(context: ApiControllerContext) {
   const { service, parseOrThrow } = context;
   const controller = {
     list: async (req, res) => {
-      const data = await service.listResources(req.userId ?? '');
+      const query = parseOrThrow(CursorPaginationSchema.extend({
+        scope: z.enum(['owned', 'shared']).default('owned'),
+        folderId: z.string().trim().min(1).optional(),
+      }), req.query);
+      const data = await service.listResources(req.userId ?? '', query);
       res.json(data);
     },
     createFolder: async (req, res) => {

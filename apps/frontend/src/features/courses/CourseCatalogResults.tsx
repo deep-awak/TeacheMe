@@ -5,13 +5,16 @@ import type { Course } from '@teachme/shared';
 const isValidVideoId = (value: string | undefined) => Boolean(value && /^[A-Za-z0-9_-]{11}$/.test(value));
 
 export function CourseCatalogResults({
-  courses, loading, error, onRetry, onOpenCourse,
+  courses, loading, error, onRetry, onOpenCourse, hasMore, loadingMore, onLoadMore,
 }: {
   courses: Course[];
   loading: boolean;
   error: string | null;
   onRetry: () => void;
   onOpenCourse: (id: string) => void;
+  hasMore: boolean;
+  loadingMore: boolean;
+  onLoadMore: () => void;
 }) {
   if (loading) {
     return <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{[1, 2, 3].map((item) => <div key={item} className="h-80 animate-pulse rounded-3xl border border-[#E7E3DD] bg-white" />)}</div>;
@@ -23,6 +26,7 @@ export function CourseCatalogResults({
     return <div className="mt-5 rounded-3xl border border-[#E7E3DD] bg-white px-6 py-14 text-center"><BookOpen className="mx-auto h-9 w-9 text-[#C43914]" /><h3 className="mt-4 font-display text-lg font-semibold text-[#1E2430]">Aucun cours trouvé</h3><p className="mt-2 text-sm text-[#525C6E]">Essayez une autre recherche ou effacez les filtres.</p></div>;
   }
   return (
+    <>
     <div className="mt-5 grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {courses.map((course, index) => {
         const videoId = isValidVideoId(course.videoId) ? course.videoId : null;
@@ -47,5 +51,13 @@ export function CourseCatalogResults({
         );
       })}
     </div>
+    {hasMore && (
+      <div className="mt-8 text-center">
+        <button type="button" disabled={loadingMore} onClick={onLoadMore} className="rounded-full border border-[#E7E3DD] bg-white px-5 py-3 text-sm font-semibold text-[#525C6E] transition hover:border-[#C43914] hover:text-[#A82E0E] disabled:opacity-60">
+          {loadingMore ? 'Chargement…' : 'Charger plus de cours'}
+        </button>
+      </div>
+    )}
+    </>
   );
 }

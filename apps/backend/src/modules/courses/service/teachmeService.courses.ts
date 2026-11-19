@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { ForbiddenError, NotFoundError, ServiceUnavailableError, ValidationError } from '@/lib/errors.js';
-import type { Course, CourseAsset } from '@teachme/shared';
+import type { Course, CourseAsset, CourseListQuery, CoursePage } from '@teachme/shared';
 import { currentSchoolYear } from '@teachme/shared';
 import type { CreateCourseInput, PublicCourseAssetUpload } from '@/types/courses.js';
 import {
@@ -9,6 +9,7 @@ import {
   normalizedOriginalName,
 } from '@/lib/storage/courseMedia.js';
 import type { TeachMeServiceRuntime } from '@/types/services.js';
+import { paginateByCreatedAt } from '@/utils/cursorPagination.js';
 
 export class CourseService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}
@@ -16,9 +17,10 @@ export class CourseService {
   operations() {
     const { store, findUserOrThrow, assertValidatedAccount, publicMediaStorage } = this.runtime;
     return {
-    async listPublicCourses(): Promise<Course[]> {
+    async listPublicCourses(query: CourseListQuery = {}): Promise<CoursePage> {
       const db = await store.read();
-      return db.courses
+      const search = query.search?.trim().toLocaleLowerCase('fr');
+      const baseCourses = db.courses
         .filter((course) => course.isPublic === true)
         .map((course) => ({
           ...course,
@@ -27,26 +29,52 @@ export class CourseService {
           auteurNom: 'Équipe TeachMe',
           classeNom: db.classes.find((schoolClass) => schoolClass.id === course.classeId)?.nom ?? 'Classe',
         }));
+      const schoolYears = [...new Set(baseCourses.map((course) => course.anneeScolaire))].sort().reverse();
+      const subjects = [...new Set(baseCourses.map((course) => course.matiere))].sort((left, right) => left.localeCompare(right, 'fr'));
+      const courses = baseCourses.filter((course) =>
+          (!query.courseId || course.id === query.courseId)
+          &&
+          (!query.classeId || course.classeId === query.classeId)
+          && (!query.anneeScolaire || course.anneeScolaire === query.anneeScolaire)
+          && (!query.matiere || course.matiere === query.matiere)
+          && (!query.typeRessource || course.typeRessource === query.typeRessource)
+          && (!search || [course.titre, course.description, course.matiere, course.classeNom]
+            .some((value) => value.toLocaleLowerCase('fr').includes(search))),
+        );
+      return { ...paginateByCreatedAt(courses, query), schoolYears, subjects };
     },
 
-    async listCourses(actorId: string, filterClassId?: string): Promise<Course[]> {
+    async listCourses(actorId: string, query: CourseListQuery = {}): Promise<CoursePage> {
       const db = await store.read();
       const actor = findUserOrThrow(db, actorId);
       assertValidatedAccount(actor);
 
       const visible = db.courses.filter((c) => {
         if (actor.role === 'SUPERADMIN') {
-          return filterClassId ? c.classeId === filterClassId : true;
+          return query.classeId ? c.classeId === query.classeId : true;
         }
         return c.classeId === actor.classeId;
       });
 
-      return visible.map((c) => ({
+      const search = query.search?.trim().toLocaleLowerCase('fr');
+      const baseCourses = visible.map((c) => ({
         ...c,
         anneeScolaire: c.anneeScolaire ?? currentSchoolYear(new Date(c.createdAt)),
         typeRessource: c.typeRessource ?? 'LECON',
         classeNom: db.classes.find((cls) => cls.id === c.classeId)?.nom ?? 'Classe',
       }));
+      const schoolYears = [...new Set(baseCourses.map((course) => course.anneeScolaire))].sort().reverse();
+      const subjects = [...new Set(baseCourses.map((course) => course.matiere))].sort((left, right) => left.localeCompare(right, 'fr'));
+      const courses = baseCourses.filter((course) =>
+        (!query.courseId || course.id === query.courseId)
+        &&
+        (!query.anneeScolaire || course.anneeScolaire === query.anneeScolaire)
+        && (!query.matiere || course.matiere === query.matiere)
+        && (!query.typeRessource || course.typeRessource === query.typeRessource)
+        && (!search || [course.titre, course.description, course.matiere, course.classeNom]
+          .some((value) => value.toLocaleLowerCase('fr').includes(search))),
+      );
+      return { ...paginateByCreatedAt(courses, query), schoolYears, subjects };
     },
 
     async createCourse(

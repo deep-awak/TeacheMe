@@ -134,8 +134,9 @@ export async function createPrismaDataStore(deps: PrismaDataStoreDependencies): 
   const update = async <T>(mutator: (db: TeachMeDatabase) => Promise<T> | T): Promise<T> => {
     const task = writeQueue.then(async () => {
       return prisma.$transaction(async (tx) => {
+        const stateId = 1;
         const rows = await tx.$queryRaw<Array<{ payload: Prisma.JsonValue }>>`
-          SELECT payload FROM teachme_state WHERE id = 1 FOR UPDATE
+          SELECT payload FROM teachme_state WHERE id = ${stateId} FOR UPDATE
         `;
         const row = rows[0];
         if (!row) {

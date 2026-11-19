@@ -1,6 +1,7 @@
 import { AccountStatusSchema, CreateAssessmentSchema, CreateAdminPublicationSchema, CreateBeneficiarySchema, CreateClassSchema } from '@teachme/shared';
 import { z } from 'zod';
 import type { ApiController, ApiControllerContext } from '@/types/apiRouteContext.js';
+import { CursorPaginationSchema } from '@/validators/cursorPagination.js';
 
 export function createAdminController(context: ApiControllerContext) {
   const { service, emailService, parseOrThrow, demoMode } = context;
@@ -18,7 +19,11 @@ export function createAdminController(context: ApiControllerContext) {
       res.json({ election });
     },
     listUsers: async (req, res) => {
-      const users = await service.listUsersForAdmin(req.userId ?? '');
+      const query = parseOrThrow(CursorPaginationSchema.extend({
+        search: z.string().trim().max(100).optional(),
+        statut: AccountStatusSchema.optional(),
+      }), req.query);
+      const users = await service.listUsersForAdmin(req.userId ?? '', query);
       res.json({ users });
     },
     listEventProposals: async (req, res) => {

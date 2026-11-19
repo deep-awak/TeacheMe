@@ -1,4 +1,4 @@
-import type { LibraryFolder, LibraryResource } from '@teachme/shared';
+import type { LibraryResourcesResult } from '@teachme/shared';
 
 export type LibraryResourceUploadInput = {
   titre: string;
@@ -10,11 +10,7 @@ export type LibraryResourceUploadInput = {
   buffer: Buffer;
 };
 
-export type LibraryResourcesResult = {
-  folders: LibraryFolder[];
-  owned: LibraryResource[];
-  sharedWithMe: LibraryResource[];
-};
+export type { LibraryResourcesResult } from '@teachme/shared';
 
 export type DownloadedLibraryFile = {
   fileName: string;

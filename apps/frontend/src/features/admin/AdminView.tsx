@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { AdminClassesPanel } from '@/features/admin/AdminClassesPanel';
 import { AdminAssessmentsPanel } from '@/features/admin/AdminAssessmentsPanel';
@@ -11,7 +12,8 @@ import { useAdminData } from '@/features/admin/useAdminData';
 
 export function AdminView() {
   const { classes } = useApp();
-  const data = useAdminData();
+  const [userSearch, setUserSearch] = useState('');
+  const data = useAdminData(userSearch);
   const actions = useAdminActions(data);
   return (
     <div className="space-y-8">
@@ -81,15 +83,15 @@ export function AdminView() {
         pendingUsers={actions.pendingUsers}
         studentUsers={actions.studentUsers}
         visibleUsers={actions.visibleUsers}
-        matchingUsersCount={actions.matchingUsers.length}
+        matchingUsersCount={data.usersCount}
         loading={data.loading}
-        search={actions.userSearch}
-        onSearch={(value) => {
-          actions.setUserSearch(value);
-          actions.setUserLimit(50);
-        }}
+        search={userSearch}
+        hasMoreUsers={data.usersHasMore}
+        hasMorePendingUsers={data.pendingUsersHasMore}
+        onSearch={setUserSearch}
         onStatusChange={(id, status) => void actions.handleStatusChange(id, status)}
-        onShowMore={() => actions.setUserLimit((limit) => limit + 50)}
+        onShowMore={() => void data.loadMoreUsers()}
+        onShowMorePending={() => void data.loadMorePendingUsers()}
       />
       <AdminClassesPanel
         classes={classes}

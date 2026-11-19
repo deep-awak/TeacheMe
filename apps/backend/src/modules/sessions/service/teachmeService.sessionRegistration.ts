@@ -1,8 +1,9 @@
 import crypto from 'node:crypto';
 import type { StoredSession } from '@/types/database.js';
 import { ForbiddenError, NotFoundError, ValidationError } from '@/lib/errors.js';
-import type { CreateSessionInput, StudySession } from '@teachme/shared';
+import type { CreateSessionInput, CursorPage, SessionListQuery, StudySession } from '@teachme/shared';
 import type { TeachMeServiceRuntime } from '@/types/services.js';
+import { paginateByCreatedAt } from '@/utils/cursorPagination.js';
 
 export class SessionRegistrationService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}
@@ -12,25 +13,43 @@ export class SessionRegistrationService {
     return {
     processScheduledSessions,
 
-    async listSessions(actorId: string): Promise<StudySession[]> {
+    async listSessions(actorId: string, query: SessionListQuery = {}): Promise<CursorPage<StudySession>> {
       await processScheduledSessions();
       const db = await store.read();
       const actor = findUserOrThrow(db, actorId);
       assertValidatedAccount(actor);
       const now = Date.now();
 
-      return db.sessions.map((session) => {
-        const feedbacks = db.feedbacks.filter((feedback) => feedback.sessionId === session.id);
-        const averageRating =
-          feedbacks.length > 0
-            ? Number((feedbacks.reduce((sum, feedback) => sum + feedback.note, 0) / feedbacks.length).toFixed(1))
-            : null;
-        return {
-          ...toStudySession(db, session, actor, now),
-          feedbackCount: feedbacks.length,
-          averageRating,
-        };
+      const feedbackStats = new Map<string, { count: number; total: number }>();
+      for (const feedback of db.feedbacks) {
+        const stats = feedbackStats.get(feedback.sessionId) ?? { count: 0, total: 0 };
+        stats.count += 1;
+        stats.total += feedback.note;
+        feedbackStats.set(feedback.sessionId, stats);
+      }
+
+      const sessions = db.sessions.filter((session) => {
+        if (query.statut === 'OUVERTE') return session.statut === 'OUVERTE';
+        if (query.statut === 'LIVE') {
+          return session.statut === 'TIRAGE_EFFECTUE' || session.statut === 'EN_COURS';
+        }
+        if (query.statut === 'TERMINEE') {
+          return session.statut === 'TERMINEE' || session.statut === 'ANNULEE';
+        }
+        return true;
       });
+      const page = paginateByCreatedAt(sessions, query);
+      return {
+        ...page,
+        items: page.items.map((session) => {
+          const stats = feedbackStats.get(session.id);
+          return {
+            ...toStudySession(db, session, actor, now),
+            feedbackCount: stats?.count ?? 0,
+            averageRating: stats ? Number((stats.total / stats.count).toFixed(1)) : null,
+          };
+        }),
+      };
     },
 
     async createSession(actorId: string, input: CreateSessionInput): Promise<StudySession> {

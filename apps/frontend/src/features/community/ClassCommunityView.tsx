@@ -1,53 +1,55 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, BookOpen, CheckCircle2, LoaderCircle, MessageCircle, RefreshCw, Send, ShieldCheck, UsersRound } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
-import type { ClassCommunity } from '@teachme/shared';
+import { HttpApiError } from '@/lib/httpClient';
 import { CommunityPostCard } from '@/features/community/CommunityPostCard';
 import { ElectionCard } from '@/features/community/ElectionCard';
 import { GlobalPublicationCard } from '@/features/community/GlobalPublicationCard';
 import { useCommunityActions } from '@/features/community/useCommunityActions';
 import { ClassProgramView } from '@/features/community/ClassProgramView';
 import { MinistryNewsPanel } from '@/features/community/MinistryNewsPanel';
+import { queryKeys } from '@/lib/queryKeys';
 
 export function ClassCommunityView() {
   const { http, user, notify } = useApp();
-  const [community, setCommunity] = useState<ClassCommunity | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const communityKey = queryKeys.privateData(user?.id ?? '', 'community');
+  const communityQuery = useInfiniteQuery({
+    queryKey: communityKey,
+    queryFn: async ({ pageParam }) => http.getClassCommunity({ cursor: pageParam, limit: 20 }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) =>
+      lastPage.community.feed.hasMore ? lastPage.community.feed.nextCursor ?? undefined : undefined,
+    enabled: Boolean(user?.id),
+    refetchInterval: 15_000,
+  });
+  const community = communityQuery.data?.pages[0]?.community ?? null;
+  const feedItems = communityQuery.data?.pages.flatMap((page) => page.community.feed.items) ?? [];
+  const loading = communityQuery.isPending;
+  const error = communityQuery.error instanceof HttpApiError
+    ? communityQuery.error.message
+    : communityQuery.error ? 'Impossible de charger les actualités.' : null;
   const [postContent, setPostContent] = useState('');
   const [now, setNow] = useState(Date.now());
   const [section, setSection] = useState<'actualites' | 'programme'>('actualites');
 
-  const refresh = useCallback(async (showLoading = false) => {
-    if (showLoading) setLoading(true);
-    try {
-      const response = await http.getClassCommunity();
-      setCommunity(response.community);
-      setError(null);
-    } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : 'Impossible de charger le fil de la classe.');
-    } finally {
-      setLoading(false);
-    }
-  }, [http]);
+  const refresh = useCallback(async (_showLoading = false) => {
+    await queryClient.invalidateQueries({ queryKey: communityKey });
+  }, [communityKey, queryClient]);
 
   useEffect(() => {
-    void refresh(true);
-    const refreshTimer = window.setInterval(() => void refresh(), 15_000);
     const clockTimer = window.setInterval(() => setNow(Date.now()), 1_000);
     return () => {
-      window.clearInterval(refreshTimer);
       window.clearInterval(clockTimer);
     };
-  }, [refresh]);
+  }, []);
 
   const actions = useCommunityActions({
     http, notify, community, postContent, setPostContent, refresh,
   });
   const currentGroup = actions.currentGroup;
-  const currentElection = community?.elections.find((election) =>
-    election.groupId === community.currentGroupId && election.status === 'OUVERTE',
-  );
+  const currentElection = community?.currentElection ?? null;
   const isCurrentDelegate = Boolean(currentGroup?.delegate?.id && currentGroup.delegate.id === user?.id);
 
   if (loading) {
@@ -65,16 +67,6 @@ export function ClassCommunityView() {
   if (!community) return null;
 
   const groupName = currentGroup ? `Groupe ${currentGroup.ordinal}` : 'Groupe à venir';
-  const feedItems = [
-    ...community.elections.filter((election) => election.id !== currentElection?.id).map((item) => ({ kind: 'election' as const, item })),
-    ...community.posts.map((item) => ({ kind: 'post' as const, item })),
-    ...community.globalPublications.map((item) => ({ kind: 'global' as const, item })),
-  ].sort((left, right) => {
-    const leftDate = left.kind === 'election' ? left.item.startedAt : left.item.createdAt;
-    const rightDate = right.kind === 'election' ? right.item.startedAt : right.item.createdAt;
-    return rightDate.localeCompare(leftDate);
-  });
-
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#8F280F] to-[#C43914] p-6 text-white shadow-sm sm:p-8">
@@ -128,11 +120,18 @@ export function ClassCommunityView() {
             <div className="space-y-4">
               {feedItems.map(({ kind, item }) => kind === 'election' ? (
                 <ElectionCard key={item.id} election={item} isMyGroup={community.groups.some((group) => group.id === item.groupId && group.isMyGroup)} selectedCandidateId={actions.selectedCandidates[item.id] ?? item.candidates[0]?.id ?? ''} busy={actions.busyAction === `vote-${item.id}`} now={now} onSelectCandidate={(candidateId) => actions.setSelectedCandidates((previous) => ({ ...previous, [item.id]: candidateId }))} onVote={(election) => void actions.handleVote(election)} />
-              ) : kind === 'global' ? (
+              ) : kind === 'publication' ? (
                 <GlobalPublicationCard key={item.id} publication={item} busy={['like', 'comment', 'answer', 'participate'].some((action) => actions.busyAction === `${action}-${item.id}`)} onLike={(id) => void actions.handleLike(id)} onComment={actions.handleComment} onAnswer={actions.handleAnswer} onParticipate={actions.handleParticipate} />
               ) : (
                 <CommunityPostCard key={item.id} post={item} busy={actions.busyAction === `like-${item.id}` || actions.busyAction === `comment-${item.id}`} onLike={(id) => void actions.handleLike(id)} onComment={actions.handleComment} />
               ))}
+            </div>
+          )}
+          {communityQuery.hasNextPage && (
+            <div className="text-center">
+              <button type="button" disabled={communityQuery.isFetchingNextPage} onClick={() => void communityQuery.fetchNextPage()} className="rounded-full border border-[#E7E3DD] bg-white px-5 py-2.5 text-sm font-semibold text-[#525C6E] hover:border-[#C43914] hover:text-[#A82E0E] disabled:opacity-60">
+                {communityQuery.isFetchingNextPage ? 'Chargement…' : 'Charger plus d’actualités'}
+              </button>
             </div>
           )}
         </>

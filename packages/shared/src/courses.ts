@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { CursorPage, CursorPageRequest } from './common.js';
 
 export const CourseResourceTypeSchema = z.enum(['LECON', 'EXERCICE', 'EXAMEN', 'CONCOURS']);
 export type CourseResourceType = z.infer<typeof CourseResourceTypeSchema>;
@@ -52,5 +53,19 @@ export type Course = {
   videoCredit?: string;
   illustration?: CourseIllustration;
   assets?: CourseAsset[];
+};
+
+export type CourseListQuery = CursorPageRequest & {
+  courseId?: string;
+  classeId?: string;
+  search?: string;
+  anneeScolaire?: string;
+  matiere?: string;
+  typeRessource?: CourseResourceType;
+};
+
+export type CoursePage = CursorPage<Course> & {
+  schoolYears: string[];
+  subjects: string[];
 };
 

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { SessionStatus } from './common.js';
+import type { CursorPageRequest } from './common.js';
 import type { DelegateElectionStatus } from './community-types.js';
 
 const SessionDateTimeSchema = z.string().min(1, 'Date et heure requises').refine(
@@ -84,6 +85,10 @@ export type StudySession = {
   feedbackCount?: number;
   averageRating?: number | null;
   createdAt: string;
+};
+
+export type SessionListQuery = CursorPageRequest & {
+  statut?: 'OUVERTE' | 'LIVE' | 'TERMINEE';
 };
 
 export type DemoElectionSummary = {

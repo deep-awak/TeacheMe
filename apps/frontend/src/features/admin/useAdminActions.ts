@@ -1,14 +1,17 @@
 import { useState, type FormEvent } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
 import { CreateBeneficiarySchema, CreateAdminPublicationSchema } from '@teachme/shared';
-import type { AccountStatus, AdminPublicationType, EventProposal, PublicUser } from '@teachme/shared';
+import type { AccountStatus, AdminPublicationType, EventProposal } from '@teachme/shared';
 import type { useAdminData } from '@/features/admin/useAdminData';
+import { queryKeys } from '@/lib/queryKeys';
 
 type AdminData = ReturnType<typeof useAdminData>;
 
 export function useAdminActions(data: AdminData) {
-  const { http, classes, refreshClasses, notify } = useApp();
+  const { http, user, classes, refreshClasses, notify } = useApp();
+  const queryClient = useQueryClient();
   const [newClassName, setNewClassName] = useState('');
   const [newClassLevel, setNewClassLevel] = useState('');
   const [beneficiaryName, setBeneficiaryName] = useState('');
@@ -30,8 +33,6 @@ export function useAdminActions(data: AdminData) {
   const [publicationBusy, setPublicationBusy] = useState(false);
   const [publishingProposalId, setPublishingProposalId] = useState<string | null>(null);
   const [demoBusy, setDemoBusy] = useState<string | null>(null);
-  const [userSearch, setUserSearch] = useState('');
-  const [userLimit, setUserLimit] = useState(50);
 
   const handleStatusChange = async (userId: string, status: AccountStatus) => {
     try {
@@ -137,7 +138,12 @@ export function useAdminActions(data: AdminData) {
     setDemoBusy(`session-${sessionId}`);
     try {
       await http.launchDemoSession(sessionId);
-      await data.loadDemoOverview();
+      await Promise.all([
+        data.loadDemoOverview(),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.privateData(user?.id ?? '', 'sessions'),
+        }),
+      ]);
       notify('Tirage exécuté : la salle est immédiatement en direct.', 'success');
     } catch (error) {
       notify(error instanceof HttpApiError ? error.message : 'Impossible de lancer le tirage de démonstration.', 'error');
@@ -158,12 +164,9 @@ export function useAdminActions(data: AdminData) {
     }
   };
 
-  const pendingUsers = data.users.filter((user) => user.statut === 'EN_ATTENTE' && user.emailVerified);
-  const studentUsers = data.users.filter((user: PublicUser) => user.role !== 'SUPERADMIN');
-  const matchingUsers = studentUsers.filter((user) => {
-    const query = userSearch.trim().toLocaleLowerCase('fr');
-    return !query || [user.nomComplet, user.identifiant, user.emailFoyer, user.classeNom ?? ''].some((value) => value.toLocaleLowerCase('fr').includes(query));
-  });
+  const pendingUsers = data.pendingUsers.filter((user) => user.emailVerified);
+  const studentUsers = data.users.filter((user) => user.role !== 'SUPERADMIN');
+  const matchingUsers = studentUsers;
   return {
     newClassName, setNewClassName, newClassLevel, setNewClassLevel,
     beneficiaryName, setBeneficiaryName, beneficiaryUsername, setBeneficiaryUsername,
@@ -174,9 +177,8 @@ export function useAdminActions(data: AdminData) {
     publicationImageKey, setPublicationImageKey, publicationVideoId, setPublicationVideoId,
     quizOptions, setQuizOptions, quizCorrectIndex, setQuizCorrectIndex,
     eventStartsAt, setEventStartsAt, eventFormat, setEventFormat, eventLieu, setEventLieu,
-    publicationBusy, publishingProposalId, demoBusy, userSearch, setUserSearch,
-    userLimit, setUserLimit, pendingUsers, studentUsers, matchingUsers,
-    visibleUsers: matchingUsers.slice(0, userLimit), handleStatusChange,
+    publicationBusy, publishingProposalId, demoBusy, pendingUsers, studentUsers, matchingUsers,
+    visibleUsers: matchingUsers, handleStatusChange,
     handleCreateClass, handleCreateBeneficiary, handleCreatePublication,
     handlePublishProposal, handleLaunchDemoSession, handleCloseDemoElection,
   };

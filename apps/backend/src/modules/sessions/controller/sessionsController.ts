@@ -1,12 +1,16 @@
 import { z } from 'zod';
 import { CreateFeedbackSchema, CreateSessionSchema } from '@teachme/shared';
 import type { ApiController, ApiControllerContext } from '@/types/apiRouteContext.js';
+import { CursorPaginationSchema } from '@/validators/cursorPagination.js';
 
 export function createSessionsController(context: ApiControllerContext) {
   const { service, parseOrThrow } = context;
   const controller = {
     list: async (req, res) => {
-      const sessions = await service.listSessions(req.userId ?? '');
+      const query = parseOrThrow(CursorPaginationSchema.extend({
+        statut: z.enum(['OUVERTE', 'LIVE', 'TERMINEE']).optional(),
+      }), req.query);
+      const sessions = await service.listSessions(req.userId ?? '', query);
       res.json({ sessions });
     },
     create: async (req, res) => {

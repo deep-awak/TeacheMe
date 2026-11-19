@@ -103,13 +103,13 @@ test('registration closes and selected participants become visible five minutes 
     stored.dateFin = new Date(Date.now() + 64 * 60_000).toISOString();
   });
 
-  const [updated] = await service.listSessions('secondary');
+  const updated = (await service.listSessions('secondary')).items[0];
   assert.ok(updated);
   assert.equal(updated.statut, 'TIRAGE_EFFECTUE');
   assert.equal(updated.participantsVisible, true);
   assert.deepEqual(updated.selectionnesIds, ['secondary']);
   assert.equal(updated.inscritsDetails?.[0]?.identifiant, 'secondary');
-  const [hiddenFromOtherClass] = await service.listSessions('primary2');
+  const hiddenFromOtherClass = (await service.listSessions('primary2')).items[0];
   assert.equal(hiddenFromOtherClass?.participantsVisible, false);
   assert.deepEqual(hiddenFromOtherClass?.inscritsDetails, []);
   await assert.rejects(service.registerForSession('secondary', session.id), /inscriptions sont closes/);
@@ -130,7 +130,7 @@ test('scheduled sessions start and finish automatically', async () => {
     stored.dateFin = new Date(Date.now() + 60_000).toISOString();
   });
   await service.processScheduledSessions();
-  const [started] = await service.listSessions('secondary');
+  const started = (await service.listSessions('secondary')).items[0];
   assert.equal(started?.statut, 'EN_COURS');
 
   await store.update((db) => {
@@ -139,6 +139,6 @@ test('scheduled sessions start and finish automatically', async () => {
     stored.dateFin = new Date(Date.now() - 1).toISOString();
   });
   assert.deepEqual(await service.processScheduledSessions(), [session.id]);
-  const [finished] = await service.listSessions('secondary');
+  const finished = (await service.listSessions('secondary')).items[0];
   assert.equal(finished?.statut, 'TERMINEE');
 });

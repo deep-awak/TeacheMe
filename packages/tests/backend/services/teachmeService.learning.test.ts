@@ -15,7 +15,9 @@ test('admin quiz publications are class-wide, reveal results after answering, an
   });
   const quiz = await service.createAdminPublication('admin', quizInput);
   const studentFeed = await service.getClassCommunity('student-one');
-  const quizBeforeAnswer = studentFeed.globalPublications.find((item) => item.id === quiz.id);
+  const quizBeforeAnswer = studentFeed.feed.items
+    .flatMap((entry) => entry.kind === 'publication' ? [entry.item] : [])
+    .find((item) => item.id === quiz.id);
   assert.ok(quizBeforeAnswer?.quiz);
   assert.equal(quizBeforeAnswer.quiz.correctAnswerIndex, undefined);
   assert.equal(quizBeforeAnswer.quiz.responseCounts, undefined);
@@ -31,14 +33,18 @@ test('admin quiz publications are class-wide, reveal results after answering, an
     ConflictError,
   );
   const otherStudentFeed = await service.getClassCommunity('student-two');
-  const quizForOtherStudent = otherStudentFeed.globalPublications.find((item) => item.id === quiz.id);
+  const quizForOtherStudent = otherStudentFeed.feed.items
+    .flatMap((entry) => entry.kind === 'publication' ? [entry.item] : [])
+    .find((item) => item.id === quiz.id);
   assert.equal(quizForOtherStudent?.quiz?.correctAnswerIndex, undefined);
   assert.equal(quizForOtherStudent?.quiz?.responseCounts, undefined);
 
   await service.toggleCommunityPostLike('student-two', quiz.id);
   await service.createCommunityComment('student-two', quiz.id, { content: 'Merci pour le quiz !' });
   const updatedFeed = await service.getClassCommunity('student-two');
-  const updatedQuiz = updatedFeed.globalPublications.find((item) => item.id === quiz.id);
+  const updatedQuiz = updatedFeed.feed.items
+    .flatMap((entry) => entry.kind === 'publication' ? [entry.item] : [])
+    .find((item) => item.id === quiz.id);
   assert.equal(updatedQuiz?.likedByMe, true);
   assert.equal(updatedQuiz?.comments[0]?.content, 'Merci pour le quiz !');
 });
@@ -57,13 +63,13 @@ test('class program courses retain their school year, chapter and resource type'
   });
 
   const program = await service.listCourses('student-one');
-  assert.equal(program.some((item) =>
+  assert.equal(program.items.some((item) =>
     item.id === course.id &&
     item.anneeScolaire === '2026-2027' &&
     item.typeRessource === 'EXERCICE' &&
     item.chapitre === 'Nombres et calculs',
   ), true);
-  assert.equal((await service.listCourses('student-two')).some((item) => item.id === course.id), true);
+  assert.equal((await service.listCourses('student-two')).items.some((item) => item.id === course.id), true);
 });
 
 test('French curriculum references map all standard classes to their published grade cycle', () => {
@@ -117,7 +123,9 @@ test('class coding contests expose correct-answer standings between groups', asy
   await service.answerGlobalQuiz('student-two', contest.id, 0);
 
   const feed = await service.getClassCommunity('student-two');
-  const result = feed.globalPublications.find((publication) => publication.id === contest.id);
+  const result = feed.feed.items
+    .flatMap((entry) => entry.kind === 'publication' ? [entry.item] : [])
+    .find((publication) => publication.id === contest.id);
   assert.deepEqual(result?.contestGroupScores, [
     { ordinal: 1, score: 1 },
     { ordinal: 2, score: 0 },

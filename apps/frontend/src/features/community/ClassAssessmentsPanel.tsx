@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState, type FormEvent } from 'react';
 import { CalendarDays, CheckCircle2, LoaderCircle, RefreshCw } from 'lucide-react';
 import type { StudentAssessment } from '@teachme/shared';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
+import { queryKeys } from '@/lib/queryKeys';
 
 function AssessmentCard({
   assessment,
@@ -81,31 +83,23 @@ function AssessmentCard({
 }
 
 export function ClassAssessmentsPanel() {
-  const { http, notify } = useApp();
-  const [assessments, setAssessments] = useState<StudentAssessment[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const loadAssessments = useCallback(async () => {
-    setLoading(true);
-    try {
-      setAssessments((await http.listClassAssessments()).assessments);
-      setError(null);
-    } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : 'Les examens ne peuvent pas être chargés.');
-    } finally {
-      setLoading(false);
-    }
-  }, [http]);
-
-  useEffect(() => {
-    void loadAssessments();
-  }, [loadAssessments]);
+  const { http, notify, user } = useApp();
+  const queryClient = useQueryClient();
+  const assessmentsKey = queryKeys.privateData(user?.id ?? '', 'assessments');
+  const assessmentsQuery = useQuery({
+    queryKey: assessmentsKey,
+    queryFn: async () => (await http.listClassAssessments()).assessments,
+    enabled: Boolean(user?.id),
+  });
+  const assessments = assessmentsQuery.data ?? [];
+  const loading = assessmentsQuery.isPending;
+  const error = assessmentsQuery.error ? 'Impossible de charger les examens.' : null;
+  const loadAssessments = () => assessmentsQuery.refetch();
 
   const submitAssessment = async (id: string, answers: number[]) => {
     try {
       await http.submitAssessment(id, answers);
-      await loadAssessments();
+      await queryClient.invalidateQueries({ queryKey: assessmentsKey });
       notify('Votre tentative a été enregistrée.', 'success');
     } catch (submitError) {
       notify(submitError instanceof HttpApiError ? submitError.message : 'Envoi de la tentative impossible.', 'error');
@@ -115,7 +109,12 @@ export function ClassAssessmentsPanel() {
   return (
     <section className="space-y-3">
       <h3 className="font-display text-lg font-semibold text-[#1E2430]">Examens planifiés</h3>
-      {error ? (
+      {error && assessmentsQuery.data && (
+        <p role="alert" className="rounded-xl border border-[#F3CFC4] bg-[#FDF2EE] px-4 py-3 text-sm text-[#A82E0E]">
+          Actualisation impossible : {error}
+        </p>
+      )}
+      {error && !assessmentsQuery.data ? (
         <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-[#F3CFC4] bg-[#FDF2EE] px-4 py-3 text-sm text-[#A82E0E]">
           <span>{error}</span><button type="button" onClick={() => void loadAssessments()} className="inline-flex items-center gap-2 font-semibold"><RefreshCw className="h-4 w-4" />Réessayer</button>
         </div>

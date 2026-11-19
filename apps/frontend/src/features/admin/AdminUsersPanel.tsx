@@ -9,14 +9,17 @@ type Props = {
   matchingUsersCount: number;
   loading: boolean;
   search: string;
+  hasMoreUsers: boolean;
+  hasMorePendingUsers: boolean;
   onSearch: (value: string) => void;
   onStatusChange: (userId: string, status: AccountStatus) => void;
   onShowMore: () => void;
+  onShowMorePending: () => void;
 };
 
 export function AdminUsersPanel({
   pendingUsers, studentUsers, visibleUsers, matchingUsersCount, loading,
-  search, onSearch, onStatusChange, onShowMore,
+  search, hasMoreUsers, hasMorePendingUsers, onSearch, onStatusChange, onShowMore, onShowMorePending,
 }: Props) {
   return (
     <>
@@ -38,6 +41,11 @@ export function AdminUsersPanel({
                 </div>
               </div>
             ))}
+        {hasMorePendingUsers && (
+          <div className="p-4 text-center">
+            <button type="button" onClick={onShowMorePending} className="rounded-full border border-[#E7E3DD] px-4 py-2 text-sm font-medium text-[#525C6E] hover:border-[#C43914] hover:text-[#A82E0E]">Charger plus de comptes en attente</button>
+          </div>
+        )}
       </section>
       <section className="bg-white rounded-2xl border border-[#E7E3DD] divide-y divide-[#E7E3DD]">
         <div className="px-6 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -67,7 +75,7 @@ export function AdminUsersPanel({
             </div>
           </div>
         ))}
-        {matchingUsersCount > visibleUsers.length && (
+        {hasMoreUsers && matchingUsersCount > visibleUsers.length && (
           <div className="p-4 text-center">
             <button type="button" onClick={onShowMore} className="rounded-full border border-[#E7E3DD] px-4 py-2 text-sm font-medium text-[#525C6E] hover:border-[#C43914] hover:text-[#A82E0E]">Afficher 50 comptes supplémentaires ({matchingUsersCount - visibleUsers.length} restants)</button>
           </div>

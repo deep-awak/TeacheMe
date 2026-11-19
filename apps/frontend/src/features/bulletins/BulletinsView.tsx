@@ -1,17 +1,17 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
-import type { BulletinAuditEntry, BulletinSummary, DecryptedBulletin } from '@teachme/shared';
+import type { DecryptedBulletin } from '@teachme/shared';
 import { BulletinDepositForm } from '@/features/bulletins/BulletinDepositForm';
 import { BulletinRecordsPanel } from '@/features/bulletins/BulletinRecordsPanel';
 import { DecryptedBulletinPanel } from '@/features/bulletins/DecryptedBulletinPanel';
+import { queryKeys } from '@/lib/queryKeys';
 
 export function BulletinsView() {
   const { http, user, notify } = useApp();
-  const [summaries, setSummaries] = useState<BulletinSummary[]>([]);
-  const [audits, setAudits] = useState<BulletinAuditEntry[]>([]);
+  const queryClient = useQueryClient();
   const [decrypted, setDecrypted] = useState<DecryptedBulletin | null>(null);
-  const [loading, setLoading] = useState(true);
   const [periode, setPeriode] = useState('');
   const [etablissement, setEtablissement] = useState('');
   const [moyenneGenerale, setMoyenneGenerale] = useState('14.0');
@@ -23,19 +23,20 @@ export function BulletinsView() {
   const [submitting, setSubmitting] = useState(false);
   const isSuperadmin = user?.role === 'SUPERADMIN';
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    try {
+  const bulletinsKey = queryKeys.privateData(user?.id ?? '', 'bulletins');
+  const bulletinsQuery = useQuery({
+    queryKey: bulletinsKey,
+    queryFn: async () => {
       const result = await http.listBulletins();
-      setSummaries(result.bulletins);
-      if (isSuperadmin) setAudits((await http.listBulletinAudits()).audits);
-    } catch (error) {
-      notify(error instanceof HttpApiError ? error.message : 'Erreur de chargement.', 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [http, isSuperadmin, notify]);
-  useEffect(() => { void loadData(); }, [loadData]);
+      const audits = isSuperadmin ? (await http.listBulletinAudits()).audits : [];
+      return { summaries: result.bulletins, audits };
+    },
+    enabled: Boolean(user?.id),
+  });
+  const summaries = bulletinsQuery.data?.summaries ?? [];
+  const audits = bulletinsQuery.data?.audits ?? [];
+  const loading = bulletinsQuery.isPending;
+  const loadData = () => queryClient.invalidateQueries({ queryKey: bulletinsKey });
 
   const handleDeposit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -93,6 +94,11 @@ export function BulletinsView() {
       )}
       {isSuperadmin && decrypted && <DecryptedBulletinPanel bulletin={decrypted} onClose={() => setDecrypted(null)} />}
       <BulletinRecordsPanel summaries={summaries} audits={audits} loading={loading} isSuperadmin={isSuperadmin} onDecrypt={(id) => void handleDecrypt(id)} />
+      {bulletinsQuery.error && (
+        <p role="alert" className="rounded-xl border border-[#F3CFC4] bg-[#FDF2EE] px-4 py-3 text-sm text-[#A82E0E]">
+          {bulletinsQuery.error instanceof HttpApiError ? bulletinsQuery.error.message : 'Erreur de chargement.'}
+        </p>
+      )}
     </div>
   );
 }

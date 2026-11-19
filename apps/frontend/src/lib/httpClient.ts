@@ -4,8 +4,12 @@ import type {
   BulletinAuditEntry,
   BulletinSummary,
   Course,
+  CoursePage,
+  CourseListQuery,
   CourseIllustration,
   CourseResourceType,
+  CursorPage,
+  CommunityFeedQuery,
   CreateCommunityCommentInput,
   CreateCommunityPostInput,
   CreateEventProposalInput,
@@ -15,9 +19,12 @@ import type {
   DecryptedBulletin,
   EventProposal,
   GlobalPublication,
+  LibraryListQuery,
   LibraryResource,
   LibraryFolder,
+  LibraryResourcesResult,
   LoginInput,
+  AdminUserListQuery,
   PublicUser,
   ProfileLearningData,
   PublicMinistryNewsItem,
@@ -27,6 +34,7 @@ import type {
   SessionFeedback,
   StudentAssessment,
   StudySession,
+  SessionListQuery,
   UpdateProfileInput,
 } from '@teachme/shared';
 import { createAdminApi } from '@/lib/adminApi';
@@ -42,6 +50,27 @@ export class HttpApiError extends Error {
   }
 }
 
+function safeErrorMessage(status: number): string {
+  if (status === 0) return 'Connexion au service impossible. Vérifiez votre réseau puis réessayez.';
+  if (status === 400 || status === 422) return 'Certaines informations sont invalides. Vérifiez votre saisie.';
+  if (status === 401) return 'Votre session a expiré. Reconnectez-vous.';
+  if (status === 403) return 'Vous ne disposez pas des droits nécessaires pour cette action.';
+  if (status === 404) return 'La ressource demandée est introuvable ou indisponible.';
+  if (status === 409) return 'Cette action ne peut pas être effectuée dans l’état actuel.';
+  if (status === 429) return 'Trop de requêtes. Réessayez dans quelques instants.';
+  if (status >= 500) return 'Le service est temporairement indisponible. Réessayez plus tard.';
+  return 'La requête n’a pas pu aboutir. Réessayez.';
+}
+
+function withQuery(path: string, values: object): string {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(values)) {
+    if (value !== undefined && value !== '') query.set(key, String(value));
+  }
+  const serialized = query.toString();
+  return serialized ? `${path}?${serialized}` : path;
+}
+
 export function createHttpClient(baseUrl = '/api') {
   async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const isFormData = typeof FormData !== 'undefined' && init?.body instanceof FormData;
@@ -49,36 +78,42 @@ export function createHttpClient(baseUrl = '/api') {
       ? {}
       : { 'Content-Type': 'application/json' };
 
-    const res = await fetch(`${baseUrl}${path}`, {
-      ...init,
-      credentials: 'include',
-      headers: {
-        ...headers,
-        ...(init?.headers as Record<string, string> | undefined),
-      },
-    });
-
-    const text = await res.text();
-    const json = text ? (JSON.parse(text) as Record<string, unknown>) : {};
-
+    let res: Response;
+    try {
+      res = await fetch(`${baseUrl}${path}`, {
+        ...init,
+        credentials: 'include',
+        headers: {
+          ...headers,
+          ...(init?.headers as Record<string, string> | undefined),
+        },
+      });
+    } catch {
+      throw new HttpApiError(0, 'NETWORK_ERROR', safeErrorMessage(0));
+    }
     if (!res.ok) {
-      const code = typeof json.code === 'string' ? json.code : 'API_ERROR';
-      const message = typeof json.message === 'string' ? json.message : 'Une erreur est survenue.';
-      throw new HttpApiError(res.status, code, message);
+      throw new HttpApiError(res.status, 'API_ERROR', safeErrorMessage(res.status));
     }
 
-    return json as T;
+    try {
+      const text = await res.text();
+      return (text ? JSON.parse(text) : {}) as T;
+    } catch {
+      throw new HttpApiError(res.status, 'INVALID_RESPONSE', 'Réponse du service illisible. Réessayez.');
+    }
   }
 
   return {
     listClasses: () => request<{ classes: SchoolClass[] }>('/classes'),
-    listPublicCourses: () => request<{ courses: Course[] }>('/courses/public'),
+    listPublicCourses: (query: CourseListQuery = {}) =>
+      request<{ courses: CoursePage }>(withQuery('/courses/public', query)),
     createEventProposal: (input: CreateEventProposalInput) =>
       request<{ proposal: EventProposal }>('/events/proposals', {
         method: 'POST',
         body: JSON.stringify(input),
       }),
-    getClassCommunity: () => request<{ community: ClassCommunity }>('/community'),
+    getClassCommunity: (query: CommunityFeedQuery = {}) =>
+      request<{ community: ClassCommunity }>(withQuery('/community', query)),
     listClassAssessments: () => request<{ assessments: StudentAssessment[] }>('/assessments'),
     submitAssessment: (id: string, answers: number[]) =>
       request<{ assessment: StudentAssessment }>(`/assessments/${encodeURIComponent(id)}/submit`, {
@@ -138,8 +173,8 @@ export function createHttpClient(baseUrl = '/api') {
     ...createAdminApi(request),
 
     // Courses
-    listCourses: (classeId?: string) =>
-      request<{ courses: Course[] }>(classeId ? `/courses?classeId=${encodeURIComponent(classeId)}` : '/courses'),
+    listCourses: (query: CourseListQuery = {}) =>
+      request<{ courses: CoursePage }>(withQuery('/courses', query)),
     createCourse: (input: {
       titre: string;
       matiere: string;
@@ -164,7 +199,8 @@ export function createHttpClient(baseUrl = '/api') {
     },
 
     // Library
-    listLibrary: () => request<{ folders: LibraryFolder[]; owned: LibraryResource[]; sharedWithMe: LibraryResource[] }>('/library'),
+    listLibrary: (query: LibraryListQuery = {}) =>
+      request<LibraryResourcesResult>(withQuery('/library', query)),
     createLibraryFolder: (input: CreateLibraryFolderInput) =>
       request<{ folder: LibraryFolder }>('/library/folders', { method: 'POST', body: JSON.stringify(input) }),
     uploadResource: (formData: FormData) =>
@@ -184,7 +220,8 @@ export function createHttpClient(baseUrl = '/api') {
     getDownloadUrl: (resourceId: string) => `${baseUrl}/library/${resourceId}/download`,
 
     // Sessions & Feedback
-    listSessions: () => request<{ sessions: StudySession[] }>('/sessions'),
+    listSessions: (query: SessionListQuery = {}) =>
+      request<{ sessions: CursorPage<StudySession> }>(withQuery('/sessions', query)),
     createSession: (input: CreateSessionInput) =>
       request<{ session: StudySession }>('/sessions', { method: 'POST', body: JSON.stringify(input) }),
     registerSession: (sessionId: string) =>

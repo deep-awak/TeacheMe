@@ -10,6 +10,9 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@tanstack/query-sync-storage-persister": "^5.108.0",
+    "@tanstack/react-query": "^5.108.0",
+    "@tanstack/react-query-persist-client": "^5.108.0",
     "@teachme/shared": "*",
     "@vitejs/plugin-react": "^6.1.1",
     "lucide-react": "^0.546.0",

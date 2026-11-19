@@ -1,6 +1,7 @@
 import { CreateCommunityCommentSchema, CreateCommunityPostSchema, CreateDelegateVoteSchema, CreateEventProposalSchema } from '@teachme/shared';
 import { z } from 'zod';
 import type { ApiController, ApiControllerContext } from '@/types/apiRouteContext.js';
+import { CursorPaginationSchema } from '@/validators/cursorPagination.js';
 
 export function createCommunityController(context: ApiControllerContext) {
   const { service, parseOrThrow } = context;
@@ -11,7 +12,11 @@ export function createCommunityController(context: ApiControllerContext) {
       res.status(201).json({ proposal });
     },
     getCommunity: async (req, res) => {
-      const community = await service.getClassCommunity(req.userId ?? '');
+      const query = parseOrThrow(CursorPaginationSchema.extend({
+        kind: z.enum(['election', 'post', 'publication']).optional(),
+        search: z.string().trim().max(100).optional(),
+      }), req.query);
+      const community = await service.getClassCommunity(req.userId ?? '', query);
       res.json({ community });
     },
     createPost: async (req, res) => {

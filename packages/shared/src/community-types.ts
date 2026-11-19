@@ -1,4 +1,5 @@
 import type { AdminPublicationType, EventFormat, PublicationImageKey } from './community-schemas.js';
+import type { CursorPage, CursorPageRequest } from './common.js';
 
 export type ClassGroup = {
   id: string;
@@ -119,12 +120,21 @@ export type CommunityElection = {
   voteCounts?: Record<string, number>;
 };
 
+export type ClassCommunityFeedItem =
+  | { id: string; createdAt: string; kind: 'election'; item: CommunityElection }
+  | { id: string; createdAt: string; kind: 'post'; item: CommunityPost }
+  | { id: string; createdAt: string; kind: 'publication'; item: GlobalPublication };
+
+export type CommunityFeedQuery = CursorPageRequest & {
+  kind?: ClassCommunityFeedItem['kind'];
+  search?: string;
+};
+
 export type ClassCommunity = {
   classeNom: string;
   currentGroupId: string | null;
   groups: CommunityGroupSummary[];
-  posts: CommunityPost[];
-  globalPublications: GlobalPublication[];
-  elections: CommunityElection[];
+  currentElection: CommunityElection | null;
+  feed: CursorPage<ClassCommunityFeedItem>;
 };
 

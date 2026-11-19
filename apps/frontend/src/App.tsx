@@ -4,6 +4,9 @@ import { AppProvider, useApp } from '@/context/AppContext';
 import { createHttpClient } from '@/lib/httpClient';
 import { authenticatedViewRegistry } from '@/router/viewRegistry';
 import { LoadingState } from '@/components/ui';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
+import { queryClient } from '@/lib/queryClient';
+import { queryPersister } from '@/lib/queryPersister';
 
 const LiveRoomView = lazy(async () => {
   const module = await import('@/features/live/LiveRoomView');
@@ -67,8 +70,21 @@ export default function App() {
   const http = useMemo(() => createHttpClient('/api'), []);
 
   return (
-    <AppProvider http={http}>
-      <TeachMeRouter />
-    </AppProvider>
+    <PersistQueryClientProvider
+      client={queryClient}
+      persistOptions={{
+        persister: queryPersister,
+        maxAge: 24 * 60 * 60 * 1000,
+        buster: 'teachme-public-v1',
+        dehydrateOptions: {
+          shouldDehydrateQuery: (query) =>
+            query.state.status === 'success' && query.meta?.persist === true,
+        },
+      }}
+    >
+      <AppProvider http={http}>
+        <TeachMeRouter />
+      </AppProvider>
+    </PersistQueryClientProvider>
   );
 }

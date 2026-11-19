@@ -1,16 +1,16 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { BookOpen, Plus } from 'lucide-react';
 import { currentSchoolYear, type CourseResourceType } from '@teachme/shared';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
-import type { Course } from '@teachme/shared';
 import { CourseForm } from '@/features/courses/CourseForm';
 import { CourseAdminCard } from '@/features/courses/CourseAdminCard';
+import { queryKeys } from '@/lib/queryKeys';
 
 export function CoursesView() {
   const { http, user, classes, notify, refreshPublicCourses } = useApp();
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [filterClassId, setFilterClassId] = useState('');
   const [showForm, setShowForm] = useState(false);
 
@@ -28,21 +28,21 @@ export function CoursesView() {
   const [assetFile, setAssetFile] = useState<File | null>(null);
   const [uploadingCourseId, setUploadingCourseId] = useState<string | null>(null);
 
-  const loadCourses = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await http.listCourses(filterClassId || undefined);
-      setCourses(res.courses);
-    } catch (err) {
-      notify(err instanceof HttpApiError ? err.message : 'Erreur de chargement des cours.', 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [http, filterClassId, notify]);
-
-  useEffect(() => {
-    void loadCourses();
-  }, [loadCourses]);
+  const coursesQuery = useInfiniteQuery({
+    queryKey: queryKeys.privateData(user?.id ?? '', 'courses', filterClassId),
+    queryFn: async ({ pageParam }) => http.listCourses({
+      ...(filterClassId ? { classeId: filterClassId } : {}),
+      cursor: pageParam,
+      limit: 20,
+    }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) =>
+      lastPage.courses.hasMore ? lastPage.courses.nextCursor ?? undefined : undefined,
+    enabled: Boolean(user?.id),
+    meta: { persist: true },
+  });
+  const courses = coursesQuery.data?.pages.flatMap((page) => page.courses.items) ?? [];
+  const loading = coursesQuery.isPending;
 
   const effectiveClassId = classeId || user?.classeId || classes[0]?.id || '';
 
@@ -51,8 +51,10 @@ export function CoursesView() {
     try {
       await http.uploadCourseAsset(courseId, file);
       notify('Média public ajouté sur GitHub.', 'success');
-      await loadCourses();
-      await refreshPublicCourses();
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.privateData(user?.id ?? '', 'courses') }),
+        refreshPublicCourses(),
+      ]);
     } catch (err) {
       notify(err instanceof HttpApiError ? err.message : 'Envoi du média impossible.', 'error');
     } finally {
@@ -100,7 +102,9 @@ export function CoursesView() {
       setAssetFile(null);
       setShowForm(false);
       if (!uploadFailed) notify('Cours ajouté à la classe.', 'success');
-      await loadCourses();
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.privateData(user?.id ?? '', 'courses'),
+      });
       if (user?.role === 'SUPERADMIN' && isPublic) {
         await refreshPublicCourses();
       }
@@ -181,6 +185,11 @@ export function CoursesView() {
         />
       )}
 
+      {coursesQuery.error && (
+        <p role="alert" className="rounded-xl border border-[#F3CFC4] bg-[#FDF2EE] px-4 py-3 text-sm text-[#A82E0E]">
+          {coursesQuery.error instanceof HttpApiError ? coursesQuery.error.message : 'Erreur de chargement des cours.'}
+        </p>
+      )}
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {[1, 2].map((n) => (
@@ -206,6 +215,13 @@ export function CoursesView() {
               onUpload={uploadAsset}
             />
           ))}
+        </div>
+      )}
+      {coursesQuery.hasNextPage && (
+        <div className="text-center">
+          <button type="button" disabled={coursesQuery.isFetchingNextPage} onClick={() => void coursesQuery.fetchNextPage()} className="rounded-full border border-[#E7E3DD] bg-white px-5 py-2.5 text-sm font-semibold text-[#525C6E] hover:border-[#C43914] hover:text-[#A82E0E] disabled:opacity-60">
+            {coursesQuery.isFetchingNextPage ? 'Chargement…' : 'Charger plus de cours'}
+          </button>
         </div>
       )}
     </div>

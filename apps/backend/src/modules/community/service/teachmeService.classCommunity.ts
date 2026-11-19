@@ -1,6 +1,7 @@
 import { ValidationError } from '@/lib/errors.js';
-import type { ClassCommunity, CommunityElection, CommunityGroupSummary, CommunityPost, GlobalPublication } from '@teachme/shared';
+import type { ClassCommunity, CommunityElection, CommunityFeedQuery, CommunityGroupSummary, CommunityPost, GlobalPublication } from '@teachme/shared';
 import type { TeachMeServiceRuntime } from '@/types/services.js';
+import { paginateByCreatedAt } from '@/utils/cursorPagination.js';
 
 export class ClassCommunityService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}
@@ -8,7 +9,7 @@ export class ClassCommunityService {
   operations() {
     const { store, findUserOrThrow, settleElectionIfExpired, ensureClassCommunityStudent, communityPerson, toGlobalPublication, assertValidatedAccount } = this.runtime;
     return {
-    async getClassCommunity(actorId: string): Promise<ClassCommunity> {
+    async getClassCommunity(actorId: string, query: CommunityFeedQuery = {}): Promise<ClassCommunity> {
       return store.update((db) => {
         const actor = findUserOrThrow(db, actorId);
         assertValidatedAccount(actor);
@@ -91,14 +92,49 @@ export class ClassCommunityService {
           .map((publication) => toGlobalPublication(db, publication, actor.id))
           .filter((publication): publication is GlobalPublication => publication !== null)
           .sort((left, right) => right.createdAt.localeCompare(left.createdAt));
+        const currentElection = elections.find((election) =>
+          election.groupId === groups.find((group) => group.memberIds.includes(actor.id))?.id
+          && election.status === 'OUVERTE',
+        ) ?? null;
+        const feedItems = [
+          ...elections.filter((election) => election.id !== currentElection?.id).map((item) => ({
+            id: item.id,
+            createdAt: item.startedAt,
+            kind: 'election' as const,
+            item,
+          })),
+          ...posts.map((item) => ({
+            id: item.id,
+            createdAt: item.createdAt,
+            kind: 'post' as const,
+            item,
+          })),
+          ...globalPublications.map((item) => ({
+            id: item.id,
+            createdAt: item.createdAt,
+            kind: 'publication' as const,
+            item,
+          })),
+        ].filter((entry) => {
+          if (query.kind && entry.kind !== query.kind) return false;
+          const search = query.search?.trim().toLocaleLowerCase('fr');
+          if (!search) return true;
+          if (entry.kind === 'election') {
+            return `groupe ${entry.item.groupOrdinal} ${entry.item.winner?.nomComplet ?? ''}`
+              .toLocaleLowerCase('fr').includes(search);
+          }
+          const content = entry.kind === 'post'
+            ? entry.item.content
+            : `${entry.item.titre} ${entry.item.contenu}`;
+          return content.toLocaleLowerCase('fr').includes(search);
+        });
 
         return {
           classeNom: classe.nom,
           currentGroupId: groups.find((group) => group.memberIds.includes(actor.id))?.id ?? null,
           groups: groupSummaries,
-          posts,
-          globalPublications,
-          elections,
+          currentElection,
+          feed: paginateByCreatedAt(feedItems, query),
         };
       });
     },

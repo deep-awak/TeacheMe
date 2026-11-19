@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { AccountStatus, UserRole } from './common.js';
+import type { CursorPageRequest } from './common.js';
 
 
 const RegistrationIdentitySchema = z.object({
@@ -78,6 +79,11 @@ export type PublicUser = {
   createdAt: string;
   emailVerified: boolean;
   emailVerificationRequired?: boolean;
+};
+
+export type AdminUserListQuery = CursorPageRequest & {
+  search?: string;
+  statut?: AccountStatus;
 };
 
 export type SchoolClass = {

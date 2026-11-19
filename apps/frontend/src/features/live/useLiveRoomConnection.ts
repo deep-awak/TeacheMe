@@ -77,7 +77,7 @@ export function useLiveRoomConnection({
         setConnected(true);
         socket.emit('session:join', { sessionId }, (result: { ok: boolean; error?: string; participants?: LiveParticipant[] }) => {
           if (!result.ok) {
-            onError(result.error ?? 'Impossible de rejoindre la salle Live.');
+            onError('Impossible de rejoindre la salle Live.');
             return;
           }
           const list = result.participants ?? [];
@@ -93,7 +93,7 @@ export function useLiveRoomConnection({
       });
       socket.on('connect_error', (error) => {
         setConnected(false);
-        onError(error.message || 'Connexion temps réel interrompue.');
+        onError('Connexion temps réel interrompue.');
       });
       socket.on('disconnect', () => {
         setConnected(false);

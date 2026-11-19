@@ -1,31 +1,26 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
-import type { ProfileLearningData } from '@teachme/shared';
 import { ProfileLearningOverview } from '@/features/profile/ProfileLearningOverview';
 import { ProfileSettingsForm } from '@/features/profile/ProfileSettingsForm';
+import { queryKeys } from '@/lib/queryKeys';
 
 export function ProfileView() {
   const { http, user, classes, setUser, notify } = useApp();
+  const queryClient = useQueryClient();
   const [nomComplet, setNomComplet] = useState(user?.nomComplet ?? '');
   const [classeId, setClasseId] = useState(user?.classeId ?? classes[0]?.id ?? '');
   const [bio, setBio] = useState(user?.bio ?? '');
   const [avatarId, setAvatarId] = useState(user?.avatarId ?? 0);
   const [saving, setSaving] = useState(false);
-  const [learning, setLearning] = useState<ProfileLearningData | null>(null);
-  const [learningLoading, setLearningLoading] = useState(true);
-
-  const loadLearning = useCallback(async () => {
-    setLearningLoading(true);
-    try {
-      setLearning((await http.getProfileLearning()).learning);
-    } catch (error) {
-      notify(error instanceof HttpApiError ? error.message : 'Impossible de charger votre progression.', 'error');
-    } finally {
-      setLearningLoading(false);
-    }
-  }, [http, notify]);
-  useEffect(() => { void loadLearning(); }, [loadLearning]);
+  const learningQuery = useQuery({
+    queryKey: queryKeys.privateData(user?.id ?? '', 'profile-learning'),
+    queryFn: async () => (await http.getProfileLearning()).learning,
+    enabled: Boolean(user?.id),
+  });
+  const learning = learningQuery.data;
+  const learningLoading = learningQuery.isPending;
   if (!user) return null;
 
   const handleSave = async (event: React.FormEvent) => {
@@ -39,6 +34,9 @@ export function ProfileView() {
         avatarId,
       });
       setUser(result.user);
+      if (user.classeId !== result.user.classeId) {
+        await queryClient.invalidateQueries({ queryKey: queryKeys.privateRoot(user.id) });
+      }
       notify('Profil mis à jour.', 'success');
     } catch (error) {
       notify(error instanceof HttpApiError ? error.message : 'Enregistrement impossible.', 'error');
@@ -64,6 +62,11 @@ export function ProfileView() {
         user={user} avatarId={avatarId} bulletins={bulletins} badges={badges}
         loading={learningLoading} averageChange={averageChange}
       />
+      {learningQuery.error && (
+        <p role="alert" className="rounded-xl border border-[#F3CFC4] bg-[#FDF2EE] px-4 py-3 text-sm text-[#A82E0E]">
+          {learningQuery.error instanceof HttpApiError ? learningQuery.error.message : 'Impossible de charger votre progression.'}
+        </p>
+      )}
       <ProfileSettingsForm
         user={user} classes={classes} name={nomComplet} classId={classeId} bio={bio}
         avatarId={avatarId} saving={saving} onNameChange={setNomComplet}

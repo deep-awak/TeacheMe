@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { Calendar, Eye, Plus } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
@@ -9,11 +10,11 @@ import { SessionFilterTabs } from '@/features/sessions/SessionFilterTabs';
 import { SessionFeedbackPanel } from '@/features/sessions/SessionFeedbackPanel';
 import { SessionPlanForm } from '@/features/sessions/SessionPlanForm';
 import { formatDateTimeLocal } from '@/features/sessions/sessionDates';
+import { queryKeys } from '@/lib/queryKeys';
 type SessionFilter = 'ALL' | 'OPEN' | 'LIVE' | 'DONE';
 export function SessionsView() {
   const { http, user, classes, openLiveRoom, notify } = useApp();
-  const [sessions, setSessions] = useState<StudySession[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [filter, setFilter] = useState<SessionFilter>('ALL');
   const [showForm, setShowForm] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -28,22 +29,24 @@ export function SessionsView() {
   const [feedbackList, setFeedbackList] = useState<SessionFeedback[]>([]);
   const [fbNote, setFbNote] = useState(5);
   const [fbComment, setFbComment] = useState('');
-  const loadSessions = useCallback(async (showLoading = false) => {
-    if (showLoading) setLoading(true);
-    try {
-      const result = await http.listSessions();
-      setSessions(result.sessions);
-    } catch (error) {
-      notify(error instanceof HttpApiError ? error.message : 'Erreur de chargement.', 'error');
-    } finally {
-      if (showLoading) setLoading(false);
-    }
-  }, [http, notify]);
-  useEffect(() => {
-    void loadSessions(true);
-    const interval = window.setInterval(() => void loadSessions(), 5_000);
-    return () => window.clearInterval(interval);
-  }, [loadSessions]);
+  const sessionStatus = filter === 'OPEN' ? 'OUVERTE' : filter === 'LIVE' ? 'LIVE' : filter === 'DONE' ? 'TERMINEE' : undefined;
+  const sessionsQuery = useInfiniteQuery({
+    queryKey: queryKeys.privateData(user?.id ?? '', 'sessions', sessionStatus ?? ''),
+    queryFn: async ({ pageParam }) => http.listSessions({
+      ...(sessionStatus ? { statut: sessionStatus } : {}),
+      cursor: pageParam,
+      limit: 20,
+    }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) =>
+      lastPage.sessions.hasMore ? lastPage.sessions.nextCursor ?? undefined : undefined,
+    enabled: Boolean(user?.id),
+    refetchInterval: 5_000,
+  });
+  const sessions = sessionsQuery.data?.pages.flatMap((page) => page.sessions.items) ?? [];
+  const loading = sessionsQuery.isPending;
+  const refreshSessions = () =>
+    queryClient.invalidateQueries({ queryKey: queryKeys.privateData(user?.id ?? '', 'sessions') });
   const targetClassIds = classeIds.length > 0 ? classeIds : classes[0] ? [classes[0].id] : [];
   useEffect(() => {
     if (classeIds.length === 0) {
@@ -68,7 +71,7 @@ export function SessionsView() {
       setClasseIds(user?.classeId ? [user.classeId] : []);
       setShowForm(false);
       notify('Session planifiée avec succès.', 'success');
-      await loadSessions();
+      await refreshSessions();
     } catch (error) {
       notify(error instanceof HttpApiError ? error.message : 'Création impossible.', 'error');
     } finally {
@@ -79,7 +82,7 @@ export function SessionsView() {
     try {
       await http.registerSession(sessionId);
       notify('Inscription enregistrée pour le tirage au sort.', 'success');
-      await loadSessions();
+      await refreshSessions();
     } catch (error) {
       notify(error instanceof HttpApiError ? error.message : 'Inscription impossible.', 'error');
     }
@@ -100,17 +103,12 @@ export function SessionsView() {
       setFbComment('');
       notify('Merci pour votre avis !', 'success');
       setFeedbackList((await http.listFeedbacks(feedbackSession.id)).feedbacks);
-      await loadSessions();
+      await refreshSessions();
     } catch (error) {
       notify(error instanceof HttpApiError ? error.message : 'Envoi impossible.', 'error');
     }
   };
-  const filtered = sessions.filter((session) => {
-    if (filter === 'OPEN') return session.statut === 'OUVERTE';
-    if (filter === 'LIVE') return session.statut === 'TIRAGE_EFFECTUE' || session.statut === 'EN_COURS';
-    if (filter === 'DONE') return session.statut === 'TERMINEE';
-    return true;
-  });
+  const filtered = sessions;
   if (!user) return null;
   const previewStart = new Date(Date.now() + 60 * 60 * 1000).toISOString();
   const previewSession: StudySession = {
@@ -164,8 +162,18 @@ export function SessionsView() {
           onPlacesChange={setNbPlaces} onSubmit={handleCreate}
         />
       )}
+      {sessionsQuery.error && sessionsQuery.data && (
+        <p role="alert" className="rounded-xl border border-[#F3CFC4] bg-[#FDF2EE] px-4 py-3 text-sm text-[#A82E0E]">
+          Actualisation impossible : le service est temporairement indisponible.
+        </p>
+      )}
       {loading ? (
         <div className="h-48 rounded-2xl bg-white border border-[#E7E3DD] animate-pulse" />
+      ) : sessionsQuery.error && !sessionsQuery.data ? (
+        <div role="alert" className="rounded-2xl border border-[#F3CFC4] bg-white p-5 text-sm text-[#A82E0E]">
+          {sessionsQuery.error instanceof HttpApiError ? sessionsQuery.error.message : 'Erreur de chargement.'}
+          <button type="button" onClick={() => void sessionsQuery.refetch()} className="ml-3 font-semibold underline">Réessayer</button>
+        </div>
       ) : filtered.length === 0 ? (
         <div className="bg-white rounded-2xl border border-[#E7E3DD] p-10 text-center space-y-2">
           <Calendar className="h-8 w-8 text-[#788296] mx-auto" />
@@ -177,6 +185,13 @@ export function SessionsView() {
           {filtered.map((session) => (
             <SessionCard key={session.id} session={session} user={user} onRegister={(id) => void handleRegister(id)} onEnterLive={openLiveRoom} onOpenFeedback={(item) => void openFeedbackPanel(item)} />
           ))}
+        </div>
+      )}
+      {sessionsQuery.hasNextPage && (
+        <div className="text-center">
+          <button type="button" disabled={sessionsQuery.isFetchingNextPage} onClick={() => void sessionsQuery.fetchNextPage()} className="rounded-full border border-[#E7E3DD] bg-white px-5 py-2.5 text-sm font-semibold text-[#525C6E] hover:border-[#C43914] hover:text-[#A82E0E] disabled:opacity-60">
+            {sessionsQuery.isFetchingNextPage ? 'Chargement…' : 'Charger plus de sessions'}
+          </button>
         </div>
       )}
       {feedbackSession && (

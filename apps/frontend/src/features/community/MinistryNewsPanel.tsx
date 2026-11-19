@@ -1,29 +1,19 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, LoaderCircle, RefreshCw } from 'lucide-react';
-import type { PublicMinistryNewsItem } from '@teachme/shared';
 import { useApp } from '@/context/AppContext';
+import { queryKeys } from '@/lib/queryKeys';
 
 export function MinistryNewsPanel() {
   const { http } = useApp();
-  const [news, setNews] = useState<PublicMinistryNewsItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const loadNews = useCallback(async () => {
-    setLoading(true);
-    try {
-      setNews((await http.getMinistryNews()).news);
-      setError(null);
-    } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : 'Les actualités du ministère ne sont pas disponibles.');
-    } finally {
-      setLoading(false);
-    }
-  }, [http]);
-
-  useEffect(() => {
-    void loadNews();
-  }, [loadNews]);
+  const newsQuery = useQuery({
+    queryKey: queryKeys.ministryNews,
+    queryFn: async () => (await http.getMinistryNews()).news,
+    staleTime: 15 * 60 * 1000,
+    meta: { persist: true },
+  });
+  const news = newsQuery.data ?? [];
+  const loading = newsQuery.isPending;
+  const error = newsQuery.error ? 'Impossible de charger les actualités publiques.' : null;
 
   return (
     <section className="rounded-2xl border border-[#E7E3DD] bg-white p-5">
@@ -32,11 +22,12 @@ export function MinistryNewsPanel() {
           <h3 className="font-display text-base font-semibold text-[#1E2430]">Actualités publiques du ministère</h3>
           <p className="mt-1 text-xs text-[#788296]">Titres et liens du MEN Madagascar. Ces articles ne sont pas nécessairement des événements.</p>
         </div>
-        <button type="button" onClick={() => void loadNews()} disabled={loading} aria-label="Actualiser les actualités du ministère" className="rounded-lg p-2 text-[#A82E0E] hover:bg-[#FDF2EE] disabled:opacity-50">
-          {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+        <button type="button" onClick={() => void newsQuery.refetch()} disabled={newsQuery.isFetching} aria-label="Actualiser les actualités du ministère" className="rounded-lg p-2 text-[#A82E0E] hover:bg-[#FDF2EE] disabled:opacity-50">
+          {newsQuery.isFetching ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
         </button>
       </div>
-      {error ? (
+      {error && newsQuery.data && <p role="alert" className="mt-3 text-sm text-[#A82E0E]">Actualisation impossible : {error}</p>}
+      {error && !newsQuery.data ? (
         <p role="alert" className="mt-3 text-sm text-[#A82E0E]">{error}</p>
       ) : loading ? (
         <p className="mt-3 text-sm text-[#788296]">Chargement…</p>

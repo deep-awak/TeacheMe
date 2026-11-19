@@ -26,8 +26,11 @@ export type AppContextValue = {
   refreshSession: () => Promise<void>;
   refreshClasses: () => Promise<void>;
   publicCourses: Course[];
+  publicCoursesCount: number;
   publicCoursesLoading: boolean;
   publicCoursesError: string | null;
+  publicCoursesHasMore: boolean;
+  loadMorePublicCourses: () => Promise<void>;
   refreshPublicCourses: () => Promise<void>;
   logout: () => Promise<void>;
   notify: (text: string, tone?: 'success' | 'error' | 'info') => void;

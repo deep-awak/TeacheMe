@@ -11,3 +11,15 @@ export type ResourceType = z.infer<typeof ResourceTypeSchema>;
 
 export const SessionStatusSchema = z.enum(['OUVERTE', 'TIRAGE_EFFECTUE', 'EN_COURS', 'TERMINEE', 'ANNULEE']);
 export type SessionStatus = z.infer<typeof SessionStatusSchema>;
+
+export type CursorPageRequest = {
+  cursor?: string;
+  limit?: number;
+};
+
+export type CursorPage<T> = {
+  items: T[];
+  nextCursor: string | null;
+  hasMore: boolean;
+  totalCount: number;
+};

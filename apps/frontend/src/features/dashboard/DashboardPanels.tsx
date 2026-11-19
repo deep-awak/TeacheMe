@@ -5,6 +5,7 @@ import type { NavTab } from '@/context/AppContext';
 type Props = {
   user: PublicUser;
   courses: Course[];
+  coursesCount: number;
   sessions: StudySession[];
   resourcesCount: number;
   pendingUsersCount: number;
@@ -15,12 +16,12 @@ type Props = {
   onOpenLive: (session: StudySession) => void;
 };
 
-function DashboardMetrics({ user, courses, resourcesCount, pendingUsersCount, openSessionsCount, loading, onSelectTab }: Props) {
+function DashboardMetrics({ user, coursesCount, resourcesCount, pendingUsersCount, openSessionsCount, loading, onSelectTab }: Props) {
   return (
     <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
       <button type="button" onClick={() => onSelectTab('courses')} className="text-left bg-white rounded-xl border border-[#E7E3DD] hover:border-[#C43914] p-5 transition-colors">
         <div className="flex items-center justify-between text-[#525C6E] text-xs font-medium mb-2"><span>Cours disponibles</span><BookOpen className="h-4 w-4 text-[#A82E0E]" /></div>
-        <p className="font-display font-bold text-3xl text-[#1E2430] tabular-nums">{loading ? '—' : courses.length}</p>
+        <p className="font-display font-bold text-3xl text-[#1E2430] tabular-nums">{loading ? '—' : coursesCount}</p>
         <p className="text-xs text-[#525C6E] mt-1">{user.role === 'SUPERADMIN' ? 'Toutes classes confondues' : `Rattachés à ${user.classeNom ?? 'votre classe'}`}</p>
       </button>
       <button type="button" onClick={() => onSelectTab('library')} className="text-left bg-white rounded-xl border border-[#E7E3DD] hover:border-[#C43914] p-5 transition-colors">

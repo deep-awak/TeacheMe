@@ -6,6 +6,7 @@ import { CourseCatalogPage } from '@/features/courses/CourseCatalogPage';
 import { CoursePlayerPage } from '@/features/courses/CoursePlayerPage';
 import { EventsPage } from '@/features/events/EventsPage';
 import type { Course, CreateEventProposalInput, SchoolClass } from '@teachme/shared';
+import type { HttpClient } from '@/lib/httpClient';
 import type { AuthMode, PublicPage } from '@/types/navigation';
 
 export type { AuthMode, PublicPage } from '@/types/navigation';
@@ -18,6 +19,7 @@ export type PublicPagesProps = {
   onOpenCourse: (courseId: string) => void;
   onSubmitEventProposal: (input: CreateEventProposalInput) => Promise<void>;
   onOpenAuth: (mode: AuthMode) => void;
+  http: HttpClient;
   classes: SchoolClass[];
   classesLoading: boolean;
   classesError: string | null;
@@ -113,11 +115,12 @@ const rulesSections = [
 ];
 
 export function PublicPages(props: PublicPagesProps) {
-  const { page, courseId, onNavigatePage, onNavigateSection, onOpenAuth } = props;
+  const { page, courseId, onNavigatePage, onNavigateSection, onOpenAuth, http } = props;
   return (
     <div className="min-h-screen bg-[#FAF9F7] text-[#1E2430]">
       {page === 'course' ? (
         <CoursePlayerPage
+          http={http}
           courseId={courseId}
           courses={props.publicCourses}
           loading={props.publicCoursesLoading}
@@ -129,14 +132,12 @@ export function PublicPages(props: PublicPagesProps) {
         />
       ) : page === 'catalog' ? (
         <CourseCatalogPage
+          http={http}
           courses={props.publicCourses}
           classes={props.classes}
-          loading={props.publicCoursesLoading}
-          error={props.publicCoursesError}
           onOpenCourse={props.onOpenCourse}
           onBackHome={() => onNavigatePage('home')}
           onLogin={() => onOpenAuth('login')}
-          onRetry={props.onRefreshPublicCourses}
         />
       ) : page === 'events' ? (
         <>

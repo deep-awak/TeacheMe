@@ -1,38 +1,50 @@
-import { useState } from 'react';
+import { useDeferredValue, useState } from 'react';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import type { Course, SchoolClass } from '@teachme/shared';
+import type { HttpClient } from '@/lib/httpClient';
 import { CourseCatalogHeader } from '@/features/courses/CourseCatalogHeader';
 import { CourseCatalogResults } from '@/features/courses/CourseCatalogResults';
 
 type Props = {
+  http: HttpClient;
   courses: Course[];
   classes: SchoolClass[];
-  loading: boolean;
-  error: string | null;
   onOpenCourse: (courseId: string) => void;
   onBackHome: () => void;
   onLogin: () => void;
-  onRetry: () => void;
 };
 
 export function CourseCatalogPage(props: Props) {
-  const { courses, classes, loading, error, onOpenCourse, onBackHome, onLogin, onRetry } = props;
+  const { http, courses: cachedCourses, classes, onOpenCourse, onBackHome, onLogin } = props;
   const [query, setQuery] = useState('');
   const [selectedClassId, setSelectedClassId] = useState('');
   const [selectedSubject, setSelectedSubject] = useState('');
-  const subjects = Array.from(new Set(courses.map((course) => course.matiere))).sort((a, b) => a.localeCompare(b, 'fr'));
-  const normalizedQuery = query.trim().toLocaleLowerCase('fr');
-  const visibleCourses = courses.filter((course) => {
-    const matchesQuery = !normalizedQuery ||
-      [course.titre, course.description, course.matiere, course.classeNom ?? ''].some((value) => value.toLocaleLowerCase('fr').includes(normalizedQuery));
-    return matchesQuery && (!selectedClassId || course.classeId === selectedClassId) &&
-      (!selectedSubject || course.matiere === selectedSubject);
+  const deferredQuery = useDeferredValue(query.trim());
+  const coursesQuery = useInfiniteQuery({
+    queryKey: ['public', 'course-catalog', deferredQuery, selectedClassId, selectedSubject],
+    queryFn: ({ pageParam }) => http.listPublicCourses({
+      ...(deferredQuery ? { search: deferredQuery } : {}),
+      ...(selectedClassId ? { classeId: selectedClassId } : {}),
+      ...(selectedSubject ? { matiere: selectedSubject } : {}),
+      cursor: pageParam,
+      limit: 12,
+    }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) =>
+      lastPage.courses.hasMore ? lastPage.courses.nextCursor ?? undefined : undefined,
   });
-  const hasFilters = Boolean(selectedClassId || selectedSubject || normalizedQuery);
+  const visibleCourses = coursesQuery.data?.pages.flatMap((page) => page.courses.items) ?? [];
+  const totalCount = coursesQuery.data?.pages[0]?.courses.totalCount ?? 0;
+  const subjects = coursesQuery.data?.pages[0]?.courses.subjects
+    ?? Array.from(new Set(cachedCourses.map((course) => course.matiere))).sort((a, b) => a.localeCompare(b, 'fr'));
+  const loading = coursesQuery.isPending;
+  const error = coursesQuery.error ? 'Impossible de charger le catalogue des cours.' : null;
+  const hasFilters = Boolean(selectedClassId || selectedSubject || query.trim());
 
   return (
     <div className="min-h-screen bg-[#FAF9F7] text-[#1E2430]">
-      <CourseCatalogHeader courseCount={courses.length} onBackHome={onBackHome} onLogin={onLogin} />
+      <CourseCatalogHeader courseCount={totalCount} onBackHome={onBackHome} onLogin={onLogin} />
       <main className="px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
         <div className="mx-auto max-w-7xl">
           <div className="rounded-2xl border border-[#E7E3DD] bg-white p-4 shadow-[0_16px_45px_-36px_rgba(30,36,48,0.4)] sm:p-5">
@@ -44,10 +56,19 @@ export function CourseCatalogPage(props: Props) {
             </div>
           </div>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-display text-xl font-semibold text-[#1E2430]">{hasFilters ? `${visibleCourses.length} résultat${visibleCourses.length > 1 ? 's' : ''}` : 'Cours accessibles sans compte'}</h2>
+            <h2 className="font-display text-xl font-semibold text-[#1E2430]">{hasFilters ? `${totalCount} résultat${totalCount > 1 ? 's' : ''}` : 'Cours accessibles sans compte'}</h2>
             {hasFilters && <button type="button" onClick={() => { setQuery(''); setSelectedClassId(''); setSelectedSubject(''); }} className="text-sm font-semibold text-[#A82E0E] underline underline-offset-4 hover:text-[#7E220B]">Effacer les filtres</button>}
           </div>
-          <CourseCatalogResults courses={visibleCourses} loading={loading} error={error} onRetry={onRetry} onOpenCourse={onOpenCourse} />
+          <CourseCatalogResults
+            courses={visibleCourses}
+            loading={loading}
+            error={error}
+            onRetry={() => void coursesQuery.refetch()}
+            onOpenCourse={onOpenCourse}
+            hasMore={Boolean(coursesQuery.hasNextPage)}
+            loadingMore={coursesQuery.isFetchingNextPage}
+            onLoadMore={() => void coursesQuery.fetchNextPage()}
+          />
         </div>
       </main>
     </div>

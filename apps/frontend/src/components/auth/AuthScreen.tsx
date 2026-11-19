@@ -171,6 +171,7 @@ export function AuthScreen() {
           page={page} courseId={courseId} onNavigatePage={navigatePage}
           onNavigateSection={navigateSection} onOpenCourse={openCourse}
           onSubmitEventProposal={submitEventProposal} onOpenAuth={openAuth}
+          http={http}
           classes={classes} classesLoading={classesLoading} classesError={classesError}
           onRefreshClasses={() => void refreshClasses()} publicCourses={publicCourses}
           publicCoursesLoading={publicCoursesLoading} publicCoursesError={publicCoursesError}

@@ -69,7 +69,9 @@ test('class feeds include their class news and global announcements but hide oth
   }));
 
   const feed = await service.getClassCommunity('student-one');
-  const visibleIds = feed.globalPublications.map((publication) => publication.id);
+  const visibleIds = feed.feed.items
+    .filter((entry) => entry.kind === 'publication')
+    .map((entry) => entry.item.id);
   assert.ok(visibleIds.includes(classNews.id));
   assert.ok(visibleIds.includes(globalNews.id));
   assert.ok(!visibleIds.includes(otherClassNews.id));

@@ -1,7 +1,10 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import type { HttpClient } from '@/lib/httpClient';
-import type { Course, PublicUser, SchoolClass, StudySession } from '@teachme/shared';
+import type { PublicUser, StudySession } from '@teachme/shared';
 import type { AppContextValue, NavTab, ToastMessage } from '@/context/appContextTypes';
+import { queryKeys } from '@/lib/queryKeys';
+import { queryClient } from '@/lib/queryClient';
 export type { NavTab, ToastMessage } from '@/context/appContextTypes';
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -14,16 +17,34 @@ export function AppProvider({
   children: React.ReactNode;
 }) {
   const [user, setUser] = useState<PublicUser | null>(null);
+  const authenticatedUserId = useRef<string | null>(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
-  const [classes, setClasses] = useState<SchoolClass[]>([]);
-  const [classesLoading, setClassesLoading] = useState(true);
-  const [classesError, setClassesError] = useState<string | null>(null);
-  const [publicCourses, setPublicCourses] = useState<Course[]>([]);
-  const [publicCoursesLoading, setPublicCoursesLoading] = useState(true);
-  const [publicCoursesError, setPublicCoursesError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
   const [liveSession, setLiveSession] = useState<StudySession | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const classesQuery = useQuery({
+    queryKey: queryKeys.classes,
+    queryFn: async () => (await http.listClasses()).classes,
+    staleTime: 60 * 60 * 1000,
+    meta: { persist: true },
+  });
+  const publicCoursesQuery = useInfiniteQuery({
+    queryKey: queryKeys.publicCourses,
+    queryFn: async ({ pageParam }) => http.listPublicCourses({ cursor: pageParam, limit: 20 }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) =>
+      lastPage.courses.hasMore ? lastPage.courses.nextCursor ?? undefined : undefined,
+    staleTime: 10 * 60 * 1000,
+    meta: { persist: true },
+  });
+  const classes = classesQuery.data ?? [];
+  const publicCourses = publicCoursesQuery.data?.pages.flatMap((page) => page.courses.items) ?? [];
+  const publicCoursesCount = publicCoursesQuery.data?.pages[0]?.courses.totalCount ?? 0;
+  const loadMorePublicCourses = useCallback(async () => {
+    if (publicCoursesQuery.hasNextPage && !publicCoursesQuery.isFetchingNextPage) {
+      await publicCoursesQuery.fetchNextPage();
+    }
+  }, [publicCoursesQuery.fetchNextPage, publicCoursesQuery.hasNextPage, publicCoursesQuery.isFetchingNextPage]);
 
   const notify = useCallback((text: string, tone: 'success' | 'error' | 'info' = 'info') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -34,55 +55,46 @@ export function AppProvider({
   }, []);
 
   const refreshClasses = useCallback(async () => {
-    setClassesLoading(true);
-    setClassesError(null);
-    try {
-      const res = await http.listClasses();
-      setClasses(res.classes);
-    } catch (error) {
-      setClassesError(error instanceof Error ? error.message : 'Impossible de charger les classes.');
-    } finally {
-      setClassesLoading(false);
-    }
-  }, [http]);
+    await queryClient.invalidateQueries({ queryKey: queryKeys.classes });
+  }, []);
 
   const refreshPublicCourses = useCallback(async () => {
-    setPublicCoursesLoading(true);
-    setPublicCoursesError(null);
-    try {
-      const res = await http.listPublicCourses();
-      setPublicCourses(res.courses);
-    } catch (error) {
-      setPublicCoursesError(error instanceof Error ? error.message : 'Impossible de charger les cours publics.');
-    } finally {
-      setPublicCoursesLoading(false);
+    await queryClient.invalidateQueries({ queryKey: queryKeys.publicCourses });
+  }, []);
+
+  const setAuthenticatedUser = useCallback((nextUser: PublicUser | null) => {
+    if (authenticatedUserId.current !== nextUser?.id) {
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] === 'private'
+          && (!nextUser || query.queryKey[1] !== nextUser.id),
+      });
     }
-  }, [http]);
+    authenticatedUserId.current = nextUser?.id ?? null;
+    setUser(nextUser);
+  }, []);
 
   const refreshSession = useCallback(async () => {
     setLoadingAuth(true);
     try {
       const res = await http.me();
-      setUser(res.user);
+      setAuthenticatedUser(res.user);
     } catch {
-      setUser(null);
+      setAuthenticatedUser(null);
     } finally {
       setLoadingAuth(false);
     }
-  }, [http]);
+  }, [http, setAuthenticatedUser]);
 
   useEffect(() => {
-    void refreshClasses();
-    void refreshPublicCourses();
     void refreshSession();
-  }, [refreshClasses, refreshPublicCourses, refreshSession]);
+  }, [refreshSession]);
 
   const logout = useCallback(async () => {
     await http.logout();
-    setUser(null);
+    setAuthenticatedUser(null);
     setLiveSession(null);
     setActiveTab('dashboard');
-  }, [http]);
+  }, [http, setAuthenticatedUser]);
 
   const openLiveRoom = useCallback((session: StudySession) => {
     setLiveSession(session);
@@ -98,19 +110,22 @@ export function AppProvider({
       user,
       loadingAuth,
       classes,
-      classesLoading,
-      classesError,
+      classesLoading: classesQuery.isPending,
+      classesError: classesQuery.error ? 'Impossible de charger les classes.' : null,
       activeTab,
       setActiveTab,
       liveSession,
       openLiveRoom,
       closeLiveRoom,
-      setUser,
+      setUser: setAuthenticatedUser,
       refreshSession,
       refreshClasses,
       publicCourses,
-      publicCoursesLoading,
-      publicCoursesError,
+      publicCoursesCount,
+      publicCoursesLoading: publicCoursesQuery.isPending,
+      publicCoursesError: publicCoursesQuery.error ? 'Impossible de charger les cours publics.' : null,
+      publicCoursesHasMore: Boolean(publicCoursesQuery.hasNextPage),
+      loadMorePublicCourses,
       refreshPublicCourses,
       logout,
       notify,
@@ -120,17 +135,21 @@ export function AppProvider({
       user,
       loadingAuth,
       classes,
-      classesLoading,
-      classesError,
+      classesQuery.isPending,
+      classesQuery.error,
       activeTab,
       liveSession,
       openLiveRoom,
       closeLiveRoom,
+      setAuthenticatedUser,
       refreshSession,
       refreshClasses,
       publicCourses,
-      publicCoursesLoading,
-      publicCoursesError,
+      publicCoursesCount,
+      publicCoursesQuery.isPending,
+      publicCoursesQuery.error,
+      publicCoursesQuery.hasNextPage,
+      loadMorePublicCourses,
       refreshPublicCourses,
       logout,
       notify,

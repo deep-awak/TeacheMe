@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { BookOpen, CalendarDays, ClipboardCheck, ExternalLink, LoaderCircle, RefreshCw, Trophy } from 'lucide-react';
-import { currentSchoolYear, curriculumReferencesForClass, type Course, type CourseResourceType } from '@teachme/shared';
+import { currentSchoolYear, curriculumReferencesForClass, type CourseResourceType } from '@teachme/shared';
 import { useApp } from '@/context/AppContext';
 import { CourseAssets } from '@/features/courses/CourseAssets';
 import { ClassAssessmentsPanel } from '@/features/community/ClassAssessmentsPanel';
+import { queryKeys } from '@/lib/queryKeys';
 
 const resourceTypes: Array<{ value: CourseResourceType | 'TOUT'; label: string }> = [
   { value: 'TOUT', label: 'Tout le programme' },
@@ -29,42 +31,40 @@ const typeIcons = {
 
 export function ClassProgramView() {
   const { http, user } = useApp();
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [schoolYear, setSchoolYear] = useState(currentSchoolYear());
   const [resourceType, setResourceType] = useState<CourseResourceType | 'TOUT'>('TOUT');
 
-  const loadCourses = useCallback(async () => {
-    if (!user?.classeId) return;
-    setLoading(true);
-    try {
-      const response = await http.listCourses(user.classeId);
-      setCourses(response.courses);
-      setError(null);
-    } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : 'Le programme n’a pas pu être chargé.');
-    } finally {
-      setLoading(false);
-    }
-  }, [http, user?.classeId]);
+  const coursesQuery = useInfiniteQuery({
+    queryKey: queryKeys.privateData(
+      user?.id ?? '',
+      'courses',
+      user?.classeId ?? '',
+      schoolYear,
+      resourceType,
+    ),
+    queryFn: async ({ pageParam }) => http.listCourses({
+      ...(user?.classeId ? { classeId: user.classeId } : {}),
+      anneeScolaire: schoolYear,
+      ...(resourceType !== 'TOUT' ? { typeRessource: resourceType } : {}),
+      cursor: pageParam,
+      limit: 20,
+    }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) =>
+      lastPage.courses.hasMore ? lastPage.courses.nextCursor ?? undefined : undefined,
+    enabled: Boolean(user?.id && user.classeId),
+    meta: { persist: true },
+  });
+  const courses = coursesQuery.data?.pages.flatMap((page) => page.courses.items) ?? [];
+  const loading = coursesQuery.isPending;
+  const error = coursesQuery.error ? 'Impossible de charger le programme scolaire.' : null;
 
-  useEffect(() => {
-    void loadCourses();
-  }, [loadCourses]);
-
-  const years = useMemo(
-    () => [...new Set(courses.map((course) => course.anneeScolaire ?? currentSchoolYear(new Date(course.createdAt))))].sort().reverse(),
-    [courses],
-  );
+  const years = useMemo(() => coursesQuery.data?.pages[0]?.courses.schoolYears ?? [], [coursesQuery.data]);
   useEffect(() => {
     if (years.length && !years.includes(schoolYear)) setSchoolYear(years[0] ?? currentSchoolYear());
   }, [schoolYear, years]);
 
-  const visibleCourses = courses.filter((course) =>
-    (course.anneeScolaire ?? currentSchoolYear(new Date(course.createdAt))) === schoolYear &&
-    (resourceType === 'TOUT' || (course.typeRessource ?? 'LECON') === resourceType),
-  );
+  const visibleCourses = courses;
   const curriculumReferences = curriculumReferencesForClass(user?.classeNom);
 
   return (
@@ -115,7 +115,7 @@ export function ClassProgramView() {
         ))}
       </nav>
 
-      {error && <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-[#F3CFC4] bg-[#FDF2EE] px-4 py-3 text-sm text-[#A82E0E]"><span>{error}</span><button type="button" onClick={() => void loadCourses()} className="inline-flex shrink-0 items-center gap-2 font-semibold"><RefreshCw className="h-4 w-4" />Réessayer</button></div>}
+      {error && <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-[#F3CFC4] bg-[#FDF2EE] px-4 py-3 text-sm text-[#A82E0E]"><span>{error}</span><button type="button" onClick={() => void coursesQuery.refetch()} className="inline-flex shrink-0 items-center gap-2 font-semibold"><RefreshCw className="h-4 w-4" />Réessayer</button></div>}
       {loading ? (
         <div className="flex min-h-40 items-center justify-center gap-2 text-sm text-[#525C6E]"><LoaderCircle className="h-5 w-5 animate-spin text-[#C43914]" />Chargement du programme…</div>
       ) : visibleCourses.length === 0 ? (
@@ -147,6 +147,13 @@ export function ClassProgramView() {
               </article>
             );
           })}
+        </div>
+      )}
+      {coursesQuery.hasNextPage && (
+        <div className="text-center">
+          <button type="button" disabled={coursesQuery.isFetchingNextPage} onClick={() => void coursesQuery.fetchNextPage()} className="rounded-full border border-[#E7E3DD] bg-white px-5 py-2.5 text-sm font-semibold text-[#525C6E] hover:border-[#C43914] hover:text-[#A82E0E] disabled:opacity-60">
+            {coursesQuery.isFetchingNextPage ? 'Chargement…' : 'Charger plus de ressources'}
+          </button>
         </div>
       )}
     </section>

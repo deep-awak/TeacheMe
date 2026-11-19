@@ -1,9 +1,10 @@
 import crypto from 'node:crypto';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/lib/errors.js';
-import type { CreateAdminPublicationInput, GlobalPublication, CreateEventProposalInput, EventProposal, PublicUser } from '@teachme/shared';
+import type { AdminUserListQuery, CreateAdminPublicationInput, CursorPage, GlobalPublication, CreateEventProposalInput, EventProposal, PublicUser } from '@teachme/shared';
 import type { StoredGlobalPublication } from '@/types/database.js';
 import type { TeachMeServiceRuntime } from '@/types/services.js';
 import { publicationStrategyFor } from '@/modules/community/service/publicationStrategies.js';
+import { paginateByCreatedAt } from '@/utils/cursorPagination.js';
 
 export class AdminContentService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}
@@ -11,13 +12,23 @@ export class AdminContentService {
   operations() {
     const { store, findUserOrThrow, toGlobalPublication, toPublicUser } = this.runtime;
     return {
-    async listUsersForAdmin(actorId: string): Promise<PublicUser[]> {
+    async listUsersForAdmin(actorId: string, query: AdminUserListQuery = {}): Promise<CursorPage<PublicUser>> {
       const db = await store.read();
       const actor = findUserOrThrow(db, actorId);
       if (actor.role !== 'SUPERADMIN') {
         throw new ForbiddenError('Réservé au superadmin de l’ONG.');
       }
-      return db.users.map((u) => toPublicUser(u, db.classes));
+      const search = query.search?.trim().toLocaleLowerCase('fr');
+      const users = db.users
+        .filter((user) => !query.statut || user.statut === query.statut)
+        .filter((user) => {
+          if (!search) return true;
+          const schoolClass = db.classes.find((candidate) => candidate.id === user.classeId);
+          return [user.id, user.nomComplet, user.identifiant, user.emailFoyer, user.role, schoolClass?.nom ?? '']
+            .some((value) => value.toLocaleLowerCase('fr').includes(search));
+        })
+        .map((user) => toPublicUser(user, db.classes));
+      return paginateByCreatedAt(users, query);
     },
 
     async createEventProposal(input: CreateEventProposalInput): Promise<EventProposal> {

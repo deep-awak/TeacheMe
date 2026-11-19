@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ResourceType } from './common.js';
+import type { CursorPage, CursorPageRequest, ResourceType } from './common.js';
 
 export const ShareResourceSchema = z.object({
   destinataireIdentifiant: z.string().trim().min(2, 'Identifiant du destinataire requis'),
@@ -36,5 +36,17 @@ export type LibraryFolder = {
   nom: string;
   isDefault: boolean;
   createdAt: string;
+};
+
+export type LibraryListQuery = CursorPageRequest & {
+  scope?: 'owned' | 'shared';
+  folderId?: string;
+};
+
+export type LibraryResourcesResult = {
+  folders: LibraryFolder[];
+  folderCounts: Record<string, number>;
+  counts: { owned: number; sharedWithMe: number };
+  resources: CursorPage<LibraryResource>;
 };
 

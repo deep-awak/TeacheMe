@@ -1,5 +1,7 @@
 import type {
   AccountStatus,
+  AdminUserListQuery,
+  CursorPage,
   CreateAdminPublicationInput,
   CreateBeneficiaryInput,
   DemoElectionSummary,
@@ -25,7 +27,14 @@ export function createAdminApi(request: Request) {
         `/admin/demo/elections/${encodeURIComponent(electionId)}/close`,
         { method: 'POST' },
       ),
-    listAdminUsers: () => request<{ users: PublicUser[] }>('/admin/users'),
+    listAdminUsers: (query: AdminUserListQuery = {}) => {
+      const params = new URLSearchParams();
+      for (const [key, value] of Object.entries(query)) {
+        if (value !== undefined && value !== '') params.set(key, String(value));
+      }
+      const search = params.toString();
+      return request<{ users: CursorPage<PublicUser> }>(`/admin/users${search ? `?${search}` : ''}`);
+    },
     createBeneficiary: (input: CreateBeneficiaryInput) =>
       request<{ user: PublicUser; message: string }>('/admin/beneficiaries', {
         method: 'POST',

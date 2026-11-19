@@ -198,6 +198,8 @@ Les applications, les contrats et les tests sont des workspaces npm distincts. `
 - `src/lib/seo.ts` et `src/hooks/useDocumentSeo.ts` mettent à jour les titres, descriptions, canonicales et métadonnées sociales selon la route publique.
 - Tous les imports internes du frontend utilisent l’alias `@/`, configuré dans Vite et TypeScript.
 - `lib/httpClient.ts` envoie les requêtes vers `/api`, conserve les cookies avec `credentials: include` et convertit les erreurs HTTP en `HttpApiError`.
+- TanStack Query conserve en mémoire les réponses par utilisateur et persiste les classes, les cours publics, les actualités publiques et le programme de cours associé au compte connecté dans `localStorage` (durée maximale : 24 h). Le programme est isolé par identifiant de compte et supprimé lors d’une déconnexion ou d’un changement de compte; les notes, bulletins, données de bibliothèque et autres réponses privées ne sont pas persistés.
+- Les réponses GET de l’API varient selon le cookie de session. Les routes avec des données personnelles (profil, communauté, bibliothèque, bulletins, sessions, examens et administration) utilisent `no-store`; les autres peuvent être revalidées avec les ETags Express, sans retransmettre leur contenu si elles n’ont pas changé. Cela réduit le trafic, mais les services qui lisent tout `TeachMeState` continuent de le reconstruire côté serveur.
 - Vite relaie `/api` et `/socket.io` vers le backend.
 
 ### Backend

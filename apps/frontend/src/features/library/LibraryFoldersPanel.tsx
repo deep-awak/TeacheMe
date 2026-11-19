@@ -4,7 +4,8 @@ import type { LibraryFolder, LibraryResource } from '@teachme/shared';
 
 type Props = {
   folders: LibraryFolder[];
-  resources: LibraryResource[];
+  folderCounts: Record<string, number>;
+  totalCount: number;
   selectedFolderId: string | null;
   showCreateFolder: boolean;
   folderName: string;
@@ -16,7 +17,7 @@ type Props = {
 };
 
 export function LibraryFoldersPanel(props: Props) {
-  const { folders, resources, selectedFolderId, showCreateFolder, folderName, creatingFolder } = props;
+  const { folders, folderCounts, totalCount, selectedFolderId, showCreateFolder, folderName, creatingFolder } = props;
   return (
     <section aria-label="Dossiers de la bibliothèque" className="rounded-2xl border border-[#E7E3DD] bg-white p-4 sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -25,11 +26,11 @@ export function LibraryFoldersPanel(props: Props) {
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         <button type="button" aria-pressed={selectedFolderId === null} onClick={() => props.onSelectFolder(null)} className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${selectedFolderId === null ? 'border-[#C43914] bg-[#FDF2EE] text-[#A82E0E]' : 'border-[#E7E3DD] text-[#525C6E] hover:border-[#C43914]'}`}>
-          <Folder className="h-4 w-4" />Toutes les ressources<span className="rounded-full bg-white/80 px-2 py-0.5 text-xs">{resources.length}</span>
+          <Folder className="h-4 w-4" />Toutes les ressources<span className="rounded-full bg-white/80 px-2 py-0.5 text-xs">{totalCount}</span>
         </button>
         {folders.map((folder) => (
           <button key={folder.id} type="button" aria-pressed={selectedFolderId === folder.id} onClick={() => props.onSelectFolder(folder.id)} className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${selectedFolderId === folder.id ? 'border-[#C43914] bg-[#FDF2EE] text-[#A82E0E]' : 'border-[#E7E3DD] text-[#525C6E] hover:border-[#C43914]'}`}>
-            <Folder className="h-4 w-4" />{folder.nom}<span className="rounded-full bg-[#F3F1ED] px-2 py-0.5 text-xs">{resources.filter((resource) => resource.folderId === folder.id).length}</span>
+            <Folder className="h-4 w-4" />{folder.nom}<span className="rounded-full bg-[#F3F1ED] px-2 py-0.5 text-xs">{folderCounts[folder.id] ?? 0}</span>
           </button>
         ))}
       </div>

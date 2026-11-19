@@ -13,7 +13,7 @@ type Props = {
 };
 
 const errorMessage = (error: unknown, fallback: string) =>
-  error instanceof HttpApiError || error instanceof Error ? error.message : fallback;
+  error instanceof HttpApiError ? error.message : fallback;
 
 export function useCommunityActions({ http, notify, community, postContent, setPostContent, refresh }: Props) {
   const [busyAction, setBusyAction] = useState<string | null>(null);

@@ -15,10 +15,33 @@ async function startServer() {
   const container = await compose(process.env);
   const app = express();
   app.set('trust proxy', 1);
+  app.set('etag', 'weak');
   const server = http.createServer(app);
 
   app.use(express.json({ limit: '2mb' }));
   app.use(cookieParser());
+
+  app.use('/api', (req, res, next) => {
+    if (req.method === 'GET') {
+      res.vary('Cookie');
+      const noStorePaths = [
+        '/auth/me',
+        '/profile/learning',
+        '/community',
+        '/sessions',
+        '/assessments',
+        '/library',
+        '/bulletins',
+        '/admin',
+        '/events/proposals',
+      ];
+      const containsPersonalData = noStorePaths.some((path) =>
+        req.path === path || req.path.startsWith(`${path}/`),
+      );
+      res.setHeader('Cache-Control', containsPersonalData ? 'no-store' : 'private, no-cache');
+    }
+    next();
+  });
 
   // Mount API routes
   app.use('/api', container.apiRouter);

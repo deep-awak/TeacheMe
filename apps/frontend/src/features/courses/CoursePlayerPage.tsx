@@ -1,11 +1,14 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, BookOpen, RefreshCw } from 'lucide-react';
 import { BrandMark } from '@/components/ui/BrandMark';
 import type { Course } from '@teachme/shared';
+import type { HttpClient } from '@/lib/httpClient';
 import { CourseLessonContent } from '@/features/courses/CourseLessonContent';
 import { CoursePlaylist } from '@/features/courses/CoursePlaylist';
 
 type Props = {
+  http: HttpClient;
   courseId: string | null;
   courses: Course[];
   loading: boolean;
@@ -17,10 +20,23 @@ type Props = {
 };
 
 export function CoursePlayerPage(props: Props) {
-  const { courseId, courses, loading, error, onOpenCourse, onBackToCourses, onRetry, onLogin } = props;
+  const { http, courseId, courses, loading, error, onOpenCourse, onBackToCourses, onRetry, onLogin } = props;
   const [notesByCourse, setNotesByCourse] = useState<Record<string, string>>({});
-  const course = courses.find((item) => item.id === courseId);
-  const courseIndex = courses.findIndex((item) => item.id === courseId);
+  const cachedCourse = courses.find((item) => item.id === courseId);
+  const courseQuery = useQuery({
+    queryKey: ['public', 'course', courseId],
+    queryFn: async () => (await http.listPublicCourses({ courseId: courseId ?? undefined, limit: 1 })).courses.items[0] ?? null,
+    enabled: Boolean(courseId && !cachedCourse),
+  });
+  const course = cachedCourse ?? courseQuery.data ?? undefined;
+  const playerCourses = course && !courses.some((item) => item.id === course.id) ? [...courses, course] : courses;
+  const courseIndex = playerCourses.findIndex((item) => item.id === courseId);
+  const isLoading = loading || (Boolean(courseId && !cachedCourse) && courseQuery.isPending);
+  const playerError = error ?? (courseQuery.error ? 'Impossible de charger ce cours.' : null);
+  const retry = () => {
+    onRetry();
+    void courseQuery.refetch();
+  };
 
   return (
     <div className="min-h-screen bg-[#FAF9F7] text-[#1E2430]">
@@ -33,20 +49,20 @@ export function CoursePlayerPage(props: Props) {
       </header>
       <div className="grid min-h-[calc(100vh-4rem)] lg:grid-cols-[320px_minmax(0,1fr)]">
         <CoursePlaylist
-          courseId={courseId} courses={courses} loading={loading} error={error}
-          courseIndex={courseIndex} onOpenCourse={onOpenCourse} onRetry={onRetry}
+          courseId={courseId} courses={playerCourses} loading={isLoading} error={playerError}
+          courseIndex={courseIndex} onOpenCourse={onOpenCourse} onRetry={retry}
         />
         <main className="min-w-0 px-4 py-6 sm:px-7 sm:py-8 lg:px-10 lg:py-10">
           <div className="mx-auto max-w-6xl">
-            {loading && !course ? (
+            {isLoading && !course ? (
               <div className="rounded-2xl border border-[#E7E3DD] bg-white p-8 text-sm text-[#525C6E]">Chargement du cours...</div>
-            ) : error && !course ? (
-              <div role="alert" className="rounded-2xl border border-[#FECACA] bg-white p-8 text-sm text-[#991B1B]"><p>{error}</p><button type="button" onClick={onRetry} className="mt-4 inline-flex items-center gap-2 font-semibold underline"><RefreshCw className="h-4 w-4" />Réessayer</button></div>
+            ) : playerError && !course ? (
+              <div role="alert" className="rounded-2xl border border-[#FECACA] bg-white p-8 text-sm text-[#991B1B]"><p>{playerError}</p><button type="button" onClick={retry} className="mt-4 inline-flex items-center gap-2 font-semibold underline"><RefreshCw className="h-4 w-4" />Réessayer</button></div>
             ) : !course ? (
               <div className="rounded-2xl border border-[#E7E3DD] bg-white p-8"><BookOpen className="h-8 w-8 text-[#C43914]" /><h1 className="mt-4 font-display text-2xl font-bold">Ce cours est introuvable</h1><p className="mt-2 text-sm text-[#525C6E]">Il n’est peut-être plus publié ou le lien est incorrect.</p><button type="button" onClick={onBackToCourses} className="mt-5 font-semibold text-[#A82E0E] hover:underline">Retourner aux cours</button></div>
             ) : (
               <CourseLessonContent
-                course={course} courseIndex={courseIndex} courses={courses}
+                course={course} courseIndex={courseIndex} courses={playerCourses}
                 onOpenCourse={onOpenCourse} notes={notesByCourse[course.id] ?? ''}
                 onNotesChange={(value) => setNotesByCourse((previous) => ({ ...previous, [course.id]: value }))}
               />
