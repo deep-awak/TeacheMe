@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { Button } from '@/components/ui';
 import type { PublicUser } from '@teachme/shared';
 import type { LiveParticipant } from '@/features/live/liveRoomTypes';
 
@@ -66,9 +67,16 @@ export function LiveParticipantStage({
                   <p className="mt-0.5 text-[11px] text-white/65">{peer.isHost ? 'Animateur' : 'Participant'}</p>
                 </div>
                 {isHost && !peer.isHost && (
-                  <button type="button" onClick={() => peer.canShareScreen ? onRevokeScreen(peer.userId) : onGrantScreen(peer.userId)} disabled={previewMode} className="shrink-0 rounded-full bg-white/15 px-2.5 py-1.5 text-[10px] font-medium transition hover:bg-white/25">
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="ghost"
+                    onClick={() => peer.canShareScreen ? onRevokeScreen(peer.userId) : onGrantScreen(peer.userId)}
+                    disabled={previewMode}
+                    className="shrink-0 rounded-full bg-white/15 text-[10px] text-white hover:bg-white/25 hover:text-white"
+                  >
                     {peer.canShareScreen ? 'Retirer partage' : 'Autoriser partage'}
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -78,3 +86,4 @@ export function LiveParticipantStage({
     </section>
   );
 }
+

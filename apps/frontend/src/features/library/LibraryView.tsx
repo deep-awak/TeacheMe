@@ -8,6 +8,23 @@ import { LibraryFoldersPanel } from '@/features/library/LibraryFoldersPanel';
 import { LibraryResources } from '@/features/library/LibraryResources';
 import { LibraryUploadForm } from '@/features/library/LibraryUploadForm';
 import { queryKeys } from '@/lib/queryKeys';
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  FeedbackAlert,
+  FormField,
+  Input,
+  LoadMoreButton,
+  PageHeader,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from '@/components/ui';
 
 export function LibraryView() {
   const { http, notify, user } = useApp();
@@ -30,12 +47,13 @@ export function LibraryView() {
 
   const libraryQuery = useInfiniteQuery({
     queryKey: queryKeys.privateData(user?.id ?? '', 'library', tab, selectedFolderId ?? ''),
-    queryFn: ({ pageParam }) => http.listLibrary({
-      scope: tab,
-      ...(tab === 'owned' && selectedFolderId ? { folderId: selectedFolderId } : {}),
-      cursor: pageParam,
-      limit: 20,
-    }),
+    queryFn: ({ pageParam }) =>
+      http.listLibrary({
+        scope: tab,
+        ...(tab === 'owned' && selectedFolderId ? { folderId: selectedFolderId } : {}),
+        cursor: pageParam,
+        limit: 20,
+      }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) =>
       lastPage.resources.hasMore ? lastPage.resources.nextCursor ?? undefined : undefined,
@@ -67,7 +85,11 @@ export function LibraryView() {
       if (file) formData.append('file', file);
       else formData.append('noteContent', noteContent);
       await http.uploadResource(formData);
-      setTitre(''); setMatiere(''); setFile(null); setNoteContent(''); setShowUpload(false);
+      setTitre('');
+      setMatiere('');
+      setFile(null);
+      setNoteContent('');
+      setShowUpload(false);
       notify('Ressource ajoutée à votre bibliothèque privée.', 'success');
       await loadLibrary();
     } catch (error) {
@@ -76,6 +98,7 @@ export function LibraryView() {
       setUploading(false);
     }
   };
+
   const handleCreateFolder = async (event: React.FormEvent) => {
     event.preventDefault();
     const parsed = CreateLibraryFolderSchema.safeParse({ nom: newFolderName });
@@ -87,7 +110,10 @@ export function LibraryView() {
     try {
       const { folder } = await http.createLibraryFolder(parsed.data);
       await loadLibrary();
-      setSelectedFolderId(folder.id); setUploadFolderId(folder.id); setNewFolderName(''); setShowCreateFolder(false);
+      setSelectedFolderId(folder.id);
+      setUploadFolderId(folder.id);
+      setNewFolderName('');
+      setShowCreateFolder(false);
       notify(`Dossier « ${folder.nom} » créé.`, 'success');
     } catch (error) {
       notify(error instanceof HttpApiError ? error.message : 'Création du dossier impossible.', 'error');
@@ -95,6 +121,7 @@ export function LibraryView() {
       setCreatingFolder(false);
     }
   };
+
   const handleMoveResource = async (resourceId: string, folderId: string) => {
     setMovingResourceId(resourceId);
     try {
@@ -107,18 +134,21 @@ export function LibraryView() {
       setMovingResourceId(null);
     }
   };
+
   const handleShare = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!sharingResourceId) return;
     try {
       await http.shareResource(sharingResourceId, recipientIdent);
       notify(`Ressource partagée avec ${recipientIdent}.`, 'success');
-      setSharingResourceId(null); setRecipientIdent('');
+      setSharingResourceId(null);
+      setRecipientIdent('');
       await loadLibrary();
     } catch (error) {
       notify(error instanceof HttpApiError ? error.message : 'Partage impossible.', 'error');
     }
   };
+
   const handleDelete = async (id: string) => {
     try {
       await http.deleteResource(id);
@@ -128,61 +158,121 @@ export function LibraryView() {
       notify(error instanceof HttpApiError ? error.message : 'Suppression impossible.', 'error');
     }
   };
+
   return (
     <div className="space-y-6">
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div><h2 className="font-display font-bold text-2xl text-[#1E2430]">Bibliothèque privée</h2><p className="text-sm text-[#525C6E]">Vos fichiers restent strictement privés, sauf lorsque vous les partagez avec un camarade.</p></div>
-        <button type="button" onClick={() => setShowUpload((visible) => !visible)} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#C43914] hover:bg-[#A82E0E] text-white text-sm font-medium whitespace-nowrap shrink-0 self-start sm:self-auto"><Upload className="h-4 w-4" />{showUpload ? 'Fermer' : 'Déposer une ressource'}</button>
-      </header>
-      <div className="inline-flex items-center gap-1 p-1 bg-[#F3F1ED] rounded-lg">
-        <button type="button" onClick={() => setTab('owned')} className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors whitespace-nowrap ${tab === 'owned' ? 'bg-white text-[#1E2430] shadow-xs' : 'text-[#525C6E] hover:text-[#1E2430]'}`}>Mes fichiers ({counts.owned})</button>
-        <button type="button" onClick={() => setTab('shared')} className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors whitespace-nowrap ${tab === 'shared' ? 'bg-white text-[#1E2430] shadow-xs' : 'text-[#525C6E] hover:text-[#1E2430]'}`}>Partagés avec moi ({counts.sharedWithMe})</button>
-      </div>
+      <PageHeader
+        title="Bibliothèque privée"
+        description="Vos fichiers restent strictement privés, sauf lorsque vous les partagez avec un camarade."
+        actions={
+          <Button type="button" onClick={() => setShowUpload((visible) => !visible)}>
+            <Upload className="h-4 w-4" />
+            <span>{showUpload ? 'Fermer' : 'Déposer une ressource'}</span>
+          </Button>
+        }
+      />
+
+      <Tabs value={tab} onValueChange={(next) => setTab(next as 'owned' | 'shared')}>
+        <TabsList className="h-auto p-1">
+          <TabsTrigger value="owned" className="px-4 py-1.5">
+            Mes fichiers ({counts.owned})
+          </TabsTrigger>
+          <TabsTrigger value="shared" className="px-4 py-1.5">
+            Partagés avec moi ({counts.sharedWithMe})
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+
       {libraryQuery.error && (
-        <p role="alert" className="rounded-xl border border-[#F3CFC4] bg-[#FDF2EE] px-4 py-3 text-sm text-[#A82E0E]">
+        <FeedbackAlert tone="error">
           {libraryQuery.error instanceof HttpApiError ? libraryQuery.error.message : 'Erreur de chargement.'}
-        </p>
+        </FeedbackAlert>
       )}
+
       {tab === 'owned' && (
         <LibraryFoldersPanel
-          folders={folders} folderCounts={folderCounts} totalCount={counts.owned} selectedFolderId={selectedFolderId}
-          showCreateFolder={showCreateFolder} folderName={newFolderName} creatingFolder={creatingFolder}
-          onSelectFolder={setSelectedFolderId} onToggleCreate={() => setShowCreateFolder((value) => !value)}
-          onFolderNameChange={setNewFolderName} onCreateFolder={(event) => void handleCreateFolder(event)}
+          folders={folders}
+          folderCounts={folderCounts}
+          totalCount={counts.owned}
+          selectedFolderId={selectedFolderId}
+          showCreateFolder={showCreateFolder}
+          folderName={newFolderName}
+          creatingFolder={creatingFolder}
+          onSelectFolder={setSelectedFolderId}
+          onToggleCreate={() => setShowCreateFolder((value) => !value)}
+          onFolderNameChange={setNewFolderName}
+          onCreateFolder={(event) => void handleCreateFolder(event)}
         />
       )}
+
       {showUpload && (
         <LibraryUploadForm
-          folders={folders} folderId={uploadFolderId} title={titre} subject={matiere} file={file}
-          noteContent={noteContent} uploading={uploading} onFolderChange={setUploadFolderId}
-          onTitleChange={setTitre} onSubjectChange={setMatiere} onFileChange={setFile}
-          onNoteChange={setNoteContent} onSubmit={(event) => void handleUpload(event)}
+          folders={folders}
+          folderId={uploadFolderId}
+          title={titre}
+          subject={matiere}
+          file={file}
+          noteContent={noteContent}
+          uploading={uploading}
+          onFolderChange={setUploadFolderId}
+          onTitleChange={setTitre}
+          onSubjectChange={setMatiere}
+          onFileChange={setFile}
+          onNoteChange={setNoteContent}
+          onSubmit={(event) => void handleUpload(event)}
         />
       )}
-      {sharingResourceId && (
-        <form onSubmit={(event) => void handleShare(event)} className="bg-white rounded-xl border border-[#C43914] p-4 flex flex-col sm:flex-row sm:items-center gap-3">
-          <label htmlFor="share-resource-ident" className="text-sm font-medium text-[#1E2430] whitespace-nowrap">Partager avec l’identifiant :</label>
-          <input id="share-resource-ident" required value={recipientIdent} onChange={(event) => setRecipientIdent(event.target.value)} placeholder="ex: miora.rakoto ou nomena.andria" className="flex-1 rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm" />
-          <div className="flex items-center gap-2 shrink-0">
-            <button type="submit" className="px-4 py-2 rounded-lg bg-[#C43914] text-white text-sm font-medium whitespace-nowrap">Partager</button>
-            <button type="button" onClick={() => setSharingResourceId(null)} className="px-3 py-2 rounded-lg border border-[#E7E3DD] text-sm text-[#525C6E] whitespace-nowrap">Annuler</button>
-          </div>
-        </form>
-      )}
+
+      <Dialog open={Boolean(sharingResourceId)} onOpenChange={(open) => { if (!open) setSharingResourceId(null); }}>
+        <DialogContent className="rounded-2xl p-6 sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-display text-lg font-semibold">Partager la ressource</DialogTitle>
+            <DialogDescription>
+              Saisissez l’identifiant TeachMe du camarade qui pourra consulter et télécharger ce document.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={(event) => void handleShare(event)} className="space-y-4">
+            <FormField label="Identifiant du destinataire" htmlFor="share-resource-ident">
+              <Input
+                id="share-resource-ident"
+                required
+                value={recipientIdent}
+                onChange={(event) => setRecipientIdent(event.target.value)}
+                placeholder="ex: miora.rakoto ou nomena.andria"
+              />
+            </FormField>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setSharingResourceId(null)}>
+                Annuler
+              </Button>
+              <Button type="submit">Partager</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
       <LibraryResources
-        resources={resources} folders={folders} tab={tab} selectedFolderId={selectedFolderId}
-        loading={loading} movingResourceId={movingResourceId} getDownloadUrl={http.getDownloadUrl}
+        resources={resources}
+        folders={folders}
+        tab={tab}
+        selectedFolderId={selectedFolderId}
+        loading={loading}
+        movingResourceId={movingResourceId}
+        getDownloadUrl={http.getDownloadUrl}
         onMove={(id, folderId) => void handleMoveResource(id, folderId)}
-        onShare={(id) => { setSharingResourceId(id); setRecipientIdent(''); }}
+        onShare={(id) => {
+          setSharingResourceId(id);
+          setRecipientIdent('');
+        }}
         onDelete={(id) => void handleDelete(id)}
       />
-      {libraryQuery.hasNextPage && (
-        <div className="text-center">
-          <button type="button" disabled={libraryQuery.isFetchingNextPage} onClick={() => void libraryQuery.fetchNextPage()} className="rounded-full border border-[#E7E3DD] bg-white px-5 py-2.5 text-sm font-semibold text-[#525C6E] hover:border-[#C43914] hover:text-[#A82E0E] disabled:opacity-60">
-            {libraryQuery.isFetchingNextPage ? 'Chargement…' : 'Charger plus de ressources'}
-          </button>
-        </div>
-      )}
+
+      <LoadMoreButton
+        hasNextPage={libraryQuery.hasNextPage}
+        isFetching={libraryQuery.isFetchingNextPage}
+        onLoadMore={() => void libraryQuery.fetchNextPage()}
+        label="Charger plus de ressources"
+      />
     </div>
   );
 }

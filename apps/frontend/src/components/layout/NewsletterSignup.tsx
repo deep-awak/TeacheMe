@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Button, Input } from '@/components/ui';
 
 export function NewsletterSignup() {
   const [email, setEmail] = useState('');
@@ -14,7 +15,7 @@ export function NewsletterSignup() {
 
   return (
     <section>
-      <h2 className="border-b border-[#C43914] pb-3 font-display text-sm font-semibold uppercase tracking-[0.12em] text-white">
+      <h2 className="border-b border-primary pb-3 font-display text-sm font-semibold uppercase tracking-[0.12em] text-white">
         Abonnez-vous à notre newsletter
       </h2>
       <p className="mt-3 text-sm leading-relaxed text-white/65">
@@ -24,21 +25,21 @@ export function NewsletterSignup() {
         <label htmlFor="footer-newsletter-email" className="sr-only">
           Votre adresse e-mail
         </label>
-        <input
+        <Input
           id="footer-newsletter-email"
           type="email"
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="Votre adresse e-mail"
-          className="w-full border border-white/15 bg-white px-3 py-3 text-sm text-[#1E2430] outline-none placeholder:text-[#788296] focus:border-[#E45A38] focus:ring-2 focus:ring-[#E45A38]/30"
+          className="rounded-md border-white/15 bg-white text-foreground placeholder:text-muted-foreground focus-visible:bg-white"
         />
-        <button
+        <Button
           type="submit"
-          className="w-full rounded-md bg-[#C43914] px-4 py-3 text-xs font-semibold uppercase tracking-wide text-white transition hover:bg-[#A82E0E]"
+          className="w-full rounded-md text-xs font-semibold uppercase tracking-wide"
         >
           Demander l’inscription
-        </button>
+        </Button>
       </form>
       <p className="mt-2 text-xs leading-relaxed text-white/50">
         Votre application e-mail s’ouvrira pour envoyer la demande d’inscription.
@@ -46,3 +47,4 @@ export function NewsletterSignup() {
     </section>
   );
 }
+

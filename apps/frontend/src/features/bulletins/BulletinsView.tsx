@@ -7,6 +7,7 @@ import { BulletinDepositForm } from '@/features/bulletins/BulletinDepositForm';
 import { BulletinRecordsPanel } from '@/features/bulletins/BulletinRecordsPanel';
 import { DecryptedBulletinPanel } from '@/features/bulletins/DecryptedBulletinPanel';
 import { queryKeys } from '@/lib/queryKeys';
+import { FeedbackAlert, PageHeader } from '@/components/ui';
 
 export function BulletinsView() {
   const { http, user, notify } = useApp();
@@ -52,8 +53,12 @@ export function BulletinsView() {
       formData.append('consentementChiffrement', String(consent));
       formData.append('consentementProfil', String(profileSummaryConsent));
       await http.depositBulletin(formData);
-      setPeriode(''); setEtablissement(''); setMatieresNotes(''); setAppreciation('');
-      setConsent(false); setProfileSummaryConsent(false);
+      setPeriode('');
+      setEtablissement('');
+      setMatieresNotes('');
+      setAppreciation('');
+      setConsent(false);
+      setProfileSummaryConsent(false);
       notify('Bulletin chiffré (AES-256-GCM) et transmis au coffre-fort ONG.', 'success');
       await loadData();
     } catch (error) {
@@ -62,6 +67,7 @@ export function BulletinsView() {
       setSubmitting(false);
     }
   };
+
   const handleDecrypt = async (bulletinId: string) => {
     try {
       setDecrypted((await http.decryptBulletin(bulletinId)).bulletin);
@@ -75,29 +81,54 @@ export function BulletinsView() {
   if (!user) return null;
   return (
     <div className="space-y-8">
-      <header>
-        <h2 className="font-display font-bold text-2xl text-[#1E2430]">Bulletins scolaires chiffrés (AES-256-GCM)</h2>
-        <p className="text-sm text-[#525C6E]">{isSuperadmin
-          ? 'Consultation confidentielle réservée à la responsable de l’ONG. Chaque déchiffrement est journalisé.'
-          : 'Le bulletin complet reste chiffré et réservé à la responsable de l’ONG. Avec votre accord, votre profil peut afficher uniquement vos propres moyennes et notes par matière.'}</p>
-      </header>
+      <PageHeader
+        title="Bulletins scolaires chiffrés (AES-256-GCM)"
+        description={
+          isSuperadmin
+            ? 'Consultation confidentielle réservée à la responsable de l’ONG. Chaque déchiffrement est journalisé.'
+            : 'Le bulletin complet reste chiffré et réservé à la responsable de l’ONG. Avec votre accord, votre profil peut afficher uniquement vos propres moyennes et notes par matière.'
+        }
+      />
+
       {user.role === 'ETUDIANT_BENEFICIAIRE' && (
         <BulletinDepositForm
-          period={periode} school={etablissement} average={moyenneGenerale} repeating={redoublement}
-          subjects={matieresNotes} appreciation={appreciation} consent={consent}
-          profileConsent={profileSummaryConsent} submitting={submitting}
-          onPeriodChange={setPeriode} onSchoolChange={setEtablissement} onAverageChange={setMoyenneGenerale}
-          onRepeatingChange={setRedoublement} onSubjectsChange={setMatieresNotes}
-          onAppreciationChange={setAppreciation} onConsentChange={setConsent}
-          onProfileConsentChange={setProfileSummaryConsent} onSubmit={(event) => void handleDeposit(event)}
+          period={periode}
+          school={etablissement}
+          average={moyenneGenerale}
+          repeating={redoublement}
+          subjects={matieresNotes}
+          appreciation={appreciation}
+          consent={consent}
+          profileConsent={profileSummaryConsent}
+          submitting={submitting}
+          onPeriodChange={setPeriode}
+          onSchoolChange={setEtablissement}
+          onAverageChange={setMoyenneGenerale}
+          onRepeatingChange={setRedoublement}
+          onSubjectsChange={setMatieresNotes}
+          onAppreciationChange={setAppreciation}
+          onConsentChange={setConsent}
+          onProfileConsentChange={setProfileSummaryConsent}
+          onSubmit={(event) => void handleDeposit(event)}
         />
       )}
-      {isSuperadmin && decrypted && <DecryptedBulletinPanel bulletin={decrypted} onClose={() => setDecrypted(null)} />}
-      <BulletinRecordsPanel summaries={summaries} audits={audits} loading={loading} isSuperadmin={isSuperadmin} onDecrypt={(id) => void handleDecrypt(id)} />
+
+      {isSuperadmin && decrypted && (
+        <DecryptedBulletinPanel bulletin={decrypted} onClose={() => setDecrypted(null)} />
+      )}
+
+      <BulletinRecordsPanel
+        summaries={summaries}
+        audits={audits}
+        loading={loading}
+        isSuperadmin={isSuperadmin}
+        onDecrypt={(id) => void handleDecrypt(id)}
+      />
+
       {bulletinsQuery.error && (
-        <p role="alert" className="rounded-xl border border-[#F3CFC4] bg-[#FDF2EE] px-4 py-3 text-sm text-[#A82E0E]">
+        <FeedbackAlert tone="error">
           {bulletinsQuery.error instanceof HttpApiError ? bulletinsQuery.error.message : 'Erreur de chargement.'}
-        </p>
+        </FeedbackAlert>
       )}
     </div>
   );

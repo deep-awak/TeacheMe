@@ -1,9 +1,21 @@
 import type { FormEvent } from 'react';
 import { ArrowRight, CheckCircle2, MapPin } from 'lucide-react';
 import type { CreateEventProposalInput, EventFormat, EventProposalType } from '@teachme/shared';
-
-const fieldClassName =
-  'w-full rounded-xl border border-[#E7E3DD] bg-[#FAF9F7] px-4 py-3 text-sm text-[#1E2430] outline-none transition placeholder:text-[#8991A0] focus:border-[#C43914] focus:bg-white focus:ring-2 focus:ring-[#C43914]/10';
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Checkbox,
+  FeedbackAlert,
+  FormField,
+  Input,
+  NativeSelect,
+  Separator,
+  Textarea,
+} from '@/components/ui';
 
 type Props = {
   form: CreateEventProposalInput;
@@ -32,14 +44,14 @@ const formatLabels: Record<EventFormat, string> = {
 
 export function EventProposalForm({ form, error, submitted, submitting, onUpdateField, onSubmit }: Props) {
   return (
-    <section id="proposer" className="scroll-mt-20 bg-white px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
+    <section id="proposer" className="scroll-mt-20 bg-card px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
         <div className="lg:sticky lg:top-28">
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#C43914]">Bénévoles & partenaires</p>
-          <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-[#1E2430] sm:text-4xl">
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Bénévoles & partenaires</p>
+          <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
             Une idée de rencontre ? Construisons-la ensemble.
           </h2>
-          <p className="mt-5 text-base leading-relaxed text-[#525C6E]">
+          <p className="mt-5 text-base leading-relaxed text-muted-foreground">
             Proposez un salon, une découverte métier ou un atelier. L’équipe TeachMe étudiera votre demande et vous recontactera
             pour en préparer le format et les prochaines étapes.
           </p>
@@ -49,92 +61,176 @@ export function EventProposalForm({ form, error, submitted, submitting, onUpdate
               'Précisez si la rencontre serait en ligne, en direct ou hybride.',
               'L’équipe vous recontactera avant toute annonce ou inscription.',
             ].map((text) => (
-              <p key={text} className="flex items-start gap-3 text-sm leading-relaxed text-[#525C6E]">
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#C43914]" />
+              <p key={text} className="flex items-start gap-3 text-sm leading-relaxed text-muted-foreground">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                 {text}
               </p>
             ))}
           </div>
-          <p className="mt-7 rounded-2xl bg-[#FAF9F7] p-4 text-xs leading-relaxed text-[#525C6E]">
+          <p className="mt-7 rounded-2xl bg-background p-4 text-xs leading-relaxed text-muted-foreground">
             Cette demande ne confirme pas la création de l’événement. N’incluez pas d’informations personnelles concernant les élèves.
           </p>
         </div>
 
-        <form onSubmit={onSubmit} className="rounded-3xl border border-[#E7E3DD] bg-[#FAF9F7] p-5 shadow-[0_25px_70px_-52px_rgba(30,36,48,0.45)] sm:p-8">
-          <div>
-            <h3 className="font-display text-xl font-semibold text-[#1E2430]">Demande de création d’événement</h3>
-            <p className="mt-1 text-sm text-[#525C6E]">Présentez votre idée et vos disponibilités.</p>
-          </div>
-          {error && <p role="alert" className="mt-5 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm text-[#991B1B]">{error}</p>}
-          {submitted && (
-            <p role="status" className="mt-5 rounded-xl border border-[#B7E4C7] bg-[#F0FFF4] px-4 py-3 text-sm text-[#166534]">
-              Merci ! Votre proposition a bien été transmise à l’équipe TeachMe.
-            </p>
-          )}
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <label className="text-sm font-medium text-[#1E2430]">
-              Votre nom
-              <input required autoComplete="name" maxLength={80} value={form.nomComplet} onChange={(event) => onUpdateField('nomComplet', event.target.value)} placeholder="Nom et prénom" className={`${fieldClassName} mt-2`} />
-            </label>
-            <label className="text-sm font-medium text-[#1E2430]">
-              Votre adresse e-mail
-              <input required type="email" autoComplete="email" maxLength={254} value={form.email} onChange={(event) => onUpdateField('email', event.target.value)} placeholder="vous@exemple.org" className={`${fieldClassName} mt-2`} />
-            </label>
-            <label className="text-sm font-medium text-[#1E2430]">
-              Association ou entreprise <span className="font-normal text-[#788296]">(facultatif)</span>
-              <input maxLength={100} value={form.organisation ?? ''} onChange={(event) => onUpdateField('organisation', event.target.value)} placeholder="Votre organisation" className={`${fieldClassName} mt-2`} />
-            </label>
-            <label className="text-sm font-medium text-[#1E2430]">
-              Titre de votre idée
-              <input required minLength={5} maxLength={120} value={form.titre} onChange={(event) => onUpdateField('titre', event.target.value)} placeholder="Ex. Rencontre autour des métiers du numérique" className={`${fieldClassName} mt-2`} />
-            </label>
-            <label className="text-sm font-medium text-[#1E2430]">
-              Type de rencontre
-              <select value={form.type} onChange={(event) => onUpdateField('type', event.target.value as EventProposalType)} className={`${fieldClassName} mt-2`}>
-                {Object.entries(typeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
-            </label>
-            <label className="text-sm font-medium text-[#1E2430]">
-              Format souhaité
-              <select value={form.format} onChange={(event) => onUpdateField('format', event.target.value as EventFormat)} className={`${fieldClassName} mt-2`}>
-                {Object.entries(formatLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
-            </label>
-            {form.format !== 'EN_LIGNE' && (
-              <label className="text-sm font-medium text-[#1E2430]">
-                Ville ou lieu envisagé <span className="font-normal text-[#788296]">(facultatif)</span>
-                <span className="relative mt-2 block">
-                  <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#788296]" />
-                  <input maxLength={100} value={form.lieu ?? ''} onChange={(event) => onUpdateField('lieu', event.target.value)} placeholder="Ville ou lieu" className={`${fieldClassName} pl-10`} />
-                </span>
-              </label>
-            )}
-            <label className="text-sm font-medium text-[#1E2430]">
-              Période souhaitée <span className="font-normal text-[#788296]">(facultatif)</span>
-              <input maxLength={80} value={form.periodeSouhaitee ?? ''} onChange={(event) => onUpdateField('periodeSouhaitee', event.target.value)} placeholder="Ex. pendant les vacances scolaires" className={`${fieldClassName} mt-2`} />
-            </label>
-            <label className="text-sm font-medium text-[#1E2430] sm:col-span-2">
-              Décrivez votre proposition
-              <textarea required minLength={20} maxLength={1200} rows={5} value={form.description} onChange={(event) => onUpdateField('description', event.target.value)} placeholder="À qui s’adresse cette rencontre ? Que pourront découvrir ou apprendre les participants ?" className={`${fieldClassName} mt-2 resize-y`} />
-              <span className="mt-1 block text-right text-xs font-normal text-[#788296]">{form.description.length}/1200</span>
-            </label>
-          </div>
-          <div className="mt-6 space-y-3 border-t border-[#E7E3DD] pt-5">
-            <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-[#525C6E]">
-              <input type="checkbox" checked={form.engagementBenevole} onChange={(event) => onUpdateField('engagementBenevole', event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#C43914]" />
-              <span>Je propose cette rencontre en tant que bénévole ou partenaire prêt à s’engager dans sa préparation.</span>
-            </label>
-            <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-[#525C6E]">
-              <input type="checkbox" checked={form.consentementCoordonnees} onChange={(event) => onUpdateField('consentementCoordonnees', event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#C43914]" />
-              <span>J’accepte que TeachMe utilise mes coordonnées pour étudier cette proposition et me recontacter.</span>
-            </label>
-          </div>
-          <button type="submit" disabled={submitting} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#C43914] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#A82E0E] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto">
-            {submitting ? 'Envoi en cours…' : 'Envoyer ma proposition'}
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </form>
+        <Card className="rounded-3xl bg-background/70 shadow-[0_25px_70px_-52px_rgba(30,36,48,0.45)]">
+          <CardHeader>
+            <CardTitle className="font-display text-xl font-semibold text-foreground">
+              Demande de création d’événement
+            </CardTitle>
+            <CardDescription>Présentez votre idée et vos disponibilités.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={onSubmit} className="space-y-6">
+              {error && <FeedbackAlert tone="error">{error}</FeedbackAlert>}
+              {submitted && (
+                <FeedbackAlert tone="success">
+                  Merci ! Votre proposition a bien été transmise à l’équipe TeachMe.
+                </FeedbackAlert>
+              )}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField label="Votre nom" htmlFor="event-proposal-name">
+                  <Input
+                    id="event-proposal-name"
+                    required
+                    autoComplete="name"
+                    maxLength={80}
+                    value={form.nomComplet}
+                    onChange={(event) => onUpdateField('nomComplet', event.target.value)}
+                    placeholder="Nom et prénom"
+                    className="bg-card"
+                  />
+                </FormField>
+                <FormField label="Votre adresse e-mail" htmlFor="event-proposal-email">
+                  <Input
+                    id="event-proposal-email"
+                    required
+                    type="email"
+                    autoComplete="email"
+                    maxLength={254}
+                    value={form.email}
+                    onChange={(event) => onUpdateField('email', event.target.value)}
+                    placeholder="vous@exemple.org"
+                    className="bg-card"
+                  />
+                </FormField>
+                <FormField label="Association ou entreprise (facultatif)" htmlFor="event-proposal-org">
+                  <Input
+                    id="event-proposal-org"
+                    maxLength={100}
+                    value={form.organisation ?? ''}
+                    onChange={(event) => onUpdateField('organisation', event.target.value)}
+                    placeholder="Votre organisation"
+                    className="bg-card"
+                  />
+                </FormField>
+                <FormField label="Titre de votre idée" htmlFor="event-proposal-title">
+                  <Input
+                    id="event-proposal-title"
+                    required
+                    minLength={5}
+                    maxLength={120}
+                    value={form.titre}
+                    onChange={(event) => onUpdateField('titre', event.target.value)}
+                    placeholder="Ex. Rencontre autour des métiers du numérique"
+                    className="bg-card"
+                  />
+                </FormField>
+                <FormField label="Type de rencontre" htmlFor="event-proposal-type">
+                  <NativeSelect
+                    id="event-proposal-type"
+                    value={form.type}
+                    onChange={(event) => onUpdateField('type', event.target.value as EventProposalType)}
+                    className="bg-card"
+                  >
+                    {Object.entries(typeLabels).map(([value, label]) => (
+                      <option key={value} value={value}>{label}</option>
+                    ))}
+                  </NativeSelect>
+                </FormField>
+                <FormField label="Format souhaité" htmlFor="event-proposal-format">
+                  <NativeSelect
+                    id="event-proposal-format"
+                    value={form.format}
+                    onChange={(event) => onUpdateField('format', event.target.value as EventFormat)}
+                    className="bg-card"
+                  >
+                    {Object.entries(formatLabels).map(([value, label]) => (
+                      <option key={value} value={value}>{label}</option>
+                    ))}
+                  </NativeSelect>
+                </FormField>
+                {form.format !== 'EN_LIGNE' && (
+                  <FormField label="Ville ou lieu envisagé (facultatif)" htmlFor="event-proposal-place">
+                    <div className="relative">
+                      <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                      <Input
+                        id="event-proposal-place"
+                        maxLength={100}
+                        value={form.lieu ?? ''}
+                        onChange={(event) => onUpdateField('lieu', event.target.value)}
+                        placeholder="Ville ou lieu"
+                        className="bg-card pl-10"
+                      />
+                    </div>
+                  </FormField>
+                )}
+                <FormField label="Période souhaitée (facultatif)" htmlFor="event-proposal-period">
+                  <Input
+                    id="event-proposal-period"
+                    maxLength={80}
+                    value={form.periodeSouhaitee ?? ''}
+                    onChange={(event) => onUpdateField('periodeSouhaitee', event.target.value)}
+                    placeholder="Ex. pendant les vacances scolaires"
+                    className="bg-card"
+                  />
+                </FormField>
+                <FormField
+                  label="Décrivez votre proposition"
+                  htmlFor="event-proposal-description"
+                  className="sm:col-span-2"
+                  hint={<span className="block text-right">{form.description.length}/1200</span>}
+                >
+                  <Textarea
+                    id="event-proposal-description"
+                    required
+                    minLength={20}
+                    maxLength={1200}
+                    rows={5}
+                    value={form.description}
+                    onChange={(event) => onUpdateField('description', event.target.value)}
+                    placeholder="À qui s’adresse cette rencontre ? Que pourront découvrir ou apprendre les participants ?"
+                    className="resize-y bg-card"
+                  />
+                </FormField>
+              </div>
+              <Separator />
+              <div className="space-y-3">
+                <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-muted-foreground">
+                  <Checkbox
+                    checked={form.engagementBenevole}
+                    onCheckedChange={(checked) => onUpdateField('engagementBenevole', Boolean(checked))}
+                    className="mt-0.5"
+                  />
+                  <span>Je propose cette rencontre en tant que bénévole ou partenaire prêt à s’engager dans sa préparation.</span>
+                </label>
+                <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-muted-foreground">
+                  <Checkbox
+                    checked={form.consentementCoordonnees}
+                    onCheckedChange={(checked) => onUpdateField('consentementCoordonnees', Boolean(checked))}
+                    className="mt-0.5"
+                  />
+                  <span>J’accepte que TeachMe utilise mes coordonnées pour étudier cette proposition et me recontacter.</span>
+                </label>
+              </div>
+              <Button type="submit" size="lg" disabled={submitting} className="w-full rounded-full sm:w-auto">
+                {submitting ? 'Envoi en cours…' : 'Envoyer ma proposition'}
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
       </div>
     </section>
   );
 }
+

@@ -1,23 +1,24 @@
 import { ArrowDown, BookOpen, UsersRound, Video } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Button, Card, CardContent } from '@/components/ui';
 import type { PublicPagesProps } from '@/components/auth/PublicPages';
 import { SiteHeader } from '@/components/auth/SiteHeader';
 import { HomeClassesSection } from '@/components/auth/HomeClassesSection';
 import { HomeCoursesSection } from '@/components/auth/HomeCoursesSection';
 import { HomeImpactSections } from '@/components/auth/HomeImpactSections';
 
-
-
-function StepCard({ number, icon, title, text }: { number: string; icon: React.ReactNode; title: string; text: string }) {
+function StepCard({ number, icon, title, text }: { number: string; icon: ReactNode; title: string; text: string }) {
   return (
-    <article className="rounded-3xl border border-[#E7E3DD] bg-white p-6 shadow-[0_16px_45px_-36px_rgba(30,36,48,0.4)]">
-      <div className="flex items-center justify-between">
-        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FDF2EE] text-[#C43914]">{icon}</span>
-        <span className="font-display text-sm font-bold tracking-[0.14em] text-[#F3CFC4]">{number}</span>
-      </div>
-      <h3 className="mt-5 font-display text-lg font-semibold text-[#1E2430]">{title}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-[#525C6E]">{text}</p>
-    </article>
+    <Card className="rounded-3xl shadow-[0_16px_45px_-36px_rgba(30,36,48,0.4)]">
+      <CardContent>
+        <div className="flex items-center justify-between">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FDF2EE] text-primary">{icon}</span>
+          <span className="font-display text-sm font-bold tracking-[0.14em] text-[#F3CFC4]">{number}</span>
+        </div>
+        <h3 className="mt-5 font-display text-lg font-semibold text-foreground">{title}</h3>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -67,22 +68,25 @@ export function HomePage({
               pédagogiques utiles, en classe comme à distance.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <button
+              <Button
                 type="button"
+                size="lg"
                 onClick={() => onOpenAuth('register')}
-                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#A82E0E] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#FFF7F3]"
+                className="rounded-full bg-white text-[#A82E0E] shadow-lg hover:-translate-y-0.5 hover:bg-[#FFF7F3]"
               >
                 Rejoindre TeachMe
                 <UsersRound className="h-4 w-4" />
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="outline"
+                size="lg"
                 onClick={() => onNavigateSection('fonctionnement')}
-                className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
+                className="rounded-full border-white/70 bg-white/10 text-white hover:bg-white/20 hover:text-white"
               >
                 Découvrir la plateforme
                 <ArrowDown className="h-4 w-4" />
-              </button>
+              </Button>
             </div>
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-white/90">
               <span className="inline-flex items-center gap-2"><BookOpen className="h-4 w-4" />Ressources pédagogiques</span>
@@ -95,9 +99,9 @@ export function HomePage({
       <section id="fonctionnement" className="scroll-mt-8 px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#C43914]">Simple et collaboratif</p>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-[#1E2430] sm:text-4xl">Comment fonctionne TeachMe ?</h2>
-            <p className="mt-4 text-base leading-relaxed text-[#525C6E]">Un espace pensé pour faciliter les échanges et rendre l’apprentissage plus collectif.</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Simple et collaboratif</p>
+            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Comment fonctionne TeachMe ?</h2>
+            <p className="mt-4 text-base leading-relaxed text-muted-foreground">Un espace pensé pour faciliter les échanges et rendre l’apprentissage plus collectif.</p>
           </div>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             <StepCard number="01" icon={<UsersRound className="h-5 w-5" />} title="Rejoindre la communauté" text="Créez un compte avec un mot de passe sécurisé et rejoignez votre classe." />
@@ -115,4 +119,5 @@ export function HomePage({
     </>
   );
 }
+
 

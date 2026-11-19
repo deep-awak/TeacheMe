@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Circle, Users } from 'lucide-react';
+import { Button } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import type { StudySession } from '@teachme/shared';
 import { LiveChatPanel } from '@/features/live/LiveChatPanel';
@@ -75,7 +76,7 @@ export function LiveRoomView({ session, previewMode = false, onClose }: Props) {
       <div className="flex h-full w-full flex-col overflow-hidden">
         <header className="flex min-h-[68px] shrink-0 items-center justify-between gap-3 bg-[#08090B] px-4 py-3 text-white sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3 sm:gap-5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C43914] text-lg font-bold text-white">T</div>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-lg font-bold text-white">T</div>
             <span className="hidden text-lg font-bold tracking-tight sm:inline">Teach<span className="text-[#E45A38]">Me</span></span>
             <div className="hidden h-9 w-px bg-white/15 md:block" />
             <div className="hidden min-w-0 md:block">
@@ -91,9 +92,17 @@ export function LiveRoomView({ session, previewMode = false, onClose }: Props) {
             </span>
             <span className="hidden items-center gap-1.5 text-xs text-white/75 sm:inline-flex"><Users className="h-4 w-4" /><span className="tabular-nums">{participants.length}/{session.nbPlaces}</span></span>
             <div className="hidden h-9 w-9 items-center justify-center rounded-full bg-[#FDF2EE] text-xs font-bold text-[#A82E0E] sm:flex">{initials(user?.nomComplet ?? 'Élève')}</div>
-            <button type="button" onClick={leaveRoom} aria-label={previewMode ? 'Fermer l’aperçu' : 'Quitter la salle'} className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-2 text-xs font-medium transition hover:bg-white/10">
-              <ArrowLeft className="h-4 w-4" /><span className="hidden sm:inline">{previewMode ? 'Fermer' : 'Quitter'}</span>
-            </button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={leaveRoom}
+              aria-label={previewMode ? 'Fermer l’aperçu' : 'Quitter la salle'}
+              className="rounded-full border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span className="hidden sm:inline">{previewMode ? 'Fermer' : 'Quitter'}</span>
+            </Button>
           </div>
         </header>
         <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_minmax(220px,38dvh)] bg-white lg:grid-cols-[minmax(320px,360px)_minmax(0,1fr)] lg:grid-rows-1">

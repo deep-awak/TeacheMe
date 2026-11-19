@@ -1,12 +1,24 @@
-import type { FormEvent, RefObject } from 'react';
-import { X } from 'lucide-react';
+import type { FormEvent } from 'react';
 import type { SchoolClass } from '@teachme/shared';
 import type { AuthMode } from '@/components/auth/PublicPages';
-
-const fieldClassName = 'w-full rounded-xl border border-[#E7E3DD] bg-[#FAF9F7] px-3.5 py-2.5 text-sm text-[#1E2430] outline-none transition focus:border-[#C43914] focus:bg-white focus:ring-2 focus:ring-[#C43914]/10';
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  FeedbackAlert,
+  FormField,
+  Input,
+  NativeSelect,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from '@/components/ui';
 
 type Props = {
-  dialogRef: RefObject<HTMLElement | null>;
+  open: boolean;
   mode: AuthMode;
   submitting: boolean;
   error: string | null;
@@ -52,74 +64,318 @@ type Props = {
 };
 
 export function AuthDialog(props: Props) {
-  const { mode, submitting, error, classes, classesLoading, classesError } = props;
+  const { open, mode, submitting, error, classes, classesLoading, classesError } = props;
   const levels = Array.from(classes.reduce((groups, schoolClass) => {
     const group = groups.get(schoolClass.niveau) ?? [];
     group.push(schoolClass);
     groups.set(schoolClass.niveau, group);
     return groups;
   }, new Map<string, SchoolClass[]>()));
+
+  const title =
+    mode === 'login'
+      ? 'Se connecter'
+      : mode === 'register'
+        ? 'Créer un compte'
+        : mode === 'verify'
+          ? 'Vérifier votre adresse'
+          : 'Recevoir un nouveau code';
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#1E2430]/65 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) props.onClose(); }}>
-      <section ref={props.dialogRef} role="dialog" aria-modal="true" aria-labelledby="auth-dialog-title" className="my-auto w-full max-w-lg rounded-3xl border border-white/50 bg-white p-5 shadow-2xl shadow-black/20 sm:p-8">
-        <div className="flex items-start justify-between gap-4">
-          <div><p className="text-sm font-semibold text-[#C43914]">Bienvenue sur TeachMe</p><h2 id="auth-dialog-title" className="mt-1 font-display text-2xl font-bold text-[#1E2430]">{mode === 'login' ? 'Se connecter' : mode === 'register' ? 'Créer un compte' : mode === 'verify' ? 'Vérifier votre adresse' : 'Recevoir un nouveau code'}</h2></div>
-          <button type="button" onClick={props.onClose} aria-label="Fermer la fenêtre" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#525C6E] transition hover:bg-[#F3F1ED] hover:text-[#1E2430] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C43914]"><X className="h-5 w-5" /></button>
-        </div>
+    <Dialog open={open} onOpenChange={(nextOpen) => { if (!nextOpen) props.onClose(); }}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl p-5 sm:max-w-lg sm:p-8">
+        <DialogHeader>
+          <p className="text-sm font-semibold text-primary">Bienvenue sur TeachMe</p>
+          <DialogTitle className="font-display text-2xl font-bold text-foreground">
+            {title}
+          </DialogTitle>
+        </DialogHeader>
+
         {(mode === 'login' || mode === 'register') && (
-          <div className="mt-6 flex rounded-xl bg-[#F3F1ED] p-1">
-            {(['login', 'register'] as const).map((value) => <button key={value} type="button" onClick={() => props.onModeChange(value)} aria-pressed={mode === value} className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition ${mode === value ? 'bg-white text-[#1E2430] shadow-sm' : 'text-[#525C6E] hover:text-[#1E2430]'}`}>{value === 'login' ? 'Se connecter' : 'Créer un compte'}</button>)}
-          </div>
+          <Tabs
+            value={mode}
+            onValueChange={(value) => props.onModeChange(value as AuthMode)}
+            className="mt-2"
+          >
+            <TabsList className="grid h-10 w-full grid-cols-2 rounded-xl">
+              <TabsTrigger value="login" className="rounded-lg font-semibold">
+                Se connecter
+              </TabsTrigger>
+              <TabsTrigger value="register" className="rounded-lg font-semibold">
+                Créer un compte
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
         )}
-        {error && <div role="alert" className="mt-5 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm text-[#991B1B]">{error}</div>}
+
+        {error && <FeedbackAlert tone="error">{error}</FeedbackAlert>}
+
         {mode === 'login' ? (
-          <form onSubmit={props.onLogin} className="mt-5 space-y-4">
-            <label className="block"><span className="mb-1.5 block text-sm font-medium text-[#1E2430]">Identifiant personnel</span><input type="text" autoComplete="username" required value={props.loginIdentifiant} onChange={(event) => props.onLoginIdChange(event.target.value)} placeholder="Votre identifiant" className={fieldClassName} /></label>
-            <label className="block"><span className="mb-1.5 block text-sm font-medium text-[#1E2430]">Mot de passe</span><input type="password" autoComplete="current-password" required value={props.loginPassword} onChange={(event) => props.onLoginPasswordChange(event.target.value)} placeholder="Votre mot de passe" className={fieldClassName} /></label>
-            <button type="submit" disabled={submitting} className="w-full rounded-xl bg-[#C43914] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#A82E0E] disabled:cursor-not-allowed disabled:opacity-60">{submitting ? 'Connexion en cours...' : 'Accéder à TeachMe'}</button>
-            <button type="button" onClick={props.onResendEmailStart} className="w-full text-center text-sm font-medium text-[#A82E0E] hover:underline">Renvoyer le code de vérification</button>
+          <form onSubmit={props.onLogin} className="space-y-4">
+            <FormField label="Identifiant personnel" htmlFor="auth-login-id">
+              <Input
+                id="auth-login-id"
+                type="text"
+                autoComplete="username"
+                required
+                value={props.loginIdentifiant}
+                onChange={(event) => props.onLoginIdChange(event.target.value)}
+                placeholder="Votre identifiant"
+              />
+            </FormField>
+            <FormField label="Mot de passe" htmlFor="auth-login-password">
+              <Input
+                id="auth-login-password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={props.loginPassword}
+                onChange={(event) => props.onLoginPasswordChange(event.target.value)}
+                placeholder="Votre mot de passe"
+              />
+            </FormField>
+            <Button type="submit" size="lg" disabled={submitting} className="w-full font-semibold">
+              {submitting ? 'Connexion en cours...' : 'Accéder à TeachMe'}
+            </Button>
+            <Button
+              type="button"
+              variant="link"
+              onClick={props.onResendEmailStart}
+              className="w-full text-accent-foreground"
+            >
+              Renvoyer le code de vérification
+            </Button>
           </form>
         ) : mode === 'verify' ? (
-          <form onSubmit={props.onVerify} className="mt-5 space-y-4">
-            <p className="text-sm leading-relaxed text-[#525C6E]">Saisissez le code à 6 chiffres envoyé par email. Il expire dans 10 minutes.</p>
-            <label className="block"><span className="mb-1.5 block text-sm font-medium text-[#1E2430]">Adresse email</span><input type="email" autoComplete="email" required value={props.verificationEmail} onChange={(event) => props.onVerificationEmailChange(event.target.value)} className={fieldClassName} /></label>
-            <label className="block"><span className="mb-1.5 block text-sm font-medium text-[#1E2430]">Code de vérification</span><input type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={props.verificationCode} onChange={(event) => props.onVerificationCodeChange(event.target.value)} placeholder="000000" className={`${fieldClassName} text-center text-xl font-bold tracking-[0.5em]`} /></label>
-            <p className="text-xs leading-relaxed text-[#525C6E]">Si l’ONG vous a invité, choisissez aussi un mot de passe ci-dessous. Sinon, gardez ces champs vides.</p>
-            <label className="block"><span className="mb-1.5 block text-sm font-medium text-[#1E2430]">Nouveau mot de passe (facultatif)</span><input type="password" autoComplete="new-password" minLength={12} maxLength={128} value={props.verificationPassword} onChange={(event) => props.onVerificationPasswordChange(event.target.value)} className={fieldClassName} /></label>
-            <label className="block"><span className="mb-1.5 block text-sm font-medium text-[#1E2430]">Confirmer le mot de passe</span><input type="password" autoComplete="new-password" minLength={12} maxLength={128} value={props.verificationPasswordConfirmation} onChange={(event) => props.onVerificationConfirmationChange(event.target.value)} className={fieldClassName} /></label>
-            <button type="submit" disabled={submitting} className="w-full rounded-xl bg-[#C43914] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#A82E0E] disabled:cursor-not-allowed disabled:opacity-60">{submitting ? 'Vérification...' : 'Vérifier et activer mon compte'}</button>
-            <button type="button" onClick={props.onResendEmailStart} className="w-full text-center text-sm font-medium text-[#A82E0E] hover:underline">Code non reçu ou expiré ? Renvoyer un code</button>
+          <form onSubmit={props.onVerify} className="space-y-4">
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Saisissez le code à 6 chiffres envoyé par email. Il expire dans 10 minutes.
+            </p>
+            <FormField label="Adresse email" htmlFor="auth-verify-email">
+              <Input
+                id="auth-verify-email"
+                type="email"
+                autoComplete="email"
+                required
+                value={props.verificationEmail}
+                onChange={(event) => props.onVerificationEmailChange(event.target.value)}
+              />
+            </FormField>
+            <FormField label="Code de vérification" htmlFor="auth-verify-code">
+              <Input
+                id="auth-verify-code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                required
+                value={props.verificationCode}
+                onChange={(event) => props.onVerificationCodeChange(event.target.value)}
+                placeholder="000000"
+                className="text-center text-xl font-bold tracking-[0.5em]"
+              />
+            </FormField>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Si l’ONG vous a invité, choisissez aussi un mot de passe ci-dessous. Sinon, gardez ces champs vides.
+            </p>
+            <FormField label="Nouveau mot de passe (facultatif)" htmlFor="auth-verify-pw">
+              <Input
+                id="auth-verify-pw"
+                type="password"
+                autoComplete="new-password"
+                minLength={12}
+                maxLength={128}
+                value={props.verificationPassword}
+                onChange={(event) => props.onVerificationPasswordChange(event.target.value)}
+              />
+            </FormField>
+            <FormField label="Confirmer le mot de passe" htmlFor="auth-verify-pw-confirm">
+              <Input
+                id="auth-verify-pw-confirm"
+                type="password"
+                autoComplete="new-password"
+                minLength={12}
+                maxLength={128}
+                value={props.verificationPasswordConfirmation}
+                onChange={(event) => props.onVerificationConfirmationChange(event.target.value)}
+              />
+            </FormField>
+            <Button type="submit" size="lg" disabled={submitting} className="w-full font-semibold">
+              {submitting ? 'Vérification...' : 'Vérifier et activer mon compte'}
+            </Button>
+            <Button
+              type="button"
+              variant="link"
+              onClick={props.onResendEmailStart}
+              className="w-full text-accent-foreground"
+            >
+              Code non reçu ou expiré ? Renvoyer un code
+            </Button>
           </form>
         ) : mode === 'resend' ? (
-          <form onSubmit={props.onResend} className="mt-5 space-y-4">
-            <p className="text-sm leading-relaxed text-[#525C6E]">Saisissez l’adresse email utilisée lors de l’inscription pour recevoir un nouveau code.</p>
-            <label className="block"><span className="mb-1.5 block text-sm font-medium text-[#1E2430]">Adresse email</span><input type="email" autoComplete="email" required value={props.resendEmail} onChange={(event) => props.onResendEmailChange(event.target.value)} className={fieldClassName} /></label>
-            <button type="submit" disabled={submitting} className="w-full rounded-xl bg-[#C43914] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#A82E0E] disabled:cursor-not-allowed disabled:opacity-60">{submitting ? 'Envoi...' : 'Envoyer le code'}</button>
-            <button type="button" onClick={() => props.onModeChange('login')} className="w-full text-center text-sm font-medium text-[#A82E0E] hover:underline">Retour à la connexion</button>
+          <form onSubmit={props.onResend} className="space-y-4">
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Saisissez l’adresse email utilisée lors de l’inscription pour recevoir un nouveau code.
+            </p>
+            <FormField label="Adresse email" htmlFor="auth-resend-email">
+              <Input
+                id="auth-resend-email"
+                type="email"
+                autoComplete="email"
+                required
+                value={props.resendEmail}
+                onChange={(event) => props.onResendEmailChange(event.target.value)}
+              />
+            </FormField>
+            <Button type="submit" size="lg" disabled={submitting} className="w-full font-semibold">
+              {submitting ? 'Envoi...' : 'Envoyer le code'}
+            </Button>
+            <Button
+              type="button"
+              variant="link"
+              onClick={() => props.onModeChange('login')}
+              className="w-full text-accent-foreground"
+            >
+              Retour à la connexion
+            </Button>
           </form>
         ) : (
-          <form onSubmit={props.onRegister} className="mt-5 space-y-4">
-            <p className="text-sm leading-relaxed text-[#525C6E]">Un code à 6 chiffres sera envoyé par email. Votre compte sera activé après sa vérification.</p>
+          <form onSubmit={props.onRegister} className="space-y-4">
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Un code à 6 chiffres sera envoyé par email. Votre compte sera activé après sa vérification.
+            </p>
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block"><span className="mb-1.5 block text-sm font-medium text-[#1E2430]">Nom complet</span><input type="text" autoComplete="name" required value={props.regNomComplet} onChange={(event) => props.onRegisterNameChange(event.target.value)} placeholder="Votre nom complet" className={fieldClassName} /></label>
-              <label className="block"><span className="mb-1.5 block text-sm font-medium text-[#1E2430]">Identifiant unique</span><input type="text" autoComplete="username" required value={props.regIdentifiant} onChange={(event) => props.onRegisterIdChange(event.target.value)} placeholder="ex. aina.rabe" className={fieldClassName} /></label>
+              <FormField label="Nom complet" htmlFor="auth-reg-name">
+                <Input
+                  id="auth-reg-name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  value={props.regNomComplet}
+                  onChange={(event) => props.onRegisterNameChange(event.target.value)}
+                  placeholder="Votre nom complet"
+                />
+              </FormField>
+              <FormField label="Identifiant unique" htmlFor="auth-reg-id">
+                <Input
+                  id="auth-reg-id"
+                  type="text"
+                  autoComplete="username"
+                  required
+                  value={props.regIdentifiant}
+                  onChange={(event) => props.onRegisterIdChange(event.target.value)}
+                  placeholder="ex. aina.rabe"
+                />
+              </FormField>
             </div>
-            <label className="block"><span className="mb-1.5 block text-sm font-medium text-[#1E2430]">Adresse email personnelle</span><input type="email" autoComplete="email" required value={props.regEmailFoyer} onChange={(event) => props.onRegisterEmailChange(event.target.value)} placeholder="vous@exemple.com" className={fieldClassName} /><span className="mt-1 block text-xs text-[#525C6E]">Cette adresse sert de contact et doit être unique.</span></label>
+            <FormField
+              label="Adresse email personnelle"
+              htmlFor="auth-reg-email"
+              hint="Cette adresse sert de contact et doit être unique."
+            >
+              <Input
+                id="auth-reg-email"
+                type="email"
+                autoComplete="email"
+                required
+                value={props.regEmailFoyer}
+                onChange={(event) => props.onRegisterEmailChange(event.target.value)}
+                placeholder="vous@exemple.com"
+              />
+            </FormField>
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block"><span className="mb-1.5 block text-sm font-medium text-[#1E2430]">Mot de passe (12 caractères minimum)</span><input type="password" autoComplete="new-password" minLength={12} maxLength={128} required value={props.regPassword} onChange={(event) => props.onRegisterPasswordChange(event.target.value)} className={fieldClassName} /></label>
-              <label className="block"><span className="mb-1.5 block text-sm font-medium text-[#1E2430]">Confirmer le mot de passe</span><input type="password" autoComplete="new-password" minLength={12} maxLength={128} required value={props.regPasswordConfirmation} onChange={(event) => props.onRegisterConfirmationChange(event.target.value)} className={fieldClassName} /></label>
+              <FormField label="Mot de passe (12 caractères min.)" htmlFor="auth-reg-pw">
+                <Input
+                  id="auth-reg-pw"
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={12}
+                  maxLength={128}
+                  required
+                  value={props.regPassword}
+                  onChange={(event) => props.onRegisterPasswordChange(event.target.value)}
+                />
+              </FormField>
+              <FormField label="Confirmer le mot de passe" htmlFor="auth-reg-pw-confirm">
+                <Input
+                  id="auth-reg-pw-confirm"
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={12}
+                  maxLength={128}
+                  required
+                  value={props.regPasswordConfirmation}
+                  onChange={(event) => props.onRegisterConfirmationChange(event.target.value)}
+                />
+              </FormField>
             </div>
-            <label className="block"><span className="mb-1.5 block text-sm font-medium text-[#1E2430]">Classe actuelle</span><select required value={props.regClasseId} disabled={classesLoading || classes.length === 0} onChange={(event) => props.onRegisterClassChange(event.target.value)} className={fieldClassName}>
-              <option value="">{classesLoading ? 'Chargement des classes...' : classes.length === 0 ? 'Aucune classe disponible' : 'Choisissez votre niveau'}</option>
-              {levels.map(([level, levelClasses]) => <optgroup key={level} label={level}>{levelClasses.map((schoolClass) => <option key={schoolClass.id} value={schoolClass.id}>{schoolClass.nom}</option>)}</optgroup>)}
-            </select>
-            {classesError ? <span className="mt-1 flex items-center justify-between gap-2 text-xs text-[#A82E0E]"><span>{classesError}</span><button type="button" onClick={props.onRetryClasses} className="shrink-0 font-semibold underline">Réessayer</button></span> : classes.length === 0 && !classesLoading ? <span className="mt-1 block text-xs text-[#A82E0E]">Les inscriptions ouvriront après la configuration des classes par l’équipe TeachMe.</span> : <span className="mt-1 block text-xs text-[#525C6E]">Sélectionnez votre niveau scolaire afin d’être rattaché à la bonne classe.</span>}
+            <FormField
+              label="Classe actuelle"
+              htmlFor="auth-reg-class"
+              hint={
+                classesError ? (
+                  <span className="flex items-center justify-between gap-2 text-accent-foreground">
+                    <span>{classesError}</span>
+                    <button type="button" onClick={props.onRetryClasses} className="shrink-0 font-semibold underline">
+                      Réessayer
+                    </button>
+                  </span>
+                ) : classes.length === 0 && !classesLoading ? (
+                  <span className="text-accent-foreground">
+                    Les inscriptions ouvriront après la configuration des classes par l’équipe TeachMe.
+                  </span>
+                ) : (
+                  'Sélectionnez votre niveau scolaire afin d’être rattaché à la bonne classe.'
+                )
+              }
+            >
+              <NativeSelect
+                id="auth-reg-class"
+                required
+                value={props.regClasseId}
+                disabled={classesLoading || classes.length === 0}
+                onChange={(event) => props.onRegisterClassChange(event.target.value)}
+              >
+                <option value="">
+                  {classesLoading
+                    ? 'Chargement des classes...'
+                    : classes.length === 0
+                      ? 'Aucune classe disponible'
+                      : 'Choisissez votre niveau'}
+                </option>
+                {levels.map(([level, levelClasses]) => (
+                  <optgroup key={level} label={level}>
+                    {levelClasses.map((schoolClass) => (
+                      <option key={schoolClass.id} value={schoolClass.id}>
+                        {schoolClass.nom}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </NativeSelect>
+            </FormField>
+            <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-muted-foreground">
+              <Checkbox
+                checked={props.regConsent}
+                onCheckedChange={(checked) => props.onConsentChange(Boolean(checked))}
+                className="mt-0.5"
+              />
+              <span>
+                Je confirme avoir l’accord de mon représentant légal ou être majeur, et j’accepte le traitement de mes données pédagogiques par l’ONG.
+              </span>
             </label>
-            <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[#525C6E]"><input type="checkbox" required checked={props.regConsent} onChange={(event) => props.onConsentChange(event.target.checked)} className="mt-0.5 accent-[#C43914]" /><span>Je confirme avoir l’accord de mon représentant légal ou être majeur, et j’accepte le traitement de mes données pédagogiques par l’ONG.</span></label>
-            <button type="submit" disabled={submitting || classesLoading || classes.length === 0 || !props.regClasseId} className="w-full rounded-xl bg-[#C43914] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#A82E0E] disabled:cursor-not-allowed disabled:opacity-60">{submitting ? 'Création du compte...' : 'Créer mon compte'}</button>
+            <Button
+              type="submit"
+              size="lg"
+              disabled={submitting || classesLoading || classes.length === 0 || !props.regClasseId}
+              className="w-full font-semibold"
+            >
+              {submitting ? 'Création du compte...' : 'Créer mon compte'}
+            </Button>
           </form>
         )}
-      </section>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

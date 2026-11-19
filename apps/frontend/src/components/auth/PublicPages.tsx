@@ -1,4 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
+import { Button, Card, CardContent, FeedbackAlert } from '@/components/ui';
 import { SiteHeader } from '@/components/auth/SiteHeader';
 import { HomePage } from '@/components/auth/HomePage';
 import { SiteFooter } from '@/components/layout/SiteFooter';
@@ -30,39 +31,39 @@ export type PublicPagesProps = {
   onRefreshPublicCourses: () => void;
 };
 
-
-
 function PolicyPage({ page, onNavigatePage }: { page: 'conditions' | 'regles'; onNavigatePage: (page: PublicPage) => void }) {
   const isConditions = page === 'conditions';
   return (
     <main className="min-h-[65vh] px-5 py-12 sm:px-8 lg:px-10 lg:py-16">
       <div className="mx-auto max-w-4xl">
-        <button type="button" onClick={() => onNavigatePage('home')} className="inline-flex items-center gap-2 text-sm font-semibold text-[#C43914] hover:text-[#A82E0E]">
+        <Button type="button" variant="link" onClick={() => onNavigatePage('home')} className="h-auto px-0 font-semibold">
           <ArrowLeft className="h-4 w-4" />
           Retour à l’accueil
-        </button>
-        <p className="mt-8 text-sm font-semibold uppercase tracking-[0.16em] text-[#C43914]">
+        </Button>
+        <p className="mt-8 text-sm font-semibold uppercase tracking-[0.16em] text-primary">
           TeachMe · Les Enfants du Soleil Madagascar
         </p>
-        <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-[#1E2430] sm:text-5xl">
+        <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
           {isConditions ? 'Conditions d’utilisation' : 'Règles de la communauté'}
         </h1>
-        <p className="mt-5 max-w-3xl text-base leading-relaxed text-[#525C6E]">
+        <p className="mt-5 max-w-3xl text-base leading-relaxed text-muted-foreground">
           {isConditions
             ? 'Ces conditions expliquent le cadre d’utilisation de TeachMe et les engagements attendus de chaque membre.'
             : 'Ces règles favorisent un espace d’apprentissage respectueux, sûr et accueillant pour tous.'}
         </p>
         <div className="mt-9 space-y-6">
           {(isConditions ? conditionsSections : rulesSections).map((section) => (
-            <section key={section.title} className="rounded-3xl border border-[#E7E3DD] bg-white p-6 sm:p-8">
-              <h2 className="font-display text-xl font-semibold text-[#1E2430]">{section.title}</h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#525C6E]">{section.text}</p>
-            </section>
+            <Card key={section.title} className="rounded-3xl">
+              <CardContent>
+                <h2 className="font-display text-xl font-semibold text-foreground">{section.title}</h2>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{section.text}</p>
+              </CardContent>
+            </Card>
           ))}
         </div>
-        <p className="mt-8 rounded-2xl bg-[#FDF2EE] p-4 text-xs leading-relaxed text-[#A82E0E]">
+        <FeedbackAlert tone="info" className="mt-8 border-[#F3CFC4] bg-[#FDF2EE] text-[#A82E0E]">
           Ces informations constituent une base de présentation et doivent être validées par l’ONG avant toute publication comme document juridique officiel.
-        </p>
+        </FeedbackAlert>
       </div>
     </main>
   );

@@ -5,6 +5,7 @@ import { HttpApiError } from '@/lib/httpClient';
 import { ProfileLearningOverview } from '@/features/profile/ProfileLearningOverview';
 import { ProfileSettingsForm } from '@/features/profile/ProfileSettingsForm';
 import { queryKeys } from '@/lib/queryKeys';
+import { FeedbackAlert, PageHeader } from '@/components/ui';
 
 export function ProfileView() {
   const { http, user, classes, setUser, notify } = useApp();
@@ -14,6 +15,7 @@ export function ProfileView() {
   const [bio, setBio] = useState(user?.bio ?? '');
   const [avatarId, setAvatarId] = useState(user?.avatarId ?? 0);
   const [saving, setSaving] = useState(false);
+
   const learningQuery = useQuery({
     queryKey: queryKeys.privateData(user?.id ?? '', 'profile-learning'),
     queryFn: async () => (await http.getProfileLearning()).learning,
@@ -21,6 +23,7 @@ export function ProfileView() {
   });
   const learning = learningQuery.data;
   const learningLoading = learningQuery.isPending;
+
   if (!user) return null;
 
   const handleSave = async (event: React.FormEvent) => {
@@ -44,33 +47,47 @@ export function ProfileView() {
       setSaving(false);
     }
   };
+
   const bulletins = learning?.bulletins ?? [];
   const badges = learning?.badges ?? [];
   const latestBulletin = bulletins[bulletins.length - 1];
   const previousBulletin = bulletins[bulletins.length - 2];
-  const averageChange = latestBulletin && previousBulletin
-    ? latestBulletin.average - previousBulletin.average
-    : null;
+  const averageChange =
+    latestBulletin && previousBulletin ? latestBulletin.average - previousBulletin.average : null;
 
   return (
     <div className="space-y-6">
-      <header>
-        <h2 className="font-display text-2xl font-bold text-[#1E2430]">Mon profil et ma progression</h2>
-        <p className="text-sm text-[#525C6E]">Résultats scolaires, badges obtenus et informations personnelles.</p>
-      </header>
+      <PageHeader
+        title="Mon profil et ma progression"
+        description="Résultats scolaires, badges obtenus et informations personnelles."
+      />
       <ProfileLearningOverview
-        user={user} avatarId={avatarId} bulletins={bulletins} badges={badges}
-        loading={learningLoading} averageChange={averageChange}
+        user={user}
+        avatarId={avatarId}
+        bulletins={bulletins}
+        badges={badges}
+        loading={learningLoading}
+        averageChange={averageChange}
       />
       {learningQuery.error && (
-        <p role="alert" className="rounded-xl border border-[#F3CFC4] bg-[#FDF2EE] px-4 py-3 text-sm text-[#A82E0E]">
-          {learningQuery.error instanceof HttpApiError ? learningQuery.error.message : 'Impossible de charger votre progression.'}
-        </p>
+        <FeedbackAlert tone="error">
+          {learningQuery.error instanceof HttpApiError
+            ? learningQuery.error.message
+            : 'Impossible de charger votre progression.'}
+        </FeedbackAlert>
       )}
       <ProfileSettingsForm
-        user={user} classes={classes} name={nomComplet} classId={classeId} bio={bio}
-        avatarId={avatarId} saving={saving} onNameChange={setNomComplet}
-        onClassChange={setClasseId} onBioChange={setBio} onAvatarChange={setAvatarId}
+        user={user}
+        classes={classes}
+        name={nomComplet}
+        classId={classeId}
+        bio={bio}
+        avatarId={avatarId}
+        saving={saving}
+        onNameChange={setNomComplet}
+        onClassChange={setClasseId}
+        onBioChange={setBio}
+        onAvatarChange={setAvatarId}
         onSubmit={(event) => void handleSave(event)}
       />
     </div>

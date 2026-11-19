@@ -1,12 +1,20 @@
 import React, { useState } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { BookOpen, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { currentSchoolYear, type CourseResourceType } from '@teachme/shared';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
 import { CourseForm } from '@/features/courses/CourseForm';
 import { CourseAdminCard } from '@/features/courses/CourseAdminCard';
 import { queryKeys } from '@/lib/queryKeys';
+import {
+  Button,
+  EmptyState,
+  FeedbackAlert,
+  LoadMoreButton,
+  NativeSelect,
+  PageHeader,
+} from '@/components/ui';
 
 export function CoursesView() {
   const { http, user, classes, notify, refreshPublicCourses } = useApp();
@@ -30,11 +38,12 @@ export function CoursesView() {
 
   const coursesQuery = useInfiniteQuery({
     queryKey: queryKeys.privateData(user?.id ?? '', 'courses', filterClassId),
-    queryFn: async ({ pageParam }) => http.listCourses({
-      ...(filterClassId ? { classeId: filterClassId } : {}),
-      cursor: pageParam,
-      limit: 20,
-    }),
+    queryFn: async ({ pageParam }) =>
+      http.listCourses({
+        ...(filterClassId ? { classeId: filterClassId } : {}),
+        cursor: pageParam,
+        limit: 20,
+      }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) =>
       lastPage.courses.hasMore ? lastPage.courses.nextCursor ?? undefined : undefined,
@@ -117,42 +126,37 @@ export function CoursesView() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="font-display font-bold text-2xl text-[#1E2430]">Cours & Classes</h2>
-          <p className="text-sm text-[#525C6E]">
-            {user?.role === 'SUPERADMIN'
-              ? 'Vue globale de tous les cours par classe.'
-              : `Cours rattachés à votre classe (${user?.classeNom ?? 'Non définie'}).`}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {user?.role === 'SUPERADMIN' && (
-            <select
-              value={filterClassId}
-              onChange={(e) => setFilterClassId(e.target.value)}
-              aria-label="Filtrer par classe"
-              className="rounded-lg border border-[#E7E3DD] bg-white px-3 py-2 text-sm text-[#1E2430]"
-            >
-              <option value="">Toutes les classes</option>
-              {classes.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.nom}
-                </option>
-              ))}
-            </select>
-          )}
-          <button
-            type="button"
-            onClick={() => setShowForm((v) => !v)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#C43914] hover:bg-[#A82E0E] text-white text-sm font-medium whitespace-nowrap shrink-0"
-          >
-            <Plus className="h-4 w-4" />
-            <span>{showForm ? 'Fermer' : 'Ajouter un cours'}</span>
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title="Cours & Classes"
+        description={
+          user?.role === 'SUPERADMIN'
+            ? 'Vue globale de tous les cours par classe.'
+            : `Cours rattachés à votre classe (${user?.classeNom ?? 'Non définie'}).`
+        }
+        actions={
+          <>
+            {user?.role === 'SUPERADMIN' && (
+              <NativeSelect
+                value={filterClassId}
+                onChange={(e) => setFilterClassId(e.target.value)}
+                aria-label="Filtrer par classe"
+                className="h-9 w-auto bg-card"
+              >
+                <option value="">Toutes les classes</option>
+                {classes.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nom}
+                  </option>
+                ))}
+              </NativeSelect>
+            )}
+            <Button type="button" onClick={() => setShowForm((v) => !v)}>
+              <Plus className="h-4 w-4" />
+              <span>{showForm ? 'Fermer' : 'Ajouter un cours'}</span>
+            </Button>
+          </>
+        }
+      />
 
       {showForm && (
         <CourseForm
@@ -179,33 +183,34 @@ export function CoursesView() {
           onChapterChange={setChapter}
           onVideoIdChange={setVideoId}
           onVideoCreditChange={setVideoCredit}
-          onPublicChange={(value) => { setIsPublic(value); if (!value) setAssetFile(null); }}
+          onPublicChange={(value) => {
+            setIsPublic(value);
+            if (!value) setAssetFile(null);
+          }}
           onAssetChange={setAssetFile}
           onSubmit={handleCreate}
         />
       )}
 
       {coursesQuery.error && (
-        <p role="alert" className="rounded-xl border border-[#F3CFC4] bg-[#FDF2EE] px-4 py-3 text-sm text-[#A82E0E]">
+        <FeedbackAlert tone="error">
           {coursesQuery.error instanceof HttpApiError ? coursesQuery.error.message : 'Erreur de chargement des cours.'}
-        </p>
+        </FeedbackAlert>
       )}
+
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {[1, 2].map((n) => (
-            <div key={n} className="h-36 rounded-2xl bg-white border border-[#E7E3DD] animate-pulse" />
+            <div key={n} className="h-36 animate-pulse rounded-2xl border border-border bg-card" />
           ))}
         </div>
       ) : courses.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#E7E3DD] p-10 text-center space-y-2">
-          <BookOpen className="h-8 w-8 text-[#788296] mx-auto" />
-          <p className="font-display font-semibold text-[#1E2430]">Aucun cours pour cette classe</p>
-          <p className="text-sm text-[#525C6E]">
-            Ajoutez un premier cours afin d’organiser vos révisions par matière.
-          </p>
-        </div>
+        <EmptyState
+          title="Aucun cours pour cette classe"
+          message="Ajoutez un premier cours afin d’organiser vos révisions par matière."
+        />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {courses.map((course) => (
             <CourseAdminCard
               key={course.id}
@@ -217,13 +222,13 @@ export function CoursesView() {
           ))}
         </div>
       )}
-      {coursesQuery.hasNextPage && (
-        <div className="text-center">
-          <button type="button" disabled={coursesQuery.isFetchingNextPage} onClick={() => void coursesQuery.fetchNextPage()} className="rounded-full border border-[#E7E3DD] bg-white px-5 py-2.5 text-sm font-semibold text-[#525C6E] hover:border-[#C43914] hover:text-[#A82E0E] disabled:opacity-60">
-            {coursesQuery.isFetchingNextPage ? 'Chargement…' : 'Charger plus de cours'}
-          </button>
-        </div>
-      )}
+
+      <LoadMoreButton
+        hasNextPage={coursesQuery.hasNextPage}
+        isFetching={coursesQuery.isFetchingNextPage}
+        onLoadMore={() => void coursesQuery.fetchNextPage()}
+        label="Charger plus de cours"
+      />
     </div>
   );
 }

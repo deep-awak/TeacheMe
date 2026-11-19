@@ -1,5 +1,6 @@
 import type { FormEvent, RefObject } from 'react';
 import { MessageCircle, Send, Users } from 'lucide-react';
+import { Button, Input } from '@/components/ui';
 import type { PublicUser } from '@teachme/shared';
 import type { LiveChatMessage, LiveParticipant } from '@/features/live/liveRoomTypes';
 
@@ -21,7 +22,7 @@ type Props = {
 };
 
 export function LiveChatPanel({
-  participants, messages, user, mySocketId, previewMode, meInRoom, text,
+  participants, messages, user, mySocketId: _mySocketId, previewMode, meInRoom, text,
   chatEndRef, onTextChange, onSubmit,
 }: Props) {
   return (
@@ -66,7 +67,7 @@ export function LiveChatPanel({
                   <span className="font-semibold text-[#4D555D]">{isMine ? 'Vous' : message.authorNom}</span>
                   <time dateTime={message.sentAt}>{new Date(message.sentAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</time>
                 </div>
-                <p className={`whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed ${isMine ? 'rounded-br-md bg-[#C43914] text-white' : 'rounded-bl-md border border-white bg-white text-[#252B31] shadow-sm'}`}>{message.message}</p>
+                <p className={`whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed ${isMine ? 'rounded-br-md bg-primary text-primary-foreground' : 'rounded-bl-md border border-white bg-white text-[#252B31] shadow-sm'}`}>{message.message}</p>
               </div>
             </div>
           );
@@ -74,12 +75,28 @@ export function LiveChatPanel({
         <div ref={chatEndRef} />
       </div>
       <form onSubmit={onSubmit} className="shrink-0 border-t border-[#E0E2E4] bg-[#F1F1F1] p-3 sm:p-4">
-        <div className="flex items-center gap-2 rounded-2xl border border-[#E0E2E4] bg-white p-1.5 pl-3 shadow-sm focus-within:border-[#C43914]">
-          <input value={text} onChange={(event) => onTextChange(event.target.value)} placeholder={previewMode ? 'Chat de démonstration' : meInRoom ? 'Écrire un message...' : 'Connexion à la salle...'} aria-label="Votre message" maxLength={400} disabled={!meInRoom || previewMode} className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[#20262C] outline-none placeholder:text-[#9AA0A6] disabled:cursor-not-allowed" />
-          <button type="submit" aria-label="Envoyer le message" disabled={!meInRoom || previewMode || !text.trim()} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C43914] text-white transition hover:bg-[#A82E0E] disabled:cursor-not-allowed disabled:opacity-35"><Send className="h-4 w-4" /></button>
+        <div className="flex items-center gap-2">
+          <Input
+            value={text}
+            onChange={(event) => onTextChange(event.target.value)}
+            placeholder={previewMode ? 'Chat de démonstration' : meInRoom ? 'Écrire un message...' : 'Connexion à la salle...'}
+            aria-label="Votre message"
+            maxLength={400}
+            disabled={!meInRoom || previewMode}
+            className="min-w-0 flex-1 bg-white"
+          />
+          <Button
+            type="submit"
+            size="icon-lg"
+            aria-label="Envoyer le message"
+            disabled={!meInRoom || previewMode || !text.trim()}
+          >
+            <Send className="h-4 w-4" />
+          </Button>
         </div>
         <p className="mt-2 px-1 text-[10px] text-[#92989E]">{previewMode ? 'Les messages affichés sont fictifs.' : 'Appuyez sur Entrée pour envoyer · 400 caractères maximum'}</p>
       </form>
     </aside>
   );
 }
+

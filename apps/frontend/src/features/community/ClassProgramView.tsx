@@ -1,11 +1,26 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { BookOpen, CalendarDays, ClipboardCheck, ExternalLink, LoaderCircle, RefreshCw, Trophy } from 'lucide-react';
+import { BookOpen, CalendarDays, ClipboardCheck, ExternalLink, Trophy } from 'lucide-react';
 import { currentSchoolYear, curriculumReferencesForClass, type CourseResourceType } from '@teachme/shared';
 import { useApp } from '@/context/AppContext';
 import { CourseAssets } from '@/features/courses/CourseAssets';
 import { ClassAssessmentsPanel } from '@/features/community/ClassAssessmentsPanel';
 import { queryKeys } from '@/lib/queryKeys';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  EmptyState,
+  ErrorState,
+  FormField,
+  LoadingState,
+  LoadMoreButton,
+  NativeSelect,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from '@/components/ui';
 
 const resourceTypes: Array<{ value: CourseResourceType | 'TOUT'; label: string }> = [
   { value: 'TOUT', label: 'Tout le programme' },
@@ -42,13 +57,14 @@ export function ClassProgramView() {
       schoolYear,
       resourceType,
     ),
-    queryFn: async ({ pageParam }) => http.listCourses({
-      ...(user?.classeId ? { classeId: user.classeId } : {}),
-      anneeScolaire: schoolYear,
-      ...(resourceType !== 'TOUT' ? { typeRessource: resourceType } : {}),
-      cursor: pageParam,
-      limit: 20,
-    }),
+    queryFn: async ({ pageParam }) =>
+      http.listCourses({
+        ...(user?.classeId ? { classeId: user.classeId } : {}),
+        anneeScolaire: schoolYear,
+        ...(resourceType !== 'TOUT' ? { typeRessource: resourceType } : {}),
+        cursor: pageParam,
+        limit: 20,
+      }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) =>
       lastPage.courses.hasMore ? lastPage.courses.nextCursor ?? undefined : undefined,
@@ -64,98 +80,145 @@ export function ClassProgramView() {
     if (years.length && !years.includes(schoolYear)) setSchoolYear(years[0] ?? currentSchoolYear());
   }, [schoolYear, years]);
 
-  const visibleCourses = courses;
   const curriculumReferences = curriculumReferencesForClass(user?.classeNom);
 
   return (
     <section className="space-y-5">
-      <header className="rounded-2xl border border-[#E7E3DD] bg-white p-5 sm:p-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#C43914]">Programme de {user?.classeNom ?? 'ma classe'}</p>
-        <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h3 className="font-display text-xl font-bold text-[#1E2430]">Programme scolaire</h3>
-            <p className="mt-1 text-sm text-[#525C6E]">Les leçons et ressources de l’année, partagées avec tous les groupes de la classe.</p>
+      <Card>
+        <CardHeader>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
+            Programme de {user?.classeNom ?? 'ma classe'}
+          </p>
+          <div className="mt-1 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <CardTitle className="font-display text-xl font-bold">Programme scolaire</CardTitle>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Les leçons et ressources de l’année, partagées avec tous les groupes de la classe.
+              </p>
+            </div>
+            <FormField label="Année scolaire" htmlFor="program-school-year" className="w-40">
+              <NativeSelect
+                id="program-school-year"
+                value={schoolYear}
+                onChange={(event) => setSchoolYear(event.target.value)}
+              >
+                {years.length === 0 && <option value={schoolYear}>{schoolYear}</option>}
+                {years.map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
+              </NativeSelect>
+            </FormField>
           </div>
-          <label className="text-xs font-semibold text-[#525C6E]">Année scolaire
-            <select value={schoolYear} onChange={(event) => setSchoolYear(event.target.value)} className="mt-1 block rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm text-[#1E2430]">
-              {years.length === 0 && <option value={schoolYear}>{schoolYear}</option>}
-              {years.map((year) => <option key={year} value={year}>{year}</option>)}
-            </select>
-          </label>
-        </div>
-      </header>
+        </CardHeader>
+      </Card>
 
       {curriculumReferences.length > 0 && (
-        <aside className="rounded-2xl border border-[#F3CFC4] bg-[#FDF2EE] p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#A82E0E]">Comparaison internationale · France</p>
-          <p className="mt-2 text-sm leading-relaxed text-[#525C6E]">
-            Ces liens renvoient aux programmes publiés par Éduscol. Ils servent de comparaison et ne remplacent pas le programme officiel de Madagascar.
-          </p>
-          <ul className="mt-3 space-y-2">
-            {curriculumReferences.map((reference) => (
-              <li key={reference.url}>
-                <a href={reference.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-[#A82E0E] underline">
-                  {reference.title} <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-                <span className="ml-2 text-xs text-[#788296]">{reference.gradeBand}</span>
-              </li>
-            ))}
-          </ul>
-        </aside>
+        <Card className="border-primary/20 bg-accent/60">
+          <CardContent className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-accent-foreground">
+              Comparaison internationale · France
+            </p>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Ces liens renvoient aux programmes publiés par Éduscol. Ils servent de comparaison et ne remplacent pas le programme officiel de Madagascar.
+            </p>
+            <ul className="space-y-2">
+              {curriculumReferences.map((reference) => (
+                <li key={reference.url}>
+                  <a
+                    href={reference.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-accent-foreground underline"
+                  >
+                    {reference.title} <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                  <span className="ml-2 text-xs text-muted-foreground">{reference.gradeBand}</span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
       )}
 
       <ClassAssessmentsPanel />
 
-      <nav className="flex flex-wrap gap-2" aria-label="Filtrer le programme par type">
-        {resourceTypes.map((item) => (
-          <button key={item.value} type="button" aria-pressed={resourceType === item.value} onClick={() => setResourceType(item.value)}
-            className={`rounded-full px-4 py-2 text-sm font-semibold transition ${resourceType === item.value ? 'bg-[#C43914] text-white' : 'border border-[#E7E3DD] bg-white text-[#525C6E] hover:border-[#C43914]'}`}>
-            {item.label}
-          </button>
-        ))}
-      </nav>
+      <Tabs
+        value={resourceType}
+        onValueChange={(next) => setResourceType(next as CourseResourceType | 'TOUT')}
+      >
+        <TabsList className="h-auto flex-wrap p-1" aria-label="Filtrer le programme par type">
+          {resourceTypes.map((item) => (
+            <TabsTrigger key={item.value} value={item.value} className="px-3.5 py-1.5">
+              {item.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
 
-      {error && <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-[#F3CFC4] bg-[#FDF2EE] px-4 py-3 text-sm text-[#A82E0E]"><span>{error}</span><button type="button" onClick={() => void coursesQuery.refetch()} className="inline-flex shrink-0 items-center gap-2 font-semibold"><RefreshCw className="h-4 w-4" />Réessayer</button></div>}
-      {loading ? (
-        <div className="flex min-h-40 items-center justify-center gap-2 text-sm text-[#525C6E]"><LoaderCircle className="h-5 w-5 animate-spin text-[#C43914]" />Chargement du programme…</div>
-      ) : visibleCourses.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#D9D4CC] bg-white px-6 py-10 text-center">
-          <BookOpen className="mx-auto h-8 w-8 text-[#C43914]" />
-          <h4 className="mt-3 font-display font-semibold text-[#1E2430]">Aucune ressource pour {schoolYear}</h4>
-          <p className="mx-auto mt-2 max-w-md text-sm text-[#525C6E]">Les leçons, exercices et examens publiés par l’équipe pédagogique apparaîtront ici.</p>
-        </div>
+      {error ? (
+        <ErrorState message={error} onRetry={() => void coursesQuery.refetch()} />
+      ) : loading ? (
+        <LoadingState label="Chargement du programme…" compact />
+      ) : courses.length === 0 ? (
+        <EmptyState
+          title={`Aucune ressource pour ${schoolYear}`}
+          message="Les leçons, exercices et examens publiés par l’équipe pédagogique apparaîtront ici."
+        />
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
-          {visibleCourses.map((course) => {
+          {courses.map((course) => {
             const type = course.typeRessource ?? 'LECON';
             const Icon = typeIcons[type];
             return (
-              <article key={course.id} className="rounded-2xl border border-[#E7E3DD] bg-white p-5 shadow-sm">
-                <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FDF2EE] text-[#C43914]"><Icon className="h-5 w-5" /></span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap gap-2 text-[11px] font-semibold uppercase tracking-wide text-[#A82E0E]">
-                      <span>{typeLabels[type]}</span><span>·</span><span>{course.matiere}</span>
+              <Card key={course.id}>
+                <CardContent className="space-y-4">
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap gap-2 text-[11px] font-semibold uppercase tracking-wide text-accent-foreground">
+                        <span>{typeLabels[type]}</span>
+                        <span>·</span>
+                        <span>{course.matiere}</span>
+                      </div>
+                      <h4 className="mt-1 font-display text-lg font-semibold text-foreground">
+                        {course.titre}
+                      </h4>
+                      {course.chapitre && (
+                        <p className="mt-1 text-xs font-medium text-muted-foreground">{course.chapitre}</p>
+                      )}
                     </div>
-                    <h4 className="mt-1 font-display text-lg font-semibold text-[#1E2430]">{course.titre}</h4>
-                    {course.chapitre && <p className="mt-1 text-xs font-medium text-[#788296]">{course.chapitre}</p>}
                   </div>
-                </div>
-                <p className="mt-4 whitespace-pre-wrap text-sm leading-relaxed text-[#525C6E]">{course.description}</p>
-                {course.videoId && <a className="mt-3 inline-block text-sm font-semibold text-[#A82E0E] underline" href={`https://www.youtube.com/watch?v=${course.videoId}`} target="_blank" rel="noreferrer">Voir la vidéo du cours</a>}
-                <CourseAssets assets={course.assets ?? []} />
-              </article>
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+                    {course.description}
+                  </p>
+                  {course.videoId && (
+                    <a
+                      className="inline-block text-sm font-semibold text-accent-foreground underline"
+                      href={`https://www.youtube.com/watch?v=${course.videoId}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Voir la vidéo du cours
+                    </a>
+                  )}
+                  <CourseAssets assets={course.assets ?? []} />
+                </CardContent>
+              </Card>
             );
           })}
         </div>
       )}
-      {coursesQuery.hasNextPage && (
-        <div className="text-center">
-          <button type="button" disabled={coursesQuery.isFetchingNextPage} onClick={() => void coursesQuery.fetchNextPage()} className="rounded-full border border-[#E7E3DD] bg-white px-5 py-2.5 text-sm font-semibold text-[#525C6E] hover:border-[#C43914] hover:text-[#A82E0E] disabled:opacity-60">
-            {coursesQuery.isFetchingNextPage ? 'Chargement…' : 'Charger plus de ressources'}
-          </button>
-        </div>
-      )}
+
+      <LoadMoreButton
+        hasNextPage={coursesQuery.hasNextPage}
+        isFetching={coursesQuery.isFetchingNextPage}
+        onLoadMore={() => void coursesQuery.fetchNextPage()}
+        label="Charger plus de ressources"
+      />
     </section>
   );
 }

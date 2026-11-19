@@ -2,6 +2,18 @@ import { useState, type FormEvent } from 'react';
 import { CreateAssessmentSchema, type CreateAssessmentInput, type SchoolClass } from '@teachme/shared';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  FormField,
+  Input,
+  NativeSelect,
+  Textarea,
+} from '@/components/ui';
 
 type DraftQuestion = CreateAssessmentInput['questions'][number];
 
@@ -23,7 +35,9 @@ export function AdminAssessmentsPanel({ classes }: { classes: SchoolClass[] }) {
   const [busy, setBusy] = useState(false);
 
   const updateQuestion = (index: number, update: (question: DraftQuestion) => DraftQuestion) => {
-    setQuestions((previous) => previous.map((question, itemIndex) => itemIndex === index ? update(question) : question));
+    setQuestions((previous) =>
+      previous.map((question, itemIndex) => (itemIndex === index ? update(question) : question)),
+    );
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -60,51 +74,160 @@ export function AdminAssessmentsPanel({ classes }: { classes: SchoolClass[] }) {
   };
 
   return (
-    <section className="space-y-4 rounded-2xl border border-[#E7E3DD] bg-white p-6">
-      <div>
-        <h3 className="font-display text-base font-semibold text-[#1E2430]">Planifier un examen</h3>
-        <p className="mt-1 text-sm text-[#525C6E]">QCM corrigé automatiquement, ouvert sur une période définie et limité à une tentative par élève.</p>
-      </div>
-      <form onSubmit={(event) => void handleSubmit(event)} className="space-y-3">
-        <label className="block text-xs font-medium text-[#525C6E]">Classe
-          <select required value={classeId} onChange={(event) => setClasseId(event.target.value)} className="mt-1 w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm">
-            <option value="">Choisir une classe</option>
-            {classes.map((schoolClass) => <option key={schoolClass.id} value={schoolClass.id}>{schoolClass.nom} · {schoolClass.niveau}</option>)}
-          </select>
-        </label>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <input required minLength={4} maxLength={120} value={titre} onChange={(event) => setTitre(event.target.value)} placeholder="Titre de l’examen" className="rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm" />
-          <input required minLength={2} maxLength={60} value={matiere} onChange={(event) => setMatiere(event.target.value)} placeholder="Matière" className="rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm" />
-        </div>
-        <textarea required minLength={10} maxLength={1200} rows={2} value={consigne} onChange={(event) => setConsigne(event.target.value)} placeholder="Consignes pour les élèves" className="w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm" />
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="text-xs font-medium text-[#525C6E]">Ouverture
-            <input required type="datetime-local" value={startsAt} onChange={(event) => setStartsAt(event.target.value)} className="mt-1 block w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm" />
-          </label>
-          <label className="text-xs font-medium text-[#525C6E]">Clôture
-            <input required type="datetime-local" value={endsAt} onChange={(event) => setEndsAt(event.target.value)} className="mt-1 block w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm" />
-          </label>
-        </div>
-        <div className="space-y-3">
-          {questions.map((question, questionIndex) => (
-            <fieldset key={questionIndex} className="space-y-2 rounded-xl border border-[#E7E3DD] p-4">
-              <legend className="px-1 text-sm font-semibold text-[#1E2430]">Question {questionIndex + 1} — 1 point</legend>
-              <textarea required minLength={5} maxLength={1000} rows={2} value={question.enonce} onChange={(event) => updateQuestion(questionIndex, (item) => ({ ...item, enonce: event.target.value }))} placeholder="Énoncé" className="w-full rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm" />
-              {question.options.map((option, optionIndex) => (
-                <label key={optionIndex} className="flex items-center gap-2">
-                  <input type="radio" name={`correct-${questionIndex}`} checked={question.correctIndex === optionIndex} onChange={() => updateQuestion(questionIndex, (item) => ({ ...item, correctIndex: optionIndex }))} className="accent-[#C43914]" />
-                  <input required minLength={1} maxLength={200} value={option} onChange={(event) => updateQuestion(questionIndex, (item) => ({ ...item, options: item.options.map((value, index) => index === optionIndex ? event.target.value : value) }))} placeholder={`Réponse ${optionIndex + 1}`} className="min-w-0 flex-1 rounded-lg border border-[#E7E3DD] bg-[#FAF9F7] px-3 py-2 text-sm" />
-                </label>
+    <Card>
+      <CardHeader>
+        <CardTitle className="font-display font-semibold">Planifier un examen</CardTitle>
+        <CardDescription>
+          QCM corrigé automatiquement, ouvert sur une période définie et limité à une tentative par élève.
+        </CardDescription>
+      </CardHeader>
+
+      <CardContent>
+        <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4">
+          <FormField label="Classe" htmlFor="assessment-class">
+            <NativeSelect
+              id="assessment-class"
+              required
+              value={classeId}
+              onChange={(event) => setClasseId(event.target.value)}
+            >
+              <option value="">Choisir une classe</option>
+              {classes.map((schoolClass) => (
+                <option key={schoolClass.id} value={schoolClass.id}>
+                  {schoolClass.nom} · {schoolClass.niveau}
+                </option>
               ))}
-              {questions.length > 1 && <button type="button" onClick={() => setQuestions((previous) => previous.filter((_, index) => index !== questionIndex))} className="text-xs font-semibold text-[#A82E0E]">Supprimer cette question</button>}
-            </fieldset>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <button type="button" disabled={questions.length >= 20} onClick={() => setQuestions((previous) => [...previous, blankQuestion()])} className="rounded-lg border border-[#E7E3DD] px-4 py-2 text-sm font-semibold text-[#525C6E] disabled:opacity-50">Ajouter une question</button>
-          <button type="submit" disabled={busy || classes.length === 0} className="rounded-lg bg-[#C43914] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? 'Création…' : 'Planifier l’examen'}</button>
-        </div>
-      </form>
-    </section>
+            </NativeSelect>
+          </FormField>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Input
+              required
+              minLength={4}
+              maxLength={120}
+              value={titre}
+              onChange={(event) => setTitre(event.target.value)}
+              placeholder="Titre de l’examen"
+            />
+            <Input
+              required
+              minLength={2}
+              maxLength={60}
+              value={matiere}
+              onChange={(event) => setMatiere(event.target.value)}
+              placeholder="Matière"
+            />
+          </div>
+
+          <Textarea
+            required
+            minLength={10}
+            maxLength={1200}
+            rows={2}
+            value={consigne}
+            onChange={(event) => setConsigne(event.target.value)}
+            placeholder="Consignes pour les élèves"
+          />
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <FormField label="Ouverture" htmlFor="assessment-starts">
+              <Input
+                id="assessment-starts"
+                required
+                type="datetime-local"
+                value={startsAt}
+                onChange={(event) => setStartsAt(event.target.value)}
+              />
+            </FormField>
+            <FormField label="Clôture" htmlFor="assessment-ends">
+              <Input
+                id="assessment-ends"
+                required
+                type="datetime-local"
+                value={endsAt}
+                onChange={(event) => setEndsAt(event.target.value)}
+              />
+            </FormField>
+          </div>
+
+          <div className="space-y-3">
+            {questions.map((question, questionIndex) => (
+              <fieldset key={questionIndex} className="space-y-2 rounded-xl border border-border p-4">
+                <legend className="px-1 text-sm font-semibold text-foreground">
+                  Question {questionIndex + 1} — 1 point
+                </legend>
+                <Textarea
+                  required
+                  minLength={5}
+                  maxLength={1000}
+                  rows={2}
+                  value={question.enonce}
+                  onChange={(event) =>
+                    updateQuestion(questionIndex, (item) => ({ ...item, enonce: event.target.value }))
+                  }
+                  placeholder="Énoncé"
+                />
+                {question.options.map((option, optionIndex) => (
+                  <label key={optionIndex} className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name={`correct-${questionIndex}`}
+                      checked={question.correctIndex === optionIndex}
+                      onChange={() =>
+                        updateQuestion(questionIndex, (item) => ({ ...item, correctIndex: optionIndex }))
+                      }
+                      className="accent-primary"
+                    />
+                    <Input
+                      required
+                      minLength={1}
+                      maxLength={200}
+                      value={option}
+                      onChange={(event) =>
+                        updateQuestion(questionIndex, (item) => ({
+                          ...item,
+                          options: item.options.map((value, index) =>
+                            index === optionIndex ? event.target.value : value,
+                          ),
+                        }))
+                      }
+                      placeholder={`Réponse ${optionIndex + 1}`}
+                      className="flex-1"
+                    />
+                  </label>
+                ))}
+                {questions.length > 1 && (
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="xs"
+                    onClick={() =>
+                      setQuestions((previous) => previous.filter((_, index) => index !== questionIndex))
+                    }
+                    className="px-0 text-accent-foreground"
+                  >
+                    Supprimer cette question
+                  </Button>
+                )}
+              </fieldset>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={questions.length >= 20}
+              onClick={() => setQuestions((previous) => [...previous, blankQuestion()])}
+            >
+              Ajouter une question
+            </Button>
+            <Button type="submit" disabled={busy || classes.length === 0}>
+              {busy ? 'Création…' : 'Planifier l’examen'}
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
   );
 }

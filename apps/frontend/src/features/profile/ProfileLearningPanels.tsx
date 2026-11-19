@@ -70,9 +70,11 @@ export function BadgeCard({ badge }: { badge: ProfileBadge }) {
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold text-[#1E2430]">{badge.title}</span>
         <span className="mt-0.5 block text-xs leading-relaxed text-[#788296]">{badge.description}</span>
-        <span className="mt-2 inline-flex rounded-full bg-[#FAF9F7] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#A82E0E]">{badgeLabels[badge.category]}</span>
+        <span className="mt-2 block text-[10px] font-semibold uppercase tracking-wide text-accent-foreground">
+          {badgeLabels[badge.category]}
+        </span>
       </span>
-      <time className="shrink-0 text-[10px] text-[#9299A2]" dateTime={badge.earnedAt}>{new Date(badge.earnedAt).toLocaleDateString('fr-FR')}</time>
+      <time className="shrink-0 text-[10px] text-muted-foreground" dateTime={badge.earnedAt}>{new Date(badge.earnedAt).toLocaleDateString('fr-FR')}</time>
     </li>
   );
 }

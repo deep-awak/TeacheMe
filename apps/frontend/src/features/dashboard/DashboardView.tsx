@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
 import { DashboardPanels } from '@/features/dashboard/DashboardPanels';
+import { FeedbackAlert } from '@/components/ui';
 import { queryKeys } from '@/lib/queryKeys';
 
 export function DashboardView() {
@@ -66,9 +67,9 @@ export function DashboardView() {
   return (
     <div className="space-y-8">
       {dashboardError && (
-        <p role="alert" className="rounded-xl border border-[#F3CFC4] bg-[#FDF2EE] px-4 py-3 text-sm text-[#A82E0E]">
+        <FeedbackAlert tone="error">
           {dashboardError instanceof HttpApiError ? dashboardError.message : 'Impossible de charger le tableau de bord.'}
-        </p>
+        </FeedbackAlert>
       )}
       <DashboardPanels
         user={user}
