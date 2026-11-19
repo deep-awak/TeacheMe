@@ -1,5 +1,5 @@
 
-import type { TeachMeDatabase } from '../types/database.js';
+import type { TeachMeDatabase } from '@/types/database.js';
 
 export function ensureDefaultLibraryFolders(db: TeachMeDatabase): void {
   db.libraryFolders ??= [];

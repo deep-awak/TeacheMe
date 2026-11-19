@@ -1,6 +1,6 @@
 import { CreateCommunityCommentSchema, CreateCommunityPostSchema, CreateDelegateVoteSchema, CreateEventProposalSchema } from '@teachme/shared';
 import { z } from 'zod';
-import type { ApiController, ApiControllerContext } from '../../../types/apiRouteContext.js';
+import type { ApiController, ApiControllerContext } from '@/types/apiRouteContext.js';
 
 export function createCommunityController(context: ApiControllerContext) {
   const { service, parseOrThrow } = context;

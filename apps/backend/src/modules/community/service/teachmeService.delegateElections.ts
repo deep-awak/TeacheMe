@@ -1,6 +1,6 @@
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../../lib/errors.js';
-import type { TeachMeServiceRuntime } from '../../../types/services.js';
-import type { DelegateVoteResult } from '../../../types/community.js';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/lib/errors.js';
+import type { TeachMeServiceRuntime } from '@/types/services.js';
+import type { DelegateVoteResult } from '@/types/community.js';
 
 export class DelegateElectionService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}

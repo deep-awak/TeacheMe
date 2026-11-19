@@ -1,6 +1,6 @@
-import { ValidationError } from '../../../lib/errors.js';
+import { ValidationError } from '@/lib/errors.js';
 import type { ClassCommunity, CommunityElection, CommunityGroupSummary, CommunityPost, GlobalPublication } from '@teachme/shared';
-import type { TeachMeServiceRuntime } from '../../../types/services.js';
+import type { TeachMeServiceRuntime } from '@/types/services.js';
 
 export class ClassCommunityService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}

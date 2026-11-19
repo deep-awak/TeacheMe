@@ -1,5 +1,5 @@
 import type { ProfileLearningData } from '@teachme/shared';
-import type { TeachMeServiceRuntime } from '../../../types/services.js';
+import type { TeachMeServiceRuntime } from '@/types/services.js';
 
 export class ProfileLearningService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}

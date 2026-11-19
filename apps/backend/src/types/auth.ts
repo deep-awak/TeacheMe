@@ -1,5 +1,5 @@
 import type { PublicUser } from '@teachme/shared';
-import type { StoredUser } from './database.js';
+import type { StoredUser } from '@/types/database.js';
 
 export type VerificationEmailRecipient = {
   email: string;

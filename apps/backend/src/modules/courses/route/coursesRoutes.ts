@@ -1,5 +1,5 @@
-import type { ApiRouteContext } from '../../../types/apiRouteContext.js';
-import { createCoursesController } from '../controller/coursesController.js';
+import type { ApiRouteContext } from '@/types/apiRouteContext.js';
+import { createCoursesController } from '@/modules/courses/controller/coursesController.js';
 
 export function registerCoursesRoutes(context: ApiRouteContext): void {
   const { router, upload, requireAuth, wrap } = context;

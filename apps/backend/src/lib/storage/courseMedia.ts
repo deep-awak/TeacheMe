@@ -1,5 +1,5 @@
 import path from 'node:path';
-import type { DetectedCourseMedia, PublicMediaFolder } from '../../types/storage.js';
+import type { DetectedCourseMedia, PublicMediaFolder } from '@/types/storage.js';
 
 export const MAX_PUBLIC_COURSE_MEDIA_BYTES = 50 * 1024 * 1024;
 

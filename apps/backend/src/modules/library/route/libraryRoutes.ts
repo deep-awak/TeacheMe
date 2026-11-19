@@ -1,5 +1,5 @@
-import type { ApiRouteContext } from '../../../types/apiRouteContext.js';
-import { createLibraryController } from '../controller/libraryController.js';
+import type { ApiRouteContext } from '@/types/apiRouteContext.js';
+import { createLibraryController } from '@/modules/library/controller/libraryController.js';
 
 export function registerLibraryRoutes(context: ApiRouteContext): void {
   const { router, upload, requireAuth, wrap } = context;

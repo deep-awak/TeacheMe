@@ -1,6 +1,6 @@
 import type { Server, Socket } from 'socket.io';
-import { RoomChatSchema } from '../../../validators/liveProtocol.js';
-import { LiveRoomState } from '../model/roomState.js';
+import { RoomChatSchema } from '@/validators/liveProtocol.js';
+import { LiveRoomState } from '@/modules/live/model/roomState.js';
 
 export function registerRoomChatHandlers(io: Server, socket: Socket, state: LiveRoomState): void {
   const identifiant = String(socket.data.identifiant);

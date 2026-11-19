@@ -1,5 +1,5 @@
-import type { ApiRouteContext } from '../../../types/apiRouteContext.js';
-import { createBulletinsController } from '../controller/bulletinsController.js';
+import type { ApiRouteContext } from '@/types/apiRouteContext.js';
+import { createBulletinsController } from '@/modules/bulletins/controller/bulletinsController.js';
 
 export function registerBulletinsRoutes(context: ApiRouteContext): void {
   const { router, upload, requireAuth, wrap } = context;

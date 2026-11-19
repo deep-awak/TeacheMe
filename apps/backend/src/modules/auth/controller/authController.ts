@@ -1,6 +1,6 @@
 import { LoginSchema, RegisterSchema, ResendVerificationSchema, VerifyEmailSchema } from '@teachme/shared';
-import { UnauthorizedError } from '../../../lib/errors.js';
-import type { ApiControllerContext, ApiController } from '../../../types/apiRouteContext.js';
+import { UnauthorizedError } from '@/lib/errors.js';
+import type { ApiControllerContext, ApiController } from '@/types/apiRouteContext.js';
 
 export function createAuthController(context: ApiControllerContext) {
   const { service, emailService, parseOrThrow, setSessionCookie, isProduction } = context;

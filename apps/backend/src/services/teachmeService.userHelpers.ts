@@ -1,5 +1,5 @@
-import type { StoredUser } from '../types/database.js';
-import { ForbiddenError } from '../lib/errors.js';
+import type { StoredUser } from '@/types/database.js';
+import { ForbiddenError } from '@/lib/errors.js';
 import type { PublicUser, SchoolClass } from '@teachme/shared';
 
 export const parseBulletinSubjects = (raw: string): Array<{ name: string; score: number }> => {

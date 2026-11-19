@@ -1,10 +1,10 @@
 import crypto from 'node:crypto';
-import { detectAllowedMimeAndExt } from '../../../lib/storage/fileStorage.js';
-import type { StoredBulletin } from '../../../types/database.js';
-import { ForbiddenError, ValidationError } from '../../../lib/errors.js';
+import { detectAllowedMimeAndExt } from '@/lib/storage/fileStorage.js';
+import type { StoredBulletin } from '@/types/database.js';
+import { ForbiddenError, ValidationError } from '@/lib/errors.js';
 import type { BulletinSummary, DepositBulletinInput } from '@teachme/shared';
-import type { TeachMeServiceRuntime } from '../../../types/services.js';
-import type { BulletinAttachmentInput } from '../../../types/bulletins.js';
+import type { TeachMeServiceRuntime } from '@/types/services.js';
+import type { BulletinAttachmentInput } from '@/types/bulletins.js';
 
 export class BulletinService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}

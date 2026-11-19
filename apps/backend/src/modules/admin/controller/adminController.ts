@@ -1,6 +1,6 @@
 import { AccountStatusSchema, CreateAssessmentSchema, CreateAdminPublicationSchema, CreateBeneficiarySchema, CreateClassSchema } from '@teachme/shared';
 import { z } from 'zod';
-import type { ApiController, ApiControllerContext } from '../../../types/apiRouteContext.js';
+import type { ApiController, ApiControllerContext } from '@/types/apiRouteContext.js';
 
 export function createAdminController(context: ApiControllerContext) {
   const { service, emailService, parseOrThrow, demoMode } = context;

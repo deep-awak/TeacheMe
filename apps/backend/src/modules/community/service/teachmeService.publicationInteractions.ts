@@ -1,7 +1,7 @@
-import { ConflictError, NotFoundError, ValidationError } from '../../../lib/errors.js';
+import { ConflictError, NotFoundError, ValidationError } from '@/lib/errors.js';
 import type { GlobalPublication } from '@teachme/shared';
-import type { TeachMeServiceRuntime } from '../../../types/services.js';
-import { publicationStrategyFor } from './publicationStrategies.js';
+import type { TeachMeServiceRuntime } from '@/types/services.js';
+import { publicationStrategyFor } from '@/modules/community/service/publicationStrategies.js';
 
 export class PublicationInteractionService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}

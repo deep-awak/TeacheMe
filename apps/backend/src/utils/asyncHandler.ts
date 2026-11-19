@@ -1,5 +1,5 @@
 import type { NextFunction, Response } from 'express';
-import type { AuthedRequest, ApiMiddleware } from '../types/apiRouteContext.js';
+import type { AuthedRequest, ApiMiddleware } from '@/types/apiRouteContext.js';
 
 export function asyncHandler(
   handler: (req: AuthedRequest, res: Response) => Promise<void>,

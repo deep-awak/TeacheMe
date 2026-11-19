@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createAdminOnlyDatabase } from '../../../../apps/backend/src/models/demoDataCleanup.js';
-import { createEmptyTeachMeDatabase } from '../../../../apps/backend/src/models/jsonStore.js';
-import type { StoredUser } from '../../../../apps/backend/src/models/models.js';
+import { createAdminOnlyDatabase } from '@/models/demoDataCleanup.js';
+import { createEmptyTeachMeDatabase } from '@/models/jsonStore.js';
+import type { StoredUser } from '@/types/database.js';
 
 function createAdmin(): StoredUser {
   return {

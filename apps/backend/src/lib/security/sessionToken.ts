@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { SessionTokenPayload, SessionTokenService } from '../../types/security.js';
+import type { SessionTokenPayload, SessionTokenService } from '@/types/security.js';
 
 export function createSessionTokenService(secret: string): SessionTokenService {
   const signRaw = (dataB64: string): string => {

@@ -1,10 +1,10 @@
 import crypto from 'node:crypto';
-import { detectAllowedMimeAndExt } from '../../../lib/storage/fileStorage.js';
-import type { StoredResource } from '../../../types/database.js';
-import { ForbiddenError, NotFoundError, ValidationError } from '../../../lib/errors.js';
+import { detectAllowedMimeAndExt } from '@/lib/storage/fileStorage.js';
+import type { StoredResource } from '@/types/database.js';
+import { ForbiddenError, NotFoundError, ValidationError } from '@/lib/errors.js';
 import type { LibraryResource } from '@teachme/shared';
-import type { LibraryResourceUploadInput } from '../../../types/library.js';
-import type { TeachMeServiceRuntime } from '../../../types/services.js';
+import type { LibraryResourceUploadInput } from '@/types/library.js';
+import type { TeachMeServiceRuntime } from '@/types/services.js';
 
 export class LibraryResourceService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}

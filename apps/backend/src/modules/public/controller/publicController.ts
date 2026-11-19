@@ -1,5 +1,5 @@
-import type { ApiController, ApiControllerContext } from '../../../types/apiRouteContext.js';
-import { fetchMinistryNews } from '../../community/service/publicEducationSources.js';
+import type { ApiController, ApiControllerContext } from '@/types/apiRouteContext.js';
+import { fetchMinistryNews } from '@/modules/community/service/publicEducationSources.js';
 
 export function createPublicController(context: ApiControllerContext) {
   const { service } = context;

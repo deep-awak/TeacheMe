@@ -1,5 +1,5 @@
 import { UpdateProfileSchema } from '@teachme/shared';
-import type { ApiController, ApiControllerContext } from '../../../types/apiRouteContext.js';
+import type { ApiController, ApiControllerContext } from '@/types/apiRouteContext.js';
 
 export function createProfileController(context: ApiControllerContext) {
   const { service, parseOrThrow } = context;

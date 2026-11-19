@@ -1,14 +1,14 @@
 import crypto from 'node:crypto';
-import { assignStudentToClassGroup, ensureDefaultLibraryFolders } from '../../../models/jsonStore.js';
-import type { StoredUser } from '../../../types/database.js';
-import { ConflictError, ForbiddenError, ValidationError } from '../../../lib/errors.js';
+import { assignStudentToClassGroup, ensureDefaultLibraryFolders } from '@/models/jsonStore.js';
+import type { StoredUser } from '@/types/database.js';
+import { ConflictError, ForbiddenError, ValidationError } from '@/lib/errors.js';
 import type { CreateBeneficiaryInput, PublicUser } from '@teachme/shared';
-import type { TeachMeServiceRuntime } from '../../../types/services.js';
+import type { TeachMeServiceRuntime } from '@/types/services.js';
 import type {
   BootstrapSuperadminInput,
   ResendVerificationRecipient,
   VerificationAccountResult,
-} from '../../../types/auth.js';
+} from '@/types/auth.js';
 
 export class BeneficiaryAccountService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}

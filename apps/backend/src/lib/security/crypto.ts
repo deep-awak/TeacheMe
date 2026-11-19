@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { EncryptedPayload, EncryptionService, PasswordHasher } from '../../types/security.js';
+import type { EncryptedPayload, EncryptionService, PasswordHasher } from '@/types/security.js';
 
 export function createPasswordHasher(): PasswordHasher {
   const keyLength = 64;

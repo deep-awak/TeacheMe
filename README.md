@@ -203,6 +203,7 @@ Les applications, les contrats et les tests sont des workspaces npm distincts. `
 - `src/modules/<domaine>/route/` ne fait que relier les URL, middlewares et méthodes de contrôleur; `src/modules/<domaine>/controller/` valide les entrées et construit les réponses HTTP; `src/modules/<domaine>/service/` porte les règles métier.
 - `src/routes/apiRouter.ts` compose les routes et middlewares; `src/controllers/errorController.ts` centralise les erreurs HTTP, `src/validators/` regroupe les validateurs runtime et `src/utils/` les utilitaires partagés.
 - Les types applicatifs nommés sont regroupés dans `src/types/` par domaine (API, configuration, données, sécurité, stockage et services). Les contrats partagés frontend/backend restent dans `@teachme/shared`.
+- Les imports internes du backend et les tests vers son code source utilisent l’alias `@/`, configuré dans les `tsconfig.json` du backend et des tests. Les imports de Node.js et des dépendances npm conservent leurs noms de package.
 - `src/models/` contient l’état métier et les transactions PostgreSQL; `src/lib/` regroupe la configuration, les erreurs, la sécurité et le stockage.
 - Les comportements propres aux publications sont isolés dans `src/modules/community/service/publicationStrategies.ts` : une stratégie par type prend en charge les champs spécifiques, les réponses aux quiz/concours et les inscriptions aux événements.
 - `src/modules/live/` regroupe le protocole, l’état, le signaling et les handlers des salles Live.

@@ -1,10 +1,10 @@
 import type { Server, Socket } from 'socket.io';
-import type { LiveHandlerDependencies } from '../../../types/liveProtocol.js';
-import { LiveRoomState } from '../model/roomState.js';
-import { createLiveAuthenticationController } from '../controller/liveAuthenticationController.js';
-import { registerSessionJoinHandler } from '../controller/roomJoinHandlers.js';
-import { registerRoomControlHandlers } from '../controller/roomControlHandlers.js';
-import { registerRoomChatHandlers } from '../controller/roomChatHandlers.js';
+import type { LiveHandlerDependencies } from '@/types/liveProtocol.js';
+import { LiveRoomState } from '@/modules/live/model/roomState.js';
+import { createLiveAuthenticationController } from '@/modules/live/controller/liveAuthenticationController.js';
+import { registerSessionJoinHandler } from '@/modules/live/controller/roomJoinHandlers.js';
+import { registerRoomControlHandlers } from '@/modules/live/controller/roomControlHandlers.js';
+import { registerRoomChatHandlers } from '@/modules/live/controller/roomChatHandlers.js';
 
 export function registerLiveHandlers(
   io: Server,

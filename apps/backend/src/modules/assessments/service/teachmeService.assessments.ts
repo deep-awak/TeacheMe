@@ -1,9 +1,9 @@
 import crypto from 'node:crypto';
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../../lib/errors.js';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/lib/errors.js';
 import type { CreateAssessmentInput, StudentAssessment } from '@teachme/shared';
-import type { StoredAssessment, TeachMeDatabase } from '../../../types/database.js';
-import type { TeachMeServiceRuntime } from '../../../types/services.js';
-import type { CreatedAssessment } from '../../../types/assessments.js';
+import type { StoredAssessment, TeachMeDatabase } from '@/types/database.js';
+import type { TeachMeServiceRuntime } from '@/types/services.js';
+import type { CreatedAssessment } from '@/types/assessments.js';
 
 export class AssessmentService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}

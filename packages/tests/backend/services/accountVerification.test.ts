@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { RegisterSchema, VerifyEmailSchema } from '@teachme/shared';
-import { ForbiddenError, ValidationError } from '../../../../apps/backend/src/lib/errors.js';
+import { ForbiddenError, ValidationError } from '@/lib/errors.js';
 import { createTestService } from './community-test-support.js';
 
 test('public registration stays pending until the correct six-digit email code is verified', async () => {

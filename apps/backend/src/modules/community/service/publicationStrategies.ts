@@ -3,7 +3,7 @@ import type {
   PublicationStrategy,
   PublicationStrategyContext,
   PublicationTypeFields,
-} from '../../../types/publicationStrategies.js';
+} from '@/types/publicationStrategies.js';
 
 class StaticPublicationStrategy implements PublicationStrategy {
   readonly acceptsQuizAnswers: boolean = false;

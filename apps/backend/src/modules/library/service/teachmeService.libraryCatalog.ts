@@ -1,9 +1,9 @@
 import crypto from 'node:crypto';
-import type { StoredResource } from '../../../types/database.js';
-import { ConflictError } from '../../../lib/errors.js';
+import type { StoredResource } from '@/types/database.js';
+import { ConflictError } from '@/lib/errors.js';
 import type { CreateLibraryFolderInput, LibraryResource, LibraryFolder } from '@teachme/shared';
-import type { TeachMeServiceRuntime } from '../../../types/services.js';
-import type { LibraryResourcesResult } from '../../../types/library.js';
+import type { TeachMeServiceRuntime } from '@/types/services.js';
+import type { LibraryResourcesResult } from '@/types/library.js';
 
 export class LibraryCatalogService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}

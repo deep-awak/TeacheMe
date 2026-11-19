@@ -1,4 +1,4 @@
-import type { TeachMeDatabase, StoredUser } from '../src/types/database.js';
+import type { TeachMeDatabase, StoredUser } from '@/types/database.js';
 
 export function seedDemoLiveSession(db: TeachMeDatabase, admin: StoredUser, schoolClasses: TeachMeDatabase['classes'], now: Date, nowIso: string): string[] {
 const liveTestClass = schoolClasses[0];

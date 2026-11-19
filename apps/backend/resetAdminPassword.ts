@@ -2,9 +2,9 @@ import { createInterface } from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
 import dotenv from 'dotenv';
 import { Prisma, PrismaClient } from '@prisma/client';
-import { createPasswordHasher } from './src/lib/security/crypto.js';
-import { readSecret } from './src/lib/security/terminalSecret.js';
-import type { TeachMeDatabase } from './src/types/database.js';
+import { createPasswordHasher } from '@/lib/security/crypto.js';
+import { readSecret } from '@/lib/security/terminalSecret.js';
+import type { TeachMeDatabase } from '@/types/database.js';
 
 dotenv.config({ quiet: true });
 

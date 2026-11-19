@@ -1,5 +1,5 @@
-import { assignStudentToClassGroup, ensureDefaultLibraryFolders, ensureDefaultSchoolClasses } from '../src/models/jsonStore.js';
-import type { StoredUser, TeachMeDatabase } from '../src/types/database.js';
+import { assignStudentToClassGroup, ensureDefaultLibraryFolders, ensureDefaultSchoolClasses } from '@/models/jsonStore.js';
+import type { StoredUser, TeachMeDatabase } from '@/types/database.js';
 
 const DEMO_ADMIN_USERNAME = 'demo.admin';
 const STUDENT_COUNT = 1000;

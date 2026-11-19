@@ -4,7 +4,7 @@ import { seedDemoUsers } from '../../../../apps/backend/seed/seedDemoUsers.js';
 import { seedDemoElections } from '../../../../apps/backend/seed/seedDemoElections.js';
 import { seedDemoCurriculum } from '../../../../apps/backend/seed/seedDemoCurriculum.js';
 import { seedDemoContent } from '../../../../apps/backend/seed/seedDemoContent.js';
-import { createEmptyTeachMeDatabase } from '../../../../apps/backend/src/models/jsonStore.js';
+import { createEmptyTeachMeDatabase } from '@/models/jsonStore.js';
 
 test('seeds a completed delegate election with a winner for every class', () => {
   const database = createEmptyTeachMeDatabase();

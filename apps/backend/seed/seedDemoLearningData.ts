@@ -1,5 +1,5 @@
-import type { EncryptionService } from '../src/types/security.js';
-import type { TeachMeDatabase } from '../src/types/database.js';
+import type { EncryptionService } from '@/types/security.js';
+import type { TeachMeDatabase } from '@/types/database.js';
 
 export function seedDemoLearningData(db: TeachMeDatabase, now: Date, encryption: EncryptionService): void {
 const demoGradePeriods = ['Trimestre 1 · Démo', 'Trimestre 2 · Démo', 'Trimestre 3 · Démo'];

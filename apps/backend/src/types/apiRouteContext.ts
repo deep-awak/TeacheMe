@@ -1,8 +1,8 @@
 import type { NextFunction, Request, Response, Router } from 'express';
 import type multer from 'multer';
 import type { z } from 'zod';
-import type { RegistrationEmailService, TeachMeService } from './services.js';
-import type { SessionTokenService } from './security.js';
+import type { RegistrationEmailService, TeachMeService } from '@/types/services.js';
+import type { SessionTokenService } from '@/types/security.js';
 
 export type AuthedRequest = Request & { userId?: string };
 export type ApiMiddleware = (req: AuthedRequest, res: Response, next: NextFunction) => void;

@@ -1,5 +1,5 @@
-import type { ApiRouteContext } from '../../../types/apiRouteContext.js';
-import { createAdminController } from '../controller/adminController.js';
+import type { ApiRouteContext } from '@/types/apiRouteContext.js';
+import { createAdminController } from '@/modules/admin/controller/adminController.js';
 
 export function registerAdminRoutes(context: ApiRouteContext): void {
   const { router, requireAuth, emailLimiter, communityWriteLimiter, wrap } = context;

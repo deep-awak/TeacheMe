@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import type { ClassGroup, DelegateElection } from '@teachme/shared';
-import type { TeachMeDatabase, StoredUser } from '../types/database.js';
+import type { TeachMeDatabase, StoredUser } from '@/types/database.js';
 
 export const CLASS_GROUP_CAPACITY = 25;
 export const DELEGATE_ELECTION_DURATION_MS = 60 * 60 * 1000;

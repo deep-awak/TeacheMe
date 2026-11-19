@@ -1,6 +1,6 @@
-import { ForbiddenError, NotFoundError } from '../../../lib/errors.js';
-import type { TeachMeServiceRuntime } from '../../../types/services.js';
-import type { DownloadedLibraryFile } from '../../../types/library.js';
+import { ForbiddenError, NotFoundError } from '@/lib/errors.js';
+import type { TeachMeServiceRuntime } from '@/types/services.js';
+import type { DownloadedLibraryFile } from '@/types/library.js';
 
 export class LibraryFileService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}

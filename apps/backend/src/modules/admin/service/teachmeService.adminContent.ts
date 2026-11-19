@@ -1,9 +1,9 @@
 import crypto from 'node:crypto';
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../../lib/errors.js';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/lib/errors.js';
 import type { CreateAdminPublicationInput, GlobalPublication, CreateEventProposalInput, EventProposal, PublicUser } from '@teachme/shared';
-import type { StoredGlobalPublication } from '../../../types/database.js';
-import type { TeachMeServiceRuntime } from '../../../types/services.js';
-import { publicationStrategyFor } from '../../community/service/publicationStrategies.js';
+import type { StoredGlobalPublication } from '@/types/database.js';
+import type { TeachMeServiceRuntime } from '@/types/services.js';
+import { publicationStrategyFor } from '@/modules/community/service/publicationStrategies.js';
 
 export class AdminContentService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}

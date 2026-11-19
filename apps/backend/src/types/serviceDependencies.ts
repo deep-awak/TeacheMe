@@ -1,6 +1,6 @@
-import type { EncryptionService, PasswordHasher } from './security.js';
-import type { FileStorage, PublicMediaStorage } from './storage.js';
-import type { DataStore } from './database.js';
+import type { EncryptionService, PasswordHasher } from '@/types/security.js';
+import type { FileStorage, PublicMediaStorage } from '@/types/storage.js';
+import type { DataStore } from '@/types/database.js';
 
 export type TeachMeServiceDeps = {
   store: DataStore;

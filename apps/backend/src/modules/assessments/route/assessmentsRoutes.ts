@@ -1,5 +1,5 @@
-import type { ApiRouteContext } from '../../../types/apiRouteContext.js';
-import { createAssessmentsController } from '../controller/assessmentsController.js';
+import type { ApiRouteContext } from '@/types/apiRouteContext.js';
+import { createAssessmentsController } from '@/modules/assessments/controller/assessmentsController.js';
 
 export function registerAssessmentsRoutes(context: ApiRouteContext): void {
   const { router, requireAuth, wrap, communityWriteLimiter } = context;

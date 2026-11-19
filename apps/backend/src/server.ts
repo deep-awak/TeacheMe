@@ -6,8 +6,8 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Server as SocketIOServer } from 'socket.io';
-import { compose } from './compose.js';
-import { registerLiveHandlers } from './modules/live/route/signaling.js';
+import { compose } from '@/compose.js';
+import { registerLiveHandlers } from '@/modules/live/route/signaling.js';
 
 dotenv.config();
 

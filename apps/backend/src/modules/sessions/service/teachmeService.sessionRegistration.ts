@@ -1,8 +1,8 @@
 import crypto from 'node:crypto';
-import type { StoredSession } from '../../../types/database.js';
-import { ForbiddenError, NotFoundError, ValidationError } from '../../../lib/errors.js';
+import type { StoredSession } from '@/types/database.js';
+import { ForbiddenError, NotFoundError, ValidationError } from '@/lib/errors.js';
 import type { CreateSessionInput, StudySession } from '@teachme/shared';
-import type { TeachMeServiceRuntime } from '../../../types/services.js';
+import type { TeachMeServiceRuntime } from '@/types/services.js';
 
 export class SessionRegistrationService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}

@@ -1,5 +1,5 @@
 import type { AdminPublicationType, CreateAdminPublicationInput, ProfileBadge } from '@teachme/shared';
-import type { StoredGlobalPublication, TeachMeDatabase } from './database.js';
+import type { StoredGlobalPublication, TeachMeDatabase } from '@/types/database.js';
 
 export type PublicationTypeFields = Pick<
   StoredGlobalPublication,

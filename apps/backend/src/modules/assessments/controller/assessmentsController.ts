@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ApiController, ApiControllerContext } from '../../../types/apiRouteContext.js';
+import type { ApiController, ApiControllerContext } from '@/types/apiRouteContext.js';
 
 export function createAssessmentsController(context: ApiControllerContext) {
   const { service, parseOrThrow } = context;

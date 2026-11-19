@@ -1,14 +1,14 @@
 import crypto from 'node:crypto';
-import { ForbiddenError, NotFoundError, ServiceUnavailableError, ValidationError } from '../../../lib/errors.js';
+import { ForbiddenError, NotFoundError, ServiceUnavailableError, ValidationError } from '@/lib/errors.js';
 import type { Course, CourseAsset } from '@teachme/shared';
 import { currentSchoolYear } from '@teachme/shared';
-import type { CreateCourseInput, PublicCourseAssetUpload } from '../../../types/courses.js';
+import type { CreateCourseInput, PublicCourseAssetUpload } from '@/types/courses.js';
 import {
   detectCourseMedia,
   MAX_PUBLIC_COURSE_MEDIA_BYTES,
   normalizedOriginalName,
-} from '../../../lib/storage/courseMedia.js';
-import type { TeachMeServiceRuntime } from '../../../types/services.js';
+} from '@/lib/storage/courseMedia.js';
+import type { TeachMeServiceRuntime } from '@/types/services.js';
 
 export class CourseService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}

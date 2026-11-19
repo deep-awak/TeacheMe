@@ -1,6 +1,6 @@
-import { awardProfileBadge, settleElectionIfExpired } from '../src/modules/community/service/teachmeService.communityHelpers.js';
-import { startDelegateElection } from '../src/models/classGroups.js';
-import type { TeachMeDatabase } from '../src/types/database.js';
+import { awardProfileBadge, settleElectionIfExpired } from '@/modules/community/service/teachmeService.communityHelpers.js';
+import { startDelegateElection } from '@/models/classGroups.js';
+import type { TeachMeDatabase } from '@/types/database.js';
 
 export function seedDemoElections(db: TeachMeDatabase, now: Date): void {
   for (const schoolClass of db.classes) {

@@ -1,7 +1,7 @@
-import type { TeachMeServiceDeps } from './serviceDependencies.js';
-import type { VerificationEmailRecipient } from './auth.js';
-import type { createTeachMeService } from '../services/teachmeService.js';
-import type { createTeachMeServiceRuntime } from '../services/teachmeService.runtime.js';
+import type { TeachMeServiceDeps } from '@/types/serviceDependencies.js';
+import type { VerificationEmailRecipient } from '@/types/auth.js';
+import type { createTeachMeService } from '@/services/teachmeService.js';
+import type { createTeachMeServiceRuntime } from '@/services/teachmeService.runtime.js';
 
 export type RegistrationEmailService = {
   sendVerification: (recipient: VerificationEmailRecipient) => Promise<void>;

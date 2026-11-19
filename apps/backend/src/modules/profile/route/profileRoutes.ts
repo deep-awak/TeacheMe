@@ -1,5 +1,5 @@
-import type { ApiRouteContext } from '../../../types/apiRouteContext.js';
-import { createProfileController } from '../controller/profileController.js';
+import type { ApiRouteContext } from '@/types/apiRouteContext.js';
+import { createProfileController } from '@/modules/profile/controller/profileController.js';
 
 export function registerProfileRoutes(context: ApiRouteContext): void {
   const { router, requireAuth, wrap } = context;

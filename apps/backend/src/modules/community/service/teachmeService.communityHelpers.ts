@@ -4,10 +4,10 @@ import type {
   StoredProfileBadge,
   StoredGlobalPublication,
   TeachMeDatabase,
-} from '../../../types/database.js';
-import { ForbiddenError } from '../../../lib/errors.js';
+} from '@/types/database.js';
+import { ForbiddenError } from '@/lib/errors.js';
 import type { GlobalPublication, DelegateElection, ProfileBadge } from '@teachme/shared';
-import { toPublicUser } from '../../../services/teachmeService.userHelpers.js';
+import { toPublicUser } from '@/services/teachmeService.userHelpers.js';
 
 export const awardProfileBadge = (
   db: TeachMeDatabase,

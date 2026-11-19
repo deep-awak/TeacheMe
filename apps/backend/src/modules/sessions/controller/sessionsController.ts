@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { CreateFeedbackSchema, CreateSessionSchema } from '@teachme/shared';
-import type { ApiController, ApiControllerContext } from '../../../types/apiRouteContext.js';
+import type { ApiController, ApiControllerContext } from '@/types/apiRouteContext.js';
 
 export function createSessionsController(context: ApiControllerContext) {
   const { service, parseOrThrow } = context;

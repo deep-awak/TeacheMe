@@ -1,7 +1,7 @@
 import type { ErrorRequestHandler } from 'express';
 import { Prisma } from '@prisma/client';
 import multer from 'multer';
-import { AppError, ConflictError } from '../lib/errors.js';
+import { AppError, ConflictError } from '@/lib/errors.js';
 
 export const errorController: ErrorRequestHandler = (error, _req, res, _next) => {
   if (error instanceof AppError) {

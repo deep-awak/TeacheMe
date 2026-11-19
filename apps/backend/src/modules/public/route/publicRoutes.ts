@@ -1,5 +1,5 @@
-import type { ApiRouteContext } from '../../../types/apiRouteContext.js';
-import { createPublicController } from '../controller/publicController.js';
+import type { ApiRouteContext } from '@/types/apiRouteContext.js';
+import { createPublicController } from '@/modules/public/controller/publicController.js';
 
 export function registerPublicRoutes(context: ApiRouteContext): void {
   const { router, wrap } = context;

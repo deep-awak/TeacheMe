@@ -1,9 +1,9 @@
 import crypto from 'node:crypto';
-import type { StoredUser } from '../../../types/database.js';
-import { ValidationError } from '../../../lib/errors.js';
+import type { StoredUser } from '@/types/database.js';
+import { ValidationError } from '@/lib/errors.js';
 import type { PublicUser, RegisterInput, SchoolClass } from '@teachme/shared';
-import type { TeachMeServiceRuntime } from '../../../types/services.js';
-import type { VerificationAccountResult } from '../../../types/auth.js';
+import type { TeachMeServiceRuntime } from '@/types/services.js';
+import type { VerificationAccountResult } from '@/types/auth.js';
 
 export class AccountRegistrationService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}

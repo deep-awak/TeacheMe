@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { ValidationError } from '../../../lib/errors.js';
+import { ValidationError } from '@/lib/errors.js';
 import { CreateLibraryFolderSchema, MoveLibraryResourceSchema, ShareResourceSchema } from '@teachme/shared';
-import type { ApiController, ApiControllerContext } from '../../../types/apiRouteContext.js';
+import type { ApiController, ApiControllerContext } from '@/types/apiRouteContext.js';
 
 export function createLibraryController(context: ApiControllerContext) {
   const { service, parseOrThrow } = context;

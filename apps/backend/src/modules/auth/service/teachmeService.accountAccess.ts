@@ -1,7 +1,7 @@
-import { ConflictError, ForbiddenError, UnauthorizedError, ValidationError } from '../../../lib/errors.js';
+import { ConflictError, ForbiddenError, UnauthorizedError, ValidationError } from '@/lib/errors.js';
 import type { LoginInput, PublicUser, UpdateProfileInput } from '@teachme/shared';
-import { assignStudentToClassGroup } from '../../../models/jsonStore.js';
-import type { TeachMeServiceRuntime } from '../../../types/services.js';
+import { assignStudentToClassGroup } from '@/models/jsonStore.js';
+import type { TeachMeServiceRuntime } from '@/types/services.js';
 
 export class AccountAccessService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}

@@ -1,4 +1,4 @@
-import type { TeachMeDatabase, StoredUser } from '../types/database.js';
+import type { TeachMeDatabase, StoredUser } from '@/types/database.js';
 
 export function createAdminOnlyDatabase(
   database: TeachMeDatabase,

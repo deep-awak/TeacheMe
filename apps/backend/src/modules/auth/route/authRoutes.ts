@@ -1,5 +1,5 @@
-import type { ApiRouteContext } from '../../../types/apiRouteContext.js';
-import { createAuthController } from '../controller/authController.js';
+import type { ApiRouteContext } from '@/types/apiRouteContext.js';
+import { createAuthController } from '@/modules/auth/controller/authController.js';
 
 export function registerAuthRoutes(context: ApiRouteContext): void {
   const { router, requireAuth, registrationLimiter, authLimiter, emailLimiter, wrap } = context;

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ServiceUnavailableError } from '../../../../apps/backend/src/lib/errors.js';
-import { fetchMinistryNews } from '../../../../apps/backend/src/modules/community/service/publicEducationSources.js';
+import { ServiceUnavailableError } from '@/lib/errors.js';
+import { fetchMinistryNews } from '@/modules/community/service/publicEducationSources.js';
 
 test('ministry news exposes plain titles and accepts only official ministry links', async () => {
   const news = await fetchMinistryNews(async () => new Response(JSON.stringify([

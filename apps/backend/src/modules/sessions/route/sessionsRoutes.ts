@@ -1,5 +1,5 @@
-import type { ApiRouteContext } from '../../../types/apiRouteContext.js';
-import { createSessionsController } from '../controller/sessionsController.js';
+import type { ApiRouteContext } from '@/types/apiRouteContext.js';
+import { createSessionsController } from '@/modules/sessions/controller/sessionsController.js';
 
 export function registerSessionsRoutes(context: ApiRouteContext): void {
   const { router, requireAuth, wrap } = context;

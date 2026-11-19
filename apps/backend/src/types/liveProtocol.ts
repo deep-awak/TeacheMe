@@ -1,5 +1,5 @@
-import type { DataStore } from './database.js';
-import type { SessionTokenService } from './security.js';
+import type { DataStore } from '@/types/database.js';
+import type { SessionTokenService } from '@/types/security.js';
 import type { Server } from 'socket.io';
 
 export type RoomParticipant = {

@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
-import { ConflictError, NotFoundError, ValidationError } from '../../../lib/errors.js';
+import { ConflictError, NotFoundError, ValidationError } from '@/lib/errors.js';
 import type { CreateFeedbackInput, SessionFeedback } from '@teachme/shared';
-import type { TeachMeServiceRuntime } from '../../../types/services.js';
+import type { TeachMeServiceRuntime } from '@/types/services.js';
 
 export class SessionFeedbackService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}

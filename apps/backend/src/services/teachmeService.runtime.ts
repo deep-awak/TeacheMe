@@ -1,12 +1,12 @@
 import crypto from 'node:crypto';
-import type { StoredUser, TeachMeDatabase } from '../types/database.js';
-import { ConflictError, UnauthorizedError } from '../lib/errors.js';
+import type { StoredUser, TeachMeDatabase } from '@/types/database.js';
+import { ConflictError, UnauthorizedError } from '@/lib/errors.js';
 import type { UserRole } from '@teachme/shared';
-import type { TeachMeServiceDeps } from '../types/serviceDependencies.js';
-import type { PendingUserInput, PendingUserResult, VerificationCodeRecord } from '../types/auth.js';
-import * as user from './teachmeService.userHelpers.js';
-import * as community from '../modules/community/service/teachmeService.communityHelpers.js';
-import * as sessions from './teachmeService.sessionHelpers.js';
+import type { TeachMeServiceDeps } from '@/types/serviceDependencies.js';
+import type { PendingUserInput, PendingUserResult, VerificationCodeRecord } from '@/types/auth.js';
+import * as user from '@/services/teachmeService.userHelpers.js';
+import * as community from '@/modules/community/service/teachmeService.communityHelpers.js';
+import * as sessions from '@/services/teachmeService.sessionHelpers.js';
 
 export function createTeachMeServiceRuntime(deps: TeachMeServiceDeps) {
   const { store, hasher, verificationPepper } = deps;

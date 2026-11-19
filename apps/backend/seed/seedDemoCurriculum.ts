@@ -1,5 +1,5 @@
 import { currentSchoolYear, type CourseResourceType } from '@teachme/shared';
-import type { StoredUser, TeachMeDatabase } from '../src/types/database.js';
+import type { StoredUser, TeachMeDatabase } from '@/types/database.js';
 
 const demoResources: Array<{
   typeRessource: CourseResourceType;

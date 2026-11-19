@@ -1,4 +1,4 @@
-import type { RoomParticipant } from '../../../types/liveProtocol.js';
+import type { RoomParticipant } from '@/types/liveProtocol.js';
 
 export class LiveRoomState {
   readonly rooms = new Map<string, Map<string, RoomParticipant>>();

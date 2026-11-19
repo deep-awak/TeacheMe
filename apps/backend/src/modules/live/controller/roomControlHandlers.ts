@@ -1,7 +1,7 @@
 import type { Server, Socket } from 'socket.io';
-import type { LiveAcknowledgementCallback } from '../../../types/liveProtocol.js';
-import { JoinRoomSchema, ScreenGrantSchema, SignalPayloadSchema } from '../../../validators/liveProtocol.js';
-import { LiveRoomState } from '../model/roomState.js';
+import type { LiveAcknowledgementCallback } from '@/types/liveProtocol.js';
+import { JoinRoomSchema, ScreenGrantSchema, SignalPayloadSchema } from '@/validators/liveProtocol.js';
+import { LiveRoomState } from '@/modules/live/model/roomState.js';
 
 export function registerRoomControlHandlers(io: Server, socket: Socket, state: LiveRoomState): void {
   const { rooms, grantedSpeakers, getRoomParticipants, isActiveRoomParticipant } = state;

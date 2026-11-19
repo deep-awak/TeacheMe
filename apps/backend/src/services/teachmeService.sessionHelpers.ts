@@ -1,4 +1,4 @@
-import type { StoredSession, StoredUser, TeachMeDatabase } from '../types/database.js';
+import type { StoredSession, StoredUser, TeachMeDatabase } from '@/types/database.js';
 import type { SchoolClass, StudySession } from '@teachme/shared';
 
 export const SESSION_REGISTRATION_CUTOFF_MS = 5 * 60 * 1000;

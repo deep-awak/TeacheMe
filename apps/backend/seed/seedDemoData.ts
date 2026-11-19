@@ -1,7 +1,7 @@
 import dotenv from 'dotenv';
-import { loadConfig } from '../src/lib/config.js';
-import { createAesGcmEncryption, createPasswordHasher } from '../src/lib/security/crypto.js';
-import { createPrismaDataStore } from '../src/models/prismaStore.js';
+import { loadConfig } from '@/lib/config.js';
+import { createAesGcmEncryption, createPasswordHasher } from '@/lib/security/crypto.js';
+import { createPrismaDataStore } from '@/models/prismaStore.js';
 
 dotenv.config({ quiet: true });
 

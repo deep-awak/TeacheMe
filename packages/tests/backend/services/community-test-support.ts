@@ -1,6 +1,7 @@
-import { createTeachMeService } from '../../../../apps/backend/src/services/teachmeService.js';
-import type { PublicMediaStorage } from '../../../../apps/backend/src/lib/storage/githubMediaStorage.js';
-import { createEmptyTeachMeDatabase, type DataStore, type StoredUser, type TeachMeDatabase } from '../../../../apps/backend/src/models/jsonStore.js';
+import { createTeachMeService } from '@/services/teachmeService.js';
+import type { PublicMediaStorage } from '@/types/storage.js';
+import { createEmptyTeachMeDatabase } from '@/models/jsonStore.js';
+import type { DataStore, StoredUser, TeachMeDatabase } from '@/types/database.js';
 
 export function createTestService(demoMode = false, publicMediaStorage?: PublicMediaStorage) {
   let database = createEmptyTeachMeDatabase();

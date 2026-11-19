@@ -1,6 +1,6 @@
-import { ForbiddenError, NotFoundError, ValidationError } from '../../../lib/errors.js';
+import { ForbiddenError, NotFoundError, ValidationError } from '@/lib/errors.js';
 import type { StudySession } from '@teachme/shared';
-import type { TeachMeServiceRuntime } from '../../../types/services.js';
+import type { TeachMeServiceRuntime } from '@/types/services.js';
 
 export class SessionLifecycleService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}

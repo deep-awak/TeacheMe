@@ -1,5 +1,5 @@
-import type { ApiRouteContext } from '../../../types/apiRouteContext.js';
-import { createCommunityController } from '../controller/communityController.js';
+import type { ApiRouteContext } from '@/types/apiRouteContext.js';
+import { createCommunityController } from '@/modules/community/controller/communityController.js';
 
 export function registerCommunityRoutes(context: ApiRouteContext): void {
   const { router, requireAuth, wrap, eventProposalLimiter, communityWriteLimiter } = context;

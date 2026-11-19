@@ -1,8 +1,8 @@
 import crypto from 'node:crypto';
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../../lib/errors.js';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/lib/errors.js';
 import type { AccountStatus, PublicUser, SchoolClass } from '@teachme/shared';
-import { assignStudentToClassGroup } from '../../../models/jsonStore.js';
-import type { TeachMeServiceRuntime } from '../../../types/services.js';
+import { assignStudentToClassGroup } from '@/models/jsonStore.js';
+import type { TeachMeServiceRuntime } from '@/types/services.js';
 
 export class AdminAccountService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}

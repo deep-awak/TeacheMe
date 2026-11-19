@@ -1,4 +1,4 @@
-import { ValidationError } from '../lib/errors.js';
+import { ValidationError } from '@/lib/errors.js';
 import type { z } from 'zod';
 
 export function parseOrThrow<T>(schema: z.ZodType<T>, raw: unknown): T {

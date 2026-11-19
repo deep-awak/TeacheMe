@@ -1,4 +1,4 @@
-import type { TeachMeDatabase, StoredUser } from '../src/types/database.js';
+import type { TeachMeDatabase, StoredUser } from '@/types/database.js';
 
 function addPublication(db: TeachMeDatabase, publication: TeachMeDatabase['globalPublications'][number]): void {
   const existing = db.globalPublications.find((candidate) => candidate.id === publication.id);

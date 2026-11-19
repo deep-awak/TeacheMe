@@ -1,21 +1,21 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import multer from 'multer';
-import { UnauthorizedError } from '../lib/errors.js';
-import { registerPublicRoutes } from '../modules/public/route/publicRoutes.js';
-import { registerCommunityRoutes } from '../modules/community/route/communityRoutes.js';
-import { registerAssessmentsRoutes } from '../modules/assessments/route/assessmentsRoutes.js';
-import { registerAuthRoutes } from '../modules/auth/route/authRoutes.js';
-import { registerAdminRoutes } from '../modules/admin/route/adminRoutes.js';
-import { registerCoursesRoutes } from '../modules/courses/route/coursesRoutes.js';
-import { registerLibraryRoutes } from '../modules/library/route/libraryRoutes.js';
-import { registerSessionsRoutes } from '../modules/sessions/route/sessionsRoutes.js';
-import { registerBulletinsRoutes } from '../modules/bulletins/route/bulletinsRoutes.js';
-import { registerProfileRoutes } from '../modules/profile/route/profileRoutes.js';
-import { errorController } from '../controllers/errorController.js';
-import { parseOrThrow } from '../validators/parseOrThrow.js';
-import { asyncHandler } from '../utils/asyncHandler.js';
-import type { ApiRouterDependencies, AuthedRequest } from '../types/apiRouteContext.js';
+import { UnauthorizedError } from '@/lib/errors.js';
+import { registerPublicRoutes } from '@/modules/public/route/publicRoutes.js';
+import { registerCommunityRoutes } from '@/modules/community/route/communityRoutes.js';
+import { registerAssessmentsRoutes } from '@/modules/assessments/route/assessmentsRoutes.js';
+import { registerAuthRoutes } from '@/modules/auth/route/authRoutes.js';
+import { registerAdminRoutes } from '@/modules/admin/route/adminRoutes.js';
+import { registerCoursesRoutes } from '@/modules/courses/route/coursesRoutes.js';
+import { registerLibraryRoutes } from '@/modules/library/route/libraryRoutes.js';
+import { registerSessionsRoutes } from '@/modules/sessions/route/sessionsRoutes.js';
+import { registerBulletinsRoutes } from '@/modules/bulletins/route/bulletinsRoutes.js';
+import { registerProfileRoutes } from '@/modules/profile/route/profileRoutes.js';
+import { errorController } from '@/controllers/errorController.js';
+import { parseOrThrow } from '@/validators/parseOrThrow.js';
+import { asyncHandler } from '@/utils/asyncHandler.js';
+import type { ApiRouterDependencies, AuthedRequest } from '@/types/apiRouteContext.js';
 
 export function createApiRouter(deps: ApiRouterDependencies) {
   const { service, emailService, tokenService, maxUploadBytes, isProduction, demoMode } = deps;

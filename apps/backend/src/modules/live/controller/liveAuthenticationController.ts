@@ -1,5 +1,5 @@
-import type { LiveAuthenticationMiddleware, LiveHandlerDependencies } from '../../../types/liveProtocol.js';
-import { parseCookies } from '../../../utils/parseCookies.js';
+import type { LiveAuthenticationMiddleware, LiveHandlerDependencies } from '@/types/liveProtocol.js';
+import { parseCookies } from '@/utils/parseCookies.js';
 
 export function createLiveAuthenticationController(
   { store, tokenService }: LiveHandlerDependencies,

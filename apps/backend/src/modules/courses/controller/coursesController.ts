@@ -1,5 +1,5 @@
 import { CreateCourseSchema } from '@teachme/shared';
-import type { ApiController, ApiControllerContext } from '../../../types/apiRouteContext.js';
+import type { ApiController, ApiControllerContext } from '@/types/apiRouteContext.js';
 
 export function createCoursesController(context: ApiControllerContext) {
   const { service, parseOrThrow } = context;

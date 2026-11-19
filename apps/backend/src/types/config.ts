@@ -1,4 +1,4 @@
-import type { GitHubMediaConfig } from './storage.js';
+import type { GitHubMediaConfig } from '@/types/storage.js';
 
 export type AppConfig = Readonly<{
   nodeEnv: 'development' | 'production' | 'test';

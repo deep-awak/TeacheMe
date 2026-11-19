@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
-import { ServiceUnavailableError } from '../errors.js';
-import type { GitHubMediaConfig, PublicMediaFolder, PublicMediaStorage } from '../../types/storage.js';
+import { ServiceUnavailableError } from '@/lib/errors.js';
+import type { GitHubMediaConfig, PublicMediaFolder, PublicMediaStorage } from '@/types/storage.js';
 
 export function createGitHubMediaStorage(config: GitHubMediaConfig): PublicMediaStorage {
   return {

@@ -4,8 +4,8 @@ import {
   ensureDefaultSchoolClasses,
   ensureClassGroups,
   ensureDefaultLibraryFolders,
-} from './jsonStore.js';
-import type { DataStore, PrismaDataStoreDependencies, TeachMeDatabase } from '../types/database.js';
+} from '@/models/jsonStore.js';
+import type { DataStore, PrismaDataStoreDependencies, TeachMeDatabase } from '@/types/database.js';
 
 export async function createPrismaDataStore(deps: PrismaDataStoreDependencies): Promise<DataStore> {
   const { databaseUrl } = deps;

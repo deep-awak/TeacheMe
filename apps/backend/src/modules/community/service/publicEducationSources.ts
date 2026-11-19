@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ServiceUnavailableError } from '../../../lib/errors.js';
+import { ServiceUnavailableError } from '@/lib/errors.js';
 import type { PublicMinistryNewsItem } from '@teachme/shared';
 
 const wordpressPostSchema = z.object({

@@ -1,8 +1,8 @@
 import type { Socket } from 'socket.io';
-import type { DataStore } from '../../../types/database.js';
-import type { LiveAcknowledgementCallback, LiveJoinAcknowledgement, RoomParticipant } from '../../../types/liveProtocol.js';
-import { JoinRoomSchema } from '../../../validators/liveProtocol.js';
-import { LiveRoomState } from '../model/roomState.js';
+import type { DataStore } from '@/types/database.js';
+import type { LiveAcknowledgementCallback, LiveJoinAcknowledgement, RoomParticipant } from '@/types/liveProtocol.js';
+import { JoinRoomSchema } from '@/validators/liveProtocol.js';
+import { LiveRoomState } from '@/modules/live/model/roomState.js';
 
 export function registerSessionJoinHandler(socket: Socket, store: DataStore, state: LiveRoomState): void {
   const userId = String(socket.data.userId);

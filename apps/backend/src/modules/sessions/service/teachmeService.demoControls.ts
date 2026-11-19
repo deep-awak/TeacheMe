@@ -1,6 +1,6 @@
-import { ForbiddenError, NotFoundError, ValidationError } from '../../../lib/errors.js';
+import { ForbiddenError, NotFoundError, ValidationError } from '@/lib/errors.js';
 import type { DemoElectionSummary, DemoOverview, StudySession } from '@teachme/shared';
-import type { TeachMeServiceRuntime } from '../../../types/services.js';
+import type { TeachMeServiceRuntime } from '@/types/services.js';
 
 export class DemoControlService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}

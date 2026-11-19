@@ -1,14 +1,14 @@
-import { loadConfig } from './lib/config.js';
-import { createApiRouter } from './routes/apiRouter.js';
-import { createAesGcmEncryption, createPasswordHasher } from './lib/security/crypto.js';
-import { createSessionTokenService } from './lib/security/sessionToken.js';
-import { createRegistrationEmailService } from './lib/emailService.js';
-import { createTeachMeService } from './services/teachmeService.js';
-import { createLocalFileStorage } from './lib/storage/fileStorage.js';
-import { createGitHubMediaStorage } from './lib/storage/githubMediaStorage.js';
-import { createPrismaDataStore } from './models/prismaStore.js';
-import type { AppContainer } from './types/application.js';
-import type { TeachMeServiceDeps } from './types/serviceDependencies.js';
+import { loadConfig } from '@/lib/config.js';
+import { createApiRouter } from '@/routes/apiRouter.js';
+import { createAesGcmEncryption, createPasswordHasher } from '@/lib/security/crypto.js';
+import { createSessionTokenService } from '@/lib/security/sessionToken.js';
+import { createRegistrationEmailService } from '@/lib/emailService.js';
+import { createTeachMeService } from '@/services/teachmeService.js';
+import { createLocalFileStorage } from '@/lib/storage/fileStorage.js';
+import { createGitHubMediaStorage } from '@/lib/storage/githubMediaStorage.js';
+import { createPrismaDataStore } from '@/models/prismaStore.js';
+import type { AppContainer } from '@/types/application.js';
+import type { TeachMeServiceDeps } from '@/types/serviceDependencies.js';
 
 export async function compose(env: NodeJS.ProcessEnv): Promise<AppContainer> {
   const config = loadConfig(env);
