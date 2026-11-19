@@ -20,6 +20,7 @@ import type {
   EventProposal,
   GlobalPublication,
   LibraryListQuery,
+  LibraryRecipientOption,
   LibraryResource,
   LibraryFolder,
   LibraryResourcesResult,
@@ -35,7 +36,10 @@ import type {
   StudentAssessment,
   StudySession,
   SessionListQuery,
+  UpdateLibraryFolderInput,
+  UpdateLibraryResourceInput,
   UpdateProfileInput,
+  UpdateResourceVisibilityInput,
 } from '@teachme/shared';
 import { createAdminApi } from '@/lib/adminApi';
 
@@ -201,23 +205,82 @@ export function createHttpClient(baseUrl = '/api') {
     // Library
     listLibrary: (query: LibraryListQuery = {}) =>
       request<LibraryResourcesResult>(withQuery('/library', query)),
+    listLibraryRecipients: (search?: string) =>
+      request<{ recipients: LibraryRecipientOption[] }>(withQuery('/library/recipients', { search })),
     createLibraryFolder: (input: CreateLibraryFolderInput) =>
       request<{ folder: LibraryFolder }>('/library/folders', { method: 'POST', body: JSON.stringify(input) }),
+    updateLibraryFolder: (folderId: string, input: UpdateLibraryFolderInput) =>
+      request<{ folder: LibraryFolder }>(`/library/folders/${encodeURIComponent(folderId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(input),
+      }),
+    deleteLibraryFolder: (folderId: string) =>
+      request<{ ok: boolean }>(`/library/folders/${encodeURIComponent(folderId)}`, {
+        method: 'DELETE',
+      }),
     uploadResource: (formData: FormData) =>
       request<{ resource: LibraryResource }>('/library', { method: 'POST', body: formData }),
+    uploadResourceWithProgress: (
+      formData: FormData,
+      onProgress?: (percent: number) => void,
+    ): Promise<{ resource: LibraryResource }> =>
+      new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `${baseUrl}/library`);
+        xhr.withCredentials = true;
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable && onProgress) {
+            onProgress(Math.min(99, Math.round((event.loaded / event.total) * 100)));
+          }
+        };
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              onProgress?.(100);
+              resolve(JSON.parse(xhr.responseText) as { resource: LibraryResource });
+            } catch {
+              reject(new HttpApiError(xhr.status, 'INVALID_RESPONSE', 'Réponse du service illisible. Réessayez.'));
+            }
+          } else {
+            reject(new HttpApiError(xhr.status, 'API_ERROR', safeErrorMessage(xhr.status)));
+          }
+        };
+        xhr.onerror = () => {
+          reject(new HttpApiError(0, 'NETWORK_ERROR', safeErrorMessage(0)));
+        };
+        xhr.send(formData);
+      }),
+    updateResource: (resourceId: string, input: UpdateLibraryResourceInput) =>
+      request<{ resource: LibraryResource }>(`/library/${encodeURIComponent(resourceId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(input),
+      }),
     moveResourceToFolder: (resourceId: string, folderId: string | null) =>
       request<{ ok: boolean }>(`/library/${encodeURIComponent(resourceId)}/folder`, {
         method: 'PATCH',
         body: JSON.stringify({ folderId }),
       }),
+    updateResourceVisibility: (resourceId: string, input: UpdateResourceVisibilityInput) =>
+      request<{ resource: LibraryResource }>(`/library/${encodeURIComponent(resourceId)}/visibility`, {
+        method: 'PATCH',
+        body: JSON.stringify(input),
+      }),
     shareResource: (resourceId: string, destinataireIdentifiant: string) =>
-      request<{ resource: LibraryResource }>(`/library/${resourceId}/share`, {
+      request<{ resource: LibraryResource }>(`/library/${encodeURIComponent(resourceId)}/share`, {
         method: 'POST',
         body: JSON.stringify({ destinataireIdentifiant }),
       }),
+    unshareResource: (resourceId: string, recipientUserId: string) =>
+      request<{ resource: LibraryResource }>(
+        `/library/${encodeURIComponent(resourceId)}/share/${encodeURIComponent(recipientUserId)}`,
+        { method: 'DELETE' },
+      ),
     deleteResource: (resourceId: string) =>
-      request<{ ok: boolean }>(`/library/${resourceId}`, { method: 'DELETE' }),
-    getDownloadUrl: (resourceId: string) => `${baseUrl}/library/${resourceId}/download`,
+      request<{ ok: boolean }>(`/library/${encodeURIComponent(resourceId)}`, { method: 'DELETE' }),
+    getDownloadUrl: (resourceId: string) =>
+      `${baseUrl}/library/${encodeURIComponent(resourceId)}/download?disposition=attachment`,
+    getPreviewUrl: (resourceId: string) =>
+      `${baseUrl}/library/${encodeURIComponent(resourceId)}/download?disposition=inline`,
 
     // Sessions & Feedback
     listSessions: (query: SessionListQuery = {}) =>

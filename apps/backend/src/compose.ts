@@ -5,6 +5,10 @@ import { createSessionTokenService } from '@/lib/security/sessionToken.js';
 import { createLocalDevEmailService, createRegistrationEmailService } from '@/lib/emailService.js';
 import { createTeachMeService } from '@/services/teachmeService.js';
 import { createLocalFileStorage } from '@/lib/storage/fileStorage.js';
+import {
+  createGoogleDriveWorkspaceStorage,
+  createLocalDriveWorkspaceStorage,
+} from '@/lib/storage/googleDriveService.js';
 import { createGitHubMediaStorage } from '@/lib/storage/githubMediaStorage.js';
 import { createLocalPublicMediaStorage } from '@/lib/storage/localPublicMediaStorage.js';
 import { createLocalFileDataStore, resolveLocalDatabasePath } from '@/models/localFileStore.js';
@@ -18,6 +22,9 @@ export async function compose(env: NodeJS.ProcessEnv): Promise<AppContainer> {
   const hasher = createPasswordHasher();
   const encryption = createAesGcmEncryption(config.bulletinKeyBase64);
   const fileStorage = createLocalFileStorage(config.storageLocalDir);
+  const driveStorage = config.googleDrive
+    ? createGoogleDriveWorkspaceStorage(config.googleDrive)
+    : createLocalDriveWorkspaceStorage(fileStorage);
   const publicMediaStorage = config.githubMedia
     ? createGitHubMediaStorage(config.githubMedia)
     : (config.demoMode ? createLocalPublicMediaStorage(config.storageLocalDir) : null);
@@ -38,6 +45,7 @@ export async function compose(env: NodeJS.ProcessEnv): Promise<AppContainer> {
     hasher,
     encryption,
     fileStorage,
+    driveStorage,
     verificationPepper: config.sessionSecret,
     publicMediaStorage,
     demoMode: config.demoMode,

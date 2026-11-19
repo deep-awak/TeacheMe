@@ -14,6 +14,7 @@ model User {
   requiresPasswordSetup        Boolean   @default(false) @map("requires_password_setup")
   role                         Role      @default(USER)
   isActive                     Boolean   @default(true) @map("is_active")
+  driveRootFolderId            String?   @unique @map("drive_root_folder_id")
   createdAt                    DateTime  @default(now()) @map("created_at")
   updatedAt                    DateTime  @updatedAt @map("updated_at")
 
@@ -23,6 +24,7 @@ model User {
   participations     SessionParticipant[]
   feedbacksWritten   SessionFeedback[]   @relation("FeedbackAuthor")
   feedbacksReceived  SessionFeedback[]   @relation("FeedbackAnimator")
+  driveFolders       DriveFolder[]
   resources          Resource[]          @relation("ResourceOwner")
   moderatedResources Resource[]          @relation("ResourceModerator")
   resourcesShared    ResourceShare[]

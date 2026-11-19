@@ -11,6 +11,8 @@ export type StoredUser = {
   classeId: string | null;
   bio: string;
   avatarId?: number;
+  driveRootFolderId?: string | null;
+  driveDefaultFoldersInitialized?: boolean;
   createdAt: string;
   emailVerifiedAt?: string | null;
   emailVerificationTokenHash?: string | null;

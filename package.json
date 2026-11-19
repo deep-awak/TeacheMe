@@ -22,5 +22,8 @@
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
+  },
+  "dependencies": {
+    "googleapis": "^190.0.0"
   }
 }

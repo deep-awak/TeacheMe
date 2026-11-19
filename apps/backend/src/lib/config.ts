@@ -28,6 +28,9 @@ const EnvSchema = z.object({
   GITHUB_MEDIA_REPO: optionalNonEmptyString,
   GITHUB_MEDIA_BRANCH: optionalNonEmptyString,
   GITHUB_MEDIA_TOKEN: optionalSecret,
+  GOOGLE_DRIVE_CLIENT_EMAIL: optionalNonEmptyString,
+  GOOGLE_DRIVE_PRIVATE_KEY: optionalSecret,
+  GOOGLE_DRIVE_ROOT_PARENT_ID: optionalNonEmptyString,
 });
 
 export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
@@ -55,6 +58,17 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
   ) {
     throw new Error('GITHUB_MEDIA_OWNER, GITHUB_MEDIA_REPO et GITHUB_MEDIA_TOKEN doivent être définis ensemble.');
   }
+
+  const hasGoogleDriveConfig = Boolean(
+    parsed.GOOGLE_DRIVE_CLIENT_EMAIL || parsed.GOOGLE_DRIVE_PRIVATE_KEY || parsed.GOOGLE_DRIVE_ROOT_PARENT_ID,
+  );
+  if (
+    hasGoogleDriveConfig &&
+    (!parsed.GOOGLE_DRIVE_CLIENT_EMAIL || !parsed.GOOGLE_DRIVE_PRIVATE_KEY || !parsed.GOOGLE_DRIVE_ROOT_PARENT_ID)
+  ) {
+    throw new Error('GOOGLE_DRIVE_CLIENT_EMAIL, GOOGLE_DRIVE_PRIVATE_KEY et GOOGLE_DRIVE_ROOT_PARENT_ID doivent être définis ensemble.');
+  }
+
   if (parsed.NODE_ENV === 'production') {
     if (isLocalFileDb) {
       throw new Error('Une base locale file:// ne peut pas être utilisée en production.');
@@ -109,6 +123,13 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
           repo: parsed.GITHUB_MEDIA_REPO!,
           branch: parsed.GITHUB_MEDIA_BRANCH ?? 'main',
           token: parsed.GITHUB_MEDIA_TOKEN!,
+        }
+      : null,
+    googleDrive: hasGoogleDriveConfig
+      ? {
+          clientEmail: parsed.GOOGLE_DRIVE_CLIENT_EMAIL!,
+          privateKey: parsed.GOOGLE_DRIVE_PRIVATE_KEY!.replace(/\\n/g, '\n'),
+          rootParentId: parsed.GOOGLE_DRIVE_ROOT_PARENT_ID!,
         }
       : null,
     demoMode,

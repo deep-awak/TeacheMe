@@ -26,12 +26,14 @@ enum ResourceType {
   PDF
   VIDEO
   OFFICE
+  AUDIO
+  NOTE
 }
 
 enum Visibility {
-  PRIVATE    // visible par le propriétaire uniquement
-  SHARED     // partagé avec des amis (resource_shares)
-  PUBLISHED  // publié après modération
+  PRIVATE           // visible par le propriétaire uniquement
+  SHARED_WITH_USERS // partagé avec des utilisateurs spécifiques (resource_shares)
+  PUBLIC_PLATFORM   // accessible à tous les utilisateurs authentifiés de la plateforme
 }
 
 enum ModerationStatus {

@@ -26,7 +26,28 @@ export function normalizeTeachMeDatabase(db: TeachMeDatabase): TeachMeDatabase {
   db.assessments ??= [];
   ensureDefaultSchoolClasses(db);
   ensureClassGroups(db);
-  for (const resource of db.resources) resource.folderId ??= null;
+  for (const folder of db.libraryFolders) {
+    folder.parentId ??= null;
+    folder.driveFolderId ??= null;
+    folder.isRoot ??= false;
+    folder.defaultKey ??= null;
+  }
+  for (const resource of db.resources) {
+    resource.folderId ??= null;
+    resource.driveFileId ??= null;
+    const rawVisibility = resource.visibility as string | undefined;
+    if (rawVisibility === 'SHARED') {
+      resource.visibility = 'SHARED_WITH_USERS';
+    } else if (rawVisibility === 'PUBLISHED') {
+      resource.visibility = 'PUBLIC_PLATFORM';
+    } else if (
+      rawVisibility !== 'PRIVATE' &&
+      rawVisibility !== 'SHARED_WITH_USERS' &&
+      rawVisibility !== 'PUBLIC_PLATFORM'
+    ) {
+      resource.visibility = resource.sharedWithIds.length > 0 ? 'SHARED_WITH_USERS' : 'PRIVATE';
+    }
+  }
   for (const publication of db.globalPublications) publication.eventParticipantIds ??= [];
   ensureDefaultLibraryFolders(db);
   for (const course of db.courses) {
@@ -38,6 +59,7 @@ export function normalizeTeachMeDatabase(db: TeachMeDatabase): TeachMeDatabase {
     user.emailVerificationExpiresAt ??= null;
     user.requiresPasswordSetup ??= false;
     user.requiresEmailVerification ??= !user.emailVerifiedAt;
+    user.driveRootFolderId ??= null;
     user.emailFoyer = user.emailFoyer.trim().toLowerCase();
   }
   return db;

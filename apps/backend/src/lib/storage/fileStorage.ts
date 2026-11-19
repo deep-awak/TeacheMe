@@ -21,8 +21,30 @@ export function detectAllowedMimeAndExt(
     return { valid: true, ext: extFromName, normalizedMime: declaredMime || 'application/vnd.openxmlformats-officedocument', resourceType: 'OFFICE' };
   }
 
-  // MP4 / WebM video signatures
+  // MP3 audio signatures: ID3 or MPEG ADTS/frame sync
+  const hex2 = buffer.subarray(0, 2).toString('hex').toLowerCase();
+  const hex3 = buffer.subarray(0, 3).toString('ascii');
+  if (hex3 === 'ID3' || (['fffb', 'fff3', 'fff2'].includes(hex2) && extFromName === '.mp3')) {
+    return { valid: true, ext: '.mp3', normalizedMime: 'audio/mpeg', resourceType: 'AUDIO' };
+  }
+
+  // WAV audio signature: RIFF....WAVE
+  const riff = buffer.subarray(0, 4).toString('ascii');
+  const wave = buffer.subarray(8, 12).toString('ascii');
+  if (riff === 'RIFF' && wave === 'WAVE') {
+    return { valid: true, ext: '.wav', normalizedMime: 'audio/wav', resourceType: 'AUDIO' };
+  }
+
+  // OGG audio signature: OggS
+  if (riff === 'OggS') {
+    return { valid: true, ext: '.ogg', normalizedMime: 'audio/ogg', resourceType: 'AUDIO' };
+  }
+
+  // MP4 / M4A / WebM signatures
   const ftyp = buffer.subarray(4, 8).toString('ascii');
+  if (ftyp === 'ftyp' && extFromName === '.m4a') {
+    return { valid: true, ext: '.m4a', normalizedMime: 'audio/mp4', resourceType: 'AUDIO' };
+  }
   if (ftyp === 'ftyp' || hex4 === '1a45dfa3') {
     const ext = hex4 === '1a45dfa3' ? '.webm' : '.mp4';
     return { valid: true, ext, normalizedMime: ext === '.webm' ? 'video/webm' : 'video/mp4', resourceType: 'VIDEO' };

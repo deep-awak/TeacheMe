@@ -34,6 +34,7 @@ export async function createPrismaDataStore(deps: PrismaDataStoreDependencies): 
       role: user.role === 'SUPERADMIN' ? 'ADMIN' as const : 'USER' as const,
       isActive: user.statut === 'VALIDE' &&
         (emailVerifiedAt !== null || user.requiresEmailVerification === false),
+      driveRootFolderId: user.driveRootFolderId ?? null,
       createdAt: new Date(user.createdAt),
     };
   };

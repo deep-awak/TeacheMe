@@ -1,4 +1,4 @@
-import type { GitHubMediaConfig } from '@/types/storage.js';
+import type { GitHubMediaConfig, GoogleDriveConfig } from '@/types/storage.js';
 
 export type AppConfig = Readonly<{
   nodeEnv: 'development' | 'production' | 'test';
@@ -13,5 +13,6 @@ export type AppConfig = Readonly<{
   resendFromEmail: string | null;
   maxUploadBytes: number;
   githubMedia: GitHubMediaConfig | null;
+  googleDrive: GoogleDriveConfig | null;
   demoMode: boolean;
 }>;

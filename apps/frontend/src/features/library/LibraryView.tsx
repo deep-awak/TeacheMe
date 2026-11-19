@@ -1,277 +1,532 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { Upload } from 'lucide-react';
-import { useApp } from '@/context/AppContext';
-import { HttpApiError } from '@/lib/httpClient';
-import { CreateLibraryFolderSchema } from '@teachme/shared';
-import { LibraryFoldersPanel } from '@/features/library/LibraryFoldersPanel';
-import { LibraryResources } from '@/features/library/LibraryResources';
-import { LibraryUploadForm } from '@/features/library/LibraryUploadForm';
-import { queryKeys } from '@/lib/queryKeys';
 import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+  CreateLibraryFolderSchema,
+  UpdateLibraryFolderSchema,
+  UpdateLibraryResourceSchema,
+  type LibraryFolder,
+  type LibraryResource,
+  type ResourceVisibility,
+} from '@teachme/shared';
+import {
   FeedbackAlert,
-  FormField,
-  Input,
   LoadMoreButton,
   PageHeader,
-  Tabs,
-  TabsList,
-  TabsTrigger,
 } from '@/components/ui';
+import { useApp } from '@/context/AppContext';
+import {
+  ExplorerDeleteDialog,
+  ExplorerFolderDialog,
+  ExplorerMoveDialog,
+  ExplorerPreviewDialog,
+  ExplorerRenameFileDialog,
+  ExplorerUploadDialog,
+  ExplorerVisibilityDialog,
+} from '@/features/library/ExplorerDialogs';
+import { ExplorerGridAndList } from '@/features/library/ExplorerGridAndList';
+import {
+  ExplorerSidebarTree,
+  type ExplorerScope,
+} from '@/features/library/ExplorerSidebarTree';
+import {
+  ExplorerToolbar,
+  type ExplorerViewMode,
+} from '@/features/library/ExplorerToolbar';
+import { HttpApiError } from '@/lib/httpClient';
+import { queryKeys } from '@/lib/queryKeys';
+
+type FolderDialogState =
+  | { open: true; mode: 'create'; parentId: string | null }
+  | { open: true; mode: 'rename'; folder: LibraryFolder }
+  | null;
+
+type MoveTarget =
+  | { kind: 'folder'; folder: LibraryFolder }
+  | { kind: 'resource'; resource: LibraryResource }
+  | null;
+
+type DeleteTarget =
+  | { kind: 'folder'; folder: LibraryFolder }
+  | { kind: 'resource'; resource: LibraryResource }
+  | null;
 
 export function LibraryView() {
   const { http, notify, user } = useApp();
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<'owned' | 'shared'>('owned');
-  const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
-  const [uploadFolderId, setUploadFolderId] = useState('');
-  const [showCreateFolder, setShowCreateFolder] = useState(false);
-  const [newFolderName, setNewFolderName] = useState('');
-  const [creatingFolder, setCreatingFolder] = useState(false);
-  const [movingResourceId, setMovingResourceId] = useState<string | null>(null);
-  const [showUpload, setShowUpload] = useState(false);
-  const [titre, setTitre] = useState('');
-  const [matiere, setMatiere] = useState('');
-  const [file, setFile] = useState<File | null>(null);
-  const [noteContent, setNoteContent] = useState('');
+
+  const [scope, setScope] = useState<ExplorerScope>('owned');
+  const [currentFolderId, setCurrentFolderId] = useState<string | null>(null);
+  const [history, setHistory] = useState<string[]>([]);
+  const [historyIndex, setHistoryIndex] = useState(-1);
+  const [viewMode, setViewMode] = useState<ExplorerViewMode>('grid');
+  const [search, setSearch] = useState('');
+
+  // Dialog & action states
+  const [uploadOpen, setUploadOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [sharingResourceId, setSharingResourceId] = useState<string | null>(null);
-  const [recipientIdent, setRecipientIdent] = useState('');
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [folderDialog, setFolderDialog] = useState<FolderDialogState>(null);
+  const [savingFolder, setSavingFolder] = useState(false);
+  const [renameResource, setRenameResource] = useState<LibraryResource | null>(null);
+  const [renamingFile, setRenamingFile] = useState(false);
+  const [moveTarget, setMoveTarget] = useState<MoveTarget>(null);
+  const [moving, setMoving] = useState(false);
+  const [visibilityResource, setVisibilityResource] = useState<LibraryResource | null>(null);
+  const [savingVisibility, setSavingVisibility] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [previewResource, setPreviewResource] = useState<LibraryResource | null>(null);
+
+  const trimmedSearch = search.trim();
+  const queryFolderId =
+    scope === 'owned' && !trimmedSearch && currentFolderId ? currentFolderId : undefined;
 
   const libraryQuery = useInfiniteQuery({
-    queryKey: queryKeys.privateData(user?.id ?? '', 'library', tab, selectedFolderId ?? ''),
+    queryKey: queryKeys.privateData(
+      user?.id ?? '',
+      'library',
+      scope,
+      queryFolderId ?? '',
+      trimmedSearch,
+    ),
     queryFn: ({ pageParam }) =>
       http.listLibrary({
-        scope: tab,
-        ...(tab === 'owned' && selectedFolderId ? { folderId: selectedFolderId } : {}),
+        scope,
+        ...(queryFolderId ? { folderId: queryFolderId } : {}),
+        ...(trimmedSearch ? { search: trimmedSearch } : {}),
         cursor: pageParam,
-        limit: 20,
+        limit: 30,
       }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) =>
       lastPage.resources.hasMore ? lastPage.resources.nextCursor ?? undefined : undefined,
     enabled: Boolean(user?.id),
   });
-  const folders = libraryQuery.data?.pages[0]?.folders ?? [];
-  const resourcePages = libraryQuery.data?.pages ?? [];
-  const resources = resourcePages.flatMap((page) => page.resources.items);
-  const folderCounts = resourcePages[0]?.folderCounts ?? {};
-  const counts = resourcePages[0]?.counts ?? { owned: 0, sharedWithMe: 0 };
-  const loading = libraryQuery.isPending;
-  const loadLibrary = () =>
-    queryClient.invalidateQueries({ queryKey: queryKeys.privateData(user?.id ?? '', 'library') });
 
+  const firstPage = libraryQuery.data?.pages[0];
+  const rootFolderId = firstPage?.rootFolderId ?? null;
+  const folders = useMemo(() => firstPage?.folders ?? [], [firstPage?.folders]);
+  const folderCounts = firstPage?.folderCounts ?? {};
+  const counts = firstPage?.counts ?? {
+    owned: 0,
+    sharedWithMe: 0,
+    publicPlatform: 0,
+  };
+  const resources = useMemo(
+    () => (libraryQuery.data?.pages ?? []).flatMap((page) => page.resources.items),
+    [libraryQuery.data?.pages],
+  );
+
+  // Sync currentFolderId with rootFolderId once loaded (or recover if deleted)
   useEffect(() => {
-    if (uploadFolderId && folders.some((folder) => folder.id === uploadFolderId)) return;
-    const defaultFolder = folders.find((folder) => folder.nom.toLocaleLowerCase('fr') === 'documents') ?? folders[0];
-    if (defaultFolder) setUploadFolderId(defaultFolder.id);
-  }, [folders, uploadFolderId]);
+    if (!rootFolderId) return;
+    if (!currentFolderId) {
+      setCurrentFolderId(rootFolderId);
+      setHistory([rootFolderId]);
+      setHistoryIndex(0);
+      return;
+    }
+    if (folders.length > 0 && !folders.some((folder) => folder.id === currentFolderId)) {
+      setCurrentFolderId(rootFolderId);
+      setHistory([rootFolderId]);
+      setHistoryIndex(0);
+    }
+  }, [rootFolderId, currentFolderId, folders]);
 
-  const handleUpload = async (event: React.FormEvent) => {
-    event.preventDefault();
+  const folderById = useMemo(() => {
+    const map = new Map<string, LibraryFolder>();
+    for (const folder of folders) {
+      map.set(folder.id, folder);
+    }
+    return map;
+  }, [folders]);
+
+  const activeFolderId = currentFolderId ?? rootFolderId;
+  const currentFolder = activeFolderId ? (folderById.get(activeFolderId) ?? null) : null;
+
+  const breadcrumbs = useMemo(() => {
+    if (!activeFolderId) return [] as LibraryFolder[];
+    const chain: LibraryFolder[] = [];
+    const seen = new Set<string>();
+    let cursor: LibraryFolder | undefined = folderById.get(activeFolderId);
+    while (cursor && !seen.has(cursor.id)) {
+      seen.add(cursor.id);
+      chain.unshift(cursor);
+      cursor = cursor.parentId ? folderById.get(cursor.parentId) : undefined;
+    }
+    return chain;
+  }, [activeFolderId, folderById]);
+
+  const childFolders = useMemo(() => {
+    if (scope !== 'owned') return [] as LibraryFolder[];
+    const lowerSearch = trimmedSearch.toLocaleLowerCase('fr');
+    const filtered = folders.filter((folder) => {
+      if (folder.isRoot) return false;
+      if (lowerSearch) {
+        return folder.nom.toLocaleLowerCase('fr').includes(lowerSearch);
+      }
+      return (folder.parentId ?? rootFolderId) === activeFolderId;
+    });
+    return filtered.sort((a, b) => {
+      if (a.isDefault !== b.isDefault) return a.isDefault ? -1 : 1;
+      return a.nom.localeCompare(b.nom, 'fr');
+    });
+  }, [scope, folders, trimmedSearch, rootFolderId, activeFolderId]);
+
+  const invalidateLibrary = async () => {
+    await queryClient.invalidateQueries({
+      queryKey: queryKeys.privateData(user?.id ?? '', 'library'),
+    });
+  };
+
+  const navigateToFolder = (folderId: string) => {
+    setScope('owned');
+    if (folderId === currentFolderId) return;
+    setCurrentFolderId(folderId);
+    setHistory((prev) => {
+      const sliced = prev.slice(0, historyIndex + 1);
+      return [...sliced, folderId];
+    });
+    setHistoryIndex((prev) => prev + 1);
+  };
+
+  const handleGoBack = () => {
+    if (historyIndex <= 0) return;
+    const nextIndex = historyIndex - 1;
+    const targetId = history[nextIndex];
+    if (!targetId) return;
+    setHistoryIndex(nextIndex);
+    setCurrentFolderId(targetId);
+  };
+
+  const handleGoUp = () => {
+    if (!currentFolder?.parentId) return;
+    navigateToFolder(currentFolder.parentId);
+  };
+
+  const handleUploadSubmit = async (formData: FormData) => {
     setUploading(true);
+    setUploadProgress(5);
     try {
-      const formData = new FormData();
-      formData.append('titre', titre);
-      formData.append('matiere', matiere);
-      if (uploadFolderId) formData.append('folderId', uploadFolderId);
-      if (file) formData.append('file', file);
-      else formData.append('noteContent', noteContent);
-      await http.uploadResource(formData);
-      setTitre('');
-      setMatiere('');
-      setFile(null);
-      setNoteContent('');
-      setShowUpload(false);
-      notify('Ressource ajoutée à votre bibliothèque privée.', 'success');
-      await loadLibrary();
+      await http.uploadResourceWithProgress(formData, (percent) => setUploadProgress(percent));
+      setUploadOpen(false);
+      notify('Ressource ajoutée à votre espace Drive.', 'success');
+      await invalidateLibrary();
     } catch (error) {
       notify(error instanceof HttpApiError ? error.message : 'Envoi impossible.', 'error');
     } finally {
       setUploading(false);
+      setUploadProgress(0);
     }
   };
 
-  const handleCreateFolder = async (event: React.FormEvent) => {
-    event.preventDefault();
-    const parsed = CreateLibraryFolderSchema.safeParse({ nom: newFolderName });
+  const handleFolderDialogSubmit = async (name: string) => {
+    if (!folderDialog) return;
+    if (folderDialog.mode === 'create') {
+      const parsed = CreateLibraryFolderSchema.safeParse({
+        nom: name,
+        parentId: folderDialog.parentId ?? activeFolderId ?? undefined,
+      });
+      if (!parsed.success) {
+        notify(parsed.error.issues[0]?.message ?? 'Nom de dossier invalide.', 'error');
+        return;
+      }
+      setSavingFolder(true);
+      try {
+        const { folder } = await http.createLibraryFolder(parsed.data);
+        setFolderDialog(null);
+        notify(`Dossier « ${folder.nom} » créé.`, 'success');
+        await invalidateLibrary();
+      } catch (error) {
+        notify(error instanceof HttpApiError ? error.message : 'Création impossible.', 'error');
+      } finally {
+        setSavingFolder(false);
+      }
+      return;
+    }
+
+    const parsed = UpdateLibraryFolderSchema.safeParse({ nom: name });
     if (!parsed.success) {
       notify(parsed.error.issues[0]?.message ?? 'Nom de dossier invalide.', 'error');
       return;
     }
-    setCreatingFolder(true);
+    setSavingFolder(true);
     try {
-      const { folder } = await http.createLibraryFolder(parsed.data);
-      await loadLibrary();
-      setSelectedFolderId(folder.id);
-      setUploadFolderId(folder.id);
-      setNewFolderName('');
-      setShowCreateFolder(false);
-      notify(`Dossier « ${folder.nom} » créé.`, 'success');
+      const { folder } = await http.updateLibraryFolder(folderDialog.folder.id, parsed.data);
+      setFolderDialog(null);
+      notify(`Dossier renommé en « ${folder.nom} ».`, 'success');
+      await invalidateLibrary();
     } catch (error) {
-      notify(error instanceof HttpApiError ? error.message : 'Création du dossier impossible.', 'error');
+      notify(error instanceof HttpApiError ? error.message : 'Renommage impossible.', 'error');
     } finally {
-      setCreatingFolder(false);
+      setSavingFolder(false);
     }
   };
 
-  const handleMoveResource = async (resourceId: string, folderId: string) => {
-    setMovingResourceId(resourceId);
+  const handleRenameResourceSubmit = async (titre: string, fileName: string) => {
+    if (!renameResource) return;
+    const parsed = UpdateLibraryResourceSchema.safeParse({ titre, fileName });
+    if (!parsed.success) {
+      notify(parsed.error.issues[0]?.message ?? 'Informations invalides.', 'error');
+      return;
+    }
+    setRenamingFile(true);
     try {
-      await http.moveResourceToFolder(resourceId, folderId || null);
-      await loadLibrary();
-      notify('Dossier de la ressource mis à jour.', 'success');
+      await http.updateResource(renameResource.id, parsed.data);
+      setRenameResource(null);
+      notify('Ressource renommée.', 'success');
+      await invalidateLibrary();
+    } catch (error) {
+      notify(error instanceof HttpApiError ? error.message : 'Renommage impossible.', 'error');
+    } finally {
+      setRenamingFile(false);
+    }
+  };
+
+  const handleMoveSubmit = async (destinationFolderId: string) => {
+    if (!moveTarget) return;
+    setMoving(true);
+    try {
+      if (moveTarget.kind === 'folder') {
+        await http.updateLibraryFolder(moveTarget.folder.id, { parentId: destinationFolderId });
+        notify(`Dossier « ${moveTarget.folder.nom} » déplacé.`, 'success');
+      } else {
+        await http.updateResource(moveTarget.resource.id, { folderId: destinationFolderId });
+        notify(`Fichier « ${moveTarget.resource.titre} » déplacé.`, 'success');
+      }
+      setMoveTarget(null);
+      await invalidateLibrary();
     } catch (error) {
       notify(error instanceof HttpApiError ? error.message : 'Déplacement impossible.', 'error');
     } finally {
-      setMovingResourceId(null);
+      setMoving(false);
     }
   };
 
-  const handleShare = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!sharingResourceId) return;
+  const handleDropResourceToFolder = async (resourceId: string, targetFolderId: string) => {
     try {
-      await http.shareResource(sharingResourceId, recipientIdent);
-      notify(`Ressource partagée avec ${recipientIdent}.`, 'success');
-      setSharingResourceId(null);
-      setRecipientIdent('');
-      await loadLibrary();
+      await http.updateResource(resourceId, { folderId: targetFolderId });
+      const targetName = folderById.get(targetFolderId)?.nom ?? 'dossier';
+      notify(`Fichier déplacé vers « ${targetName} ».`, 'success');
+      await invalidateLibrary();
     } catch (error) {
-      notify(error instanceof HttpApiError ? error.message : 'Partage impossible.', 'error');
+      notify(error instanceof HttpApiError ? error.message : 'Déplacement impossible.', 'error');
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleSaveVisibility = async (
+    visibility: ResourceVisibility,
+    sharedWithIdentifiants: string[],
+  ) => {
+    if (!visibilityResource) return;
+    setSavingVisibility(true);
     try {
-      await http.deleteResource(id);
-      notify('Ressource supprimée.', 'info');
-      await loadLibrary();
+      await http.updateResourceVisibility(visibilityResource.id, {
+        visibility,
+        sharedWithIdentifiants: visibility === 'SHARED_WITH_USERS' ? sharedWithIdentifiants : [],
+      });
+      setVisibilityResource(null);
+      notify('Droits de visibilité mis à jour.', 'success');
+      await invalidateLibrary();
+    } catch (error) {
+      notify(error instanceof HttpApiError ? error.message : 'Mise à jour impossible.', 'error');
+    } finally {
+      setSavingVisibility(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      if (deleteTarget.kind === 'folder') {
+        const deletedId = deleteTarget.folder.id;
+        const fallbackParent = deleteTarget.folder.parentId ?? rootFolderId;
+        await http.deleteLibraryFolder(deletedId);
+        if (currentFolderId === deletedId && fallbackParent) {
+          setCurrentFolderId(fallbackParent);
+        }
+        notify(`Dossier « ${deleteTarget.folder.nom} » supprimé.`, 'info');
+      } else {
+        await http.deleteResource(deleteTarget.resource.id);
+        if (previewResource?.id === deleteTarget.resource.id) {
+          setPreviewResource(null);
+        }
+        notify(`Fichier « ${deleteTarget.resource.titre} » supprimé.`, 'info');
+      }
+      setDeleteTarget(null);
+      await invalidateLibrary();
     } catch (error) {
       notify(error instanceof HttpApiError ? error.message : 'Suppression impossible.', 'error');
+    } finally {
+      setDeleting(false);
     }
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
-        title="Bibliothèque privée"
-        description="Vos fichiers restent strictement privés, sauf lorsque vous les partagez avec un camarade."
-        actions={
-          <Button type="button" onClick={() => setShowUpload((visible) => !visible)}>
-            <Upload className="h-4 w-4" />
-            <span>{showUpload ? 'Fermer' : 'Déposer une ressource'}</span>
-          </Button>
-        }
+        title="Bibliothèque Drive"
+        description="Organisez vos cours, exercices, livres et audios dans votre espace personnel sécurisé."
       />
-
-      <Tabs value={tab} onValueChange={(next) => setTab(next as 'owned' | 'shared')}>
-        <TabsList className="h-auto p-1">
-          <TabsTrigger value="owned" className="px-4 py-1.5">
-            Mes fichiers ({counts.owned})
-          </TabsTrigger>
-          <TabsTrigger value="shared" className="px-4 py-1.5">
-            Partagés avec moi ({counts.sharedWithMe})
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
 
       {libraryQuery.error && (
         <FeedbackAlert tone="error">
-          {libraryQuery.error instanceof HttpApiError ? libraryQuery.error.message : 'Erreur de chargement.'}
+          {libraryQuery.error instanceof HttpApiError
+            ? libraryQuery.error.message
+            : 'Erreur de chargement de votre bibliothèque.'}
         </FeedbackAlert>
       )}
 
-      {tab === 'owned' && (
-        <LibraryFoldersPanel
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+        <ExplorerSidebarTree
+          scope={scope}
+          rootFolderId={rootFolderId}
+          currentFolderId={activeFolderId}
           folders={folders}
           folderCounts={folderCounts}
-          totalCount={counts.owned}
-          selectedFolderId={selectedFolderId}
-          showCreateFolder={showCreateFolder}
-          folderName={newFolderName}
-          creatingFolder={creatingFolder}
-          onSelectFolder={setSelectedFolderId}
-          onToggleCreate={() => setShowCreateFolder((value) => !value)}
-          onFolderNameChange={setNewFolderName}
-          onCreateFolder={(event) => void handleCreateFolder(event)}
+          counts={counts}
+          onSelectScope={(nextScope) => {
+            setScope(nextScope);
+            if (nextScope === 'owned' && rootFolderId && !currentFolderId) {
+              setCurrentFolderId(rootFolderId);
+            }
+          }}
+          onNavigateFolder={navigateToFolder}
+          onCreateSubfolder={(parentId) =>
+            setFolderDialog({ open: true, mode: 'create', parentId })
+          }
+          onRenameFolder={(folder) =>
+            setFolderDialog({ open: true, mode: 'rename', folder })
+          }
+          onMoveFolder={(folder) => setMoveTarget({ kind: 'folder', folder })}
+          onDeleteFolder={(folder) => setDeleteTarget({ kind: 'folder', folder })}
         />
-      )}
 
-      {showUpload && (
-        <LibraryUploadForm
-          folders={folders}
-          folderId={uploadFolderId}
-          title={titre}
-          subject={matiere}
-          file={file}
-          noteContent={noteContent}
-          uploading={uploading}
-          onFolderChange={setUploadFolderId}
-          onTitleChange={setTitre}
-          onSubjectChange={setMatiere}
-          onFileChange={setFile}
-          onNoteChange={setNoteContent}
-          onSubmit={(event) => void handleUpload(event)}
-        />
-      )}
+        <div className="min-w-0 flex-1 space-y-4">
+          <ExplorerToolbar
+            scope={scope}
+            breadcrumbs={breadcrumbs}
+            canGoBack={historyIndex > 0}
+            canGoUp={Boolean(currentFolder?.parentId)}
+            search={search}
+            viewMode={viewMode}
+            onGoBack={handleGoBack}
+            onGoUp={handleGoUp}
+            onNavigateFolder={navigateToFolder}
+            onSearchChange={setSearch}
+            onViewModeChange={setViewMode}
+            onCreateFolder={() =>
+              setFolderDialog({ open: true, mode: 'create', parentId: activeFolderId })
+            }
+            onOpenUpload={() => setUploadOpen(true)}
+          />
 
-      <Dialog open={Boolean(sharingResourceId)} onOpenChange={(open) => { if (!open) setSharingResourceId(null); }}>
-        <DialogContent className="rounded-2xl p-6 sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="font-display text-lg font-semibold">Partager la ressource</DialogTitle>
-            <DialogDescription>
-              Saisissez l’identifiant TeachMe du camarade qui pourra consulter et télécharger ce document.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={(event) => void handleShare(event)} className="space-y-4">
-            <FormField label="Identifiant du destinataire" htmlFor="share-resource-ident">
-              <Input
-                id="share-resource-ident"
-                required
-                value={recipientIdent}
-                onChange={(event) => setRecipientIdent(event.target.value)}
-                placeholder="ex: miora.rakoto ou nomena.andria"
-              />
-            </FormField>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setSharingResourceId(null)}>
-                Annuler
-              </Button>
-              <Button type="submit">Partager</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+          <ExplorerGridAndList
+            scope={scope}
+            viewMode={viewMode}
+            loading={libraryQuery.isPending}
+            currentUserId={user?.id ?? ''}
+            currentFolder={currentFolder}
+            childFolders={childFolders}
+            allFolders={folders}
+            folderCounts={folderCounts}
+            resources={resources}
+            search={trimmedSearch}
+            getDownloadUrl={http.getDownloadUrl}
+            onOpenFolder={navigateToFolder}
+            onCreateFolder={() =>
+              setFolderDialog({ open: true, mode: 'create', parentId: activeFolderId })
+            }
+            onRenameFolder={(folder) =>
+              setFolderDialog({ open: true, mode: 'rename', folder })
+            }
+            onMoveFolder={(folder) => setMoveTarget({ kind: 'folder', folder })}
+            onDeleteFolder={(folder) => setDeleteTarget({ kind: 'folder', folder })}
+            onCreateSubfolderIn={(parentId) =>
+              setFolderDialog({ open: true, mode: 'create', parentId })
+            }
+            onOpenUpload={() => setUploadOpen(true)}
+            onRefresh={() => void invalidateLibrary()}
+            onPreviewResource={setPreviewResource}
+            onRenameResource={setRenameResource}
+            onMoveResource={(resource) => setMoveTarget({ kind: 'resource', resource })}
+            onDropResourceToFolder={(resourceId, targetFolderId) =>
+              void handleDropResourceToFolder(resourceId, targetFolderId)
+            }
+            onShareVisibilityResource={setVisibilityResource}
+            onDeleteResource={(resource) => setDeleteTarget({ kind: 'resource', resource })}
+          />
 
-      <LibraryResources
-        resources={resources}
+          <LoadMoreButton
+            hasNextPage={libraryQuery.hasNextPage}
+            isFetching={libraryQuery.isFetchingNextPage}
+            onLoadMore={() => void libraryQuery.fetchNextPage()}
+            label="Charger plus de fichiers"
+          />
+        </div>
+      </div>
+
+      {/* Dialogs */}
+      <ExplorerUploadDialog
+        open={uploadOpen}
         folders={folders}
-        tab={tab}
-        selectedFolderId={selectedFolderId}
-        loading={loading}
-        movingResourceId={movingResourceId}
-        getDownloadUrl={http.getDownloadUrl}
-        onMove={(id, folderId) => void handleMoveResource(id, folderId)}
-        onShare={(id) => {
-          setSharingResourceId(id);
-          setRecipientIdent('');
-        }}
-        onDelete={(id) => void handleDelete(id)}
+        rootFolderId={rootFolderId}
+        defaultFolderId={activeFolderId}
+        http={http}
+        uploading={uploading}
+        uploadProgress={uploadProgress}
+        onOpenChange={setUploadOpen}
+        onSubmit={handleUploadSubmit}
       />
 
-      <LoadMoreButton
-        hasNextPage={libraryQuery.hasNextPage}
-        isFetching={libraryQuery.isFetchingNextPage}
-        onLoadMore={() => void libraryQuery.fetchNextPage()}
-        label="Charger plus de ressources"
+      <ExplorerFolderDialog
+        open={Boolean(folderDialog)}
+        mode={folderDialog?.mode ?? 'create'}
+        initialName={folderDialog?.mode === 'rename' ? folderDialog.folder.nom : ''}
+        saving={savingFolder}
+        onOpenChange={(open) => {
+          if (!open) setFolderDialog(null);
+        }}
+        onSubmit={handleFolderDialogSubmit}
+      />
+
+      <ExplorerRenameFileDialog
+        resource={renameResource}
+        saving={renamingFile}
+        onClose={() => setRenameResource(null)}
+        onSubmit={handleRenameResourceSubmit}
+      />
+
+      <ExplorerMoveDialog
+        target={moveTarget}
+        folders={folders}
+        rootFolderId={rootFolderId}
+        saving={moving}
+        onClose={() => setMoveTarget(null)}
+        onSubmit={handleMoveSubmit}
+      />
+
+      <ExplorerVisibilityDialog
+        resource={visibilityResource}
+        http={http}
+        saving={savingVisibility}
+        onClose={() => setVisibilityResource(null)}
+        onSave={handleSaveVisibility}
+      />
+
+      <ExplorerDeleteDialog
+        target={deleteTarget}
+        deleting={deleting}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+      />
+
+      <ExplorerPreviewDialog
+        resource={previewResource}
+        previewUrl={previewResource ? http.getPreviewUrl(previewResource.id) : null}
+        downloadUrl={previewResource ? http.getDownloadUrl(previewResource.id) : null}
+        onClose={() => setPreviewResource(null)}
       />
     </div>
   );

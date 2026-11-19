@@ -14,11 +14,28 @@ export class BeneficiaryAccountService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}
 
   operations() {
-    const { store, hasher, findUserOrThrow, createVerificationCode, verificationCodeMatches, assertUniqueCredentials, makePendingUser, toPublicUser } = this.runtime;
+    const {
+      store,
+      hasher,
+      findUserOrThrow,
+      createVerificationCode,
+      verificationCodeMatches,
+      assertUniqueCredentials,
+      makePendingUser,
+      toPublicUser,
+      ensureUserDriveWorkspace,
+    } = this.runtime;
+    const provisionDriveBestEffort = async (userId: string): Promise<void> => {
+      try {
+        await ensureUserDriveWorkspace(userId);
+      } catch {
+        // Provisioned lazily on first library access if Drive API is temporarily unavailable.
+      }
+    };
     return {
     async bootstrapSuperadmin(input: BootstrapSuperadminInput): Promise<PublicUser> {
       const passwordHash = await hasher.hash(input.password);
-      return store.update((db) => {
+      const created = await store.update((db) => {
         if (db.users.length > 0) {
           throw new ConflictError('Le compte superadmin initial existe déjà.');
         }
@@ -47,6 +64,8 @@ export class BeneficiaryAccountService {
         ensureDefaultLibraryFolders(db);
         return toPublicUser(user, db.classes);
       });
+      await provisionDriveBestEffort(created.id);
+      return created;
     },
 
     async createBeneficiary(
@@ -54,7 +73,7 @@ export class BeneficiaryAccountService {
       input: CreateBeneficiaryInput,
     ): Promise<VerificationAccountResult> {
       const { user, code } = await makePendingUser(input, 'ETUDIANT_BENEFICIAIRE');
-      return store.update((db) => {
+      const created = await store.update((db) => {
         const actor = findUserOrThrow(db, actorId);
         if (actor.role !== 'SUPERADMIN') {
           throw new ForbiddenError('Seul le superadmin peut créer un compte bénéficiaire.');
@@ -66,11 +85,13 @@ export class BeneficiaryAccountService {
         ensureDefaultLibraryFolders(db);
         return { user: toPublicUser(user, db.classes), verificationCode: code };
       });
+      await provisionDriveBestEffort(created.user.id);
+      return created;
     },
 
     async verifyEmail(email: string, code: string, newPassword?: string): Promise<PublicUser> {
       const normalizedEmail = email.trim().toLowerCase();
-      return store.update(async (db) => {
+      const verified = await store.update(async (db) => {
         const user = db.users.find((candidate) => candidate.emailFoyer.toLowerCase() === normalizedEmail);
         const expiresAt = user?.emailVerificationExpiresAt
           ? Date.parse(user.emailVerificationExpiresAt)
@@ -98,6 +119,8 @@ export class BeneficiaryAccountService {
         ensureDefaultLibraryFolders(db);
         return toPublicUser(user, db.classes);
       });
+      await provisionDriveBestEffort(verified.id);
+      return verified;
     },
 
     async prepareVerificationResend(

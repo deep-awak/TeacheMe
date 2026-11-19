@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import type { StoredUser } from '@/types/database.js';
 import { ValidationError } from '@/lib/errors.js';
+import { ensureDefaultLibraryFolders } from '@/models/jsonStore.js';
 import type { PublicUser, RegisterInput, SchoolClass } from '@teachme/shared';
 import type { TeachMeServiceRuntime } from '@/types/services.js';
 import type { VerificationAccountResult } from '@/types/auth.js';
@@ -9,7 +10,14 @@ export class AccountRegistrationService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}
 
   operations() {
-    const { store, hasher, assertUniqueCredentials, toPublicUser, createVerificationCode } = this.runtime;
+    const {
+      store,
+      hasher,
+      assertUniqueCredentials,
+      toPublicUser,
+      createVerificationCode,
+      ensureUserDriveWorkspace,
+    } = this.runtime;
     return {
     async listClasses(): Promise<SchoolClass[]> {
       const db = await store.read();
@@ -55,8 +63,14 @@ export class AccountRegistrationService {
         }
 
         db.users.push(user);
+        ensureDefaultLibraryFolders(db);
         return toPublicUser(user, db.classes);
       });
+      try {
+        await ensureUserDriveWorkspace(user.id);
+      } catch {
+        // Provisioned lazily on first library access if Drive API is temporarily unavailable.
+      }
       return { user: pendingUser, verificationCode: verification.code };
     },
     };

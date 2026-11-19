@@ -333,7 +333,9 @@ async function seedLibraryNotesAndCommunity(
     ].join('\n');
     const buffer = Buffer.from(content, 'utf8');
     const storageKey = await fileStorage.put(buffer, '.txt');
-    const maheryFolder = db.libraryFolders.find((folder) => folder.ownerId === mahery.id && folder.isDefault);
+    const maheryFolder = db.libraryFolders.find(
+      (folder) => folder.ownerId === mahery.id && !folder.isRoot && folder.defaultKey === 'lessons',
+    ) ?? db.libraryFolders.find((folder) => folder.ownerId === mahery.id && !folder.isRoot);
     db.resources.push({
       id: maheryNoteId,
       titre: 'Fiche Nombres complexes',
@@ -343,8 +345,10 @@ async function seedLibraryNotesAndCommunity(
       mimeType: 'text/plain; charset=utf-8',
       sizeBytes: buffer.byteLength,
       ownerId: mahery.id,
+      visibility: terminaleDemo ? 'SHARED_WITH_USERS' : 'PRIVATE',
       sharedWithIds: terminaleDemo ? [terminaleDemo.id] : [],
       folderId: maheryFolder?.id ?? null,
+      driveFileId: null,
       courseId: null,
       storageKey,
       createdAt: nowIso,
@@ -362,7 +366,9 @@ async function seedLibraryNotesAndCommunity(
     ].join('\n');
     const buffer = Buffer.from(content, 'utf8');
     const storageKey = await fileStorage.put(buffer, '.txt');
-    const ownerFolder = db.libraryFolders.find((folder) => folder.ownerId === terminaleDemo.id && folder.isDefault);
+    const ownerFolder = db.libraryFolders.find(
+      (folder) => folder.ownerId === terminaleDemo.id && !folder.isRoot && folder.defaultKey === 'livres',
+    ) ?? db.libraryFolders.find((folder) => folder.ownerId === terminaleDemo.id && !folder.isRoot);
     db.resources.push({
       id: sharedNoteId,
       titre: 'Méthode dissertation Philosophie',
@@ -372,8 +378,10 @@ async function seedLibraryNotesAndCommunity(
       mimeType: 'text/plain; charset=utf-8',
       sizeBytes: buffer.byteLength,
       ownerId: terminaleDemo.id,
+      visibility: 'SHARED_WITH_USERS',
       sharedWithIds: [mahery.id],
       folderId: ownerFolder?.id ?? null,
+      driveFileId: null,
       courseId: null,
       storageKey,
       createdAt: nowIso,

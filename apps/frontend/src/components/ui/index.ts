@@ -13,6 +13,23 @@ export {
 } from '@/components/ui/card';
 export { Checkbox } from '@/components/ui/checkbox';
 export {
+  ContextMenu,
+  ContextMenuCheckboxItem,
+  ContextMenuContent,
+  ContextMenuGroup,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuPortal,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
+  ContextMenuTrigger,
+} from '@/components/ui/context-menu';
+export {
   Dialog,
   DialogClose,
   DialogContent,
@@ -24,6 +41,23 @@ export {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+export {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuPortal,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 export { EmptyState } from '@/components/ui/EmptyState';
 export { ErrorState } from '@/components/ui/ErrorState';
 export { FeedbackAlert } from '@/components/ui/feedback-alert';
@@ -36,6 +70,13 @@ export { NativeSelect } from '@/components/ui/native-select';
 export { PageContainer } from '@/components/ui/PageContainer';
 export { PageHeader } from '@/components/ui/PageHeader';
 export { ProfileAvatar } from '@/components/ui/ProfileAvatar';
+export {
+  Progress,
+  ProgressIndicator,
+  ProgressLabel,
+  ProgressTrack,
+  ProgressValue,
+} from '@/components/ui/progress';
 export {
   Select,
   SelectContent,

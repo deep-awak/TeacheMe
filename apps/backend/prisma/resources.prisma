@@ -1,28 +1,57 @@
 // ---------- BIBLIOTHÈQUE ----------
 
+model DriveFolder {
+  id            Int           @id @default(autoincrement())
+  appId         String        @unique @map("app_id")
+  ownerId       Int           @map("owner_id")
+  parentId      Int?          @map("parent_id")
+  name          String
+  driveFolderId String?       @unique @map("drive_folder_id")
+  isRoot        Boolean       @default(false) @map("is_root")
+  isDefault     Boolean       @default(false) @map("is_default")
+  defaultKey    String?       @map("default_key")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  owner     User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  parent    DriveFolder?  @relation("DriveFolderTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children  DriveFolder[] @relation("DriveFolderTree")
+  resources Resource[]
+
+  @@unique([ownerId, parentId, name])
+  @@index([ownerId, parentId])
+  @@map("drive_folders")
+}
+
 model Resource {
   id               Int               @id @default(autoincrement())
   ownerId          Int               @map("owner_id")
+  folderId         Int?              @map("folder_id")
   subjectId        Int?              @map("subject_id")
   title            String
   description      String?
   type             ResourceType
+  fileName         String            @default("") @map("file_name")
+  mimeType         String            @default("application/octet-stream") @map("mime_type")
   fileUrl          String            @map("file_url")
+  driveFileId      String?           @unique @map("drive_file_id")
   fileSize         Int?              @map("file_size") // en octets
   visibility       Visibility        @default(PRIVATE)
-  moderationStatus ModerationStatus? @map("moderation_status") // requis si PUBLISHED
+  moderationStatus ModerationStatus? @map("moderation_status")
   moderatedById    Int?              @map("moderated_by_id")
   moderatedAt      DateTime?         @map("moderated_at")
   createdAt        DateTime          @default(now()) @map("created_at")
   updatedAt        DateTime          @updatedAt @map("updated_at")
 
   owner     User               @relation("ResourceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  folder    DriveFolder?       @relation(fields: [folderId], references: [id], onDelete: SetNull)
   moderator User?              @relation("ResourceModerator", fields: [moderatedById], references: [id])
   subject   Subject?           @relation(fields: [subjectId], references: [id])
   shares    ResourceShare[]
   downloads ResourceDownload[]
 
   @@index([visibility, moderationStatus])
+  @@index([ownerId, folderId])
   @@map("resources")
 }
 
