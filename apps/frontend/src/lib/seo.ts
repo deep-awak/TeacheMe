@@ -1,0 +1,46 @@
+export type SeoMetadata = {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+};
+
+function updateMeta(selector: string, attribute: 'name' | 'property', key: string, content: string) {
+  let element = document.head.querySelector<HTMLMetaElement>(`${selector}[${attribute}="${key}"]`);
+  if (!element) {
+    element = document.createElement('meta');
+    element.setAttribute(attribute, key);
+    document.head.appendChild(element);
+  }
+  element.setAttribute('content', content);
+}
+
+export function applyDocumentSeo(metadata: SeoMetadata): void {
+  document.title = metadata.title;
+  updateMeta('meta', 'name', 'description', metadata.description);
+  updateMeta('meta', 'property', 'og:title', metadata.title);
+  updateMeta('meta', 'property', 'og:description', metadata.description);
+  updateMeta('meta', 'name', 'twitter:title', metadata.title);
+  updateMeta('meta', 'name', 'twitter:description', metadata.description);
+  updateMeta(
+    'meta',
+    'property',
+    'og:image',
+    new URL('/peer.jpg', window.location.origin).toString(),
+  );
+  updateMeta(
+    'meta',
+    'name',
+    'twitter:image',
+    new URL('/peer.jpg', window.location.origin).toString(),
+  );
+
+  let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!canonical) {
+    canonical = document.createElement('link');
+    canonical.setAttribute('rel', 'canonical');
+    document.head.appendChild(canonical);
+  }
+  const path = metadata.canonicalPath ?? window.location.pathname;
+  canonical.setAttribute('href', new URL(path, window.location.origin).toString());
+  updateMeta('meta', 'property', 'og:url', new URL(path, window.location.origin).toString());
+}

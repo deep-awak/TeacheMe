@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { BookOpen, Plus } from 'lucide-react';
 import { currentSchoolYear, type CourseResourceType } from '@teachme/shared';
-import { useApp } from '../../context/AppContext';
-import { HttpApiError } from '../../lib/httpClient';
+import { useApp } from '@/context/AppContext';
+import { HttpApiError } from '@/lib/httpClient';
 import type { Course } from '@teachme/shared';
-import { CourseForm } from './CourseForm';
-import { CourseAdminCard } from './CourseAdminCard';
+import { CourseForm } from '@/features/courses/CourseForm';
+import { CourseAdminCard } from '@/features/courses/CourseAdminCard';
 
 export function CoursesView() {
   const { http, user, classes, notify, refreshPublicCourses } = useApp();

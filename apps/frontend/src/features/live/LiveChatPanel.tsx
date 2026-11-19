@@ -1,7 +1,7 @@
 import type { FormEvent, RefObject } from 'react';
 import { MessageCircle, Send, Users } from 'lucide-react';
 import type { PublicUser } from '@teachme/shared';
-import type { LiveChatMessage, LiveParticipant } from './liveRoomTypes';
+import type { LiveChatMessage, LiveParticipant } from '@/features/live/liveRoomTypes';
 
 function initials(name: string) {
   return name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase();

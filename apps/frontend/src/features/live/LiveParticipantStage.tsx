@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { PublicUser } from '@teachme/shared';
-import type { LiveParticipant } from './liveRoomTypes';
+import type { LiveParticipant } from '@/features/live/liveRoomTypes';
 
 function initials(name: string) {
   return name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase();

@@ -12,10 +12,11 @@ import {
   UserCircle,
   X,
 } from 'lucide-react';
-import { useApp, type NavTab } from '../../context/AppContext';
-import { BrandMark } from '../ui/BrandMark';
-import { ProfileAvatar } from '../ui/ProfileAvatar';
-import { TAB_TITLES, type NavItem } from './shellNavigation';
+import { useApp } from '@/context/AppContext';
+import type { NavTab } from '@/types/navigation';
+import { BrandMark } from '@/components/ui/BrandMark';
+import { ProfileAvatar } from '@/components/ui/ProfileAvatar';
+import { TAB_TITLES, type NavItem } from '@/components/layout/shellNavigation';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, activeTab, setActiveTab, logout } = useApp();

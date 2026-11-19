@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useApp } from '../../context/AppContext';
-import { HttpApiError } from '../../lib/httpClient';
+import { useApp } from '@/context/AppContext';
+import { HttpApiError } from '@/lib/httpClient';
 import type { ProfileLearningData } from '@teachme/shared';
-import { ProfileLearningOverview } from './ProfileLearningOverview';
-import { ProfileSettingsForm } from './ProfileSettingsForm';
+import { ProfileLearningOverview } from '@/features/profile/ProfileLearningOverview';
+import { ProfileSettingsForm } from '@/features/profile/ProfileSettingsForm';
 
 export function ProfileView() {
   const { http, user, classes, setUser, notify } = useApp();

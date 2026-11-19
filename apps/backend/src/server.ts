@@ -25,6 +25,19 @@ async function startServer() {
   app.get('/healthz', (_req, res) => {
     res.status(200).json({ ok: true, service: 'teachme' });
   });
+  app.get('/robots.txt', (_req, res) => {
+    res.type('text/plain').send(`User-agent: *\nAllow: /\n\nSitemap: ${container.config.appUrl}/sitemap.xml\n`);
+  });
+  app.get('/sitemap.xml', (_req, res) => {
+    const baseUrl = container.config.appUrl.replace(/\/+$/, '');
+    const paths = ['/', '/cours', '/evenements', '/conditions', '/regles'];
+    const urls = paths
+      .map((path) => `  <url><loc>${baseUrl}${path === '/' ? '' : path}</loc></url>`)
+      .join('\n');
+    res.type('application/xml').send(
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+    );
+  });
 
   if (container.config.nodeEnv === 'production') {
     const frontendDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../frontend/dist');
@@ -32,7 +45,20 @@ async function startServer() {
     if (!fs.existsSync(indexPath)) {
       throw new Error(`Build frontend introuvable : ${indexPath}`);
     }
-    app.use(express.static(frontendDist, { index: false }));
+    app.use(express.static(frontendDist, {
+      index: false,
+      setHeaders(res, filePath) {
+        if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          return;
+        }
+        if (filePath.endsWith('.html')) {
+          res.setHeader('Cache-Control', 'no-cache');
+          return;
+        }
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+      },
+    }));
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api/') || req.path.startsWith('/socket.io/')) {
         next();

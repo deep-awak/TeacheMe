@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useApp } from '../../context/AppContext';
-import { HttpApiError } from '../../lib/httpClient';
+import { useApp } from '@/context/AppContext';
+import { HttpApiError } from '@/lib/httpClient';
 import type { BulletinAuditEntry, BulletinSummary, DecryptedBulletin } from '@teachme/shared';
-import { BulletinDepositForm } from './BulletinDepositForm';
-import { BulletinRecordsPanel } from './BulletinRecordsPanel';
-import { DecryptedBulletinPanel } from './DecryptedBulletinPanel';
+import { BulletinDepositForm } from '@/features/bulletins/BulletinDepositForm';
+import { BulletinRecordsPanel } from '@/features/bulletins/BulletinRecordsPanel';
+import { DecryptedBulletinPanel } from '@/features/bulletins/DecryptedBulletinPanel';
 
 export function BulletinsView() {
   const { http, user, notify } = useApp();

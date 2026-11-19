@@ -1,5 +1,5 @@
 import type React from 'react';
-import type { NavTab } from '../../context/AppContext';
+import type { NavTab } from '@/context/AppContext';
 
 export type NavItem = {
   id: NavTab;

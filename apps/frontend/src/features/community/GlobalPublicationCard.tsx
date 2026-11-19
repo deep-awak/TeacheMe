@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { CalendarDays, CheckCircle2, Heart, LoaderCircle, MessageCircle, Send } from 'lucide-react';
-import { ProfileAvatar } from '../../components/ui/ProfileAvatar';
+import { ProfileAvatar } from '@/components/ui/ProfileAvatar';
 import type { GlobalPublication } from '@teachme/shared';
-import { PublicationMedia } from './PublicationMedia';
+import { PublicationMedia } from '@/features/community/PublicationMedia';
 
 type Props = {
   publication: GlobalPublication;

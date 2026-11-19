@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, BookOpen, CheckCircle2, LoaderCircle, MessageCircle, RefreshCw, Send, ShieldCheck, UsersRound } from 'lucide-react';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '@/context/AppContext';
 import type { ClassCommunity } from '@teachme/shared';
-import { CommunityPostCard } from './CommunityPostCard';
-import { ElectionCard } from './ElectionCard';
-import { GlobalPublicationCard } from './GlobalPublicationCard';
-import { useCommunityActions } from './useCommunityActions';
-import { ClassProgramView } from './ClassProgramView';
-import { MinistryNewsPanel } from './MinistryNewsPanel';
+import { CommunityPostCard } from '@/features/community/CommunityPostCard';
+import { ElectionCard } from '@/features/community/ElectionCard';
+import { GlobalPublicationCard } from '@/features/community/GlobalPublicationCard';
+import { useCommunityActions } from '@/features/community/useCommunityActions';
+import { ClassProgramView } from '@/features/community/ClassProgramView';
+import { MinistryNewsPanel } from '@/features/community/MinistryNewsPanel';
 
 export function ClassCommunityView() {
   const { http, user, notify } = useApp();

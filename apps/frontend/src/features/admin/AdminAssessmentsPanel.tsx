@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { CreateAssessmentSchema, type CreateAssessmentInput, type SchoolClass } from '@teachme/shared';
-import { useApp } from '../../context/AppContext';
-import { HttpApiError } from '../../lib/httpClient';
+import { useApp } from '@/context/AppContext';
+import { HttpApiError } from '@/lib/httpClient';
 
 type DraftQuestion = CreateAssessmentInput['questions'][number];
 

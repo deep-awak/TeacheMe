@@ -1,5 +1,5 @@
 import type { Course } from '@teachme/shared';
-import { CourseAssetUpload } from './CourseAssets';
+import { CourseAssetUpload } from '@/features/courses/CourseAssets';
 
 export function CourseAdminCard({
   course,

@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Circle, Users } from 'lucide-react';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '@/context/AppContext';
 import type { StudySession } from '@teachme/shared';
-import { LiveChatPanel } from './LiveChatPanel';
-import { LiveParticipantStage } from './LiveParticipantStage';
-import { LiveRoomControls } from './LiveRoomControls';
-import { useLiveRoom, type LiveChatMessage, type LiveParticipant } from './useLiveRoom';
+import { LiveChatPanel } from '@/features/live/LiveChatPanel';
+import { LiveParticipantStage } from '@/features/live/LiveParticipantStage';
+import { LiveRoomControls } from '@/features/live/LiveRoomControls';
+import { useLiveRoom, type LiveChatMessage, type LiveParticipant } from '@/features/live/useLiveRoom';
 
 const previewChatMessages: LiveChatMessage[] = [
   { id: 'preview-message-1', authorNom: 'Lova R.', authorIdentifiant: 'preview-lova', message: 'Bonjour, est-ce qu’on peut revoir la première étape ?', sentAt: new Date(Date.now() - 8 * 60_000).toISOString() },

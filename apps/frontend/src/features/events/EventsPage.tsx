@@ -3,8 +3,8 @@ import {
   CreateEventProposalSchema,
   type CreateEventProposalInput,
 } from '@teachme/shared';
-import { EventHero, EventFormatCards } from './EventIntroSections';
-import { EventProposalForm } from './EventProposalForm';
+import { EventHero, EventFormatCards } from '@/features/events/EventIntroSections';
+import { EventProposalForm } from '@/features/events/EventProposalForm';
 
 type EventsPageProps = {
   onNavigateHome: () => void;

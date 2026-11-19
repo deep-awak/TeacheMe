@@ -1,5 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
-import type { publicProgramLinks } from './publicProgramLinks';
+import type { publicProgramLinks } from '@/components/auth/publicProgramLinks';
 
 type ProgramLink = (typeof publicProgramLinks)[number];
 

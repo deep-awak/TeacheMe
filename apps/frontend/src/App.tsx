@@ -1,17 +1,18 @@
-import { useMemo } from 'react';
-import { AuthScreen } from './components/auth/AuthScreen';
-import { AppShell } from './components/layout/AppShell';
-import { AppProvider, useApp } from './context/AppContext';
-import { AdminView } from './features/admin/AdminView';
-import { BulletinsView } from './features/bulletins/BulletinsView';
-import { CoursesView } from './features/courses/CoursesView';
-import { ClassCommunityView } from './features/community/ClassCommunityView';
-import { DashboardView } from './features/dashboard/DashboardView';
-import { LibraryView } from './features/library/LibraryView';
-import { LiveRoomView } from './features/live/LiveRoomView';
-import { ProfileView } from './features/profile/ProfileView';
-import { SessionsView } from './features/sessions/SessionsView';
-import { createHttpClient } from './lib/httpClient';
+import { lazy, Suspense, useMemo } from 'react';
+import { AppShell } from '@/components/layout/AppShell';
+import { AppProvider, useApp } from '@/context/AppContext';
+import { createHttpClient } from '@/lib/httpClient';
+import { authenticatedViewRegistry } from '@/router/viewRegistry';
+import { LoadingState } from '@/components/ui';
+
+const LiveRoomView = lazy(async () => {
+  const module = await import('@/features/live/LiveRoomView');
+  return { default: module.LiveRoomView };
+});
+const AuthScreen = lazy(async () => {
+  const module = await import('@/components/auth/AuthScreen');
+  return { default: module.AuthScreen };
+});
 
 function TeachMeRouter() {
   const { user, loadingAuth, activeTab, liveSession } = useApp();
@@ -28,23 +29,36 @@ function TeachMeRouter() {
   }
 
   if (!user) {
-    return <AuthScreen />;
+    return (
+      <Suspense fallback={<LoadingState label="Chargement de TeachMe…" />}>
+        <AuthScreen />
+      </Suspense>
+    );
   }
 
   if (liveSession) {
-    return <LiveRoomView session={liveSession} />;
+    return (
+      <Suspense fallback={<LoadingState label="Chargement de la salle Live…" />}>
+        <LiveRoomView session={liveSession} />
+      </Suspense>
+    );
   }
 
   return (
     <AppShell>
-      {activeTab === 'dashboard' && <DashboardView />}
-      {activeTab === 'community' && user.role !== 'SUPERADMIN' && <ClassCommunityView />}
-      {activeTab === 'courses' && <CoursesView />}
-      {activeTab === 'library' && <LibraryView />}
-      {activeTab === 'sessions' && <SessionsView />}
-      {activeTab === 'bulletins' && <BulletinsView />}
-      {activeTab === 'admin' && user.role === 'SUPERADMIN' && <AdminView />}
-      {activeTab === 'profile' && <ProfileView />}
+      <Suspense fallback={<LoadingState label="Chargement de l’espace…" />}>
+        {(() => {
+          if (activeTab === 'community' && user.role === 'SUPERADMIN') return null;
+          if (activeTab === 'admin' && user.role !== 'SUPERADMIN') return null;
+          if (
+            activeTab === 'bulletins'
+            && user.role !== 'SUPERADMIN'
+            && user.role !== 'ETUDIANT_BENEFICIAIRE'
+          ) return null;
+          const View = authenticatedViewRegistry[activeTab];
+          return <View />;
+        })()}
+      </Suspense>
     </AppShell>
   );
 }

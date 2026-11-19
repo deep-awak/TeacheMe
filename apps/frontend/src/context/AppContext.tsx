@@ -1,8 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import type { HttpClient } from '../lib/httpClient';
+import type { HttpClient } from '@/lib/httpClient';
 import type { Course, PublicUser, SchoolClass, StudySession } from '@teachme/shared';
-import type { AppContextValue, NavTab, ToastMessage } from './appContextTypes';
-export type { NavTab, ToastMessage } from './appContextTypes';
+import type { AppContextValue, NavTab, ToastMessage } from '@/context/appContextTypes';
+export type { NavTab, ToastMessage } from '@/context/appContextTypes';
 
 const AppContext = createContext<AppContextValue | null>(null);
 

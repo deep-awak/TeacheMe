@@ -1,4 +1,4 @@
-import type { PublicPage } from './PublicPages';
+import type { PublicPage } from '@/types/navigation';
 
 export const courseIdFromPath = (pathname: string): string | null =>
   pathname.match(/^\/cours\/([^/]+)\/?$/)?.[1] ?? null;

@@ -13,8 +13,8 @@ import {
   Phone,
   Youtube,
 } from 'lucide-react';
-import { BrandMark } from '../ui/BrandMark';
-import { NewsletterSignup } from './NewsletterSignup';
+import { BrandMark } from '@/components/ui/BrandMark';
+import { NewsletterSignup } from '@/components/layout/NewsletterSignup';
 
 type SiteFooterProps = {
   onNavigatePage: (page: 'conditions' | 'regles') => void;

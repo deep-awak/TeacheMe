@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useApp } from '../../context/AppContext';
-import { HttpApiError } from '../../lib/httpClient';
+import { useApp } from '@/context/AppContext';
+import { HttpApiError } from '@/lib/httpClient';
 import type { DemoOverview, EventProposal, GlobalPublication, PublicUser } from '@teachme/shared';
 
 export function useAdminData() {

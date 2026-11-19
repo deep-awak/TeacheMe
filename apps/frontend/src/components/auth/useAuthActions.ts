@@ -3,8 +3,8 @@ import type { PublicUser } from '@teachme/shared';
 import {
   LoginSchema, RegisterSchema, ResendVerificationSchema, VerifyEmailSchema,
 } from '@teachme/shared';
-import { HttpApiError, type HttpClient } from '../../lib/httpClient';
-import type { AuthMode } from './PublicPages';
+import { HttpApiError, type HttpClient } from '@/lib/httpClient';
+import type { AuthMode } from '@/components/auth/PublicPages';
 
 type Props = {
   http: HttpClient;

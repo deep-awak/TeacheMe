@@ -1,7 +1,7 @@
 import type { FormEvent } from 'react';
 import { Save } from 'lucide-react';
 import type { PublicUser, SchoolClass } from '@teachme/shared';
-import { ProfileAvatar } from '../../components/ui/ProfileAvatar';
+import { ProfileAvatar } from '@/components/ui/ProfileAvatar';
 
 type Props = {
   user: PublicUser;

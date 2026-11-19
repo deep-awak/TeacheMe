@@ -1,10 +1,10 @@
 import { ArrowDown, BookOpen, UsersRound, Video } from 'lucide-react';
 import { useState } from 'react';
-import type { PublicPagesProps } from './PublicPages';
-import { SiteHeader } from './SiteHeader';
-import { HomeClassesSection } from './HomeClassesSection';
-import { HomeCoursesSection } from './HomeCoursesSection';
-import { HomeImpactSections } from './HomeImpactSections';
+import type { PublicPagesProps } from '@/components/auth/PublicPages';
+import { SiteHeader } from '@/components/auth/SiteHeader';
+import { HomeClassesSection } from '@/components/auth/HomeClassesSection';
+import { HomeCoursesSection } from '@/components/auth/HomeCoursesSection';
+import { HomeImpactSections } from '@/components/auth/HomeImpactSections';
 
 
 

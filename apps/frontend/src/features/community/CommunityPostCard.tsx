@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Heart, LoaderCircle, MessageCircle, Send, UsersRound } from 'lucide-react';
-import { ProfileAvatar } from '../../components/ui/ProfileAvatar';
+import { ProfileAvatar } from '@/components/ui/ProfileAvatar';
 import type { CommunityPost } from '@teachme/shared';
 
 export function CommunityPostCard({

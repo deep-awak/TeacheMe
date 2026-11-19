@@ -1,6 +1,6 @@
 import { ArrowRight, BookOpen, Calendar, FolderLock, ShieldCheck, Video } from 'lucide-react';
 import type { Course, PublicUser, StudySession } from '@teachme/shared';
-import type { NavTab } from '../../context/AppContext';
+import type { NavTab } from '@/context/AppContext';
 
 type Props = {
   user: PublicUser;

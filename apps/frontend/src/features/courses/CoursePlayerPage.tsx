@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { ArrowLeft, BookOpen, RefreshCw } from 'lucide-react';
-import { BrandMark } from '../../components/ui/BrandMark';
+import { BrandMark } from '@/components/ui/BrandMark';
 import type { Course } from '@teachme/shared';
-import { CourseLessonContent } from './CourseLessonContent';
-import { CoursePlaylist } from './CoursePlaylist';
+import { CourseLessonContent } from '@/features/courses/CourseLessonContent';
+import { CoursePlaylist } from '@/features/courses/CoursePlaylist';
 
 type Props = {
   courseId: string | null;

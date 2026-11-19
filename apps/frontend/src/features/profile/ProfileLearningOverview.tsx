@@ -1,7 +1,7 @@
 import { Award, BookOpenCheck, Medal } from 'lucide-react';
 import type { ProfileBadge, ProfileLearningData, PublicUser } from '@teachme/shared';
-import { ProfileAvatar } from '../../components/ui/ProfileAvatar';
-import { BadgeCard, GradeTrendChart } from './ProfileLearningPanels';
+import { ProfileAvatar } from '@/components/ui/ProfileAvatar';
+import { BadgeCard, GradeTrendChart } from '@/features/profile/ProfileLearningPanels';
 
 type Props = {
   user: PublicUser;

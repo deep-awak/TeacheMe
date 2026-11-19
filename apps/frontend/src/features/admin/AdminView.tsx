@@ -1,13 +1,13 @@
-import { useApp } from '../../context/AppContext';
-import { AdminClassesPanel } from './AdminClassesPanel';
-import { AdminAssessmentsPanel } from './AdminAssessmentsPanel';
-import { AdminDemoPanel } from './AdminDemoPanel';
-import { AdminProposalPanel } from './AdminProposalPanel';
-import { AdminPublicationPanel } from './AdminPublicationPanel';
-import { AdminUsersPanel } from './AdminUsersPanel';
-import { BeneficiaryForm } from './BeneficiaryForm';
-import { useAdminActions } from './useAdminActions';
-import { useAdminData } from './useAdminData';
+import { useApp } from '@/context/AppContext';
+import { AdminClassesPanel } from '@/features/admin/AdminClassesPanel';
+import { AdminAssessmentsPanel } from '@/features/admin/AdminAssessmentsPanel';
+import { AdminDemoPanel } from '@/features/admin/AdminDemoPanel';
+import { AdminProposalPanel } from '@/features/admin/AdminProposalPanel';
+import { AdminPublicationPanel } from '@/features/admin/AdminPublicationPanel';
+import { AdminUsersPanel } from '@/features/admin/AdminUsersPanel';
+import { BeneficiaryForm } from '@/features/admin/BeneficiaryForm';
+import { useAdminActions } from '@/features/admin/useAdminActions';
+import { useAdminData } from '@/features/admin/useAdminData';
 
 export function AdminView() {
   const { classes } = useApp();

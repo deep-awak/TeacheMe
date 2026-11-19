@@ -1,9 +1,9 @@
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { BrandMark } from '../ui/BrandMark';
-import { DesktopProgramMenu } from './DesktopProgramMenu';
-import { publicProgramLinks } from './publicProgramLinks';
-import type { AuthMode, PublicPage } from './PublicPages';
+import { BrandMark } from '@/components/ui/BrandMark';
+import { DesktopProgramMenu } from '@/components/auth/DesktopProgramMenu';
+import { publicProgramLinks } from '@/components/auth/publicProgramLinks';
+import type { AuthMode, PublicPage } from '@/components/auth/PublicPages';
 type SiteNavigationProps = { onNavigatePage: (page: PublicPage) => void; onNavigateSection: (section: string) => void; onOpenAuth: (mode: AuthMode) => void };
 export function SiteHeader({ onNavigatePage, onNavigateSection, onOpenAuth }: SiteNavigationProps) {
   const [programMenuOpen, setProgramMenuOpen] = useState(false);

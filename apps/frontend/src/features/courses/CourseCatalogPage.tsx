@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import type { Course, SchoolClass } from '@teachme/shared';
-import { CourseCatalogHeader } from './CourseCatalogHeader';
-import { CourseCatalogResults } from './CourseCatalogResults';
+import { CourseCatalogHeader } from '@/features/courses/CourseCatalogHeader';
+import { CourseCatalogResults } from '@/features/courses/CourseCatalogResults';
 
 type Props = {
   courses: Course[];

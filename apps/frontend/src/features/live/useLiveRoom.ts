@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
 import type { Socket } from 'socket.io-client';
-import type { LiveChatMessage, LiveParticipant } from './liveRoomTypes';
-import { useLiveRoomConnection } from './useLiveRoomConnection';
-import { useLiveRoomMedia } from './useLiveRoomMedia';
+import type { LiveChatMessage, LiveParticipant } from '@/features/live/liveRoomTypes';
+import { useLiveRoomConnection } from '@/features/live/useLiveRoomConnection';
+import { useLiveRoomMedia } from '@/features/live/useLiveRoomMedia';
 
-export type { LiveChatMessage, LiveParticipant } from './liveRoomTypes';
+export type { LiveChatMessage, LiveParticipant } from '@/features/live/liveRoomTypes';
 
 export function useLiveRoom(
   sessionId: string,

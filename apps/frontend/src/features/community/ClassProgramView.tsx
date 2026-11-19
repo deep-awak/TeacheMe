@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BookOpen, CalendarDays, ClipboardCheck, ExternalLink, LoaderCircle, RefreshCw, Trophy } from 'lucide-react';
 import { currentSchoolYear, curriculumReferencesForClass, type Course, type CourseResourceType } from '@teachme/shared';
-import { useApp } from '../../context/AppContext';
-import { CourseAssets } from '../courses/CourseAssets';
-import { ClassAssessmentsPanel } from './ClassAssessmentsPanel';
+import { useApp } from '@/context/AppContext';
+import { CourseAssets } from '@/features/courses/CourseAssets';
+import { ClassAssessmentsPanel } from '@/features/community/ClassAssessmentsPanel';
 
 const resourceTypes: Array<{ value: CourseResourceType | 'TOUT'; label: string }> = [
   { value: 'TOUT', label: 'Tout le programme' },

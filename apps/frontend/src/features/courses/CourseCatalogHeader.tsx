@@ -1,5 +1,5 @@
 import { ArrowLeft, BookOpen } from 'lucide-react';
-import { BrandMark } from '../../components/ui/BrandMark';
+import { BrandMark } from '@/components/ui/BrandMark';
 
 export function CourseCatalogHeader({
   courseCount, onBackHome, onLogin,

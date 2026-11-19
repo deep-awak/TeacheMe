@@ -193,6 +193,10 @@ Les applications, les contrats et les tests sont des workspaces npm distincts. `
 - `App.tsx` choisit l’écran selon l’utilisateur et l’onglet actif.
 - `AppContext.tsx` fournit le compte connecté, la navigation, les notifications et l’ouverture de la salle Live.
 - Chaque domaine d’interface est isolé dans `src/features/`.
+- Les types frontend nommés sont regroupés dans `src/types/`; les composants partagés sont centralisés dans `src/components/ui/`.
+- Les vues authentifiées sont chargées à la demande par `src/router/viewRegistry.ts`; les écrans publics utilisent aussi le chargement différé.
+- `src/lib/seo.ts` et `src/hooks/useDocumentSeo.ts` mettent à jour les titres, descriptions, canonicales et métadonnées sociales selon la route publique.
+- Tous les imports internes du frontend utilisent l’alias `@/`, configuré dans Vite et TypeScript.
 - `lib/httpClient.ts` envoie les requêtes vers `/api`, conserve les cookies avec `credentials: include` et convertit les erreurs HTTP en `HttpApiError`.
 - Vite relaie `/api` et `/socket.io` vers le backend.
 

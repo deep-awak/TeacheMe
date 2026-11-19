@@ -1,14 +1,14 @@
 import { ArrowLeft } from 'lucide-react';
-import { SiteHeader } from './SiteHeader';
-import { HomePage } from './HomePage';
-import { SiteFooter } from '../layout/SiteFooter';
-import { CourseCatalogPage } from '../../features/courses/CourseCatalogPage';
-import { CoursePlayerPage } from '../../features/courses/CoursePlayerPage';
-import { EventsPage } from '../../features/events/EventsPage';
+import { SiteHeader } from '@/components/auth/SiteHeader';
+import { HomePage } from '@/components/auth/HomePage';
+import { SiteFooter } from '@/components/layout/SiteFooter';
+import { CourseCatalogPage } from '@/features/courses/CourseCatalogPage';
+import { CoursePlayerPage } from '@/features/courses/CoursePlayerPage';
+import { EventsPage } from '@/features/events/EventsPage';
 import type { Course, CreateEventProposalInput, SchoolClass } from '@teachme/shared';
+import type { AuthMode, PublicPage } from '@/types/navigation';
 
-export type AuthMode = 'login' | 'register' | 'verify' | 'resend';
-export type PublicPage = 'home' | 'conditions' | 'regles' | 'catalog' | 'course' | 'events';
+export type { AuthMode, PublicPage } from '@/types/navigation';
 
 export type PublicPagesProps = {
   page: PublicPage;

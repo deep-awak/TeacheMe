@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ExternalLink, LoaderCircle, RefreshCw } from 'lucide-react';
 import type { PublicMinistryNewsItem } from '@teachme/shared';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '@/context/AppContext';
 
 export function MinistryNewsPanel() {
   const { http } = useApp();

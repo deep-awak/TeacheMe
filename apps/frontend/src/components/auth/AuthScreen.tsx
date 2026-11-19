@@ -1,11 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
-import { useApp } from '../../context/AppContext';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useApp } from '@/context/AppContext';
 import type { CreateEventProposalInput } from '@teachme/shared';
-import { AuthDialog } from './AuthDialog';
-import type { AuthMode, PublicPage } from './PublicPages';
-import { PublicPages } from './PublicPages';
-import { courseIdFromPath, pageFromPath, pathForPage } from './publicNavigation';
-import { useAuthActions } from './useAuthActions';
+import { AuthDialog } from '@/components/auth/AuthDialog';
+import type { AuthMode, PublicPage } from '@/types/navigation';
+import { LoadingState } from '@/components/ui';
+import { courseIdFromPath, pageFromPath, pathForPage } from '@/components/auth/publicNavigation';
+import { useAuthActions } from '@/components/auth/useAuthActions';
+import { useDocumentSeo } from '@/hooks/useDocumentSeo';
+
+const PublicPages = lazy(async () => {
+  const module = await import('@/components/auth/PublicPages');
+  return { default: module.PublicPages };
+});
 
 export function AuthScreen() {
   const {
@@ -33,6 +39,44 @@ export function AuthScreen() {
   const [verificationPassword, setVerificationPassword] = useState('');
   const [verificationPasswordConfirmation, setVerificationPasswordConfirmation] = useState('');
   const [resendEmail, setResendEmail] = useState('');
+
+  useDocumentSeo(
+    page === 'catalog'
+      ? {
+          title: 'Cours publics — TeachMe',
+          description: 'Explorez les cours publics et les ressources pédagogiques TeachMe par classe et matière.',
+          canonicalPath: '/cours',
+        }
+      : page === 'events'
+        ? {
+            title: 'Événements éducatifs — TeachMe',
+            description: 'Découvrez les rencontres, concours et propositions d’événements éducatifs TeachMe.',
+            canonicalPath: '/evenements',
+          }
+        : page === 'conditions'
+          ? {
+              title: 'Conditions d’utilisation — TeachMe',
+              description: 'Consultez les conditions d’utilisation de la plateforme pédagogique TeachMe.',
+              canonicalPath: '/conditions',
+            }
+          : page === 'regles'
+            ? {
+                title: 'Règles de communauté — TeachMe',
+                description: 'Découvrez les règles d’entraide, de respect et de sécurité de la communauté TeachMe.',
+                canonicalPath: '/regles',
+              }
+            : page === 'course'
+              ? {
+                  title: 'Cours — TeachMe',
+                  description: 'Consultez un cours pédagogique public sur la plateforme TeachMe.',
+                  canonicalPath: courseId ? `/cours/${courseId}` : '/cours',
+                }
+              : {
+                  title: 'TeachMe — Les Enfants du Soleil Madagascar',
+                  description: 'Plateforme collaborative d’apprentissage entre pairs pour les étudiants bénéficiaires de l’ONG Les Enfants du Soleil Madagascar.',
+                  canonicalPath: '/',
+                },
+  );
 
   useEffect(() => {
     const handlePopState = () => {
@@ -122,15 +166,17 @@ export function AuthScreen() {
 
   return (
     <>
-      <PublicPages
-        page={page} courseId={courseId} onNavigatePage={navigatePage}
-        onNavigateSection={navigateSection} onOpenCourse={openCourse}
-        onSubmitEventProposal={submitEventProposal} onOpenAuth={openAuth}
-        classes={classes} classesLoading={classesLoading} classesError={classesError}
-        onRefreshClasses={() => void refreshClasses()} publicCourses={publicCourses}
-        publicCoursesLoading={publicCoursesLoading} publicCoursesError={publicCoursesError}
-        onRefreshPublicCourses={() => void refreshPublicCourses()}
-      />
+      <Suspense fallback={<LoadingState label="Chargement de la page publique…" />}>
+        <PublicPages
+          page={page} courseId={courseId} onNavigatePage={navigatePage}
+          onNavigateSection={navigateSection} onOpenCourse={openCourse}
+          onSubmitEventProposal={submitEventProposal} onOpenAuth={openAuth}
+          classes={classes} classesLoading={classesLoading} classesError={classesError}
+          onRefreshClasses={() => void refreshClasses()} publicCourses={publicCourses}
+          publicCoursesLoading={publicCoursesLoading} publicCoursesError={publicCoursesError}
+          onRefreshPublicCourses={() => void refreshPublicCourses()}
+        />
+      </Suspense>
       {authOpen && (
         <AuthDialog
           dialogRef={dialogRef} mode={mode} submitting={submitting} error={errorMsg}

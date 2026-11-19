@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react';
 import type { SchoolClass } from '@teachme/shared';
-import { formatDateTimeLocal } from './sessionDates';
+import { formatDateTimeLocal } from '@/features/sessions/sessionDates';
 
 type Props = {
   classes: SchoolClass[];

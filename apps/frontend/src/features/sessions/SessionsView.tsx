@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Calendar, Eye, Plus } from 'lucide-react';
-import { useApp } from '../../context/AppContext';
-import { HttpApiError } from '../../lib/httpClient';
+import { useApp } from '@/context/AppContext';
+import { HttpApiError } from '@/lib/httpClient';
 import type { SessionFeedback, StudySession } from '@teachme/shared';
-import { LiveRoomView } from '../live/LiveRoomView';
-import { SessionCard } from './SessionCard';
-import { SessionFilterTabs } from './SessionFilterTabs';
-import { SessionFeedbackPanel } from './SessionFeedbackPanel';
-import { SessionPlanForm } from './SessionPlanForm';
-import { formatDateTimeLocal } from './sessionDates';
+import { LiveRoomView } from '@/features/live/LiveRoomView';
+import { SessionCard } from '@/features/sessions/SessionCard';
+import { SessionFilterTabs } from '@/features/sessions/SessionFilterTabs';
+import { SessionFeedbackPanel } from '@/features/sessions/SessionFeedbackPanel';
+import { SessionPlanForm } from '@/features/sessions/SessionPlanForm';
+import { formatDateTimeLocal } from '@/features/sessions/sessionDates';
 type SessionFilter = 'ALL' | 'OPEN' | 'LIVE' | 'DONE';
 export function SessionsView() {
   const { http, user, classes, openLiveRoom, notify } = useApp();

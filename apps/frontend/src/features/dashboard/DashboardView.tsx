@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '@/context/AppContext';
 import type { Course, LibraryResource, PublicUser, StudySession } from '@teachme/shared';
-import { DashboardPanels } from './DashboardPanels';
+import { DashboardPanels } from '@/features/dashboard/DashboardPanels';
 
 export function DashboardView() {
   const { http, user, setActiveTab, openLiveRoom } = useApp();

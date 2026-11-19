@@ -1,6 +1,6 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
-import type { AppContextValue } from '../../context/appContextTypes';
-import { HttpApiError } from '../../lib/httpClient';
+import type { AppContextValue } from '@/context/appContextTypes';
+import { HttpApiError } from '@/lib/httpClient';
 import type { ClassCommunity, CommunityElection } from '@teachme/shared';
 
 type Props = {

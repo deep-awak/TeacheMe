@@ -1,7 +1,7 @@
 import { useEffect, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import { io, type Socket } from 'socket.io-client';
-import type { LiveChatMessage, LiveParticipant } from './liveRoomTypes';
-import { closeLivePeer, createLivePeerConnection } from './liveRoomPeers';
+import type { LiveChatMessage, LiveParticipant } from '@/features/live/liveRoomTypes';
+import { closeLivePeer, createLivePeerConnection } from '@/features/live/liveRoomPeers';
 
 type ConnectionOptions = {
   sessionId: string;

@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Upload } from 'lucide-react';
-import { useApp } from '../../context/AppContext';
-import { HttpApiError } from '../../lib/httpClient';
+import { useApp } from '@/context/AppContext';
+import { HttpApiError } from '@/lib/httpClient';
 import { CreateLibraryFolderSchema, type LibraryFolder, type LibraryResource } from '@teachme/shared';
-import { LibraryFoldersPanel } from './LibraryFoldersPanel';
-import { LibraryResources } from './LibraryResources';
-import { LibraryUploadForm } from './LibraryUploadForm';
+import { LibraryFoldersPanel } from '@/features/library/LibraryFoldersPanel';
+import { LibraryResources } from '@/features/library/LibraryResources';
+import { LibraryUploadForm } from '@/features/library/LibraryUploadForm';
 
 export function LibraryView() {
   const { http, notify } = useApp();

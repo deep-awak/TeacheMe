@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { CalendarDays, CheckCircle2, LoaderCircle, RefreshCw } from 'lucide-react';
 import type { StudentAssessment } from '@teachme/shared';
-import { useApp } from '../../context/AppContext';
-import { HttpApiError } from '../../lib/httpClient';
+import { useApp } from '@/context/AppContext';
+import { HttpApiError } from '@/lib/httpClient';
 
 function AssessmentCard({
   assessment,

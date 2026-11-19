@@ -1,5 +1,5 @@
 import { Check, Search, ShieldCheck, UserX } from 'lucide-react';
-import { ProfileAvatar } from '../../components/ui/ProfileAvatar';
+import { ProfileAvatar } from '@/components/ui/ProfileAvatar';
 import type { AccountStatus, PublicUser } from '@teachme/shared';
 
 type Props = {

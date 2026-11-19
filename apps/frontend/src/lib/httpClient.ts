@@ -29,7 +29,7 @@ import type {
   StudySession,
   UpdateProfileInput,
 } from '@teachme/shared';
-import { createAdminApi } from './adminApi';
+import { createAdminApi } from '@/lib/adminApi';
 
 export class HttpApiError extends Error {
   public readonly status: number;

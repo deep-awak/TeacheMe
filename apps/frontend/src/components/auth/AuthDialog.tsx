@@ -1,7 +1,7 @@
 import type { FormEvent, RefObject } from 'react';
 import { X } from 'lucide-react';
 import type { SchoolClass } from '@teachme/shared';
-import type { AuthMode } from './PublicPages';
+import type { AuthMode } from '@/components/auth/PublicPages';
 
 const fieldClassName = 'w-full rounded-xl border border-[#E7E3DD] bg-[#FAF9F7] px-3.5 py-2.5 text-sm text-[#1E2430] outline-none transition focus:border-[#C43914] focus:bg-white focus:ring-2 focus:ring-[#C43914]/10';
 

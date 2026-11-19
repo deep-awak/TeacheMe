@@ -1,7 +1,7 @@
 import type { FormEvent } from 'react';
 import { BookOpen, CalendarDays, CircleHelp, LoaderCircle, Megaphone, Plus, Trophy } from 'lucide-react';
 import type { AdminPublicationType, GlobalPublication, SchoolClass } from '@teachme/shared';
-import { publicationImageOptions } from '../community/PublicationMedia';
+import { publicationImageOptions } from '@/features/community/PublicationMedia';
 
 type Props = {
   type: AdminPublicationType;

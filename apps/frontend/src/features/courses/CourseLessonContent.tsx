@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, BookOpen, ChevronRight, ExternalLink, FileText, NotebookPen, Play } from 'lucide-react';
 import type { Course } from '@teachme/shared';
-import { CourseAssets } from './CourseAssets';
+import { CourseAssets } from '@/features/courses/CourseAssets';
 
 type PlayerTab = 'overview' | 'notes' | 'resources';
 const validVideoId = (value: string | undefined) => Boolean(value && /^[A-Za-z0-9_-]{11}$/.test(value));

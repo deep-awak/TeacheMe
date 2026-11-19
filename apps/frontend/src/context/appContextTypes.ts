@@ -1,19 +1,12 @@
 import type { Course, PublicUser, SchoolClass, StudySession } from '@teachme/shared';
-import type { HttpClient } from '../lib/httpClient';
+import type { HttpClient } from '@/lib/httpClient';
+import type { NavTab, ToastTone } from '@/types/navigation';
 
-export type NavTab =
-  | 'dashboard'
-  | 'community'
-  | 'courses'
-  | 'library'
-  | 'sessions'
-  | 'bulletins'
-  | 'admin'
-  | 'profile';
+export type { NavTab } from '@/types/navigation';
 
 export type ToastMessage = {
   id: string;
-  tone: 'success' | 'error' | 'info';
+  tone: ToastTone;
   text: string;
 };
 
