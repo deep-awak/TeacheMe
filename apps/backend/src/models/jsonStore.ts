@@ -4,7 +4,44 @@ export { ensureDefaultLibraryFolders } from '@/models/libraryDefaults.js';
 
 import type { TeachMeDatabase } from '@/types/database.js';
 import { ensureDefaultSchoolClasses } from '@/models/schoolDefaults.js';
+import { ensureClassGroups } from '@/models/classGroups.js';
 import { ensureDefaultLibraryFolders } from '@/models/libraryDefaults.js';
+
+export function normalizeTeachMeDatabase(db: TeachMeDatabase): TeachMeDatabase {
+  db.users ??= [];
+  db.classes ??= [];
+  db.courses ??= [];
+  db.resources ??= [];
+  db.libraryFolders ??= [];
+  db.sessions ??= [];
+  db.feedbacks ??= [];
+  db.bulletins ??= [];
+  db.bulletinAudits ??= [];
+  db.eventProposals ??= [];
+  db.classGroups ??= [];
+  db.communityPosts ??= [];
+  db.globalPublications ??= [];
+  db.delegateElections ??= [];
+  db.profileBadges ??= [];
+  db.assessments ??= [];
+  ensureDefaultSchoolClasses(db);
+  ensureClassGroups(db);
+  for (const resource of db.resources) resource.folderId ??= null;
+  for (const publication of db.globalPublications) publication.eventParticipantIds ??= [];
+  ensureDefaultLibraryFolders(db);
+  for (const course of db.courses) {
+    course.isPublic ??= false;
+  }
+  for (const user of db.users) {
+    user.emailVerifiedAt ??= null;
+    user.emailVerificationTokenHash ??= null;
+    user.emailVerificationExpiresAt ??= null;
+    user.requiresPasswordSetup ??= false;
+    user.requiresEmailVerification ??= !user.emailVerifiedAt;
+    user.emailFoyer = user.emailFoyer.trim().toLowerCase();
+  }
+  return db;
+}
 
 export function createEmptyTeachMeDatabase(): TeachMeDatabase {
   const database: TeachMeDatabase = {
@@ -12,7 +49,5 @@ export function createEmptyTeachMeDatabase(): TeachMeDatabase {
     feedbacks: [], bulletins: [], bulletinAudits: [], eventProposals: [], classGroups: [],
     communityPosts: [], globalPublications: [], delegateElections: [], profileBadges: [], assessments: [],
   };
-  ensureDefaultSchoolClasses(database);
-  ensureDefaultLibraryFolders(database);
-  return database;
+  return normalizeTeachMeDatabase(database);
 }

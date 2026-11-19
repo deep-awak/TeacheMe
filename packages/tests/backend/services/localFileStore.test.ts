@@ -3,15 +3,15 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { loadConfig } from '../../../../apps/backend/server/config.js';
-import { createAesGcmEncryption, createPasswordHasher } from '../../../../apps/backend/server/security/crypto.js';
-import { createTeachMeService } from '../../../../apps/backend/server/services/teachmeService.js';
-import { createLocalFileStorage } from '../../../../apps/backend/server/storage/fileStorage.js';
-import { runDemoDatabaseSeed } from '../../../../apps/backend/server/store/localDemoSeed.js';
+import { loadConfig } from '@/lib/config.js';
+import { createAesGcmEncryption, createPasswordHasher } from '@/lib/security/crypto.js';
+import { createTeachMeService } from '@/services/teachmeService.js';
+import { createLocalFileStorage } from '@/lib/storage/fileStorage.js';
 import {
   createLocalFileDataStore,
   resolveLocalDatabasePath,
-} from '../../../../apps/backend/server/store/localFileStore.js';
+} from '@/models/localFileStore.js';
+import { runDemoDatabaseSeed } from '../../../../apps/backend/seed/localDemoSeed.js';
 
 test('loadConfig defaults to local file database in development and blocks file: in production', () => {
   const devConfig = loadConfig({ NODE_ENV: 'development' });
@@ -108,7 +108,7 @@ test('runDemoDatabaseSeed populates mock accounts, courses, library notes, sessi
     });
 
     const publicCourses = await service.listPublicCourses();
-    assert.ok(publicCourses.length >= 3);
+    assert.ok(publicCourses.items.length >= 3);
 
     const admin = await service.login({ identifiant: 'demo.admin', password: 'TeachMe_Admin!2026' });
     assert.equal(admin.role, 'SUPERADMIN');
@@ -120,17 +120,17 @@ test('runDemoDatabaseSeed populates mock accounts, courses, library notes, sessi
     assert.equal(mahery.identifiant, 'mahery.raza');
 
     const maheryLibrary = await service.listResources(mahery.id);
-    assert.ok(maheryLibrary.owned.length >= 1);
-    assert.ok(maheryLibrary.sharedWithMe.length >= 1);
-    const downloaded = await service.downloadResource(mahery.id, maheryLibrary.owned[0]!.id);
+    assert.ok(maheryLibrary.counts.owned >= 1);
+    assert.ok(maheryLibrary.counts.sharedWithMe >= 1);
+    const downloaded = await service.downloadResource(mahery.id, maheryLibrary.resources.items[0]!.id);
     assert.ok(downloaded.buffer.toString('utf8').includes('Nombres complexes'));
 
     const maheryLearning = await service.getProfileLearning(mahery.id);
     assert.equal(maheryLearning.bulletins.length, 3);
     assert.ok(maheryLearning.badges.length >= 1);
 
-    const maherySessions = await service.listSessions(mahery.id);
-    assert.ok(maherySessions.some((session) => session.id === 'demo-live-terminale' && session.isSelectionne));
+    const maherySessions = await service.listSessions(mahery.id, { limit: 50 });
+    assert.ok(maherySessions.items.some((session) => session.id === 'demo-live-terminale' && session.isSelectionne));
 
     await store.close();
   } finally {

@@ -79,3 +79,12 @@ export function createRegistrationEmailService(config: AppConfig): RegistrationE
     },
   };
 }
+
+export function createLocalDevEmailService(): RegistrationEmailService {
+  return {
+    isLocalMock: true,
+    async sendVerification({ email, name, code }): Promise<void> {
+      process.stdout.write(`[TeachMe Local Email] Vérification pour ${name} (${email}) : code ${code}\n`);
+    },
+  };
+}

@@ -62,9 +62,13 @@ async function startServer() {
     );
   });
 
-  if (container.config.nodeEnv === 'production') {
-    const frontendDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../frontend/dist');
-    const indexPath = path.join(frontendDist, 'index.html');
+  const frontendDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../frontend/dist');
+  const indexPath = path.join(frontendDist, 'index.html');
+  const shouldServeFrontend =
+    container.config.nodeEnv === 'production' ||
+    (process.env.SERVE_FRONTEND !== 'false' && fs.existsSync(indexPath));
+
+  if (shouldServeFrontend) {
     if (!fs.existsSync(indexPath)) {
       throw new Error(`Build frontend introuvable : ${indexPath}`);
     }

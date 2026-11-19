@@ -18,8 +18,9 @@ const EnvSchema = z.object({
   SESSION_SECRET: z.string().min(16).optional(),
   BULLETIN_ENCRYPTION_KEY: z.string().optional(),
   STORAGE_LOCAL_DIR: z.string().default(path.resolve(process.cwd(), 'data/uploads')),
-  DATABASE_URL: z.string().url(),
-  APP_URL: z.string().url().default('http://localhost:5173'),
+  DATABASE_URL: optionalNonEmptyString,
+  LOCAL_DB: optionalNonEmptyString,
+  APP_URL: z.string().url().default('http://localhost:3000'),
   RESEND_API_KEY: optionalSecret,
   RESEND_FROM_EMAIL: optionalNonEmptyString,
   MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(250).default(50),
@@ -31,6 +32,20 @@ const EnvSchema = z.object({
 
 export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
   const parsed = EnvSchema.parse(env);
+  const rawDatabaseUrl = parsed.LOCAL_DB === 'true' && parsed.NODE_ENV !== 'production'
+    ? 'file://./data/teachme-local.json'
+    : (parsed.DATABASE_URL ?? (parsed.NODE_ENV !== 'production' ? 'file://./data/teachme-local.json' : undefined));
+  if (!rawDatabaseUrl) {
+    throw new Error('DATABASE_URL est obligatoire en production.');
+  }
+  let parsedDatabaseUrl: URL;
+  try {
+    parsedDatabaseUrl = new URL(rawDatabaseUrl);
+  } catch {
+    throw new Error('DATABASE_URL doit être une URL valide.');
+  }
+  const isLocalFileDb = parsedDatabaseUrl.protocol === 'file:';
+
   const hasGitHubMediaConfig = Boolean(
     parsed.GITHUB_MEDIA_OWNER || parsed.GITHUB_MEDIA_REPO || parsed.GITHUB_MEDIA_TOKEN,
   );
@@ -41,6 +56,9 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     throw new Error('GITHUB_MEDIA_OWNER, GITHUB_MEDIA_REPO et GITHUB_MEDIA_TOKEN doivent être définis ensemble.');
   }
   if (parsed.NODE_ENV === 'production') {
+    if (isLocalFileDb) {
+      throw new Error('Une base locale file:// ne peut pas être utilisée en production.');
+    }
     if (!parsed.SESSION_SECRET || parsed.SESSION_SECRET.length < 32) {
       throw new Error('SESSION_SECRET doit contenir au moins 32 caractères en production.');
     }
@@ -68,10 +86,10 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
 
   const sessionSecret = parsed.SESSION_SECRET ??
     crypto.randomBytes(32).toString('hex');
-  const databaseHost = new URL(parsed.DATABASE_URL).hostname;
+  const databaseHost = parsedDatabaseUrl.hostname;
   const demoMode =
     parsed.NODE_ENV === 'development' &&
-    ['localhost', '127.0.0.1', '::1', '[::1]'].includes(databaseHost);
+    (isLocalFileDb || ['localhost', '127.0.0.1', '::1', '[::1]'].includes(databaseHost));
 
   return Object.freeze({
     nodeEnv: parsed.NODE_ENV,
@@ -79,7 +97,8 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     sessionSecret,
     bulletinKeyBase64,
     storageLocalDir: parsed.STORAGE_LOCAL_DIR,
-    databaseUrl: parsed.DATABASE_URL,
+    databaseUrl: rawDatabaseUrl,
+    isLocalFileDb,
     appUrl: parsed.APP_URL.replace(/\/+$/, ''),
     resendApiKey: parsed.RESEND_API_KEY ?? null,
     resendFromEmail: parsed.RESEND_FROM_EMAIL ?? null,

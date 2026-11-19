@@ -1,9 +1,7 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import {
   createEmptyTeachMeDatabase,
-  ensureDefaultSchoolClasses,
-  ensureClassGroups,
-  ensureDefaultLibraryFolders,
+  normalizeTeachMeDatabase,
 } from '@/models/jsonStore.js';
 import type { DataStore, PrismaDataStoreDependencies, TeachMeDatabase } from '@/types/database.js';
 
@@ -13,33 +11,7 @@ export async function createPrismaDataStore(deps: PrismaDataStoreDependencies): 
 
   await prisma.$connect();
 
-  const normalizeData = (db: TeachMeDatabase): TeachMeDatabase => {
-    db.classes ??= [];
-    db.courses ??= [];
-    db.resources ??= [];
-    db.libraryFolders ??= [];
-    db.eventProposals ??= [];
-    db.profileBadges ??= [];
-    db.assessments ??= [];
-    ensureDefaultSchoolClasses(db);
-    ensureClassGroups(db);
-    for (const resource of db.resources) resource.folderId ??= null;
-    for (const publication of db.globalPublications) publication.eventParticipantIds ??= [];
-    ensureDefaultLibraryFolders(db);
-    for (const course of db.courses) {
-      course.isPublic ??= false;
-    }
-    for (const user of db.users) {
-      user.emailVerifiedAt ??= null;
-      user.emailVerificationTokenHash ??= null;
-      user.emailVerificationExpiresAt ??= null;
-      user.requiresPasswordSetup ??= false;
-      user.requiresEmailVerification ??= !user.emailVerifiedAt;
-      user.emailFoyer = user.emailFoyer.trim().toLowerCase();
-    }
-
-    return db;
-  };
+  const normalizeData = (db: TeachMeDatabase): TeachMeDatabase => normalizeTeachMeDatabase(db);
 
   const toPrismaUserData = (user: TeachMeDatabase['users'][number]) => {
     const emailVerifiedAt =

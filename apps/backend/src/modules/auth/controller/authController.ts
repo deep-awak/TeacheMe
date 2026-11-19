@@ -3,7 +3,7 @@ import { UnauthorizedError } from '@/lib/errors.js';
 import type { ApiControllerContext, ApiController } from '@/types/apiRouteContext.js';
 
 export function createAuthController(context: ApiControllerContext) {
-  const { service, emailService, parseOrThrow, setSessionCookie, isProduction } = context;
+  const { service, emailService, parseOrThrow, setSessionCookie, isProduction, demoMode } = context;
   const controller = {
     register: async (req, res) => {
       const input = parseOrThrow(RegisterSchema, req.body);
@@ -13,7 +13,12 @@ export function createAuthController(context: ApiControllerContext) {
         name: user.nomComplet,
         code: verificationCode,
       });
-      res.status(201).json({ user, message: 'Compte créé. Saisissez le code envoyé par email pour l’activer.' });
+      const devHint = demoMode && emailService.isLocalMock ? ` (code démo local : ${verificationCode})` : '';
+      res.status(201).json({
+        user,
+        message: `Compte créé. Saisissez le code envoyé par email pour l’activer.${devHint}`,
+        ...(demoMode && emailService.isLocalMock ? { devVerificationCode: verificationCode } : {}),
+      });
     },
     verifyEmail: async (req, res) => {
       const input = parseOrThrow(VerifyEmailSchema, req.body);
@@ -25,7 +30,11 @@ export function createAuthController(context: ApiControllerContext) {
       const { email } = parseOrThrow(ResendVerificationSchema, req.body);
       const recipient = await service.prepareVerificationResend(email);
       if (recipient) await emailService.sendVerification(recipient);
-      res.json({ message: 'Si un compte non vérifié correspond à cette adresse, un email vient d’être envoyé.' });
+      const devHint = recipient && demoMode && emailService.isLocalMock ? ` (code démo local : ${recipient.code})` : '';
+      res.json({
+        message: `Si un compte non vérifié correspond à cette adresse, un email vient d’être envoyé.${devHint}`,
+        ...(recipient && demoMode && emailService.isLocalMock ? { devVerificationCode: recipient.code } : {}),
+      });
     },
     login: async (req, res) => {
       const input = parseOrThrow(LoginSchema, req.body);

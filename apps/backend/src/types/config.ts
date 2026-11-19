@@ -7,6 +7,7 @@ export type AppConfig = Readonly<{
   bulletinKeyBase64: string;
   storageLocalDir: string;
   databaseUrl: string;
+  isLocalFileDb: boolean;
   appUrl: string;
   resendApiKey: string | null;
   resendFromEmail: string | null;

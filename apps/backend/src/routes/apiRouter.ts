@@ -18,7 +18,7 @@ import { asyncHandler } from '@/utils/asyncHandler.js';
 import type { ApiRouterDependencies, AuthedRequest } from '@/types/apiRouteContext.js';
 
 export function createApiRouter(deps: ApiRouterDependencies) {
-  const { service, emailService, tokenService, maxUploadBytes, isProduction, demoMode } = deps;
+  const { service, emailService, tokenService, maxUploadBytes, isProduction, demoMode, storageLocalDir } = deps;
   const router = express.Router();
   const upload = multer({
     storage: multer.memoryStorage(),
@@ -81,7 +81,7 @@ export function createApiRouter(deps: ApiRouterDependencies) {
   const routeContext = {
     router, service, emailService, upload, requireAuth, parseOrThrow, wrap,
     setSessionCookie, registrationLimiter, authLimiter, emailLimiter,
-    eventProposalLimiter, communityWriteLimiter, isProduction, demoMode,
+    eventProposalLimiter, communityWriteLimiter, isProduction, demoMode, storageLocalDir,
   };
   registerPublicRoutes(routeContext);
   registerCommunityRoutes(routeContext);

@@ -24,6 +24,7 @@ export type ApiRouteContext = {
   communityWriteLimiter: ApiMiddleware;
   isProduction: boolean;
   demoMode: boolean;
+  storageLocalDir?: string;
 };
 
 export type ApiControllerContext = Omit<ApiRouteContext, 'router'>;
@@ -35,4 +36,5 @@ export type ApiRouterDependencies = {
   maxUploadBytes: number;
   isProduction: boolean;
   demoMode: boolean;
+  storageLocalDir?: string;
 };

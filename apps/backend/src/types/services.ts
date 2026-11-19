@@ -4,6 +4,7 @@ import type { createTeachMeService } from '@/services/teachmeService.js';
 import type { createTeachMeServiceRuntime } from '@/services/teachmeService.runtime.js';
 
 export type RegistrationEmailService = {
+  readonly isLocalMock?: boolean;
   sendVerification: (recipient: VerificationEmailRecipient) => Promise<void>;
 };
 

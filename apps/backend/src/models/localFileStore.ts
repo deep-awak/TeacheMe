@@ -5,9 +5,8 @@ import { fileURLToPath } from 'node:url';
 import {
   createEmptyTeachMeDatabase,
   normalizeTeachMeDatabase,
-  type DataStore,
-  type TeachMeDatabase,
-} from './jsonStore.js';
+} from '@/models/jsonStore.js';
+import type { DataStore, TeachMeDatabase } from '@/types/database.js';
 
 export function resolveLocalDatabasePath(databaseUrl: string): string {
   if (!databaseUrl.startsWith('file:')) {

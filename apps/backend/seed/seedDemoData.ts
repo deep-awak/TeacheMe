@@ -1,27 +1,20 @@
 import dotenv from 'dotenv';
 import { loadConfig } from '@/lib/config.js';
 import { createAesGcmEncryption, createPasswordHasher } from '@/lib/security/crypto.js';
+import { createLocalFileStorage } from '@/lib/storage/fileStorage.js';
+import { createLocalFileDataStore, resolveLocalDatabasePath } from '@/models/localFileStore.js';
 import { createPrismaDataStore } from '@/models/prismaStore.js';
+import { runDemoDatabaseSeed } from './localDemoSeed.js';
 
 dotenv.config({ quiet: true });
-
-const DEMO_ADMIN_PASSWORD = process.env.DEMO_ADMIN_PASSWORD ?? 'TeachMe_Admin!2026';
-const DEMO_STUDENT_PASSWORD = process.env.DEMO_STUDENT_PASSWORD ?? 'TeachMe_Eleve!2026';
-
-import { seedDemoUsers } from './seedDemoUsers.js';
-import { seedDemoLiveSession } from './seedDemoLiveSession.js';
-import { seedDemoLearningData } from './seedDemoLearningData.js';
-import { seedDemoContent } from './seedDemoContent.js';
-import { seedDemoElections } from './seedDemoElections.js';
-import { seedDemoCurriculum } from './seedDemoCurriculum.js';
 
 function assertLocalDatabase(databaseUrl: string, nodeEnv: string): void {
   const { hostname, protocol } = new URL(databaseUrl);
   const localHosts = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
-  const isLocal = localHosts.has(hostname);
+  const isLocal = protocol === 'file:' || localHosts.has(hostname);
   if (
     nodeEnv === 'production' ||
-    !['postgres:', 'postgresql:'].includes(protocol) ||
+    !['file:', 'postgres:', 'postgresql:'].includes(protocol) ||
     (!isLocal && (nodeEnv !== 'development' || process.env.ALLOW_REMOTE_DEMO_SEED !== 'true'))
   ) {
     throw new Error('Le seed distant exige ALLOW_REMOTE_DEMO_SEED=true et NODE_ENV=development ; il est interdit en production.');
@@ -31,63 +24,26 @@ function assertLocalDatabase(databaseUrl: string, nodeEnv: string): void {
   }
 }
 
-
 async function seedDemoData(): Promise<void> {
   const config = loadConfig(process.env);
   assertLocalDatabase(config.databaseUrl, config.nodeEnv);
-  const store = await createPrismaDataStore({ databaseUrl: config.databaseUrl });
+  const store = config.isLocalFileDb
+    ? await createLocalFileDataStore({ filePath: resolveLocalDatabasePath(config.databaseUrl) })
+    : await createPrismaDataStore({ databaseUrl: config.databaseUrl });
   const hasher = createPasswordHasher();
   const encryption = createAesGcmEncryption(config.bulletinKeyBase64);
+  const fileStorage = createLocalFileStorage(config.storageLocalDir);
 
   try {
-    const now = new Date();
-    const nowIso = now.toISOString();
-    const [adminPasswordHash, studentPasswordHash] = await Promise.all([
-      hasher.hash(DEMO_ADMIN_PASSWORD),
-      hasher.hash(DEMO_STUDENT_PASSWORD),
-    ]);
-    const result = await store.update((db) => {
-      const { admin, schoolClasses, createdStudents } = seedDemoUsers(db, now, nowIso, adminPasswordHash, studentPasswordHash);
-      const liveTestParticipants = seedDemoLiveSession(db, admin, schoolClasses, now, nowIso);
-      seedDemoElections(db, now);
-      const curriculumResources = seedDemoCurriculum(db, admin, now);
-      seedDemoLearningData(db, now, encryption);
-      seedDemoContent(db, admin, schoolClasses, now, nowIso);
-      const demoStudents = db.users.filter((user) => user.identifiant.startsWith('demo.') && user.role !== 'SUPERADMIN');
-      return {
-        createdStudents,
-        totalDemoStudents: demoStudents.length,
-        demoStudentsWithLearningData: demoStudents.length,
-        demoBulletins: db.bulletins.filter((bulletin) => bulletin.id.startsWith('demo-bulletin-')).length,
-        demoBadges: db.profileBadges.filter((badge) => badge.id.startsWith('demo-badge-')).length,
-        totalSessions: schoolClasses.filter((schoolClass) =>
-          db.sessions.some((session) => session.id === `demo-session-${schoolClass.id}`),
-        ).length + (db.sessions.some((session) => session.id === 'demo-live-now') ? 1 : 0),
-        liveTestParticipants,
-        totalPublications: db.globalPublications.filter((publication) =>
-          publication.id.startsWith('demo-publication-'),
-        ).length,
-        completedClassElections: db.classes.filter((schoolClass) =>
-          db.classGroups.some((group) =>
-            group.classeId === schoolClass.id && group.delegateId &&
-            db.delegateElections.some((election) =>
-              election.id === group.electionId && election.status === 'CLOTUREE' && election.winnerId === group.delegateId,
-            ),
-          ),
-        ).length,
-        curriculumResources,
-      };
-    });
+    const result = await runDemoDatabaseSeed({ store, hasher, encryption, fileStorage });
     console.info(
       `Données de démonstration prêtes : ${result.createdStudents} élève(s) ajouté(s), ` +
-        `${result.totalDemoStudents} comptes élèves au total, ${result.totalSessions} sessions, ` +
-        `${result.totalPublications} publications, ${result.demoStudentsWithLearningData} profils scolaires démo, ` +
-        `${result.demoBulletins} bulletins fictifs, ${result.demoBadges} badges fictifs et ` +
-        `${result.completedClassElections} élections de classe clôturées avec résultat, ` +
-        `${result.curriculumResources} ressources de programme ajoutées.`,
+        `${result.totalDemoStudents} comptes élèves au total, ${result.totalCourses} cours, ` +
+        `${result.totalResources} ressources bibliothèque, ${result.totalSessions} sessions, ` +
+        `${result.totalPublications} publications et ${result.curriculumResources} ressources de programme.`,
     );
     console.info(`Salle Live immédiate : demo.admin + ${result.liveTestParticipants.join(', ')}.`);
-    console.info('Identifiants disponibles dans README.md (usage local uniquement).');
+    console.info('Identifiants de test : demo.admin / TeachMe_Admin!2026 | mahery.raza / Mahery123456789 | demo.terminale / TeachMe_Eleve!2026');
   } finally {
     await store.close();
   }

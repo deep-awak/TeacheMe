@@ -61,7 +61,12 @@ export function createAdminController(context: ApiControllerContext) {
         name: user.nomComplet,
         code: verificationCode,
       });
-      res.status(201).json({ user, message: 'Compte bénéficiaire créé. Un code de vérification a été envoyé par email.' });
+      const devHint = demoMode && emailService.isLocalMock ? ` (code démo local : ${verificationCode})` : '';
+      res.status(201).json({
+        user,
+        message: `Compte bénéficiaire créé. Un code de vérification a été envoyé par email.${devHint}`,
+        ...(demoMode && emailService.isLocalMock ? { devVerificationCode: verificationCode } : {}),
+      });
     },
     createClass: async (req, res) => {
       const input = parseOrThrow(CreateClassSchema, req.body);
