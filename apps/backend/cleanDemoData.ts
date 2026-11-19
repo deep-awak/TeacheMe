@@ -1,7 +1,7 @@
 import dotenv from 'dotenv';
 import { Prisma, PrismaClient } from '@prisma/client';
-import { createAdminOnlyDatabase } from './server/store/demoDataCleanup.js';
-import type { TeachMeDatabase } from './server/store/models.js';
+import { createAdminOnlyDatabase } from './src/models/demoDataCleanup.js';
+import type { TeachMeDatabase } from './src/types/database.js';
 
 dotenv.config({ quiet: true });
 

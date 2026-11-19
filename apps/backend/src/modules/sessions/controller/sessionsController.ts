@@ -1,0 +1,41 @@
+import { z } from 'zod';
+import { CreateFeedbackSchema, CreateSessionSchema } from '@teachme/shared';
+import type { ApiController, ApiControllerContext } from '../../../types/apiRouteContext.js';
+
+export function createSessionsController(context: ApiControllerContext) {
+  const { service, parseOrThrow } = context;
+  const controller = {
+    list: async (req, res) => {
+      const sessions = await service.listSessions(req.userId ?? '');
+      res.json({ sessions });
+    },
+    create: async (req, res) => {
+      const input = parseOrThrow(CreateSessionSchema, req.body);
+      const session = await service.createSession(req.userId ?? '', input);
+      res.status(201).json({ session });
+    },
+    register: async (req, res) => {
+      const session = await service.registerForSession(req.userId ?? '', String(req.params.id));
+      res.json({ session });
+    },
+    draw: async (req, res) => {
+      const session = await service.drawParticipants(req.userId ?? '', String(req.params.id));
+      res.json({ session });
+    },
+    updateStatus: async (req, res) => {
+      const { statut } = parseOrThrow(z.object({ statut: z.literal('ANNULEE') }), req.body);
+      const session = await service.updateSessionStatus(req.userId ?? '', String(req.params.id), statut);
+      res.json({ session });
+    },
+    listFeedback: async (req, res) => {
+      const feedbacks = await service.listFeedbacksForSession(req.userId ?? '', String(req.params.id));
+      res.json({ feedbacks });
+    },
+    submitFeedback: async (req, res) => {
+      const input = parseOrThrow(CreateFeedbackSchema, req.body);
+      const feedback = await service.submitFeedback(req.userId ?? '', String(req.params.id), input);
+      res.status(201).json({ feedback });
+    },
+  } satisfies Record<string, ApiController>;
+  return controller;
+}

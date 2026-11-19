@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createGitHubMediaStorage } from '../../../../apps/backend/server/storage/githubMediaStorage.js';
-import { detectCourseMedia, normalizedOriginalName } from '../../../../apps/backend/server/storage/courseMedia.js';
+import { createGitHubMediaStorage } from '../../../../apps/backend/src/lib/storage/githubMediaStorage.js';
+import { detectCourseMedia, normalizedOriginalName } from '../../../../apps/backend/src/lib/storage/courseMedia.js';
 
 test('detects only supported public course media by file signature', () => {
   assert.deepEqual(detectCourseMedia(Buffer.from('%PDF-1.7')), {

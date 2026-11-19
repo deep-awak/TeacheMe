@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { loadConfig } from '../../../../apps/backend/server/config.js';
-import { ServiceUnavailableError } from '../../../../apps/backend/server/errors.js';
-import { createRegistrationEmailService } from '../../../../apps/backend/server/services/emailService.js';
+import { loadConfig } from '../../../../apps/backend/src/lib/config.js';
+import { ServiceUnavailableError } from '../../../../apps/backend/src/lib/errors.js';
+import { createRegistrationEmailService } from '../../../../apps/backend/src/lib/emailService.js';
 
 function createConfig(overrides: NodeJS.ProcessEnv = {}) {
   return loadConfig({

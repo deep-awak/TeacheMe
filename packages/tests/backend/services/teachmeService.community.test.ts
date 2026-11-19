@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CreateAdminPublicationSchema, CreateEventProposalSchema } from '@teachme/shared';
-import { ConflictError, ForbiddenError, NotFoundError } from '../../../../apps/backend/server/errors.js';
+import { ConflictError, ForbiddenError, NotFoundError } from '../../../../apps/backend/src/lib/errors.js';
 import { createTestService } from './community-test-support.js';
 
 test('profiles can change their illustrated avatar and admin news can include curated media', async () => {

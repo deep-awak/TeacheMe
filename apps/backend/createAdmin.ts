@@ -2,8 +2,8 @@ import { createInterface } from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
 import dotenv from 'dotenv';
 import { z } from 'zod';
-import { compose } from './server/compose.js';
-import { readSecret } from './server/security/terminalSecret.js';
+import { compose } from './src/compose.js';
+import { readSecret } from './src/lib/security/terminalSecret.js';
 
 dotenv.config();
 

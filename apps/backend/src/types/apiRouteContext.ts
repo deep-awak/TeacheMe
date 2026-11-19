@@ -1,0 +1,38 @@
+import type { NextFunction, Request, Response, Router } from 'express';
+import type multer from 'multer';
+import type { z } from 'zod';
+import type { RegistrationEmailService, TeachMeService } from './services.js';
+import type { SessionTokenService } from './security.js';
+
+export type AuthedRequest = Request & { userId?: string };
+export type ApiMiddleware = (req: AuthedRequest, res: Response, next: NextFunction) => void;
+export type ApiController = (req: AuthedRequest, res: Response) => Promise<void>;
+
+export type ApiRouteContext = {
+  router: Router;
+  service: TeachMeService;
+  emailService: RegistrationEmailService;
+  upload: ReturnType<typeof multer>;
+  requireAuth: ApiMiddleware;
+  parseOrThrow: <T>(schema: z.ZodType<T>, raw: unknown) => T;
+  wrap: (handler: (req: AuthedRequest, res: Response) => Promise<void>) => ApiMiddleware;
+  setSessionCookie: (req: Request, res: Response, userId: string) => void;
+  registrationLimiter: ApiMiddleware;
+  authLimiter: ApiMiddleware;
+  emailLimiter: ApiMiddleware;
+  eventProposalLimiter: ApiMiddleware;
+  communityWriteLimiter: ApiMiddleware;
+  isProduction: boolean;
+  demoMode: boolean;
+};
+
+export type ApiControllerContext = Omit<ApiRouteContext, 'router'>;
+
+export type ApiRouterDependencies = {
+  service: TeachMeService;
+  emailService: RegistrationEmailService;
+  tokenService: SessionTokenService;
+  maxUploadBytes: number;
+  isProduction: boolean;
+  demoMode: boolean;
+};

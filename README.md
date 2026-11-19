@@ -152,20 +152,32 @@ apps/
     vite.config.ts
   backend/
     prisma/                    # schéma Prisma découpé par domaine
-    server.ts                   # Express, Socket.IO et cycle des sessions
-    seedDemoData.ts             # orchestrateur du seed de démonstration
-    seedDemoElections.ts        # élections clôturées et délégué par classe
-    server/
-      compose.ts                # composition des dépendances
-      config.ts                 # validation de l’environnement
-      routes/                   # routes HTTP par domaine
-      services/                 # services métier par domaine
-      store/
-        jsonStore.ts            # accès et types de l’état métier
-        prismaStore.ts         # transactions PostgreSQL et persistance JSON
-      security/                 # mots de passe, tokens et chiffrement
-      storage/fileStorage.ts    # fichiers locaux
-      live/                     # autorisation et événements des salles Live
+    src/
+      server.ts                 # démarrage Express, Socket.IO et cycle des sessions
+      compose.ts                # assemblage des dépendances de l’application
+      modules/
+        admin/{controller,route,service}/
+        assessments/{controller,route,service}/
+        auth/{controller,route,service}/
+        bulletins/{controller,route,service}/
+        community/{controller,route,service}/
+        courses/{controller,route,service}/
+        library/{controller,route,service}/
+        live/{controller,model,route}/
+        profile/{controller,route,service}/
+        public/{controller,route}/
+        sessions/{controller,route,service}/
+      routes/                   # composition du routeur et des middleware
+      services/                 # assemblage du service métier
+      controllers/              # gestionnaires transversaux, dont les erreurs
+      models/                   # état métier et persistance PostgreSQL
+      lib/                      # configuration, sécurité, stockage et erreurs
+      validators/               # validation des requêtes HTTP
+      types/                    # déclarations TypeScript centralisées
+      utils/                    # utilitaires partagés
+    seed/                       # scripts et données de démonstration
+      seedDemoData.ts           # orchestrateur du seed de démonstration
+      seedDemoElections.ts     # élections clôturées et délégué par classe
 packages/
   shared/src/                   # contrats Zod et types par domaine
   tests/backend/services/       # tests backend regroupés dans leur workspace
@@ -186,11 +198,14 @@ Les applications, les contrats et les tests sont des workspaces npm distincts. `
 
 ### Backend
 
-- `server.ts` démarre Express et Socket.IO, installe les middlewares JSON/cookies et lance la vérification périodique des horaires de session.
-- `server/compose.ts` injecte les dépendances du stockage PostgreSQL, des services métier, de l’email, des fichiers, du chiffrement et des tokens.
-- `server/routes/` regroupe les routes par domaine ; les contrôles d’accès, limites de débit et validations restent à la frontière HTTP.
-- `server/services/` sépare les règles métier par domaine, avec les dépendances fournies par la composition du backend.
-- `server/live/signaling.ts` vérifie le cookie de session, l’état de la salle et le droit de rejoindre avant de relayer les messages WebRTC, le chat et les mises à jour des participants.
+- `src/server.ts` démarre Express et Socket.IO, installe les middlewares JSON/cookies et lance la vérification périodique des horaires de session.
+- `src/compose.ts` injecte les dépendances du stockage PostgreSQL, des services métier, de l’email, des fichiers, du chiffrement et des tokens.
+- `src/modules/<domaine>/route/` ne fait que relier les URL, middlewares et méthodes de contrôleur; `src/modules/<domaine>/controller/` valide les entrées et construit les réponses HTTP; `src/modules/<domaine>/service/` porte les règles métier.
+- `src/routes/apiRouter.ts` compose les routes et middlewares; `src/controllers/errorController.ts` centralise les erreurs HTTP, `src/validators/` regroupe les validateurs runtime et `src/utils/` les utilitaires partagés.
+- Les types applicatifs nommés sont regroupés dans `src/types/` par domaine (API, configuration, données, sécurité, stockage et services). Les contrats partagés frontend/backend restent dans `@teachme/shared`.
+- `src/models/` contient l’état métier et les transactions PostgreSQL; `src/lib/` regroupe la configuration, les erreurs, la sécurité et le stockage.
+- Les comportements propres aux publications sont isolés dans `src/modules/community/service/publicationStrategies.ts` : une stratégie par type prend en charge les champs spécifiques, les réponses aux quiz/concours et les inscriptions aux événements.
+- `src/modules/live/` regroupe le protocole, l’état, le signaling et les handlers des salles Live.
 
 ### Inscription et authentification
 
@@ -205,7 +220,7 @@ La connexion utilise `POST /api/auth/login`. Le token signé est placé dans un 
 
 Le schéma Prisma est organisé dans [apps/backend/prisma/](./apps/backend/prisma/) : `schema.prisma` déclare le générateur et la source de données, les fichiers adjacents définissent les modèles et enums par domaine. Il contient des modèles relationnels historiques ainsi que `TeachMeState`. **Dans le code applicatif actuel, la source de vérité métier est le JSON `payload` de la ligne `teachme_state`**, et non toutes les tables historiques du schéma.
 
-`server/store/jsonStore.ts` décrit l’état métier : utilisateurs, classes, cours, ressources, dossiers, sessions, avis, bulletins chiffrés, audit des bulletins, propositions et actualités, groupes de classe, publications globales, élections et badges. `prismaStore.ts` lit et écrit cet état dans PostgreSQL. Chaque mise à jour est sérialisée et exécutée dans une transaction qui verrouille la ligne `teachme_state` (`SELECT ... FOR UPDATE`). Les comptes sont également synchronisés dans la table Prisma `users` pour l’unicité et l’indexation.
+`apps/backend/src/types/database.ts` décrit le typage de l’état métier : utilisateurs, classes, cours, ressources, dossiers, sessions, avis, bulletins chiffrés, audit des bulletins, propositions et actualités, groupes de classe, publications globales, élections et badges. `apps/backend/src/models/jsonStore.ts` fournit ses constructeurs et helpers; `prismaStore.ts` lit et écrit cet état dans PostgreSQL. Chaque mise à jour est sérialisée et exécutée dans une transaction qui verrouille la ligne `teachme_state` (`SELECT ... FOR UPDATE`). Les comptes sont également synchronisés dans la table Prisma `users` pour l’unicité et l’indexation.
 
 Les fichiers privés de bibliothèque et les pièces jointes de bulletins restent sous `STORAGE_LOCAL_DIR`; leurs identifiants seuls sont conservés dans l’état métier. Les médias ajoutés à un cours explicitement public par le superadmin sont envoyés dans `lurevia/lurevia-media/teachme/{images,videos,pdf}` via l’API GitHub. Ces fichiers sont publics et restent dans l’historique Git; ne publiez que du contenu pédagogique autorisé. L’application n’enregistre pas encore les sessions Live; cette fonction nécessitera un stockage privé R2.
 

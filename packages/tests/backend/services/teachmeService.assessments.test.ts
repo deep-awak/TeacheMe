@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../../../apps/backend/server/errors.js';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../../../../apps/backend/src/lib/errors.js';
 import { createTestService } from './community-test-support.js';
 
 const createAssessmentInput = (startsAt: Date, endsAt: Date) => ({

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CreateAdminPublicationSchema, curriculumReferencesForClass } from '@teachme/shared';
-import { ConflictError, ForbiddenError } from '../../../../apps/backend/server/errors.js';
+import { ConflictError, ForbiddenError } from '../../../../apps/backend/src/lib/errors.js';
 import { createTestService } from './community-test-support.js';
 
 test('admin quiz publications are class-wide, reveal results after answering, and accept one answer', async () => {
