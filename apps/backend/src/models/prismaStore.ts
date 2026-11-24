@@ -83,50 +83,82 @@ export async function createPrismaDataStore(deps: PrismaDataStoreDependencies): 
     }, { maxWait: 10_000, timeout: 60_000 });
   };
 
+  const READ_CACHE_TTL_MS = 15_000;
+
   const readPersisted = async (): Promise<TeachMeDatabase | null> => {
     const row = await prisma.teachMeState.findUnique({ where: { id: 1 } });
-    return row ? normalizeData(JSON.parse(JSON.stringify(row.payload)) as TeachMeDatabase) : null;
+    return row ? normalizeData(row.payload as unknown as TeachMeDatabase) : null;
   };
 
-  const database = await readPersisted();
-  if (!database) {
-    await persist(normalizeData(createEmptyTeachMeDatabase()));
+  let cachedDatabase: TeachMeDatabase | null = await readPersisted();
+  if (!cachedDatabase) {
+    const initial = normalizeData(createEmptyTeachMeDatabase());
+    await persist(initial);
+    cachedDatabase = initial;
   }
+  let cacheExpiresAt = Date.now() + READ_CACHE_TTL_MS;
+  let inflightRead: Promise<TeachMeDatabase> | null = null;
 
   let writeQueue: Promise<unknown> = Promise.resolve();
 
   const read = async (): Promise<TeachMeDatabase> => {
     await writeQueue;
-    const current = await readPersisted();
-    if (!current) {
-      throw new Error('L’état TeachMe est introuvable dans PostgreSQL.');
+    if (cachedDatabase && Date.now() < cacheExpiresAt) {
+      return structuredClone(cachedDatabase);
     }
-    return current;
+    if (!inflightRead) {
+      inflightRead = readPersisted()
+        .then((current) => {
+          if (!current) {
+            throw new Error('L’état TeachMe est introuvable dans PostgreSQL.');
+          }
+          cachedDatabase = current;
+          cacheExpiresAt = Date.now() + READ_CACHE_TTL_MS;
+          return current;
+        })
+        .finally(() => {
+          inflightRead = null;
+        });
+    }
+    return structuredClone(await inflightRead);
   };
 
   const update = async <T>(mutator: (db: TeachMeDatabase) => Promise<T> | T): Promise<T> => {
     const task = writeQueue.then(async () => {
-      return prisma.$transaction(async (tx) => {
-        const stateId = 1;
-        const rows = await tx.$queryRaw<Array<{ payload: Prisma.JsonValue }>>`
-          SELECT payload FROM teachme_state WHERE id = ${stateId} FOR UPDATE
-        `;
-        const row = rows[0];
-        if (!row) {
-          throw new Error('L’état TeachMe est introuvable dans PostgreSQL.');
-        }
+      let committedState: TeachMeDatabase | null = null;
+      try {
+        const result = await prisma.$transaction(async (tx) => {
+          const stateId = 1;
+          const rows = await tx.$queryRaw<Array<{ payload: Prisma.JsonValue }>>`
+            SELECT payload FROM teachme_state WHERE id = ${stateId} FOR UPDATE
+          `;
+          const row = rows[0];
+          if (!row) {
+            throw new Error('L’état TeachMe est introuvable dans PostgreSQL.');
+          }
 
-        const current = normalizeData(JSON.parse(JSON.stringify(row.payload)) as TeachMeDatabase);
-        const next = JSON.parse(JSON.stringify(current)) as TeachMeDatabase;
-        const result = await mutator(next);
-        const normalized = normalizeData(next);
-        await tx.teachMeState.update({
-          where: { id: 1 },
-          data: { payload: JSON.parse(JSON.stringify(normalized)) },
-        });
-        await syncUsers(tx, normalized, current.users);
+          const current = normalizeData(structuredClone(row.payload) as unknown as TeachMeDatabase);
+          const next = structuredClone(current);
+          const txResult = await mutator(next);
+          const normalized = normalizeData(next);
+          await tx.teachMeState.update({
+            where: { id: 1 },
+            data: { payload: JSON.parse(JSON.stringify(normalized)) },
+          });
+          await syncUsers(tx, normalized, current.users);
+          committedState = normalized;
+          return txResult;
+        }, { maxWait: 10_000, timeout: 60_000 });
+        if (committedState) {
+          cachedDatabase = committedState;
+          cacheExpiresAt = Date.now() + READ_CACHE_TTL_MS;
+        }
         return result;
-      }, { maxWait: 10_000, timeout: 60_000 });
+      } catch (error) {
+        cachedDatabase = null;
+        cacheExpiresAt = 0;
+        throw error;
+      }
     });
     writeQueue = task.then(
       () => undefined,
