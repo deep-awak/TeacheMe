@@ -24,6 +24,7 @@ export type ApiRouteContext = {
   communityWriteLimiter: ApiMiddleware;
   isProduction: boolean;
   demoMode: boolean;
+  emailVerificationEnabled: boolean;
   storageLocalDir?: string;
 };
 
@@ -36,5 +37,6 @@ export type ApiRouterDependencies = {
   maxUploadBytes: number;
   isProduction: boolean;
   demoMode: boolean;
+  emailVerificationEnabled: boolean;
   storageLocalDir?: string;
 };

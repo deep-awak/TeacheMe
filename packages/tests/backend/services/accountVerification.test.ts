@@ -4,8 +4,29 @@ import { RegisterSchema, VerifyEmailSchema } from '@teachme/shared';
 import { ForbiddenError, ValidationError } from '@/lib/errors.js';
 import { createTestService } from './community-test-support.js';
 
-test('public registration stays pending until the correct six-digit email code is verified', async () => {
-  const { service, store } = createTestService();
+test('public registration activates immediately and assigns class group when email verification is disabled', async () => {
+  const { service, store } = createTestService(false, undefined, false);
+  const registration = await service.register(RegisterSchema.parse({
+    identifiant: 'direct.student',
+    emailFoyer: 'direct.student@example.test',
+    nomComplet: 'Élève direct',
+    classeId: 'cls-college-3e',
+    password: 'a-secure-password-123',
+    confirmationMotDePasse: 'a-secure-password-123',
+    consentementMineur: true,
+  }));
+
+  assert.equal(registration.verificationCode, '');
+  assert.equal(registration.user.statut, 'VALIDE');
+  assert.equal(registration.user.emailVerified, true);
+  assert.equal(registration.user.emailVerificationRequired, false);
+
+  const db = await store.read();
+  assert.ok(db.classGroups.some((group) => group.memberIds.includes(registration.user.id)));
+});
+
+test('public registration stays pending until the correct six-digit email code is verified when enabled', async () => {
+  const { service, store } = createTestService(false, undefined, true);
   const registration = await service.register(RegisterSchema.parse({
     identifiant: 'new.student',
     emailFoyer: 'new.student@example.test',
@@ -57,7 +78,7 @@ test('public registration stays pending until the correct six-digit email code i
 });
 
 test('verification codes expire after their validity window', async () => {
-  const { service, store } = createTestService();
+  const { service, store } = createTestService(false, undefined, true);
   const registration = await service.register(RegisterSchema.parse({
     identifiant: 'expired.student',
     emailFoyer: 'expired.student@example.test',
@@ -79,7 +100,7 @@ test('verification codes expire after their validity window', async () => {
 });
 
 test('beneficiary verification requires password setup, and resend rotates the one-time code', async () => {
-  const { service, store } = createTestService();
+  const { service, store } = createTestService(false, undefined, true);
   await service.createBeneficiary('admin', {
     identifiant: 'invited.student',
     emailFoyer: 'invited.student@example.test',

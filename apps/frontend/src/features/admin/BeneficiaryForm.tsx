@@ -76,7 +76,7 @@ export function BeneficiaryForm(props: Props) {
           </label>
           <Button type="submit" className="sm:col-span-2">
             <Plus className="h-4 w-4" />
-            <span>Créer et envoyer l’email de vérification</span>
+            <span>Créer le compte bénéficiaire</span>
           </Button>
         </form>
       </CardContent>

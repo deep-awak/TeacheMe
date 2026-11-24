@@ -21,8 +21,15 @@ const EnvSchema = z.object({
   DATABASE_URL: optionalNonEmptyString,
   LOCAL_DB: optionalNonEmptyString,
   APP_URL: z.string().url().default('http://localhost:3000'),
-  RESEND_API_KEY: optionalSecret,
-  RESEND_FROM_EMAIL: optionalNonEmptyString,
+  EMAIL_VERIFICATION_ENABLED: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    z.enum(['true', 'false']).default('false'),
+  ),
+  SMTP_HOST: optionalNonEmptyString,
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(465),
+  SMTP_USER: optionalNonEmptyString,
+  SMTP_PASS: optionalSecret,
+  SMTP_FROM_EMAIL: optionalNonEmptyString,
   MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(250).default(50),
   GITHUB_MEDIA_OWNER: optionalNonEmptyString,
   GITHUB_MEDIA_REPO: optionalNonEmptyString,
@@ -69,6 +76,12 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     throw new Error('GOOGLE_DRIVE_CLIENT_EMAIL, GOOGLE_DRIVE_PRIVATE_KEY et GOOGLE_DRIVE_ROOT_PARENT_ID doivent être définis ensemble.');
   }
 
+  const emailVerificationEnabled = parsed.EMAIL_VERIFICATION_ENABLED === 'true';
+  const hasSmtpCredentials = Boolean(parsed.SMTP_USER || parsed.SMTP_PASS);
+  if (hasSmtpCredentials && (!parsed.SMTP_USER || !parsed.SMTP_PASS)) {
+    throw new Error('SMTP_USER et SMTP_PASS doivent être définis ensemble.');
+  }
+
   if (parsed.NODE_ENV === 'production') {
     if (isLocalFileDb) {
       throw new Error('Une base locale file:// ne peut pas être utilisée en production.');
@@ -79,8 +92,8 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     if (!parsed.BULLETIN_ENCRYPTION_KEY) {
       throw new Error('BULLETIN_ENCRYPTION_KEY est obligatoire en production.');
     }
-    if (!parsed.RESEND_API_KEY || !parsed.RESEND_FROM_EMAIL) {
-      throw new Error('RESEND_API_KEY et RESEND_FROM_EMAIL sont obligatoires en production.');
+    if (emailVerificationEnabled && (!parsed.SMTP_USER || !parsed.SMTP_PASS)) {
+      throw new Error('SMTP_USER et SMTP_PASS sont obligatoires en production lorsque EMAIL_VERIFICATION_ENABLED=true.');
     }
     if (!parsed.APP_URL.startsWith('https://')) {
       throw new Error('APP_URL doit utiliser HTTPS en production.');
@@ -114,8 +127,17 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     databaseUrl: rawDatabaseUrl,
     isLocalFileDb,
     appUrl: parsed.APP_URL.replace(/\/+$/, ''),
-    resendApiKey: parsed.RESEND_API_KEY ?? null,
-    resendFromEmail: parsed.RESEND_FROM_EMAIL ?? null,
+    emailVerificationEnabled,
+    smtp: hasSmtpCredentials
+      ? {
+          host: parsed.SMTP_HOST ?? 'smtp.gmail.com',
+          port: parsed.SMTP_PORT,
+          secure: parsed.SMTP_PORT === 465,
+          user: parsed.SMTP_USER!,
+          pass: parsed.SMTP_PASS!,
+          fromEmail: parsed.SMTP_FROM_EMAIL ?? `TeachMe <${parsed.SMTP_USER!}>`,
+        }
+      : null,
     maxUploadBytes: parsed.MAX_UPLOAD_MB * 1024 * 1024,
     githubMedia: hasGitHubMediaConfig
       ? {

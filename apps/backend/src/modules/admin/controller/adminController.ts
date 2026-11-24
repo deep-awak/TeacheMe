@@ -4,7 +4,7 @@ import type { ApiController, ApiControllerContext } from '@/types/apiRouteContex
 import { CursorPaginationSchema } from '@/validators/cursorPagination.js';
 
 export function createAdminController(context: ApiControllerContext) {
-  const { service, emailService, parseOrThrow, demoMode } = context;
+  const { service, emailService, parseOrThrow, demoMode, emailVerificationEnabled } = context;
   const controller = {
     getDemoOverview: async (req, res) => {
       const overview = await service.getDemoOverview(req.userId ?? '');
@@ -56,6 +56,15 @@ export function createAdminController(context: ApiControllerContext) {
     createBeneficiary: async (req, res) => {
       const input = parseOrThrow(CreateBeneficiarySchema, req.body);
       const { user, verificationCode } = await service.createBeneficiary(req.userId ?? '', input);
+      if (!emailVerificationEnabled) {
+        res.status(201).json({
+          user,
+          verificationRequired: false,
+          activationCode: verificationCode,
+          message: `Compte bénéficiaire créé (envoi email désactivé). Transmettez ce code d’activation à l’élève : ${verificationCode}`,
+        });
+        return;
+      }
       await emailService.sendVerification({
         email: user.emailFoyer,
         name: user.nomComplet,
@@ -64,6 +73,7 @@ export function createAdminController(context: ApiControllerContext) {
       const devHint = demoMode && emailService.isLocalMock ? ` (code démo local : ${verificationCode})` : '';
       res.status(201).json({
         user,
+        verificationRequired: true,
         message: `Compte bénéficiaire créé. Un code de vérification a été envoyé par email.${devHint}`,
         ...(demoMode && emailService.isLocalMock ? { devVerificationCode: verificationCode } : {}),
       });

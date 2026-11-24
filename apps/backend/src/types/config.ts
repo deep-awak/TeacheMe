@@ -1,5 +1,14 @@
 import type { GitHubMediaConfig, GoogleDriveConfig } from '@/types/storage.js';
 
+export type SmtpConfig = Readonly<{
+  host: string;
+  port: number;
+  secure: boolean;
+  user: string;
+  pass: string;
+  fromEmail: string;
+}>;
+
 export type AppConfig = Readonly<{
   nodeEnv: 'development' | 'production' | 'test';
   port: number;
@@ -9,8 +18,8 @@ export type AppConfig = Readonly<{
   databaseUrl: string;
   isLocalFileDb: boolean;
   appUrl: string;
-  resendApiKey: string | null;
-  resendFromEmail: string | null;
+  emailVerificationEnabled: boolean;
+  smtp: SmtpConfig | null;
   maxUploadBytes: number;
   githubMedia: GitHubMediaConfig | null;
   googleDrive: GoogleDriveConfig | null;

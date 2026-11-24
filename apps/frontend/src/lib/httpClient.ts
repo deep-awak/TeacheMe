@@ -158,11 +158,14 @@ export function createHttpClient(baseUrl = '/api') {
         { method: 'POST', body: JSON.stringify({ candidateId }) },
       ),
     register: (input: RegisterInput) =>
-      request<{ user: PublicUser; message: string }>('/auth/register', { method: 'POST', body: JSON.stringify(input) }),
+      request<{ user: PublicUser; message: string; verificationRequired?: boolean }>('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
     verifyEmail: (input: VerifyEmailInput) =>
       request<{ user: PublicUser }>('/auth/verify-email', { method: 'POST', body: JSON.stringify(input) }),
     resendVerification: (email: string) =>
-      request<{ message: string }>('/auth/resend-verification', {
+      request<{ message: string; verificationRequired?: boolean }>('/auth/resend-verification', {
         method: 'POST',
         body: JSON.stringify({ email }),
       }),

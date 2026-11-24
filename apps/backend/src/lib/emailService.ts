@@ -1,21 +1,26 @@
-import type { AppConfig } from '@/types/config.js';
+import nodemailer from 'nodemailer';
+import type { AppConfig, SmtpConfig } from '@/types/config.js';
 import type { RegistrationEmailService } from '@/types/services.js';
 import { ServiceUnavailableError } from '@/lib/errors.js';
 
-const RESEND_EMAILS_URL = 'https://api.resend.com/emails';
 const EMAIL_ADDRESS_PATTERN = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
 
-async function getResendErrorMessage(response: Response): Promise<string | null> {
-  try {
-    const body = await response.text();
-    const payload: unknown = JSON.parse(body);
-    if (typeof payload !== 'object' || payload === null || !('message' in payload)) return null;
-    const message = payload.message;
-    if (typeof message !== 'string' || !message.trim()) return null;
-    return message.replace(EMAIL_ADDRESS_PATTERN, '[email redacted]').slice(0, 300);
-  } catch {
-    return null;
-  }
+export type SmtpMailPayload = {
+  from: string;
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+};
+
+export type SmtpTransporter = {
+  sendMail: (mail: SmtpMailPayload) => Promise<unknown>;
+};
+
+export type SmtpTransporterFactory = (smtp: SmtpConfig) => SmtpTransporter;
+
+function redactEmailAddresses(message: string): string {
+  return message.replace(EMAIL_ADDRESS_PATTERN, '[email redacted]').slice(0, 300);
 }
 
 function escapeHtml(value: string): string {
@@ -31,49 +36,63 @@ function escapeHtml(value: string): string {
   });
 }
 
-export function createRegistrationEmailService(config: AppConfig): RegistrationEmailService {
+function defaultTransporterFactory(smtp: SmtpConfig): SmtpTransporter {
+  return nodemailer.createTransport({
+    host: smtp.host,
+    port: smtp.port,
+    secure: smtp.secure,
+    auth: {
+      user: smtp.user,
+      pass: smtp.pass,
+    },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
+  });
+}
+
+export function createRegistrationEmailService(
+  config: AppConfig,
+  createTransporter: SmtpTransporterFactory = defaultTransporterFactory,
+): RegistrationEmailService {
+  let cachedTransporter: SmtpTransporter | null = null;
+
   return {
     async sendVerification({ email, name, code }): Promise<void> {
-      if (!config.resendApiKey || !config.resendFromEmail) {
+      if (!config.smtp) {
         throw new ServiceUnavailableError(
-          'L’inscription est en attente, mais le service Resend n’est pas configuré.',
+          'L’inscription est en attente, mais le service Google SMTP n’est pas configuré.',
         );
       }
 
-      const safeName = escapeHtml(name);
-      let response: Response;
-      try {
-        response = await fetch(RESEND_EMAILS_URL, {
-          method: 'POST',
-          signal: AbortSignal.timeout(10_000),
-          headers: {
-            Authorization: `Bearer ${config.resendApiKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            from: config.resendFromEmail,
-            to: [email],
-            subject: 'Votre code de vérification — TeachMe',
-            text: `Bonjour ${name},\n\nVotre code de vérification TeachMe est : ${code}\n\nIl expire dans 10 minutes. Si vous n’avez pas demandé ce compte, ignorez cet email.`,
-            html: `<p>Bonjour ${safeName},</p><p>Votre code de vérification TeachMe est :</p><p style="font-size:28px;font-weight:bold;letter-spacing:8px">${code}</p><p>Ce code expire dans 10 minutes. Si vous n’avez pas demandé ce compte, ignorez cet email.</p>`,
-          }),
-        });
-      } catch {
-        console.error('TeachMe verification email request to Resend failed.');
-        throw new ServiceUnavailableError(
-          'Le compte est enregistré en attente, mais l’email n’a pas pu être envoyé. Réessayez plus tard.',
-        );
+      if (!cachedTransporter) {
+        cachedTransporter = createTransporter(config.smtp);
       }
-      if (!response.ok) {
-        const detail = await getResendErrorMessage(response);
+
+      const safeName = escapeHtml(name);
+      try {
+        await cachedTransporter.sendMail({
+          from: config.smtp.fromEmail,
+          to: email,
+          subject: 'Votre code de vérification — TeachMe',
+          text: `Bonjour ${name},\n\nVotre code de vérification TeachMe est : ${code}\n\nIl expire dans 10 minutes. Si vous n’avez pas demandé ce compte, ignorez cet email.`,
+          html: `<p>Bonjour ${safeName},</p><p>Votre code de vérification TeachMe est :</p><p style="font-size:28px;font-weight:bold;letter-spacing:8px">${code}</p><p>Ce code expire dans 10 minutes. Si vous n’avez pas demandé ce compte, ignorez cet email.</p>`,
+        });
+      } catch (error) {
+        const errorCode =
+          typeof error === 'object' && error !== null && 'code' in error
+            ? String((error as { code?: unknown }).code ?? '')
+            : '';
+        const detail = error instanceof Error && error.message ? redactEmailAddresses(error.message) : '';
         console.error(
-          `Resend verification email failed with HTTP ${response.status}.${detail ? ` ${detail}` : ''}`,
+          `Google SMTP verification email failed${errorCode ? ` (${errorCode})` : ''}.${detail ? ` ${detail}` : ''}`,
         );
-        const guidance = response.status === 403
-          ? ' Vérifiez la clé API, l’expéditeur et les restrictions de destinataires de votre compte Resend.'
-          : '';
+        const guidance =
+          errorCode === 'EAUTH'
+            ? ' Vérifiez SMTP_USER et le mot de passe d’application Google (SMTP_PASS).'
+            : '';
         throw new ServiceUnavailableError(
-          `Le compte est enregistré en attente, mais Resend a refusé l’envoi (HTTP ${response.status}).${guidance}`,
+          `Le compte est enregistré en attente, mais l’envoi via Google SMTP a échoué.${guidance}`,
         );
       }
     },

@@ -49,9 +49,10 @@ export async function compose(env: NodeJS.ProcessEnv): Promise<AppContainer> {
     verificationPepper: config.sessionSecret,
     publicMediaStorage,
     demoMode: config.demoMode,
+    emailVerificationEnabled: config.emailVerificationEnabled,
   };
   const service = createTeachMeService(serviceDeps);
-  const emailService = config.resendApiKey && config.resendFromEmail
+  const emailService = config.smtp
     ? createRegistrationEmailService(config)
     : (config.demoMode ? createLocalDevEmailService() : createRegistrationEmailService(config));
   const apiRouter = createApiRouter({
@@ -61,6 +62,7 @@ export async function compose(env: NodeJS.ProcessEnv): Promise<AppContainer> {
     maxUploadBytes: config.maxUploadBytes,
     isProduction: config.nodeEnv === 'production',
     demoMode: config.demoMode,
+    emailVerificationEnabled: config.emailVerificationEnabled,
     storageLocalDir: config.storageLocalDir,
   });
 

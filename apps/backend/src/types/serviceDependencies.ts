@@ -12,4 +12,5 @@ export type TeachMeServiceDeps = {
   publicMediaStorage?: PublicMediaStorage | null;
   randomSource?: () => number;
   demoMode?: boolean;
+  emailVerificationEnabled?: boolean;
 };

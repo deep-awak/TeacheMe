@@ -16,6 +16,7 @@ export function createTeachMeServiceRuntime(deps: TeachMeServiceDeps) {
   const driveStorage = deps.driveStorage ?? createLocalDriveWorkspaceStorage(fileStorage);
   const rng = deps.randomSource ?? Math.random;
   const demoMode = deps.demoMode ?? false;
+  const emailVerificationEnabled = deps.emailVerificationEnabled ?? false;
   const { SESSION_REGISTRATION_CUTOFF_MS, getSessionEnd, advanceSessionSchedule } = { ...user, ...community, ...sessions };
 
   const processScheduledSessions = async (): Promise<string[]> => {
@@ -216,6 +217,7 @@ export function createTeachMeServiceRuntime(deps: TeachMeServiceDeps) {
     driveStorage,
     rng,
     demoMode,
+    emailVerificationEnabled,
     processScheduledSessions,
     findUserOrThrow,
     createVerificationCode,

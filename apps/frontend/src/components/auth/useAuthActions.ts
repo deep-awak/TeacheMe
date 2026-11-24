@@ -70,6 +70,11 @@ export function useAuthActions(props: Props) {
     props.setSubmitting(true);
     try {
       const response = await props.http.register(parsed.data);
+      if (response.verificationRequired === false || response.user.emailVerificationRequired === false) {
+        props.setUser(response.user);
+        props.notify(response.message, 'success');
+        return;
+      }
       props.setVerificationEmail(parsed.data.emailFoyer);
       props.setVerificationCode('');
       props.setMode('verify');
@@ -123,6 +128,11 @@ export function useAuthActions(props: Props) {
     props.setSubmitting(true);
     try {
       const response = await props.http.resendVerification(parsed.data.email);
+      if (response.verificationRequired === false) {
+        props.notify(response.message, 'info');
+        props.setMode('login');
+        return;
+      }
       props.setVerificationEmail(parsed.data.email);
       props.setVerificationCode('');
       props.notify(response.message, 'success');

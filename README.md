@@ -218,8 +218,8 @@ Les applications, les contrats et les tests sont des workspaces npm distincts. `
 
 Il existe deux parcours d’inscription :
 
-1. **Étudiant externe** : le frontend charge les classes via `GET /api/classes`, puis envoie `POST /api/auth/register`. Le backend valide le formulaire avec `RegisterSchema`, vérifie l’unicité de l’identifiant et de l’email, vérifie la classe, hache le mot de passe avec scrypt et crée le compte en attente. Resend envoie un code à 6 chiffres valable 10 minutes. `POST /api/auth/verify-email` valide le code, active le compte, l’affecte à un groupe et ouvre une session.
-2. **Bénéficiaire créé par l’ONG** : un superadmin appelle `POST /api/admin/beneficiaries`. Le compte est en attente ; le backend stocke un HMAC du code de vérification, envoyé via l’API Resend et valable 10 minutes. Le bénéficiaire choisit son mot de passe en saisissant ce code sur `POST /api/auth/verify-email`.
+1. **Étudiant externe** : le frontend charge les classes via `GET /api/classes`, puis envoie `POST /api/auth/register`. Le backend valide le formulaire avec `RegisterSchema`, vérifie l’unicité de l’identifiant et de l’email, vérifie la classe et hache le mot de passe avec scrypt. Par défaut (`EMAIL_VERIFICATION_ENABLED=false`), le compte est immédiatement activé, affecté à un groupe et connecté. Si `EMAIL_VERIFICATION_ENABLED=true`, Google SMTP envoie un code à 6 chiffres valable 10 minutes à valider sur `POST /api/auth/verify-email`.
+2. **Bénéficiaire créé par l’ONG** : un superadmin appelle `POST /api/admin/beneficiaries`. Le compte est en attente avec un code d’activation valable 10 minutes (transmis manuellement par l’ONG lorsque `EMAIL_VERIFICATION_ENABLED=false`, ou envoyé via Google SMTP si activé). Le bénéficiaire choisit son mot de passe en saisissant ce code sur `POST /api/auth/verify-email`.
 
 La connexion utilise `POST /api/auth/login`. Le token signé est placé dans un cookie `teachme_session` `HttpOnly`, `SameSite=Lax` et `Secure` en HTTPS/production. `GET /api/auth/me` restaure le compte au chargement ; `POST /api/auth/logout` efface le cookie. Les routes privées passent par `requireAuth`. Les routes d’authentification, d’inscription, de propositions d’événements et d’écriture communautaire ont des limites de débit.
 
@@ -278,11 +278,15 @@ Créez `apps/backend/.env` pour le développement local ou configurez ces variab
 | `GITHUB_MEDIA_REPO` | Dépôt de médias public (ex. `lurevia-media`) |
 | `GITHUB_MEDIA_BRANCH` | Branche cible (défaut `main`) |
 | `GITHUB_MEDIA_TOKEN` | Token privé avec permission Contents: Read and write sur ce dépôt |
-| `RESEND_API_KEY` | Clé secrète Resend utilisée uniquement par le backend |
-| `RESEND_FROM_EMAIL` | Expéditeur sur un domaine vérifié dans Resend (ex. `TeachMe <noreply@votredomaine.com>`) |
+| `EMAIL_VERIFICATION_ENABLED` | `false` par défaut (activation directe sans email) ; `true` pour exiger un code email via Google SMTP |
+| `SMTP_HOST` | Hôte SMTP (défaut `smtp.gmail.com`) |
+| `SMTP_PORT` | Port SMTP (`465` SSL ou `587` STARTTLS, défaut `465`) |
+| `SMTP_USER` | Adresse Gmail utilisée pour l’envoi (requis si `EMAIL_VERIFICATION_ENABLED=true`) |
+| `SMTP_PASS` | Mot de passe d’application Google (requis si `EMAIL_VERIFICATION_ENABLED=true`) |
+| `SMTP_FROM_EMAIL` | Expéditeur affiché (optionnel, ex. `TeachMe <moncompte@gmail.com>`) |
 | `VITE_DEV_HTTPS_CERT`, `VITE_DEV_HTTPS_KEY` | Certificat et clé HTTPS Vite, chemins relatifs à `apps/frontend` |
 
-En production, `SESSION_SECRET`, `BULLETIN_ENCRYPTION_KEY`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL` et une `APP_URL` HTTPS sont exigés. L’envoi email passe par l’API Resend en HTTPS, pas par SMTP. Ne mettez jamais la clé Resend dans le frontend, Git ou un message. La clé locale de développement est déterministe pour garder les bulletins de test déchiffrables après redémarrage ; elle ne doit pas servir en production.
+En production, `SESSION_SECRET`, `BULLETIN_ENCRYPTION_KEY` et une `APP_URL` HTTPS sont exigés (`SMTP_USER` et `SMTP_PASS` uniquement si `EMAIL_VERIFICATION_ENABLED=true`). Ne mettez jamais `SMTP_PASS` dans le frontend, Git ou un message. La clé locale de développement est déterministe pour garder les bulletins de test déchiffrables après redémarrage ; elle ne doit pas servir en production.
 
 ## Déploiement démo sur Render et Aiven
 
@@ -325,14 +329,18 @@ Le backend sert aussi le build du frontend en production : un seul Web Service �
    | `APP_URL` | URL HTTPS Render exacte de ce service, par ex. `https://teachme-demo.onrender.com` |
    | `SESSION_SECRET` | valeur aléatoire privée d’au moins 32 caractères ; par exemple `openssl rand -hex 32` |
    | `BULLETIN_ENCRYPTION_KEY` | **pour la base Aiven déjà seedée**, recopiez la valeur existante dans `apps/backend/.env` ; ne la régénérez pas |
-   | `RESEND_API_KEY` | clé API Resend, conservée comme secret Render |
-   | `RESEND_FROM_EMAIL` | expéditeur sur un domaine vérifié dans Resend, par ex. `TeachMe <noreply@votredomaine.com>` |
+   | `EMAIL_VERIFICATION_ENABLED` | `false` *(ou `true` si vous configurez Google SMTP ci-dessous)* |
+   | `SMTP_HOST` | `smtp.gmail.com` *(optionnel si vérification désactivée)* |
+   | `SMTP_PORT` | `465` |
+   | `SMTP_USER` | adresse Gmail de la plateforme *(requis si `EMAIL_VERIFICATION_ENABLED=true`)* |
+   | `SMTP_PASS` | mot de passe d’application Google *(requis si `EMAIL_VERIFICATION_ENABLED=true`)* |
+   | `SMTP_FROM_EMAIL` | `TeachMe <adresse@gmail.com>` *(optionnel)* |
    | `GITHUB_MEDIA_OWNER` | `lurevia` |
    | `GITHUB_MEDIA_REPO` | `lurevia-media` |
    | `GITHUB_MEDIA_BRANCH` | `main` |
    | `GITHUB_MEDIA_TOKEN` | token GitHub privé avec Contents: Read and write, limité au dépôt médias |
 
-   Resend envoie les emails via HTTPS (port 443), compatible avec Render Free. Vérifiez le domaine expéditeur dans Resend et configurez les enregistrements DNS indiqués par Resend avant d’envoyer des emails aux utilisateurs. `onboarding@resend.dev` est réservé aux tests et ne convient pas à l’envoi de vérifications aux autres utilisateurs. `PORT` est fourni par Render.
+   Google SMTP nécessite l’activation de la validation en 2 étapes sur le compte Gmail et la génération d’un **mot de passe d’application** dédié pour `SMTP_PASS`. `PORT` est fourni par l’hébergeur.
 
    L’ajout d’un média à un cours public crée un commit dans le dépôt GitHub et rend le fichier accessible publiquement. Les PDF de bulletins, ressources privées et enregistrements Live ne passent pas par cette intégration. Un fichier supprimé du dépôt peut rester dans l’historique Git.
 

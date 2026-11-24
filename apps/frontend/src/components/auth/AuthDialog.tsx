@@ -140,10 +140,10 @@ export function AuthDialog(props: Props) {
             <Button
               type="button"
               variant="link"
-              onClick={props.onResendEmailStart}
+              onClick={() => props.onModeChange('verify')}
               className="w-full text-accent-foreground"
             >
-              Renvoyer le code de vérification
+              Activer un compte invité avec un code
             </Button>
           </form>
         ) : mode === 'verify' ? (
@@ -243,7 +243,7 @@ export function AuthDialog(props: Props) {
         ) : (
           <form onSubmit={props.onRegister} className="space-y-4">
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Un code à 6 chiffres sera envoyé par email. Votre compte sera activé après sa vérification.
+              Votre compte est activé dès l’inscription pour accéder immédiatement à votre classe et aux ressources TeachMe.
             </p>
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField label="Nom complet" htmlFor="auth-reg-name">

@@ -3,7 +3,11 @@ import type { PublicMediaStorage } from '@/types/storage.js';
 import { createEmptyTeachMeDatabase } from '@/models/jsonStore.js';
 import type { DataStore, StoredUser, TeachMeDatabase } from '@/types/database.js';
 
-export function createTestService(demoMode = false, publicMediaStorage?: PublicMediaStorage) {
+export function createTestService(
+  demoMode = false,
+  publicMediaStorage?: PublicMediaStorage,
+  emailVerificationEnabled = false,
+) {
   let database = createEmptyTeachMeDatabase();
   const addUser = (id: string, role: StoredUser['role'], classeId: string | null): void => {
     database.users.push({
@@ -49,6 +53,7 @@ export function createTestService(demoMode = false, publicMediaStorage?: PublicM
     verificationPepper: 'test-verification-pepper',
     publicMediaStorage,
     demoMode,
+    emailVerificationEnabled,
   });
   return { service, store };
 }

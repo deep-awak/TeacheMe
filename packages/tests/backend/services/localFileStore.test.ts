@@ -27,8 +27,8 @@ test('loadConfig defaults to local file database in development and blocks file:
         APP_URL: 'https://teachme.example.com',
         SESSION_SECRET: 's'.repeat(32),
         BULLETIN_ENCRYPTION_KEY: Buffer.alloc(32).toString('base64'),
-        RESEND_API_KEY: 're_test',
-        RESEND_FROM_EMAIL: 'TeachMe <noreply@example.com>',
+        SMTP_USER: 'teachme.test@gmail.com',
+        SMTP_PASS: 'app-password-16ch',
       }),
     /ne peut pas être utilisée en production/,
   );

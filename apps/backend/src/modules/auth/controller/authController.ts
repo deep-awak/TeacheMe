@@ -3,11 +3,20 @@ import { UnauthorizedError } from '@/lib/errors.js';
 import type { ApiControllerContext, ApiController } from '@/types/apiRouteContext.js';
 
 export function createAuthController(context: ApiControllerContext) {
-  const { service, emailService, parseOrThrow, setSessionCookie, isProduction, demoMode } = context;
+  const { service, emailService, parseOrThrow, setSessionCookie, isProduction, demoMode, emailVerificationEnabled } = context;
   const controller = {
     register: async (req, res) => {
       const input = parseOrThrow(RegisterSchema, req.body);
       const { user, verificationCode } = await service.register(input);
+      if (!emailVerificationEnabled) {
+        setSessionCookie(req, res, user.id);
+        res.status(201).json({
+          user,
+          verificationRequired: false,
+          message: 'Compte créé et activé. Bienvenue sur TeachMe !',
+        });
+        return;
+      }
       await emailService.sendVerification({
         email: user.emailFoyer,
         name: user.nomComplet,
@@ -16,6 +25,7 @@ export function createAuthController(context: ApiControllerContext) {
       const devHint = demoMode && emailService.isLocalMock ? ` (code démo local : ${verificationCode})` : '';
       res.status(201).json({
         user,
+        verificationRequired: true,
         message: `Compte créé. Saisissez le code envoyé par email pour l’activer.${devHint}`,
         ...(demoMode && emailService.isLocalMock ? { devVerificationCode: verificationCode } : {}),
       });
@@ -28,10 +38,18 @@ export function createAuthController(context: ApiControllerContext) {
     },
     resendVerification: async (req, res) => {
       const { email } = parseOrThrow(ResendVerificationSchema, req.body);
+      if (!emailVerificationEnabled) {
+        res.json({
+          verificationRequired: false,
+          message: 'La vérification par email est désactivée. Connectez-vous directement avec votre identifiant.',
+        });
+        return;
+      }
       const recipient = await service.prepareVerificationResend(email);
       if (recipient) await emailService.sendVerification(recipient);
       const devHint = recipient && demoMode && emailService.isLocalMock ? ` (code démo local : ${recipient.code})` : '';
       res.json({
+        verificationRequired: true,
         message: `Si un compte non vérifié correspond à cette adresse, un email vient d’être envoyé.${devHint}`,
         ...(recipient && demoMode && emailService.isLocalMock ? { devVerificationCode: recipient.code } : {}),
       });

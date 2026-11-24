@@ -7,7 +7,7 @@ export class AccountAccessService {
   constructor(private readonly runtime: TeachMeServiceRuntime) {}
 
   operations() {
-    const { store, hasher, findUserOrThrow, toPublicUser, assertValidatedAccount } = this.runtime;
+    const { store, hasher, emailVerificationEnabled, findUserOrThrow, toPublicUser, assertValidatedAccount } = this.runtime;
     return {
     async login(input: LoginInput): Promise<PublicUser> {
       const db = await store.read();
@@ -21,8 +21,10 @@ export class AccountAccessService {
       if (!valid) {
         throw new UnauthorizedError('Identifiant ou mot de passe incorrect.');
       }
-      if (user.requiresPasswordSetup ||
-        (user.requiresEmailVerification !== false && !user.emailVerifiedAt)) {
+      if (user.requiresPasswordSetup) {
+        throw new ForbiddenError('Définissez votre mot de passe avant de vous connecter.');
+      }
+      if (emailVerificationEnabled && user.requiresEmailVerification !== false && !user.emailVerifiedAt) {
         throw new ForbiddenError('Vérifiez votre adresse email avant de vous connecter.');
       }
       assertValidatedAccount(user);
