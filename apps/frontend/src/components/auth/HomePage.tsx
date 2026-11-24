@@ -1,26 +1,12 @@
-import { ArrowDown, BookOpen, UsersRound, Video } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
-import { Button, Card, CardContent } from '@/components/ui';
+import { ArrowDown, BookOpen, UsersRound } from 'lucide-react';
+import { useState } from 'react';
+import { Button } from '@/components/ui';
 import type { PublicPagesProps } from '@/components/auth/PublicPages';
 import { SiteHeader } from '@/components/auth/SiteHeader';
+import { HomeHowItWorksCarousel } from '@/components/auth/HomeHowItWorksCarousel';
 import { HomeClassesSection } from '@/components/auth/HomeClassesSection';
 import { HomeCoursesSection } from '@/components/auth/HomeCoursesSection';
 import { HomeImpactSections } from '@/components/auth/HomeImpactSections';
-
-function StepCard({ number, icon, title, text }: { number: string; icon: ReactNode; title: string; text: string }) {
-  return (
-    <Card className="rounded-3xl shadow-[0_16px_45px_-36px_rgba(30,36,48,0.4)]">
-      <CardContent>
-        <div className="flex items-center justify-between">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FDF2EE] text-primary">{icon}</span>
-          <span className="font-display text-sm font-bold tracking-[0.14em] text-[#F3CFC4]">{number}</span>
-        </div>
-        <h3 className="mt-5 font-display text-lg font-semibold text-foreground">{title}</h3>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>
-      </CardContent>
-    </Card>
-  );
-}
 
 export function HomePage({
   onNavigatePage,
@@ -96,20 +82,7 @@ export function HomePage({
         </div>
       </section>
 
-      <section id="fonctionnement" className="scroll-mt-8 px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
-        <div className="mx-auto max-w-7xl">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Simple et collaboratif</p>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Comment fonctionne TeachMe ?</h2>
-            <p className="mt-4 text-base leading-relaxed text-muted-foreground">Un espace pensé pour faciliter les échanges et rendre l’apprentissage plus collectif.</p>
-          </div>
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            <StepCard number="01" icon={<UsersRound className="h-5 w-5" />} title="Rejoindre la communauté" text="Créez un compte avec un mot de passe sécurisé et rejoignez votre classe." />
-            <StepCard number="02" icon={<BookOpen className="h-5 w-5" />} title="Explorer les ressources" text="Consultez les cours, fiches et exercices partagés par les membres de votre classe." />
-            <StepCard number="03" icon={<Video className="h-5 w-5" />} title="Apprendre ensemble" text="Participez à des sessions d’entraide et partagez vos connaissances avec les autres élèves." />
-          </div>
-        </div>
-      </section>
+      <HomeHowItWorksCarousel />
 
       <HomeClassesSection classes={classes} publicCourses={publicCourses} loading={classesLoading} error={classesError} onRetry={onRefreshClasses} selectedClassId={selectedClassId} onSelectClass={setSelectedClassId} />
 

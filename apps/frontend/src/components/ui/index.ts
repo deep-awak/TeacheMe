@@ -11,6 +11,14 @@ export {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+export {
+  type CarouselApi,
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel';
 export { Checkbox } from '@/components/ui/checkbox';
 export {
   ContextMenu,
