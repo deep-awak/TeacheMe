@@ -40,19 +40,28 @@ async function main(): Promise<void> {
         const refreshedDatabase = await app.store.read();
         const indexedPrograms = refreshedDatabase.officialPrograms.filter((program) => program.status === 'INDEXE' && program.storagePath);
         const forceSync = process.argv.includes('--sync');
+        const autoPublish = process.argv.includes('--publish');
         const imported = indexedPrograms.length >= 20 && !forceSync
             ? indexedPrograms
             : await app.service.synchronizeOfficialPrograms(admin.id);
         const drafts = [];
+        let publishedCount = 0;
         for (const program of imported) {
             if (program.status !== 'INDEXE') continue;
             try {
-                drafts.push(await app.service.analyzeOfficialProgram(admin.id, program.id));
+                let current = await app.service.analyzeOfficialProgram(admin.id, program.id);
+                drafts.push(current);
+                if (autoPublish) {
+                    current = await app.service.validateOfficialProgram(admin.id, current.id);
+                    await app.service.publishOfficialProgram(admin.id, current.id);
+                    publishedCount += 1;
+                }
             } catch (error) {
                 process.stderr.write(`Analyse ignorée pour ${program.classeNom}: ${error instanceof Error ? error.message : 'erreur inconnue'}\n`);
             }
         }
 
+        const afterDb = await app.store.read();
         const summary = {
             detected: imported.length,
             downloadedAndIndexed: imported.filter((program) => program.status === 'INDEXE').length,
@@ -61,12 +70,16 @@ async function main(): Promise<void> {
                 error: program.error,
             })),
             draftPrograms: drafts.length,
+            publishedPrograms: publishedCount,
+            totalCourses: afterDb.courses.length,
             storage: imported.some((program) => program.storagePath.startsWith('gdrive:'))
                 ? 'Google Drive'
                 : imported.some((program) => program.storagePath.startsWith('github:'))
                     ? 'GitHub'
                     : 'local',
-            publication: 'Aucun programme publié; validation admin requise.',
+            publication: autoPublish
+                ? `${publishedCount} programme(s) publié(s); ${afterDb.courses.length} cours disponibles.`
+                : 'Aucun programme publié; validation admin requise (ou relancez avec --publish).',
         };
         process.stdout.write(`${JSON.stringify(summary, null, 2)}\n`);
     } finally {

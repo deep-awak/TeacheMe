@@ -17,6 +17,10 @@ export type OfficialProgramSection = {
     pretest?: OfficialProgramQuiz[];
     quiz: OfficialProgramQuiz[];
     youtubeSearchUrl: string;
+    videoId?: string;
+    videoTitle?: string;
+    videoCredit?: string;
+    videoDuration?: string;
 };
 
 export type OfficialProgramPlan = {

@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { createEmptyTeachMeDatabase, normalizeTeachMeDatabase } from '@/models/jsonStore.js';
 import { createOfficialProgramStorage } from '@/modules/programs/officalProgramStorage.js';
+import { resolveCurriculumYouTubeVideo } from '@/modules/programs/youtubeVideoSearch.js';
 import type { DriveWorkspaceStorage, PublicMediaStorage } from '@/types/storage.js';
 
 test('normalizeTeachMeDatabase reconciles legacy cls-men-11eme programs onto canonical CP class', () => {
@@ -81,5 +82,22 @@ test('OfficialProgramStorage falls back cleanly from Drive quota error to GitHub
     assert.equal(loaded.toString('utf8'), '%PDF-1.4\n');
   } finally {
     await fs.rm(tempRoot, { recursive: true, force: true });
+  }
+});
+
+test('resolveCurriculumYouTubeVideo returns null safely when network fetch fails', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async () => {
+    throw new Error('offline');
+  }) as typeof fetch;
+  try {
+    const result = await resolveCurriculumYouTubeVideo({
+      matiere: 'Mathématiques',
+      chapitre: 'Fractions',
+      classeNom: 'CM2',
+    });
+    assert.equal(result, null);
+  } finally {
+    globalThis.fetch = originalFetch;
   }
 });

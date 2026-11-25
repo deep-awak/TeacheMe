@@ -54,6 +54,28 @@ export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[]
         }
     };
 
+    const synchronizeAndPublish = async () => {
+        setLoading(true);
+        try {
+            const result = await http.synchronizeAndPublishOfficialPrograms();
+            setPrograms(result.programs);
+            await Promise.all([
+                refreshClasses(),
+                queryClient.invalidateQueries({ queryKey: queryKeys.privateData(user?.id ?? '', 'course-list-v2') }),
+                queryClient.invalidateQueries({ queryKey: queryKeys.privateData(user?.id ?? '', 'courses') }),
+                refreshPublicCourses(),
+            ]);
+            notify(
+                `${result.publishedCount} programme(s) publié(s) et ${result.coursesCreated} cours créés avec vidéos YouTube.`,
+                'success',
+            );
+        } catch (error) {
+            notify(error instanceof HttpApiError ? error.message : 'Création automatique impossible.', 'error');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const updateProgram = (next: OfficialProgram) => {
         setPrograms((current) => current.map((program) => program.id === next.id ? next : program));
     };
@@ -149,7 +171,7 @@ export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[]
             <CardHeader>
                 <CardTitle className="font-display">Gestion des Programmes Officiels</CardTitle>
                 <CardDescription>
-                    Synchronisez les PDF, puis exécutez <strong>Générer le brouillon → Valider → Publier</strong> sur chaque classe pour créer automatiquement les cours dans <em>Cours &amp; Classes</em>.
+                    Synchronisez les PDF, puis exécutez <strong>Générer le brouillon → Valider → Publier</strong> sur chaque classe (ou cliquez sur <strong>Synchroniser &amp; créer les cours</strong>) pour générer les cours et leurs vidéos YouTube dans <em>Cours &amp; Classes</em>.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
@@ -160,8 +182,11 @@ export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[]
                 )}
 
                 <div className="flex flex-wrap items-center gap-3">
-                    <Button type="button" onClick={() => void synchronize()} disabled={loading}>
-                        <RefreshCw className="h-4 w-4" /> Synchroniser depuis le MEN
+                    <Button type="button" onClick={() => void synchronizeAndPublish()} disabled={loading}>
+                        <Sparkles className="h-4 w-4" /> Synchroniser &amp; créer les cours
+                    </Button>
+                    <Button type="button" variant="outline" onClick={() => void synchronize()} disabled={loading}>
+                        <RefreshCw className="h-4 w-4" /> Synchroniser les PDF uniquement
                     </Button>
                     {pendingDraftCount > 0 && (
                         <Button type="button" variant="outline" onClick={() => void analyzeAllPending()} disabled={loading}>

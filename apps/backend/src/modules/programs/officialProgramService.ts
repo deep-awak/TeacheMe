@@ -2,9 +2,10 @@ import crypto from 'node:crypto';
 import { PDFParse } from 'pdf-parse';
 import { ForbiddenError, ValidationError } from '@/lib/errors.js';
 import type { TeachMeServiceRuntime } from '@/types/services.js';
-import { currentSchoolYear, type OfficialProgram, type OfficialProgramChunk } from '@teachme/shared';
+import { currentSchoolYear, type OfficialProgram, type OfficialProgramChunk, type OfficialProgramSection } from '@teachme/shared';
 import type { OfficialProgramStorage } from '@/modules/programs/officalProgramStorage.js';
 import { analyzeOfficialProgramPdf } from '@/modules/programs/officialProgramAnalysis.js';
+import { resolveCurriculumYouTubeVideo } from '@/modules/programs/youtubeVideoSearch.js';
 
 export const OFFICIAL_PROGRAM_SOURCE = 'https://www.education.gov.mg/repartition-annuelle-du-programme-scolaire/';
 
@@ -180,7 +181,9 @@ export class OfficialProgramService {
                 const refreshedStoragePath = recovered
                     ? await this.storage.put(program.niveau, program.classeNom, pdf)
                     : program.storagePath;
-                const plan = await analyzeOfficialProgramPdf(pdf, program);
+                const parsedPlan = await analyzeOfficialProgramPdf(pdf, program);
+                const enrichedSections = await this.enrichSectionsWithYouTubeVideos(parsedPlan.sections, program.classeNom);
+                const plan = { ...parsedPlan, sections: enrichedSections };
 
                 let updated: OfficialProgram;
                 await this.runtime.store.update((next) => {
@@ -220,12 +223,15 @@ export class OfficialProgramService {
                     ?? db.classes.find((candidate) => candidate.nom.toLowerCase() === target.classeNom.toLowerCase());
                 if (!schoolClass) throw new ValidationError(`La classe « ${target.classeNom} » n’existe pas dans TeachMe.`);
 
+                const sectionsWithVideos = await this.enrichSectionsWithYouTubeVideos(target.plan.sections, schoolClass.nom);
+
                 let updated: OfficialProgram;
                 await this.runtime.store.update((next) => {
                     const current = next.officialPrograms.find((candidate) => candidate.id === programId);
                     if (!current?.plan) throw new ValidationError('Plan introuvable.');
+                    const nextPlan = { ...current.plan, sections: sectionsWithVideos };
                     next.courses = next.courses.filter((course) => !(course.classeId === schoolClass.id && course.officialProgramId === programId));
-                    for (const section of current.plan.sections) {
+                    for (const section of sectionsWithVideos) {
                         next.courses.push({
                             id: `crs-${crypto.randomUUID().slice(0, 8)}`,
                             titre: section.chapitre,
@@ -244,12 +250,62 @@ export class OfficialProgramService {
                             officialProgramSectionId: section.id,
                             quiz: section.quiz,
                             youtubeSearchUrl: section.youtubeSearchUrl,
+                            ...(section.videoId ? { videoId: section.videoId } : {}),
+                            ...(section.videoCredit ? { videoCredit: section.videoCredit } : {}),
+                            ...(section.videoTitle ? { videoTitle: section.videoTitle } : {}),
+                            ...(section.videoDuration ? { videoDuration: section.videoDuration } : {}),
                         });
                     }
-                    updated = { ...current, publicationStatus: 'PUBLIEE', publishedAt: new Date().toISOString() };
+                    updated = { ...current, plan: nextPlan, publicationStatus: 'PUBLIEE', publishedAt: new Date().toISOString() };
                     next.officialPrograms = next.officialPrograms.map((candidate) => candidate.id === programId ? updated : candidate);
                 });
                 return updated!;
+            },
+
+            synchronizeAndPublishOfficialPrograms: async (actorId: string): Promise<{ programs: OfficialProgram[]; publishedCount: number; coursesCreated: number }> => {
+                await assertAdmin(actorId);
+                const ops = this.operations();
+                const currentDb = await this.runtime.store.read();
+                const existingIndexed = currentDb.officialPrograms.filter((program) => program.status === 'INDEXE');
+                const programs = existingIndexed.length > 0
+                    ? currentDb.officialPrograms
+                    : await ops.synchronizeOfficialPrograms(actorId);
+
+                let publishedCount = 0;
+                const finalPrograms: OfficialProgram[] = [];
+                for (const program of programs) {
+                    if (program.status !== 'INDEXE') {
+                        finalPrograms.push(program);
+                        continue;
+                    }
+                    try {
+                        let current = program;
+                        if (!current.plan || current.plan.sections.every((section) => !section.videoId)) {
+                            current = await ops.analyzeOfficialProgram(actorId, current.id);
+                        }
+                        if (current.publicationStatus !== 'VALIDEE' && current.publicationStatus !== 'PUBLIEE') {
+                            current = await ops.validateOfficialProgram(actorId, current.id);
+                        }
+                        if (current.publicationStatus === 'VALIDEE') {
+                            current = await ops.publishOfficialProgram(actorId, current.id);
+                            publishedCount += 1;
+                        } else if (current.publicationStatus === 'PUBLIEE') {
+                            // Re-validate and re-publish to refresh courses with matched YouTube videos if needed.
+                            await this.runtime.store.update((next) => {
+                                const target = next.officialPrograms.find((candidate) => candidate.id === current.id);
+                                if (target) target.publicationStatus = 'VALIDEE';
+                            });
+                            current = await ops.publishOfficialProgram(actorId, current.id);
+                            publishedCount += 1;
+                        }
+                        finalPrograms.push(current);
+                    } catch {
+                        finalPrograms.push(program);
+                    }
+                }
+                const afterDb = await this.runtime.store.read();
+                const coursesCreated = afterDb.courses.filter((course) => Boolean(course.officialProgramId)).length;
+                return { programs: finalPrograms, publishedCount, coursesCreated };
             },
 
             getPublishedOfficialProgram: async (classeId: string): Promise<OfficialProgram | null> => {
@@ -497,5 +553,41 @@ export class OfficialProgramService {
             throw new ValidationError('Le lien officiel ne retourne pas un PDF valide.');
         }
         return { buffer, recovered: true };
+    }
+
+    private async enrichSectionsWithYouTubeVideos(
+        sections: OfficialProgramSection[],
+        classeNom: string,
+    ): Promise<OfficialProgramSection[]> {
+        const enriched = [...sections];
+        const concurrency = 6;
+        const deadline = Date.now() + 12_000;
+        for (let index = 0; index < enriched.length; index += concurrency) {
+            if (Date.now() >= deadline) break;
+            const batch = enriched.slice(index, index + concurrency);
+            const resolved = await Promise.all(
+                batch.map(async (section) => {
+                    if (section.videoId) return section;
+                    const match = await resolveCurriculumYouTubeVideo({
+                        matiere: section.matiere,
+                        chapitre: section.chapitre,
+                        classeNom,
+                    });
+                    if (!match) return section;
+                    return {
+                        ...section,
+                        videoId: match.videoId,
+                        videoTitle: match.videoTitle,
+                        videoCredit: match.videoCredit,
+                        videoDuration: match.videoDuration,
+                        youtubeSearchUrl: match.youtubeWatchUrl,
+                    };
+                }),
+            );
+            for (let offset = 0; offset < resolved.length; offset += 1) {
+                enriched[index + offset] = resolved[offset]!;
+            }
+        }
+        return enriched;
     }
 }

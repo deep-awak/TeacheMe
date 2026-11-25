@@ -156,10 +156,10 @@ export function OfficialLearningView({ program }: { program: OfficialProgram }) 
                         </div>
 
                         <div className="mt-5 overflow-hidden rounded-lg bg-[#111318] text-white">
-                            {matchingCourse?.videoId ? (
+                            {(matchingCourse?.videoId ?? section.videoId) ? (
                                 <iframe
                                     title={`Vidéo: ${section.chapitre}`}
-                                    src={`https://www.youtube-nocookie.com/embed/${matchingCourse.videoId}`}
+                                    src={`https://www.youtube-nocookie.com/embed/${matchingCourse?.videoId ?? section.videoId}`}
                                     allowFullScreen
                                     className="aspect-video w-full"
                                 />

@@ -57,6 +57,8 @@ export type Course = {
   isPublic: boolean;
   videoId?: string;
   videoCredit?: string;
+  videoTitle?: string;
+  videoDuration?: string;
   illustration?: CourseIllustration;
   assets?: CourseAsset[];
   officialProgramId?: string;

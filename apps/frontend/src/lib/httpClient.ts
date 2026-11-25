@@ -192,6 +192,11 @@ export function createHttpClient(baseUrl = '/api') {
       request<{ programs: import('@teachme/shared').OfficialProgram[] }>('/admin/official-programs'),
     synchronizeOfficialPrograms: () =>
       request<{ programs: import('@teachme/shared').OfficialProgram[] }>('/admin/official-programs/synchronize', { method: 'POST' }),
+    synchronizeAndPublishOfficialPrograms: () =>
+      request<{ programs: import('@teachme/shared').OfficialProgram[]; publishedCount: number; coursesCreated: number }>(
+        '/admin/official-programs/synchronize-and-publish',
+        { method: 'POST' },
+      ),
     analyzeOfficialProgram: (programId: string) =>
       request<{ program: import('@teachme/shared').OfficialProgram }>(`/admin/official-programs/${encodeURIComponent(programId)}/analyze`, { method: 'POST' }),
     validateOfficialProgram: (programId: string) =>

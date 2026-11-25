@@ -7,6 +7,7 @@ export function registerOfficialProgramRoutes(context: ApiRouteContext): void {
     router.get('/official-programs/context', requireAuth, wrap(controller.searchContext));
     router.get('/admin/official-programs', requireAuth, wrap(controller.list));
     router.post('/admin/official-programs/synchronize', requireAuth, wrap(controller.synchronize));
+    router.post('/admin/official-programs/synchronize-and-publish', requireAuth, wrap(controller.synchronizeAndPublish));
     router.post('/admin/official-programs/:id/analyze', requireAuth, wrap(controller.analyze));
     router.post('/admin/official-programs/:id/validate', requireAuth, wrap(controller.validate));
     router.post('/admin/official-programs/:id/publish', requireAuth, wrap(controller.publish));

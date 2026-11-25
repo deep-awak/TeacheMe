@@ -11,6 +11,10 @@ export function createOfficialProgramController(context: ApiControllerContext) {
             const programs = await service.synchronizeOfficialPrograms(req.userId ?? '');
             res.json({ programs });
         },
+        synchronizeAndPublish: async (req, res) => {
+            const result = await service.synchronizeAndPublishOfficialPrograms(req.userId ?? '');
+            res.json(result);
+        },
         upload: async (req, res) => {
             const classeId = parseOrThrow(z.string().trim().min(1).max(120), String(req.params.classeId ?? ''));
             if (!req.file) throw new Error('Aucun fichier PDF fourni.');

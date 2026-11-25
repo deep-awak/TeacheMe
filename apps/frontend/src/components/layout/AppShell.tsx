@@ -200,7 +200,9 @@ export function AppShell({
           <main className={cn(
             fullBleed
               ? 'flex min-h-0 w-full max-w-none flex-1 flex-col overflow-hidden p-0'
-              : 'mx-auto w-full max-w-6xl flex-1 p-5 sm:p-8',
+              : activeTab === 'courses'
+                ? 'mx-auto w-full max-w-[1380px] flex-1 p-4 sm:p-6'
+                : 'mx-auto w-full max-w-6xl flex-1 p-5 sm:p-8',
           )}>
             {isPending || isSuspended ? (
               <Card className="mx-auto mt-10 max-w-xl">
