@@ -18,6 +18,7 @@
     "db:generate": "npm run db:generate --workspace apps/backend",
     "db:push": "npm run db:push --workspace apps/backend",
     "db:studio": "npm run db:studio --workspace apps/backend",
+    "db:reset": "npm run admin:reset-database --workspace apps/backend",
     "demo:seed": "npm run demo:seed --workspace apps/backend"
   },
   "devDependencies": {

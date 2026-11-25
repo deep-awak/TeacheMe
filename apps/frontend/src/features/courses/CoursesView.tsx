@@ -37,7 +37,7 @@ export function CoursesView() {
   const [uploadingCourseId, setUploadingCourseId] = useState<string | null>(null);
 
   const coursesQuery = useInfiniteQuery({
-    queryKey: queryKeys.privateData(user?.id ?? '', 'courses', filterClassId),
+    queryKey: queryKeys.privateData(user?.id ?? '', 'course-list-v2', filterClassId),
     queryFn: async ({ pageParam }) =>
       http.listCourses({
         ...(filterClassId ? { classeId: filterClassId } : {}),
@@ -61,7 +61,7 @@ export function CoursesView() {
       await http.uploadCourseAsset(courseId, file);
       notify('Média public ajouté sur GitHub.', 'success');
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.privateData(user?.id ?? '', 'courses') }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.privateData(user?.id ?? '', 'course-list-v2') }),
         refreshPublicCourses(),
       ]);
     } catch (err) {
@@ -112,7 +112,7 @@ export function CoursesView() {
       setShowForm(false);
       if (!uploadFailed) notify('Cours ajouté à la classe.', 'success');
       await queryClient.invalidateQueries({
-        queryKey: queryKeys.privateData(user?.id ?? '', 'courses'),
+        queryKey: queryKeys.privateData(user?.id ?? '', 'course-list-v2'),
       });
       if (user?.role === 'SUPERADMIN' && isPublic) {
         await refreshPublicCourses();

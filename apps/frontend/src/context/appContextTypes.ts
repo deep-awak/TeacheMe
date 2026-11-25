@@ -20,8 +20,11 @@ export type AppContextValue = {
   activeTab: NavTab;
   setActiveTab: (tab: NavTab) => void;
   liveSession: StudySession | null;
+  livePreviewSession: StudySession | null;
   openLiveRoom: (session: StudySession) => void;
+  openLivePreview: (session: StudySession) => void;
   closeLiveRoom: () => void;
+  closeLivePreview: () => void;
   setUser: (user: PublicUser | null) => void;
   refreshSession: () => Promise<void>;
   refreshClasses: () => Promise<void>;

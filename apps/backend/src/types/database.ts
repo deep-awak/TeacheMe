@@ -39,6 +39,9 @@ export type StoredSession = {
   statut: SessionStatus;
   inscritsIds: string[];
   selectionnesIds: string[];
+  invitedIds?: string[];
+  acceptedInviteIds?: string[];
+  declinedInviteIds?: string[];
   createdAt: string;
 };
 

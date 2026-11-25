@@ -21,6 +21,7 @@ export function AppProvider({
   const [loadingAuth, setLoadingAuth] = useState(true);
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
   const [liveSession, setLiveSession] = useState<StudySession | null>(null);
+  const [livePreviewSession, setLivePreviewSession] = useState<StudySession | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const classesQuery = useQuery({
     queryKey: queryKeys.classes,
@@ -93,15 +94,26 @@ export function AppProvider({
     await http.logout();
     setAuthenticatedUser(null);
     setLiveSession(null);
+    setLivePreviewSession(null);
     setActiveTab('dashboard');
   }, [http, setAuthenticatedUser]);
 
   const openLiveRoom = useCallback((session: StudySession) => {
+    setLivePreviewSession(null);
     setLiveSession(session);
+  }, []);
+
+  const openLivePreview = useCallback((session: StudySession) => {
+    setLiveSession(null);
+    setLivePreviewSession(session);
   }, []);
 
   const closeLiveRoom = useCallback(() => {
     setLiveSession(null);
+  }, []);
+
+  const closeLivePreview = useCallback(() => {
+    setLivePreviewSession(null);
   }, []);
 
   const value = useMemo<AppContextValue>(
@@ -115,8 +127,11 @@ export function AppProvider({
       activeTab,
       setActiveTab,
       liveSession,
+      livePreviewSession,
       openLiveRoom,
+      openLivePreview,
       closeLiveRoom,
+      closeLivePreview,
       setUser: setAuthenticatedUser,
       refreshSession,
       refreshClasses,
@@ -139,8 +154,11 @@ export function AppProvider({
       classesQuery.error,
       activeTab,
       liveSession,
+      livePreviewSession,
       openLiveRoom,
+      openLivePreview,
       closeLiveRoom,
+      closeLivePreview,
       setAuthenticatedUser,
       refreshSession,
       refreshClasses,

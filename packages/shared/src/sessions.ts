@@ -58,6 +58,19 @@ export const CreateFeedbackSchema = z.object({
 });
 export type CreateFeedbackInput = z.infer<typeof CreateFeedbackSchema>;
 
+export const InviteSessionSchema = z.object({
+  userIds: z.array(z.string().min(1)).max(200).optional(),
+  inviteAllClass: z.boolean().optional().default(false),
+}).refine((value) => Boolean(value.inviteAllClass) || Boolean(value.userIds?.length), {
+  message: 'Sélectionnez une personne ou toute une classe.',
+});
+export type InviteSessionInput = z.infer<typeof InviteSessionSchema>;
+
+export const RespondSessionInvitationSchema = z.object({
+  response: z.enum(['ACCEPTEE', 'REFUSEE']),
+});
+export type RespondSessionInvitationInput = z.infer<typeof RespondSessionInvitationSchema>;
+
 export type StudySession = {
   id: string;
   animateurId: string;
@@ -81,6 +94,10 @@ export type StudySession = {
   isInscrit: boolean;
   isSelectionne: boolean;
   participantsVisible: boolean;
+  invitedIds: string[];
+  acceptedInviteIds: string[];
+  declinedInviteIds: string[];
+  invitationStatus?: 'ACCEPTEE' | 'REFUSEE' | null;
   inscritsDetails?: Array<{ id: string; nomComplet: string; identifiant: string; selectionne: boolean }>;
   feedbackCount?: number;
   averageRating?: number | null;

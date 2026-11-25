@@ -8,7 +8,6 @@ import { ElectionCard } from '@/features/community/ElectionCard';
 import { GlobalPublicationCard } from '@/features/community/GlobalPublicationCard';
 import { useCommunityActions } from '@/features/community/useCommunityActions';
 import { ClassProgramView } from '@/features/community/ClassProgramView';
-import { MinistryNewsPanel } from '@/features/community/MinistryNewsPanel';
 import { queryKeys } from '@/lib/queryKeys';
 import {
   Button,
@@ -188,8 +187,6 @@ export function ClassCommunityView() {
               onVote={(election) => void actions.handleVote(election)}
             />
           )}
-
-          <MinistryNewsPanel />
 
           {feedItems.length === 0 ? (
             <EmptyState

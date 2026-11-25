@@ -6,6 +6,5 @@ export function registerPublicRoutes(context: ApiRouteContext): void {
   const controller = createPublicController(context);
 
   router.get('/sante', wrap(controller.health));
-  router.get('/public/ministry-news', wrap(controller.ministryNews));
   router.get('/classes', wrap(controller.listClasses));
 }

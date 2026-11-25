@@ -9,12 +9,12 @@
     "admin:create": "tsx createAdmin.ts",
     "admin:clean-demo": "tsx cleanDemoData.ts",
     "admin:reset-password": "tsx resetAdminPassword.ts",
-    "demo:seed": "tsx seed/seedDemoData.ts",
     "build": "tsc --noEmit",
     "lint": "tsc --noEmit",
     "db:generate": "prisma generate --schema prisma",
     "db:push": "prisma db push --schema prisma",
-    "db:studio": "prisma studio --schema prisma"
+    "db:studio": "prisma studio --schema prisma",
+    "admin:reset-database": "tsx resetDatabase.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",

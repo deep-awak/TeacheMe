@@ -28,7 +28,6 @@ import type {
   AdminUserListQuery,
   PublicUser,
   ProfileLearningData,
-  PublicMinistryNewsItem,
   RegisterInput,
   VerifyEmailInput,
   SchoolClass,
@@ -40,6 +39,8 @@ import type {
   UpdateLibraryResourceInput,
   UpdateProfileInput,
   UpdateResourceVisibilityInput,
+  InviteSessionInput,
+  RespondSessionInvitationInput,
 } from '@teachme/shared';
 import { createAdminApi } from '@/lib/adminApi';
 
@@ -96,7 +97,16 @@ export function createHttpClient(baseUrl = '/api') {
       throw new HttpApiError(0, 'NETWORK_ERROR', safeErrorMessage(0));
     }
     if (!res.ok) {
-      throw new HttpApiError(res.status, 'API_ERROR', safeErrorMessage(res.status));
+      let apiCode = 'API_ERROR';
+      let apiMessage: string | undefined;
+      try {
+        const payload = await res.clone().json() as { code?: string; message?: string };
+        apiCode = payload.code ?? apiCode;
+        apiMessage = payload.message;
+      } catch {
+        // La réponse peut ne pas être du JSON; conserver le message HTTP générique.
+      }
+      throw new HttpApiError(res.status, apiCode, apiMessage ?? safeErrorMessage(res.status));
     }
 
     try {
@@ -129,7 +139,6 @@ export function createHttpClient(baseUrl = '/api') {
         method: 'POST',
         body: JSON.stringify(input),
       }),
-    getMinistryNews: () => request<{ news: PublicMinistryNewsItem[] }>('/public/ministry-news'),
     createCommunityPost: (groupId: string, input: CreateCommunityPostInput) =>
       request<{ ok: boolean }>(`/community/groups/${encodeURIComponent(groupId)}/posts`, {
         method: 'POST',
@@ -292,8 +301,16 @@ export function createHttpClient(baseUrl = '/api') {
       request<{ session: StudySession }>('/sessions', { method: 'POST', body: JSON.stringify(input) }),
     registerSession: (sessionId: string) =>
       request<{ session: StudySession }>(`/sessions/${sessionId}/register`, { method: 'POST' }),
-    drawSession: (sessionId: string) =>
-      request<{ session: StudySession }>(`/sessions/${sessionId}/draw`, { method: 'POST' }),
+    inviteSession: (sessionId: string, input: InviteSessionInput) =>
+      request<{ session: StudySession }>(`/sessions/${encodeURIComponent(sessionId)}/invite`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
+    respondSessionInvitation: (sessionId: string, input: RespondSessionInvitationInput) =>
+      request<{ session: StudySession }>(`/sessions/${encodeURIComponent(sessionId)}/invitation-response`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
     updateSessionStatus: (sessionId: string, statut: 'ANNULEE') =>
       request<{ session: StudySession }>(`/sessions/${sessionId}/status`, {
         method: 'PATCH',

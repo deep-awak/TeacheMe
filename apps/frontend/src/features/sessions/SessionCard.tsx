@@ -8,9 +8,11 @@ type Props = {
   onRegister: (sessionId: string) => void;
   onEnterLive: (session: StudySession) => void;
   onOpenFeedback: (session: StudySession) => void;
+  onInviteAll: (sessionId: string) => void;
+  onRespondInvitation: (sessionId: string, response: 'ACCEPTEE' | 'REFUSEE') => void;
 };
 
-export function SessionCard({ session, user, onRegister, onEnterLive, onOpenFeedback }: Props) {
+export function SessionCard({ session, user, onRegister, onEnterLive, onOpenFeedback, onInviteAll, onRespondInvitation }: Props) {
   const isHost = session.animateurId === user.id;
   const isAdmin = user.role === 'SUPERADMIN';
   const isTargeted = Boolean(user.classeId && session.classeIds.includes(user.classeId));
@@ -58,7 +60,7 @@ export function SessionCard({ session, user, onRegister, onEnterLive, onOpenFeed
                 type="button"
                 size="sm"
                 variant={session.isInscrit ? 'outline' : 'default'}
-                disabled={session.isInscrit}
+                disabled={session.isInscrit || session.inscritsCount >= session.nbPlaces}
                 onClick={() => onRegister(session.id)}
                 className={session.isInscrit ? 'border-primary/30 bg-accent text-primary opacity-100' : undefined}
               >
@@ -66,6 +68,11 @@ export function SessionCard({ session, user, onRegister, onEnterLive, onOpenFeed
                   <>
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     <span>Inscrit</span>
+                  </>
+                ) : session.inscritsCount >= session.nbPlaces ? (
+                  <>
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <span>Complet</span>
                   </>
                 ) : (
                   <>
@@ -86,6 +93,22 @@ export function SessionCard({ session, user, onRegister, onEnterLive, onOpenFeed
                 <MessageSquare className="h-3.5 w-3.5" />
                 <span>Avis & Note</span>
               </Button>
+            )}
+            {(isHost || isAdmin) && session.statut === 'OUVERTE' && (
+              <Button type="button" size="sm" variant="outline" onClick={() => onInviteAll(session.id)}>
+                <UserPlus className="h-3.5 w-3.5" />
+                <span>Inviter toute la classe</span>
+              </Button>
+            )}
+            {session.invitedIds.includes(user.id) && !session.isInscrit && session.invitationStatus !== 'REFUSEE' && (
+              <>
+                <Button type="button" size="sm" onClick={() => onRespondInvitation(session.id, 'ACCEPTEE')}>
+                  Accepter
+                </Button>
+                <Button type="button" size="sm" variant="outline" onClick={() => onRespondInvitation(session.id, 'REFUSEE')}>
+                  Refuser
+                </Button>
+              </>
             )}
           </div>
         </div>

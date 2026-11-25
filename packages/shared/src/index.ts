@@ -6,6 +6,5 @@ export * from './community-schemas.js';
 export * from './community-types.js';
 export * from './courses.js';
 export * from './curriculum.js';
-export * from './educationSources.js';
 export * from './library.js';
 export * from './sessions.js';

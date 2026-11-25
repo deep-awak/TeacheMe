@@ -49,6 +49,11 @@ export function normalizeTeachMeDatabase(db: TeachMeDatabase): TeachMeDatabase {
     }
   }
   for (const publication of db.globalPublications) publication.eventParticipantIds ??= [];
+  for (const session of db.sessions) {
+    session.invitedIds ??= [];
+    session.acceptedInviteIds ??= [];
+    session.declinedInviteIds ??= [];
+  }
   ensureDefaultLibraryFolders(db);
   for (const course of db.courses) {
     course.isPublic ??= false;

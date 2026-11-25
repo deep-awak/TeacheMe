@@ -18,7 +18,7 @@ const AuthScreen = lazy(async () => {
 });
 
 function TeachMeRouter() {
-  const { user, loadingAuth, activeTab, liveSession } = useApp();
+  const { user, loadingAuth, activeTab, liveSession, livePreviewSession, closeLivePreview } = useApp();
 
   if (loadingAuth) {
     return (
@@ -39,11 +39,18 @@ function TeachMeRouter() {
     );
   }
 
-  if (liveSession) {
+  const activeLiveSession = liveSession ?? livePreviewSession;
+  if (activeLiveSession) {
     return (
-      <Suspense fallback={<LoadingState label="Chargement de la salle Live…" />}>
-        <LiveRoomView session={liveSession} />
-      </Suspense>
+      <AppShell fullBleed pageTitle="Sessions d’entraide">
+        <Suspense fallback={<LoadingState label="Chargement de la salle Live…" />}>
+          <LiveRoomView
+            session={activeLiveSession}
+            previewMode={!liveSession}
+            onClose={closeLivePreview}
+          />
+        </Suspense>
+      </AppShell>
     );
   }
 
@@ -75,7 +82,7 @@ export default function App() {
       persistOptions={{
         persister: queryPersister,
         maxAge: 24 * 60 * 60 * 1000,
-        buster: 'teachme-public-v1',
+        buster: 'teachme-public-v2',
         dehydrateOptions: {
           shouldDehydrateQuery: (query) =>
             query.state.status === 'success' && query.meta?.persist === true,

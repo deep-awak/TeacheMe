@@ -27,7 +27,15 @@ import {
 import { TAB_TITLES, type NavItem } from '@/components/layout/shellNavigation';
 import { cn } from 'cn';
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  children,
+  fullBleed = false,
+  pageTitle,
+}: {
+  children: React.ReactNode;
+  fullBleed?: boolean;
+  pageTitle?: string;
+}) {
   const { user, activeTab, setActiveTab, logout } = useApp();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
@@ -70,12 +78,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <BrandMark />
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Navigation principale">
+      <nav
+        className="flex-1 space-y-1 overflow-y-auto px-3 py-4"
+        aria-label="Navigation principale"
+      >
         {navItems
           .filter((item) => item.visible)
           .map((item) => {
             const Icon = item.icon;
-            const active = activeTab === item.id;
+            const active = fullBleed ? item.id === 'sessions' : activeTab === item.id;
             return (
               <Button
                 key={item.id}
@@ -123,9 +134,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-background lg:flex-row">
+    <div className={cn(
+      'flex flex-col lg:flex-row',
+      fullBleed
+        ? 'h-dvh min-h-0 overflow-hidden bg-white p-0'
+        : 'min-h-screen bg-background',
+    )}>
+      <div className={cn(
+        'flex min-h-0 flex-1 flex-col lg:flex-row',
+        fullBleed
+          ? 'h-full w-full overflow-hidden rounded-none border-0 bg-white shadow-none ring-0'
+          : 'bg-background',
+      )}>
       {/* Mobile Header + Sheet Drawer */}
-      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-card px-4 py-3 lg:hidden">
+      <div className="sticky top-0 z-30 flex shrink-0 items-center justify-between border-b border-border bg-card px-4 py-3 lg:hidden">
         <BrandMark />
         <Button
           type="button"
@@ -146,18 +168,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </Sheet>
 
       {/* Desktop Sidebar */}
-      <aside className="hidden border-r border-sidebar-border bg-sidebar lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col">
+      <aside className={cn(
+        'hidden border-r border-sidebar-border bg-sidebar lg:sticky lg:top-0 lg:flex lg:shrink-0 lg:flex-col',
+        fullBleed ? 'lg:h-full lg:w-56' : 'lg:h-screen lg:w-64',
+      )}>
         {sidebarContent}
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="hidden items-center justify-between gap-8 border-b border-border bg-card px-8 py-4 lg:flex">
+      <div className={cn('flex min-w-0 flex-1 flex-col', fullBleed && 'min-h-0 overflow-hidden')}>
+        <header className="hidden shrink-0 items-center justify-between gap-8 border-b border-border bg-card px-8 py-4 lg:flex">
           <div className="flex items-center gap-2 text-sm">
             <span className="text-muted-foreground">TeachMe</span>
             <span className="text-muted-foreground/70">/</span>
             <h1 className="font-display font-semibold text-foreground">
-              {TAB_TITLES[activeTab]}
+              {pageTitle ?? TAB_TITLES[activeTab]}
             </h1>
           </div>
 
@@ -172,7 +197,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 p-5 sm:p-8">
+        <main className={cn(
+          fullBleed
+            ? 'flex min-h-0 w-full max-w-none flex-1 flex-col overflow-hidden p-0'
+            : 'mx-auto w-full max-w-6xl flex-1 p-5 sm:p-8',
+        )}>
           {isPending || isSuspended ? (
             <Card className="mx-auto mt-10 max-w-xl">
               <CardContent className="space-y-4">
@@ -198,6 +227,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             children
           )}
         </main>
+      </div>
       </div>
     </div>
   );

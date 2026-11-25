@@ -4,7 +4,6 @@ import { Eye, Plus } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
 import type { SessionFeedback, StudySession } from '@teachme/shared';
-import { LiveRoomView } from '@/features/live/LiveRoomView';
 import { SessionCard } from '@/features/sessions/SessionCard';
 import { SessionFilterTabs } from '@/features/sessions/SessionFilterTabs';
 import { SessionFeedbackPanel } from '@/features/sessions/SessionFeedbackPanel';
@@ -23,11 +22,10 @@ import {
 type SessionFilter = 'ALL' | 'OPEN' | 'LIVE' | 'DONE';
 
 export function SessionsView() {
-  const { http, user, classes, openLiveRoom, notify } = useApp();
+  const { http, user, classes, openLiveRoom, openLivePreview, notify } = useApp();
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<SessionFilter>('ALL');
   const [showForm, setShowForm] = useState(false);
-  const [previewOpen, setPreviewOpen] = useState(false);
   const [matiere, setMatiere] = useState('');
   const [theme, setTheme] = useState('');
   const [classeIds, setClasseIds] = useState<string[]>(() => (user?.classeId ? [user.classeId] : []));
@@ -44,7 +42,7 @@ export function SessionsView() {
     filter === 'OPEN' ? 'OUVERTE' : filter === 'LIVE' ? 'LIVE' : filter === 'DONE' ? 'TERMINEE' : undefined;
 
   const sessionsQuery = useInfiniteQuery({
-    queryKey: queryKeys.privateData(user?.id ?? '', 'sessions', sessionStatus ?? ''),
+    queryKey: queryKeys.privateData(user?.id ?? '', 'session-list-v2', sessionStatus ?? ''),
     queryFn: async ({ pageParam }) =>
       http.listSessions({
         ...(sessionStatus ? { statut: sessionStatus } : {}),
@@ -61,7 +59,7 @@ export function SessionsView() {
   const sessions = sessionsQuery.data?.pages.flatMap((page) => page.sessions.items) ?? [];
   const loading = sessionsQuery.isPending;
   const refreshSessions = () =>
-    queryClient.invalidateQueries({ queryKey: queryKeys.privateData(user?.id ?? '', 'sessions') });
+    queryClient.invalidateQueries({ queryKey: queryKeys.privateData(user?.id ?? '', 'session-list-v2') });
   const targetClassIds = classeIds.length > 0 ? classeIds : classes[0] ? [classes[0].id] : [];
 
   useEffect(() => {
@@ -99,7 +97,7 @@ export function SessionsView() {
   const handleRegister = async (sessionId: string) => {
     try {
       await http.registerSession(sessionId);
-      notify('Inscription enregistrée pour le tirage au sort.', 'success');
+      notify('Inscription confirmée. Votre place est réservée.', 'success');
       await refreshSessions();
     } catch (error) {
       notify(error instanceof HttpApiError ? error.message : 'Inscription impossible.', 'error');
@@ -126,6 +124,26 @@ export function SessionsView() {
       await refreshSessions();
     } catch (error) {
       notify(error instanceof HttpApiError ? error.message : 'Envoi impossible.', 'error');
+    }
+  };
+
+  const handleInviteAll = async (sessionId: string) => {
+    try {
+      await http.inviteSession(sessionId, { inviteAllClass: true });
+      notify('Invitations envoyées aux élèves des classes ciblées.', 'success');
+      await refreshSessions();
+    } catch (error) {
+      notify(error instanceof HttpApiError ? error.message : 'Invitation impossible.', 'error');
+    }
+  };
+
+  const handleRespondInvitation = async (sessionId: string, response: 'ACCEPTEE' | 'REFUSEE') => {
+    try {
+      await http.respondSessionInvitation(sessionId, { response });
+      notify(response === 'ACCEPTEE' ? 'Invitation acceptée.' : 'Invitation refusée.', 'success');
+      await refreshSessions();
+    } catch (error) {
+      notify(error instanceof HttpApiError ? error.message : 'Réponse impossible.', 'error');
     }
   };
 
@@ -156,23 +174,25 @@ export function SessionsView() {
     isSelectionne: true,
     participantsVisible: true,
     createdAt: previewStart,
+    invitedIds: [],
+    acceptedInviteIds: [],
+    declinedInviteIds: [],
+    invitationStatus: null,
   };
-
-  if (previewOpen) {
-    return <LiveRoomView session={previewSession} previewMode onClose={() => setPreviewOpen(false)} />;
-  }
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Sessions d’entraide Live"
-        description="Groupes de 5 à 10 places avec tirage au sort équitable et visio WebRTC."
+        description="Groupes de 5 à 10 places avec inscriptions limitées aux places disponibles et visio WebRTC."
         actions={
           <>
-            <Button type="button" variant="outline" onClick={() => setPreviewOpen(true)}>
-              <Eye className="h-4 w-4" />
-              <span>Aperçu de la salle</span>
-            </Button>
+            {import.meta.env.DEV && (
+              <Button type="button" variant="outline" onClick={() => openLivePreview(previewSession)}>
+                <Eye className="h-4 w-4" />
+                <span>Aperçu de la salle</span>
+              </Button>
+            )}
             <Button type="button" onClick={() => setShowForm((visible) => !visible)}>
               <Plus className="h-4 w-4" />
               <span>{showForm ? 'Fermer' : 'Animer une session'}</span>
@@ -231,6 +251,8 @@ export function SessionsView() {
               onRegister={(id) => void handleRegister(id)}
               onEnterLive={openLiveRoom}
               onOpenFeedback={(item) => void openFeedbackPanel(item)}
+              onInviteAll={(id) => void handleInviteAll(id)}
+              onRespondInvitation={(id, response) => void handleRespondInvitation(id, response)}
             />
           ))}
         </div>

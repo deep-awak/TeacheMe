@@ -24,17 +24,7 @@ export const advanceSessionSchedule = (
   }
 
   if (session.statut === 'OUVERTE' && now >= start - SESSION_REGISTRATION_CUTOFF_MS) {
-    const pool = [...session.inscritsIds];
-    for (let i = pool.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(random() * (i + 1));
-      const current = pool[i];
-      const swap = pool[j];
-      if (current !== undefined && swap !== undefined) {
-        pool[i] = swap;
-        pool[j] = current;
-      }
-    }
-    session.selectionnesIds = pool.slice(0, session.nbPlaces);
+    session.selectionnesIds = [...session.inscritsIds].slice(0, session.nbPlaces);
     session.statut = 'TIRAGE_EFFECTUE';
   }
   if (now >= start && session.statut === 'TIRAGE_EFFECTUE') {
@@ -82,16 +72,24 @@ export const toStudySession = (
     isInscrit: session.inscritsIds.includes(actor.id),
     isSelectionne: session.selectionnesIds.includes(actor.id),
     participantsVisible: canSeeParticipants,
+    invitedIds: [...(session.invitedIds ?? [])],
+    acceptedInviteIds: [...(session.acceptedInviteIds ?? [])],
+    declinedInviteIds: [...(session.declinedInviteIds ?? [])],
+    invitationStatus: (session.acceptedInviteIds ?? []).includes(actor.id)
+      ? 'ACCEPTEE'
+      : (session.declinedInviteIds ?? []).includes(actor.id)
+        ? 'REFUSEE'
+        : null,
     inscritsDetails: canSeeParticipants
       ? session.inscritsIds.map((userId) => {
-          const user = db.users.find((candidate) => candidate.id === userId);
-          return {
-            id: userId,
-            nomComplet: user?.nomComplet ?? 'Étudiant',
-            identifiant: user?.identifiant ?? 'etudiant',
-            selectionne: session.selectionnesIds.includes(userId),
-          };
-        })
+        const user = db.users.find((candidate) => candidate.id === userId);
+        return {
+          id: userId,
+          nomComplet: user?.nomComplet ?? 'Étudiant',
+          identifiant: user?.identifiant ?? 'etudiant',
+          selectionne: session.selectionnesIds.includes(userId),
+        };
+      })
       : [],
   };
 };

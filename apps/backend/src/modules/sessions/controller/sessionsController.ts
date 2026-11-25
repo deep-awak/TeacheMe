@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CreateFeedbackSchema, CreateSessionSchema } from '@teachme/shared';
+import { CreateFeedbackSchema, CreateSessionSchema, InviteSessionSchema, RespondSessionInvitationSchema } from '@teachme/shared';
 import type { ApiController, ApiControllerContext } from '@/types/apiRouteContext.js';
 import { CursorPaginationSchema } from '@/validators/cursorPagination.js';
 
@@ -22,10 +22,6 @@ export function createSessionsController(context: ApiControllerContext) {
       const session = await service.registerForSession(req.userId ?? '', String(req.params.id));
       res.json({ session });
     },
-    draw: async (req, res) => {
-      const session = await service.drawParticipants(req.userId ?? '', String(req.params.id));
-      res.json({ session });
-    },
     updateStatus: async (req, res) => {
       const { statut } = parseOrThrow(z.object({ statut: z.literal('ANNULEE') }), req.body);
       const session = await service.updateSessionStatus(req.userId ?? '', String(req.params.id), statut);
@@ -39,6 +35,16 @@ export function createSessionsController(context: ApiControllerContext) {
       const input = parseOrThrow(CreateFeedbackSchema, req.body);
       const feedback = await service.submitFeedback(req.userId ?? '', String(req.params.id), input);
       res.status(201).json({ feedback });
+    },
+    invite: async (req, res) => {
+      const input = parseOrThrow(InviteSessionSchema, req.body);
+      const session = await service.inviteForSession(req.userId ?? '', String(req.params.id), input);
+      res.json({ session });
+    },
+    respondInvitation: async (req, res) => {
+      const input = parseOrThrow(RespondSessionInvitationSchema, req.body);
+      const session = await service.respondToSessionInvitation(req.userId ?? '', String(req.params.id), input);
+      res.json({ session });
     },
   } satisfies Record<string, ApiController>;
   return controller;

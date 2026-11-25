@@ -13,7 +13,6 @@ import { createGitHubMediaStorage } from '@/lib/storage/githubMediaStorage.js';
 import { createLocalPublicMediaStorage } from '@/lib/storage/localPublicMediaStorage.js';
 import { createLocalFileDataStore, resolveLocalDatabasePath } from '@/models/localFileStore.js';
 import { createPrismaDataStore } from '@/models/prismaStore.js';
-import { runDemoDatabaseSeed } from '../seed/localDemoSeed.js';
 import type { AppContainer } from '@/types/application.js';
 import type { TeachMeServiceDeps } from '@/types/serviceDependencies.js';
 
@@ -32,13 +31,6 @@ export async function compose(env: NodeJS.ProcessEnv): Promise<AppContainer> {
   const store = config.isLocalFileDb
     ? await createLocalFileDataStore({ filePath: resolveLocalDatabasePath(config.databaseUrl) })
     : await createPrismaDataStore({ databaseUrl: config.databaseUrl });
-
-  if (config.demoMode && config.isLocalFileDb) {
-    const existing = await store.read();
-    if (existing.users.length === 0) {
-      await runDemoDatabaseSeed({ store, hasher, encryption, fileStorage });
-    }
-  }
 
   const serviceDeps: TeachMeServiceDeps = {
     store,
