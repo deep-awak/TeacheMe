@@ -1,12 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { BookOpen, CheckCircle2, Download, RefreshCw, Sparkles, Upload, X } from 'lucide-react';
 import type { OfficialProgram, SchoolClass } from '@teachme/shared';
 import { HttpApiError } from '@/lib/httpClient';
 import { useApp } from '@/context/AppContext';
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, NativeSelect } from '@/components/ui';
+import { queryKeys } from '@/lib/queryKeys';
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, FeedbackAlert, NativeSelect } from '@/components/ui';
+
+function getStorageLabel(storagePath: string): string {
+    if (!storagePath) return 'Aucun fichier';
+    if (storagePath.startsWith('gdrive:')) return 'Google Drive';
+    if (storagePath.startsWith('github:')) return 'GitHub (secours)';
+    return 'Stockage local serveur';
+}
 
 export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[] }) {
-    const { http, notify, refreshClasses } = useApp();
+    const { http, notify, refreshClasses, refreshPublicCourses, user } = useApp();
+    const queryClient = useQueryClient();
     const [programs, setPrograms] = useState<OfficialProgram[]>([]);
     const [previewProgramId, setPreviewProgramId] = useState<string | null>(null);
     const [previewSectionId, setPreviewSectionId] = useState<string | null>(null);
@@ -16,6 +26,8 @@ export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[]
     const previewProgram = programs.find((program) => program.id === previewProgramId) ?? null;
     const previewSections = previewProgram?.plan?.sections ?? [];
     const previewSection = previewSections.find((section) => section.id === previewSectionId) ?? previewSections[0] ?? null;
+    const hasProgramsWithoutDrive = programs.some((program) => Boolean(program.storagePath) && !program.storagePath.startsWith('gdrive:'));
+    const pendingDraftCount = programs.filter((program) => program.status === 'INDEXE' && program.publicationStatus === 'NON_ANALYSE').length;
 
     const load = async () => {
         setLoading(true);
@@ -59,6 +71,32 @@ export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[]
         }
     };
 
+    const analyzeAllPending = async () => {
+        const candidates = programs.filter((program) => program.status === 'INDEXE' && program.publicationStatus === 'NON_ANALYSE');
+        if (candidates.length === 0) return;
+        setLoading(true);
+        let successCount = 0;
+        try {
+            for (const candidate of candidates) {
+                try {
+                    const result = await http.analyzeOfficialProgram(candidate.id);
+                    updateProgram(result.program);
+                    successCount += 1;
+                } catch {
+                    // Continuer sur les autres classes si un PDF est temporairement indisponible.
+                }
+            }
+            notify(
+                successCount > 0
+                    ? `${successCount} brouillon(s) généré(s). Relisez puis cliquez sur « Valider » et « Publier » pour créer les cours.`
+                    : 'Aucun brouillon n’a pu être généré.',
+                successCount > 0 ? 'success' : 'error',
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const validate = async (programId: string) => {
         setLoading(true);
         try {
@@ -77,7 +115,12 @@ export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[]
         try {
             const result = await http.publishOfficialProgram(programId);
             updateProgram(result.program);
-            notify('Programme publié dans la bibliothèque publique de la classe.', 'success');
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: queryKeys.privateData(user?.id ?? '', 'course-list-v2') }),
+                queryClient.invalidateQueries({ queryKey: queryKeys.privateData(user?.id ?? '', 'courses') }),
+                refreshPublicCourses(),
+            ]);
+            notify('Programme publié : les cours ont été créés dans Cours & Classes.', 'success');
         } catch (error) {
             notify(error instanceof HttpApiError ? error.message : 'Publication impossible.', 'error');
         } finally {
@@ -106,14 +149,25 @@ export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[]
             <CardHeader>
                 <CardTitle className="font-display">Gestion des Programmes Officiels</CardTitle>
                 <CardDescription>
-                    Les PDF sont extraits et indexés. Les plans sont des brouillons à relire; aucun modèle IA ni API YouTube n’est configuré pour rédiger les leçons complètes ou choisir des vidéos vérifiées.
+                    Synchronisez les PDF, puis exécutez <strong>Générer le brouillon → Valider → Publier</strong> sur chaque classe pour créer automatiquement les cours dans <em>Cours &amp; Classes</em>.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
+                {hasProgramsWithoutDrive && (
+                    <FeedbackAlert tone="info">
+                        Google Drive : un compte de service n’a pas de quota d’espace dans un dossier personnel <strong>Mon Drive</strong> (le dossier <code>programmes-officiels</code> est créé mais reste vide). Les PDF basculent automatiquement vers GitHub si configuré, sinon vers le stockage local du serveur. Pour stocker les PDF dans Drive, utilisez un <strong>Drive partagé Google Workspace</strong>.
+                    </FeedbackAlert>
+                )}
+
                 <div className="flex flex-wrap items-center gap-3">
                     <Button type="button" onClick={() => void synchronize()} disabled={loading}>
                         <RefreshCw className="h-4 w-4" /> Synchroniser depuis le MEN
                     </Button>
+                    {pendingDraftCount > 0 && (
+                        <Button type="button" variant="outline" onClick={() => void analyzeAllPending()} disabled={loading}>
+                            <Sparkles className="h-4 w-4" /> Générer tous les brouillons ({pendingDraftCount})
+                        </Button>
+                    )}
                     <NativeSelect value={classeId} onChange={(event) => setClasseId(event.target.value)}>
                         {classes.map((schoolClass) => (
                             <option key={schoolClass.id} value={schoolClass.id}>{schoolClass.nom}</option>
@@ -148,7 +202,8 @@ export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[]
                                     <td className="px-4 py-3">
                                         {program.status === 'INDEXE' ? 'Texte extrait et indexé' : program.status === 'TELECHARGE' ? 'Téléchargé' : 'En attente'}
                                         <div className="mt-1 text-xs text-muted-foreground">
-                                            {program.publicationStatus === 'PUBLIEE' ? 'Publié dans la bibliothèque' : program.publicationStatus === 'VALIDEE' ? 'Validé, prêt à publier' : program.publicationStatus === 'BROUILLON' ? 'Brouillon interactif à relire' : 'Non analysé'}
+                                            {program.publicationStatus === 'PUBLIEE' ? 'Publié (cours créés)' : program.publicationStatus === 'VALIDEE' ? 'Validé, prêt à publier' : program.publicationStatus === 'BROUILLON' ? 'Brouillon interactif à relire' : 'Non analysé'}
+                                            {program.storagePath ? ` · ${getStorageLabel(program.storagePath)}` : ''}
                                         </div>
                                         {program.error && <div className="mt-1 text-xs text-red-600">{program.error}</div>}
                                     </td>

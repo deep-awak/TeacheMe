@@ -29,19 +29,21 @@ export function createOfficialProgramStorage(
     };
     return {
         async put(niveau, classe, buffer) {
-            const driveFolderId = await ensureDrivePath(niveau);
-            if (driveStorage && driveFolderId) {
+            if (driveStorage && driveRootParentId && !driveUploadUnavailable) {
                 try {
-                    const uploaded = await driveStorage.uploadFileStream({
-                        buffer,
-                        fileName: `${safeSegment(classe)}.pdf`,
-                        mimeType: 'application/pdf',
-                        parentDriveFolderId: driveFolderId,
-                        extension: '.pdf',
-                    });
-                    return `gdrive:${uploaded.driveFileId}`;
+                    const driveFolderId = await ensureDrivePath(niveau);
+                    if (driveFolderId) {
+                        const uploaded = await driveStorage.uploadFileStream({
+                            buffer,
+                            fileName: `${safeSegment(classe)}.pdf`,
+                            mimeType: 'application/pdf',
+                            parentDriveFolderId: driveFolderId,
+                            extension: '.pdf',
+                        });
+                        return `gdrive:${uploaded.driveFileId}`;
+                    }
                 } catch {
-                    // Service accounts may lack Drive storage quota; keep official PDFs available locally.
+                    // Service accounts may lack Drive storage quota; keep official PDFs available via GitHub/local fallback.
                     driveUploadUnavailable = true;
                 }
             }

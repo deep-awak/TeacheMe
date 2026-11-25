@@ -61,7 +61,11 @@ async function main(): Promise<void> {
                 error: program.error,
             })),
             draftPrograms: drafts.length,
-            storage: imported.some((program) => program.storagePath.startsWith('gdrive:')) ? 'Google Drive' : 'local',
+            storage: imported.some((program) => program.storagePath.startsWith('gdrive:'))
+                ? 'Google Drive'
+                : imported.some((program) => program.storagePath.startsWith('github:'))
+                    ? 'GitHub'
+                    : 'local',
             publication: 'Aucun programme publié; validation admin requise.',
         };
         process.stdout.write(`${JSON.stringify(summary, null, 2)}\n`);

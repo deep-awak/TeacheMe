@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { PDFParse } from 'pdf-parse';
 import { ForbiddenError, ValidationError } from '@/lib/errors.js';
 import type { TeachMeServiceRuntime } from '@/types/services.js';
-import type { OfficialProgram, OfficialProgramChunk } from '@teachme/shared';
+import { currentSchoolYear, type OfficialProgram, type OfficialProgramChunk } from '@teachme/shared';
 import type { OfficialProgramStorage } from '@/modules/programs/officalProgramStorage.js';
 import { analyzeOfficialProgramPdf } from '@/modules/programs/officialProgramAnalysis.js';
 
@@ -27,8 +27,20 @@ function inferClassLabel(href: string, anchorText: string): string | null {
     return null;
 }
 
+const MEN_TO_TEACHME_CLASS: Record<string, string> = {
+    '11eme': 'CP',
+    '10eme': 'CE1',
+    '9eme': 'CE2',
+    '8eme': 'CM1',
+    '7eme': 'CM2',
+    '6eme': '6e',
+    '5eme': '5e',
+    '4eme': '4e',
+    '3eme': '3e',
+};
+
 function teachMeClassName(classLabel: string): string {
-    return displayMenClass(classLabel);
+    return MEN_TO_TEACHME_CLASS[classLabel.toLowerCase()] ?? displayMenClass(classLabel);
 }
 
 function displayMenClass(classLabel: string): string {
@@ -141,7 +153,7 @@ export class OfficialProgramService {
                         const mappedClassName = teachMeClassName(classLabel);
                         const schoolClass = db.classes.find((candidate) => normalize(candidate.nom) === normalize(mappedClassName));
                         if (!schoolClass) throw new Error(`Classe TeachMe « ${mappedClassName} » introuvable pour ${classLabel}.`);
-                        results.push(await this.importPdf(actorId, schoolClass.id, displayMenClass(classLabel), schoolClass.niveau ?? 'Autre', link.href));
+                        results.push(await this.importPdf(actorId, schoolClass.id, schoolClass.nom, schoolClass.niveau ?? 'Autre', link.href));
                     } catch (error) {
                         results.push(await this.setError(actorId, classLabel, link.href, error));
                     }
@@ -163,20 +175,24 @@ export class OfficialProgramService {
                 const db = await this.runtime.store.read();
                 const program = db.officialPrograms.find((candidate) => candidate.id === programId);
                 if (!program) throw new ValidationError('Programme officiel introuvable.');
-                if (!program.storagePath) throw new ValidationError('Le PDF doit être téléchargé avant analyse.');
-                const pdf = await this.storage.get(program.storagePath);
+                if (!program.storagePath && !program.sourceUrl) throw new ValidationError('Le PDF doit être téléchargé avant analyse.');
+                const { buffer: pdf, recovered } = await this.loadProgramPdf(program);
+                const refreshedStoragePath = recovered
+                    ? await this.storage.put(program.niveau, program.classeNom, pdf)
+                    : program.storagePath;
                 const plan = await analyzeOfficialProgramPdf(pdf, program);
 
                 let updated: OfficialProgram;
-                await this.runtime.store.update((db) => {
-                    const target = db.officialPrograms.find((candidate) => candidate.id === programId);
+                await this.runtime.store.update((next) => {
+                    const target = next.officialPrograms.find((candidate) => candidate.id === programId);
                     if (!target) throw new ValidationError('Programme officiel introuvable.');
                     updated = {
                         ...target,
+                        storagePath: refreshedStoragePath,
                         publicationStatus: 'BROUILLON',
                         plan,
                     };
-                    db.officialPrograms = db.officialPrograms.map((candidate) => candidate.id === programId ? updated : candidate);
+                    next.officialPrograms = next.officialPrograms.map((candidate) => candidate.id === programId ? updated : candidate);
                 });
                 return updated!;
             },
@@ -216,7 +232,7 @@ export class OfficialProgramService {
                             matiere: section.matiere,
                             classeId: schoolClass.id,
                             classeNom: schoolClass.nom,
-                            anneeScolaire: new Date().getFullYear() >= 8 ? `${new Date().getFullYear()}-${new Date().getFullYear() + 1}` : `${new Date().getFullYear()}-${new Date().getFullYear() + 1}`,
+                            anneeScolaire: currentSchoolYear(),
                             typeRessource: 'LECON',
                             chapitre: section.chapitre,
                             description: [section.resume, ...section.objectifs.map((objectif) => `Objectif: ${objectif}`)].join('\n'),
@@ -249,16 +265,8 @@ export class OfficialProgramService {
                     throw new ForbiddenError('Seul un programme publié pour votre classe peut être téléchargé.');
                 }
                 if (!program) throw new ValidationError('Programme officiel introuvable.');
-                try {
-                    return { buffer: await this.storage.get(program.storagePath), name: program.downloadName };
-                } catch (storageError) {
-                    if (!program.sourceUrl) throw storageError;
-                    const response = await fetch(program.sourceUrl, { redirect: 'follow', signal: AbortSignal.timeout(45_000) });
-                    if (!response.ok) throw new ValidationError(`Le PDF du MEN est temporairement indisponible (HTTP ${response.status}).`);
-                    const buffer = Buffer.from(await response.arrayBuffer());
-                    if (!buffer.subarray(0, 4).equals(Buffer.from('%PDF'))) throw new ValidationError('Le lien officiel ne retourne pas un PDF valide.');
-                    return { buffer, name: program.downloadName };
-                }
+                const { buffer } = await this.loadProgramPdf(program);
+                return { buffer, name: program.downloadName };
             },
 
             getLearningProgress: async (actorId: string, programId: string): Promise<{ progress: import('@teachme/shared').LearningProgress; leaderboard: import('@teachme/shared').LearningLeaderboardEntry[] }> => {
@@ -467,5 +475,27 @@ export class OfficialProgramService {
             db.officialProgramChunks.push(...chunks.map((chunk) => ({ ...chunk, programId: programId })));
         });
         return program!;
+    }
+
+    private async loadProgramPdf(program: OfficialProgram): Promise<{ buffer: Buffer; recovered: boolean }> {
+        try {
+            if (program.storagePath) {
+                return { buffer: await this.storage.get(program.storagePath), recovered: false };
+            }
+        } catch (storageError) {
+            if (!program.sourceUrl) throw storageError;
+        }
+        if (!program.sourceUrl) {
+            throw new ValidationError('Le PDF du programme officiel est indisponible.');
+        }
+        const response = await fetch(program.sourceUrl, { redirect: 'follow', signal: AbortSignal.timeout(45_000) });
+        if (!response.ok) {
+            throw new ValidationError(`Le PDF du MEN est temporairement indisponible (HTTP ${response.status}).`);
+        }
+        const buffer = Buffer.from(await response.arrayBuffer());
+        if (!buffer.subarray(0, 4).equals(Buffer.from('%PDF'))) {
+            throw new ValidationError('Le lien officiel ne retourne pas un PDF valide.');
+        }
+        return { buffer, recovered: true };
     }
 }

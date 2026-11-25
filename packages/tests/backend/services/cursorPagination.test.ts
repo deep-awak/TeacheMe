@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ValidationError } from '@/lib/errors.js';
 import { paginateByCreatedAt } from '@/utils/cursorPagination.js';
+import { CursorPaginationSchema } from '@/validators/cursorPagination.js';
 
 test('cursor pagination keeps a stable descending order across timestamp ties', () => {
   const records = [
@@ -29,4 +30,12 @@ test('cursor pagination rejects malformed cursors', () => {
     () => paginateByCreatedAt([], { cursor: 'not-a-valid-cursor', limit: 10 }),
     ValidationError,
   );
+});
+
+test('CursorPaginationSchema treats null, undefined, and empty cursor query params as omitted', () => {
+  for (const cursor of ['', 'null', 'undefined', undefined]) {
+    const parsed = CursorPaginationSchema.parse({ cursor, limit: '20' });
+    assert.equal(parsed.cursor, undefined);
+    assert.equal(parsed.limit, 20);
+  }
 });

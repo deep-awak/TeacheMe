@@ -82,7 +82,7 @@ export default function App() {
       persistOptions={{
         persister: queryPersister,
         maxAge: 24 * 60 * 60 * 1000,
-        buster: 'teachme-public-v2',
+        buster: 'teachme-public-v3',
         dehydrateOptions: {
           shouldDehydrateQuery: (query) =>
             query.state.status === 'success' && query.meta?.persist === true,

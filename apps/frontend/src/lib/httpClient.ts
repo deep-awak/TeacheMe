@@ -71,7 +71,7 @@ function safeErrorMessage(status: number): string {
 function withQuery(path: string, values: object): string {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(values)) {
-    if (value !== undefined && value !== '') query.set(key, String(value));
+    if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
   }
   const serialized = query.toString();
   return serialized ? `${path}?${serialized}` : path;
