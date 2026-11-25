@@ -1,4 +1,4 @@
-import { CheckCircle2, MessageSquare, Pencil, Trash2, UserPlus, Video } from 'lucide-react';
+import { CheckCircle2, MessageSquare, Ban, UserPlus, Video } from 'lucide-react';
 import type { PublicUser, StudySession } from '@teachme/shared';
 import { Button, Card, CardContent, Separator } from '@/components/ui';
 
@@ -10,11 +10,10 @@ type Props = {
   onOpenFeedback: (session: StudySession) => void;
   onInviteAll: (sessionId: string) => void;
   onRespondInvitation: (sessionId: string, response: 'ACCEPTEE' | 'REFUSEE') => void;
-  onEdit: (session: StudySession) => void;
-  onDelete: (session: StudySession) => void;
+  onCancel: (session: StudySession) => void;
 };
 
-export function SessionCard({ session, user, onRegister, onEnterLive, onOpenFeedback, onInviteAll, onRespondInvitation, onEdit, onDelete }: Props) {
+export function SessionCard({ session, user, onRegister, onEnterLive, onOpenFeedback, onInviteAll, onRespondInvitation, onCancel }: Props) {
   const isHost = session.animateurId === user.id;
   const isAdmin = user.role === 'SUPERADMIN';
   const isTargeted = Boolean(user.classeId && session.classeIds.includes(user.classeId));
@@ -40,6 +39,9 @@ export function SessionCard({ session, user, onRegister, onEnterLive, onOpenFeed
               </span>
               <span aria-hidden="true">·</span>
               <span className="tabular-nums">{session.dureeMinutes} min</span>
+              {session.statut === 'ANNULEE' && (
+                <span className="rounded-full bg-red-50 px-2 py-0.5 font-semibold text-red-700">Annulée</span>
+              )}
             </div>
             <h3 className="font-display text-lg font-semibold text-foreground">{session.theme}</h3>
             <p className="text-sm text-muted-foreground">
@@ -98,13 +100,9 @@ export function SessionCard({ session, user, onRegister, onEnterLive, onOpenFeed
             )}
             {(isHost || isAdmin) && session.statut === 'OUVERTE' && (
               <>
-                <Button type="button" size="sm" variant="outline" onClick={() => onEdit(session)}>
-                  <Pencil className="h-3.5 w-3.5" />
-                  <span>Modifier</span>
-                </Button>
-                <Button type="button" size="sm" variant="outline" onClick={() => onDelete(session)}>
-                  <Trash2 className="h-3.5 w-3.5" />
-                  <span>Supprimer</span>
+                <Button type="button" size="sm" variant="outline" onClick={() => onCancel(session)}>
+                  <Ban className="h-3.5 w-3.5" />
+                  <span>Annuler</span>
                 </Button>
                 <Button type="button" size="sm" variant="outline" onClick={() => onInviteAll(session.id)}>
                   <UserPlus className="h-3.5 w-3.5" />

@@ -107,25 +107,14 @@ export function SessionsView() {
     }
   };
 
-  const handleEdit = (session: StudySession) => {
-    setEditingSessionId(session.id);
-    setMatiere(session.matiere);
-    setTheme(session.theme);
-    setClasseIds(session.classeIds);
-    setDateHeure(formatDateTimeLocal(new Date(session.dateHeure)));
-    setDateFin(formatDateTimeLocal(new Date(session.dateFin)));
-    setNbPlaces(session.nbPlaces);
-    setShowForm(true);
-  };
-
-  const handleDelete = async (session: StudySession) => {
-    if (!window.confirm(`Supprimer le créneau « ${session.theme} » ?`)) return;
+  const handleCancel = async (session: StudySession) => {
+    if (!window.confirm(`Annuler le créneau « ${session.theme} » ? Cette action restera dans l’historique.`)) return;
     try {
-      await http.deleteSession(session.id);
-      notify('Créneau supprimé.', 'success');
+      await http.updateSessionStatus(session.id, 'ANNULEE');
+      notify('Créneau annulé.', 'success');
       await refreshSessions();
     } catch (error) {
-      notify(error instanceof HttpApiError ? error.message : 'Suppression impossible.', 'error');
+      notify(error instanceof HttpApiError ? error.message : 'Annulation impossible.', 'error');
     }
   };
 
@@ -267,8 +256,7 @@ export function SessionsView() {
               onOpenFeedback={(item) => void openFeedbackPanel(item)}
               onInviteAll={(id) => void handleInviteAll(id)}
               onRespondInvitation={(id, response) => void handleRespondInvitation(id, response)}
-              onEdit={handleEdit}
-              onDelete={(session) => void handleDelete(session)}
+              onCancel={(session) => void handleCancel(session)}
             />
           ))}
         </div>

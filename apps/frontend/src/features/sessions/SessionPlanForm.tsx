@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import type { SchoolClass, StudySession } from '@teachme/shared';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { formatDateTimeLocal } from '@/features/sessions/sessionDates';
 import { Button, Checkbox, FormField, Input } from '@/components/ui';
 
@@ -51,6 +51,7 @@ export function SessionPlanForm({
 
   const [weekStart, setWeekStart] = useState(initialMonday);
   const [dragAnchor, setDragAnchor] = useState<Date | null>(null);
+  const [movingDurationMinutes, setMovingDurationMinutes] = useState<number | null>(null);
 
   const weekDays = useMemo(() => Array.from({ length: 7 }, (_, index) => {
     const date = new Date(weekStart);
@@ -81,7 +82,34 @@ export function SessionPlanForm({
     onEndAtChange(formatDateTimeLocal(new Date(later.getTime() + 30 * 60_000)));
   };
 
-  const endSelection = () => setDragAnchor(null);
+  const endSelection = () => {
+    setDragAnchor(null);
+    setMovingDurationMinutes(null);
+  };
+
+  const clearDraft = () => {
+    onStartAtChange('');
+    onEndAtChange('');
+  };
+
+  const beginMovingSelection = (slot: Date) => {
+    const selectedStartDate = new Date(startAt);
+    const selectedEndDate = new Date(endAt);
+    if (Number.isNaN(selectedStartDate.getTime()) || Number.isNaN(selectedEndDate.getTime())) {
+      beginSelection(slot);
+      return;
+    }
+    const duration = (selectedEndDate.getTime() - selectedStartDate.getTime()) / 60_000;
+    if (duration < 30) return;
+    setDragAnchor(slot);
+    setMovingDurationMinutes(duration);
+  };
+
+  const moveSelectionTo = (slot: Date) => {
+    if (movingDurationMinutes === null || slot.getTime() <= Date.now()) return;
+    onStartAtChange(formatDateTimeLocal(slot));
+    onEndAtChange(formatDateTimeLocal(new Date(slot.getTime() + movingDurationMinutes * 60_000)));
+  };
 
   useEffect(() => {
     if (!dragAnchor) return;
@@ -182,7 +210,7 @@ export function SessionPlanForm({
 
             <div className="min-h-[360px] flex-1 overflow-auto rounded-lg border border-border/70">
               <div className="min-w-[620px] lg:min-w-0 lg:w-full">
-                <div className="sticky top-0 z-10 grid grid-cols-[44px_repeat(7,minmax(72px,1fr))] border-b border-border bg-card">
+                <div className="sticky top-0 z-10 grid grid-cols-[52px_repeat(7,minmax(72px,1fr))] border-b border-border bg-card">
 
                   <div />
                   {weekDays.map((date) => {
@@ -209,13 +237,11 @@ export function SessionPlanForm({
                   })}
                 </div>
 
-                <div className="grid grid-cols-[44px_repeat(7,minmax(72px,1fr))]">
+                <div className="grid grid-cols-[52px_repeat(7,minmax(72px,1fr))]">
                   {halfHours.map((minutesFromMidnight) => (
                     <div key={minutesFromMidnight} className="contents">
-                      <div className="border-r border-border pr-2 pt-1 text-right text-[10px] text-muted-foreground">
-                        {minutesFromMidnight % 60 === 0
-                          ? `${String(Math.floor(minutesFromMidnight / 60)).padStart(2, '0')}:00`
-                          : ''}
+                      <div className="border-r border-border pr-2 pt-1 text-right text-[9px] tabular-nums text-muted-foreground">
+                        {String(Math.floor(minutesFromMidnight / 60)).padStart(2, '0')}:{String(minutesFromMidnight % 60).padStart(2, '0')}
                       </div>
                       {weekDays.map((date) => {
                         const slotStart = new Date(date);
@@ -231,12 +257,11 @@ export function SessionPlanForm({
                           const sessionEnd = new Date(session.dateFin);
                           return sessionStart < slotEnd && sessionEnd > slotStart;
                         });
-                        const isStarted = Boolean(matchingSession && new Date(matchingSession.dateHeure).getTime() <= Date.now())
-                          || slotStart.getTime() <= Date.now();
+                        const isStarted = Boolean(matchingSession && new Date(matchingSession.dateHeure).getTime() <= Date.now());
                         const isFull = Boolean(matchingSession && matchingSession.inscritsCount >= matchingSession.nbPlaces);
                         const isExistingFuture = Boolean(matchingSession && !isStarted && !isFull);
                         const isPast = slotEnd.getTime() <= Date.now();
-                        const isUnavailable = isPast || isStarted || isFull;
+                        const isUnavailable = isPast || Boolean(matchingSession) || isStarted || isFull;
                         return (
                           <button
                             key={`${date.toISOString()}-${minutesFromMidnight}`}
@@ -244,21 +269,42 @@ export function SessionPlanForm({
                             disabled={isUnavailable}
                             onPointerDown={(event) => {
                               event.preventDefault();
-                              if (!isUnavailable) beginSelection(slotStart);
+                              if (isUnavailable) return;
+                              if (isSelected) beginMovingSelection(slotStart);
+                              else beginSelection(slotStart);
                             }}
                             onPointerEnter={() => {
-                              if (dragAnchor && !isUnavailable) extendSelection(slotStart);
+                              if (!dragAnchor || isUnavailable) return;
+                              if (movingDurationMinutes !== null) moveSelectionTo(slotStart);
+                              else extendSelection(slotStart);
                             }}
                             onPointerUp={endSelection}
-                            className={`h-10 border-b border-r border-border/70 transition-colors ${isPast
+                            className={`relative h-10 border-b border-r border-border/70 transition-colors ${isPast
                               ? 'cursor-not-allowed bg-slate-200/80'
-                              : isStarted || isFull
+                              : matchingSession && (isStarted || isFull)
                                 ? 'cursor-not-allowed bg-red-500/35 ring-1 ring-inset ring-red-500'
                                 : isSelected || isExistingFuture
                                   ? 'bg-sky-500/35 ring-1 ring-inset ring-sky-600'
                                   : 'bg-background hover:bg-sky-100'}`}
                             aria-label={`Choisir ${date.toLocaleDateString('fr-FR')} à ${slotStart.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`}
-                          />
+                          >
+                            {isSelected && slotStart.getTime() === selectedStart.getTime() && (
+                              <span
+                                role="button"
+                                tabIndex={0}
+                                aria-label="Annuler ce créneau"
+                                title="Annuler ce créneau"
+                                onPointerDown={(event) => {
+                                  event.preventDefault();
+                                  event.stopPropagation();
+                                  clearDraft();
+                                }}
+                                className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-white/90 text-sky-700 shadow-sm ring-1 ring-sky-500"
+                              >
+                                <X className="h-3 w-3" />
+                              </span>
+                            )}
+                          </button>
                         );
                       })}
                     </div>

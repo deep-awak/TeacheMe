@@ -127,19 +127,20 @@ test('overlapping sessions and unsafe capacity updates are rejected', async () =
     service.createSession('primary', sessionInput('cls-primaire-cm2', Date.parse(first.dateHeure) + 30 * 60_000)),
     /chevauche/,
   );
-  const updated = await service.updateSession('primary', first.id, CreateSessionSchema.parse({
-    matiere: 'Mathématiques',
-    theme: 'Révision modifiée',
-    classeIds: ['cls-primaire-cm2'],
-    dateHeure: first.dateHeure,
-    dateFin: first.dateFin,
-    nbPlaces: 6,
-  }));
-  assert.equal(updated.theme, 'Révision modifiée');
-  assert.equal(updated.nbPlaces, 6);
+  await assert.rejects(
+    service.updateSession('primary', first.id, CreateSessionSchema.parse({
+      matiere: 'Mathématiques',
+      theme: 'Révision modifiée',
+      classeIds: ['cls-primaire-cm2'],
+      dateHeure: first.dateHeure,
+      dateFin: first.dateFin,
+      nbPlaces: 6,
+    })),
+    /déclaré ouvert.*annulé/i,
+  );
 
   await service.deleteSession('primary', first.id);
-  await assert.rejects(service.registerForSession('primary2', first.id), /introuvable/i);
+  await assert.rejects(service.registerForSession('primary2', first.id), /inscriptions sont closes/i);
 });
 
 test('scheduled sessions start and finish automatically', async () => {
