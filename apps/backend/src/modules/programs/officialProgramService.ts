@@ -7,23 +7,21 @@ import type { OfficialProgramStorage } from '@/modules/programs/officalProgramSt
 
 export const OFFICIAL_PROGRAM_SOURCE = 'https://www.education.gov.mg/repartition-annuelle-du-programme-scolaire/';
 
-const CLASS_ALIASES = [
-    '11eme', '10eme', '9eme', '8eme', '7eme', '6eme', 'seconde', 'premiere',
-    'terminale-a', 'terminale-c', 'terminale-d', 'terminale-l', 'terminale-ose', 'terminale-s',
-];
-
 function normalize(value: string): string {
     return value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, '-');
 }
 
 function inferClassLabel(href: string, anchorText: string): string | null {
-    const haystack = normalize(`${anchorText} ${href}`);
-    if (/REPARTITION-?(.+)?|PARTITION/.test(haystack) === false) return null;
-    const candidates = ['11eme', '10eme', '9eme', '8eme', '7eme', '6eme', 'seconde', 'premiere', 'terminale-a', 'terminale-c', 'terminale-d', 'terminale-l', 'terminale-ose', 'terminale-s'];
+    const compact = (value: string) => normalize(value).replace(/[^A-Z0-9]/g, '');
+    const haystack = compact(`${anchorText} ${href}`);
+    const candidates = [
+        'terminale-ose', 'terminale-a', 'terminale-c', 'terminale-d', 'terminale-l', 'terminale-s',
+        'premiere-ose', 'premiere-a', 'premiere-c', 'premiere-d', 'premiere-l', 'premiere-s',
+        '11eme', '10eme', '9eme', '8eme', '7eme', '6eme', '5eme', '4eme', '3eme',
+        'seconde', 'premiere',
+    ];
     for (const candidate of candidates) {
-        if (haystack.includes(normalize(candidate))) {
-            return candidate === '11eme' ? '11eme' : candidate;
-        }
+        if (haystack.includes(compact(candidate))) return candidate;
     }
     return null;
 }
@@ -84,17 +82,19 @@ export class OfficialProgramService {
                 });
                 if (!response.ok) throw new ValidationError(`Le site du MEN a retourne HTTP ${response.status}.`);
                 const html = await response.text();
-                const links = [...html.matchAll(/<a[^>]+href=["']([^"']+\.pdf[^"']*)["'][^>]*>(.*?)<\/a>/gis)].map((match) => ({
-                    href: new URL(match[1]!.replace(/&amp;/g, '&'), OFFICIAL_PROGRAM_SOURCE).toString(),
-                    text: match[2]!.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
-                }));
+                const links = [...html.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>(.*?)<\/a>/gis)]
+                    .map((match) => ({
+                        href: new URL(match[1]!.replace(/&amp;/g, '&'), OFFICIAL_PROGRAM_SOURCE).toString(),
+                        text: match[2]!.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim(),
+                    }))
+                    .filter((link) => /^REPARTITION[-\s]/i.test(link.text) && /\.pdf(?:$|[?#])/i.test(link.href));
 
                 const unique = new Map<string, { href: string; text: string }>();
                 for (const link of links) {
                     const classLabel = inferClassLabel(link.href, link.text);
                     if (classLabel) unique.set(classLabel, link);
                 }
-                if (unique.size === 0) throw new ValidationError('Aucun lien PDF officiel REPARTITION-[CLASSE] n’a ete detecte.');
+                if (unique.size === 0) throw new ValidationError('Aucun lien REPARTITION-[CLASSE] vers un PDF n’a été détecté sur la page du MEN.');
 
                 const db = await this.runtime.store.read();
                 const results: OfficialProgram[] = [];
