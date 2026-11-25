@@ -14,17 +14,15 @@ export const CreateSessionSchema = z.object({
   classeIds: z.array(z.string().min(1)).min(1).optional(),
   classeId: z.string().min(1).optional(),
   dateHeure: SessionDateTimeSchema,
-  dateFin: SessionDateTimeSchema.optional(),
-  dureeMinutes: z.coerce.number().int().min(15).max(180).default(60),
+  dateFin: SessionDateTimeSchema,
+  dureeMinutes: z.coerce.number().int().min(30).max(180).optional(),
   nbPlaces: z.coerce.number().int().min(5, 'Minimum 5 places').max(10, 'Maximum 10 places').default(5),
 }).refine((value) => Boolean(value.classeIds?.length || value.classeId), {
   path: ['classeIds'],
   message: 'Veuillez choisir au moins une classe cible.',
 }).transform((value) => {
   const start = Date.parse(value.dateHeure);
-  const end = value.dateFin
-    ? Date.parse(value.dateFin)
-    : start + value.dureeMinutes * 60_000;
+  const end = Date.parse(value.dateFin);
   return {
     matiere: value.matiere,
     theme: value.theme,
@@ -35,11 +33,11 @@ export const CreateSessionSchema = z.object({
   };
 }).superRefine((value, context) => {
   const durationMinutes = (Date.parse(value.dateFin) - Date.parse(value.dateHeure)) / 60_000;
-  if (!Number.isInteger(durationMinutes) || durationMinutes < 15 || durationMinutes > 180) {
+  if (!Number.isInteger(durationMinutes) || durationMinutes < 30 || durationMinutes > 180 || durationMinutes % 30 !== 0) {
     context.addIssue({
       code: 'custom',
       path: ['dateFin'],
-      message: 'La durée doit être comprise entre 15 et 180 minutes.',
+      message: 'La durée doit être un multiple de 30 minutes, entre 30 et 180 minutes.',
     });
   }
   if (new Set(value.classeIds).size !== value.classeIds.length) {
@@ -51,6 +49,9 @@ export const CreateSessionSchema = z.object({
   }
 });
 export type CreateSessionInput = z.infer<typeof CreateSessionSchema>;
+
+export const UpdateSessionSchema = CreateSessionSchema;
+export type UpdateSessionInput = z.infer<typeof UpdateSessionSchema>;
 
 export const CreateFeedbackSchema = z.object({
   note: z.coerce.number().int().min(1).max(5),

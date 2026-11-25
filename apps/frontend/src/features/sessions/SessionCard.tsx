@@ -1,4 +1,4 @@
-import { CheckCircle2, MessageSquare, UserPlus, Video } from 'lucide-react';
+import { CheckCircle2, MessageSquare, Pencil, Trash2, UserPlus, Video } from 'lucide-react';
 import type { PublicUser, StudySession } from '@teachme/shared';
 import { Button, Card, CardContent, Separator } from '@/components/ui';
 
@@ -10,9 +10,11 @@ type Props = {
   onOpenFeedback: (session: StudySession) => void;
   onInviteAll: (sessionId: string) => void;
   onRespondInvitation: (sessionId: string, response: 'ACCEPTEE' | 'REFUSEE') => void;
+  onEdit: (session: StudySession) => void;
+  onDelete: (session: StudySession) => void;
 };
 
-export function SessionCard({ session, user, onRegister, onEnterLive, onOpenFeedback, onInviteAll, onRespondInvitation }: Props) {
+export function SessionCard({ session, user, onRegister, onEnterLive, onOpenFeedback, onInviteAll, onRespondInvitation, onEdit, onDelete }: Props) {
   const isHost = session.animateurId === user.id;
   const isAdmin = user.role === 'SUPERADMIN';
   const isTargeted = Boolean(user.classeId && session.classeIds.includes(user.classeId));
@@ -95,10 +97,20 @@ export function SessionCard({ session, user, onRegister, onEnterLive, onOpenFeed
               </Button>
             )}
             {(isHost || isAdmin) && session.statut === 'OUVERTE' && (
-              <Button type="button" size="sm" variant="outline" onClick={() => onInviteAll(session.id)}>
-                <UserPlus className="h-3.5 w-3.5" />
-                <span>Inviter toute la classe</span>
-              </Button>
+              <>
+                <Button type="button" size="sm" variant="outline" onClick={() => onEdit(session)}>
+                  <Pencil className="h-3.5 w-3.5" />
+                  <span>Modifier</span>
+                </Button>
+                <Button type="button" size="sm" variant="outline" onClick={() => onDelete(session)}>
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Supprimer</span>
+                </Button>
+                <Button type="button" size="sm" variant="outline" onClick={() => onInviteAll(session.id)}>
+                  <UserPlus className="h-3.5 w-3.5" />
+                  <span>Inviter toute la classe</span>
+                </Button>
+              </>
             )}
             {session.invitedIds.includes(user.id) && !session.isInscrit && session.invitationStatus !== 'REFUSEE' && (
               <>

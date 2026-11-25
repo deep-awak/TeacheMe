@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { Eye, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
 import type { SessionFeedback, StudySession } from '@teachme/shared';
@@ -22,16 +22,17 @@ import {
 type SessionFilter = 'ALL' | 'OPEN' | 'LIVE' | 'DONE';
 
 export function SessionsView() {
-  const { http, user, classes, openLiveRoom, openLivePreview, notify } = useApp();
+  const { http, user, classes, openLiveRoom, notify } = useApp();
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<SessionFilter>('ALL');
   const [showForm, setShowForm] = useState(false);
   const [matiere, setMatiere] = useState('');
   const [theme, setTheme] = useState('');
   const [classeIds, setClasseIds] = useState<string[]>(() => (user?.classeId ? [user.classeId] : []));
-  const [dateHeure, setDateHeure] = useState(() => formatDateTimeLocal(new Date(Date.now() + 3600 * 1000)));
-  const [dateFin, setDateFin] = useState(() => formatDateTimeLocal(new Date(Date.now() + 2 * 3600 * 1000)));
+  const [dateHeure, setDateHeure] = useState('');
+  const [dateFin, setDateFin] = useState('');
   const [nbPlaces, setNbPlaces] = useState(5);
+  const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [feedbackSession, setFeedbackSession] = useState<StudySession | null>(null);
   const [feedbackList, setFeedbackList] = useState<SessionFeedback[]>([]);
@@ -73,24 +74,58 @@ export function SessionsView() {
     event.preventDefault();
     setSaving(true);
     try {
-      await http.createSession({
+      if (!dateHeure || !dateFin) {
+        notify('Sélectionnez un créneau dans le calendrier.', 'error');
+        return;
+      }
+      const input = {
         matiere,
         theme,
         classeIds: targetClassIds,
         dateHeure: new Date(dateHeure).toISOString(),
         dateFin: new Date(dateFin).toISOString(),
         nbPlaces,
-      });
+      };
+      if (editingSessionId) {
+        await http.updateSession(editingSessionId, input);
+      } else {
+        await http.createSession(input);
+      }
       setMatiere('');
       setTheme('');
       setClasseIds(user?.classeId ? [user.classeId] : []);
+      setDateHeure('');
+      setDateFin('');
+      setEditingSessionId(null);
       setShowForm(false);
-      notify('Session planifiée avec succès.', 'success');
+      notify(editingSessionId ? 'Créneau modifié avec succès.' : 'Session planifiée avec succès.', 'success');
       await refreshSessions();
     } catch (error) {
       notify(error instanceof HttpApiError ? error.message : 'Création impossible.', 'error');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleEdit = (session: StudySession) => {
+    setEditingSessionId(session.id);
+    setMatiere(session.matiere);
+    setTheme(session.theme);
+    setClasseIds(session.classeIds);
+    setDateHeure(formatDateTimeLocal(new Date(session.dateHeure)));
+    setDateFin(formatDateTimeLocal(new Date(session.dateFin)));
+    setNbPlaces(session.nbPlaces);
+    setShowForm(true);
+  };
+
+  const handleDelete = async (session: StudySession) => {
+    if (!window.confirm(`Supprimer le créneau « ${session.theme} » ?`)) return;
+    try {
+      await http.deleteSession(session.id);
+      notify('Créneau supprimé.', 'success');
+      await refreshSessions();
+    } catch (error) {
+      notify(error instanceof HttpApiError ? error.message : 'Suppression impossible.', 'error');
     }
   };
 
@@ -149,78 +184,57 @@ export function SessionsView() {
 
   if (!user) return null;
 
-  const previewStart = new Date(Date.now() + 60 * 60 * 1000).toISOString();
-  const previewSession: StudySession = {
-    id: 'preview-live-room',
-    animateurId: user.id,
-    animateurNom: user.nomComplet,
-    animateurIdentifiant: user.identifiant,
-    classeId: user.classeId ?? classes[0]?.id ?? 'preview-class',
-    classeIds: user.classeId ? [user.classeId] : classes[0] ? [classes[0].id] : [],
-    classeNom: user.classeNom ?? classes[0]?.nom ?? 'Classe de démonstration',
-    classeNoms: [user.classeNom ?? classes[0]?.nom ?? 'Démonstration'],
-    matiere: 'Mathématiques',
-    theme: 'Résoudre un problème ensemble',
-    dateHeure: previewStart,
-    dateFin: new Date(Date.parse(previewStart) + 60 * 60 * 1000).toISOString(),
-    dureeMinutes: 60,
-    nbPlaces: 5,
-    statut: 'EN_COURS',
-    inscritsIds: [],
-    selectionnesIds: [],
-    inscritsCount: 3,
-    selectionnesCount: 3,
-    isInscrit: false,
-    isSelectionne: true,
-    participantsVisible: true,
-    createdAt: previewStart,
-    invitedIds: [],
-    acceptedInviteIds: [],
-    declinedInviteIds: [],
-    invitationStatus: null,
-  };
+
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Sessions d’entraide Live"
-        description="Groupes de 5 à 10 places avec inscriptions limitées aux places disponibles et visio WebRTC."
-        actions={
-          <>
-            {import.meta.env.DEV && (
-              <Button type="button" variant="outline" onClick={() => openLivePreview(previewSession)}>
-                <Eye className="h-4 w-4" />
-                <span>Aperçu de la salle</span>
-              </Button>
-            )}
-            <Button type="button" onClick={() => setShowForm((visible) => !visible)}>
-              <Plus className="h-4 w-4" />
-              <span>{showForm ? 'Fermer' : 'Animer une session'}</span>
-            </Button>
-          </>
-        }
-      />
+    <div className={showForm ? 'flex h-full min-h-0 flex-col gap-4 overflow-hidden p-5' : 'h-full space-y-6 p-5'}>
+      <div className={showForm ? 'shrink-0' : undefined}>
+        <PageHeader
+          title="Sessions d’entraide Live"
+          description="Groupes de 5 à 10 places avec inscriptions limitées aux places disponibles et visio WebRTC."
+          actions={
+            <>
 
-      <SessionFilterTabs value={filter} onChange={setFilter} />
+              <Button type="button" onClick={() => {
+                setShowForm((visible) => !visible);
+                setEditingSessionId(null);
+                setDateHeure('');
+                setDateFin('');
+              }}>
+                <Plus className="h-4 w-4" />
+                <span>{showForm ? 'Fermer' : 'Animer une session'}</span>
+              </Button>
+            </>
+          }
+        />
+      </div>
+
+      <div className={showForm ? 'shrink-0' : undefined}>
+        <SessionFilterTabs value={filter} onChange={setFilter} />
+      </div>
 
       {showForm && (
-        <SessionPlanForm
-          classes={classes}
-          targetClassIds={targetClassIds}
-          subject={matiere}
-          theme={theme}
-          startAt={dateHeure}
-          endAt={dateFin}
-          places={nbPlaces}
-          saving={saving}
-          onSubjectChange={setMatiere}
-          onThemeChange={setTheme}
-          onClassIdsChange={setClasseIds}
-          onStartAtChange={setDateHeure}
-          onEndAtChange={setDateFin}
-          onPlacesChange={setNbPlaces}
-          onSubmit={handleCreate}
-        />
+        <div className="min-h-0 flex-1 overflow-hidden rounded-xl border border-border bg-card">
+          <SessionPlanForm
+            classes={classes}
+            targetClassIds={targetClassIds}
+            subject={matiere}
+            theme={theme}
+            startAt={dateHeure}
+            endAt={dateFin}
+            places={nbPlaces}
+            sessions={sessions}
+            saving={saving}
+            editingSessionId={editingSessionId}
+            onSubjectChange={setMatiere}
+            onThemeChange={setTheme}
+            onClassIdsChange={setClasseIds}
+            onStartAtChange={setDateHeure}
+            onEndAtChange={setDateFin}
+            onPlacesChange={setNbPlaces}
+            onSubmit={handleCreate}
+          />
+        </div>
       )}
 
       {sessionsQuery.error && sessionsQuery.data && (
@@ -253,6 +267,8 @@ export function SessionsView() {
               onOpenFeedback={(item) => void openFeedbackPanel(item)}
               onInviteAll={(id) => void handleInviteAll(id)}
               onRespondInvitation={(id, response) => void handleRespondInvitation(id, response)}
+              onEdit={handleEdit}
+              onDelete={(session) => void handleDelete(session)}
             />
           ))}
         </div>

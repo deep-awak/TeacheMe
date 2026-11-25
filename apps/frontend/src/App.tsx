@@ -55,7 +55,7 @@ function TeachMeRouter() {
   }
 
   return (
-    <AppShell>
+    <AppShell fullBleed={activeTab === 'sessions'}>
       <Suspense fallback={<LoadingState label="Chargement de l’espace…" />}>
         {(() => {
           if (activeTab === 'community' && user.role === 'SUPERADMIN') return null;

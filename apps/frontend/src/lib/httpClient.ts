@@ -16,6 +16,7 @@ import type {
   CreateFeedbackInput,
   CreateLibraryFolderInput,
   CreateSessionInput,
+  UpdateSessionInput,
   DecryptedBulletin,
   EventProposal,
   GlobalPublication,
@@ -299,6 +300,13 @@ export function createHttpClient(baseUrl = '/api') {
       request<{ sessions: CursorPage<StudySession> }>(withQuery('/sessions', query)),
     createSession: (input: CreateSessionInput) =>
       request<{ session: StudySession }>('/sessions', { method: 'POST', body: JSON.stringify(input) }),
+    updateSession: (sessionId: string, input: UpdateSessionInput) =>
+      request<{ session: StudySession }>(`/sessions/${encodeURIComponent(sessionId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(input),
+      }),
+    deleteSession: (sessionId: string) =>
+      request<{ ok: boolean }>(`/sessions/${encodeURIComponent(sessionId)}`, { method: 'DELETE' }),
     registerSession: (sessionId: string) =>
       request<{ session: StudySession }>(`/sessions/${sessionId}/register`, { method: 'POST' }),
     inviteSession: (sessionId: string, input: InviteSessionInput) =>

@@ -74,7 +74,7 @@ export function AppShell({
 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
-      <div className="flex items-center justify-between border-b border-sidebar-border px-5 py-5">
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-sidebar-border px-5">
         <BrandMark />
       </div>
 
@@ -147,7 +147,7 @@ export function AppShell({
           : 'bg-background',
       )}>
         {/* Mobile Header + Sheet Drawer */}
-        <div className="sticky top-0 z-30 flex shrink-0 items-center justify-between border-b border-border bg-card px-4 py-3 lg:hidden">
+        <div className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-border bg-card px-4 lg:hidden">
           <BrandMark />
           <Button
             type="button"
@@ -177,7 +177,7 @@ export function AppShell({
 
         {/* Main Content Area */}
         <div className={cn('flex min-w-0 flex-1 flex-col', fullBleed && 'min-h-0 overflow-hidden')}>
-          <header className="hidden shrink-0 items-center justify-between gap-8 border-b border-border bg-card px-8 py-4 lg:flex">
+          <header className="hidden h-16 shrink-0 items-center justify-between gap-8 border-b border-border bg-card px-8 lg:flex">
             <div className="flex items-center gap-2 text-sm">
               <span className="text-muted-foreground">TeachMe</span>
               <span className="text-muted-foreground/70">/</span>

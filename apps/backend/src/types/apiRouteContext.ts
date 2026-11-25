@@ -21,6 +21,7 @@ export type ApiRouteContext = {
   authLimiter: ApiMiddleware;
   emailLimiter: ApiMiddleware;
   eventProposalLimiter: ApiMiddleware;
+  sessionWriteLimiter: ApiMiddleware;
   communityWriteLimiter: ApiMiddleware;
   isProduction: boolean;
   demoMode: boolean;

@@ -148,7 +148,7 @@ export async function createPrismaDataStore(deps: PrismaDataStoreDependencies): 
           await syncUsers(tx, normalized, current.users);
           committedState = normalized;
           return txResult;
-        }, { maxWait: 10_000, timeout: 60_000 });
+        }, { maxWait: 10_000, timeout: 20_000 });
         if (committedState) {
           cachedDatabase = committedState;
           cacheExpiresAt = Date.now() + READ_CACHE_TTL_MS;

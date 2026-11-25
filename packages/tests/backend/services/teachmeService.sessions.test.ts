@@ -39,7 +39,7 @@ function createTestService() {
       database = next;
       return result;
     },
-    close: async () => {},
+    close: async () => { },
   };
   const service = createTeachMeService({
     store,
@@ -51,7 +51,7 @@ function createTestService() {
     fileStorage: {
       put: async () => 'file',
       getBuffer: async () => Buffer.alloc(0),
-      delete: async () => {},
+      delete: async () => { },
       exists: async () => false,
     },
     verificationPepper: 'test-verification-pepper',
@@ -62,12 +62,13 @@ function createTestService() {
 }
 
 function sessionInput(classeId: string, start: number) {
+  const alignedStart = Math.ceil(start / (30 * 60_000)) * 30 * 60_000;
   return CreateSessionSchema.parse({
     matiere: 'Mathématiques',
     theme: 'Révision des équations',
     classeIds: [classeId],
-    dateHeure: new Date(start).toISOString(),
-    dateFin: new Date(start + 60 * 60_000).toISOString(),
+    dateHeure: new Date(alignedStart).toISOString(),
+    dateFin: new Date(alignedStart + 60 * 60_000).toISOString(),
     nbPlaces: 5,
   });
 }
@@ -109,10 +110,36 @@ test('registration closes and selected participants become visible five minutes 
   assert.equal(updated.participantsVisible, true);
   assert.deepEqual(updated.selectionnesIds, ['secondary']);
   assert.equal(updated.inscritsDetails?.[0]?.identifiant, 'secondary');
-  const hiddenFromOtherClass = (await service.listSessions('primary2')).items[0];
-  assert.equal(hiddenFromOtherClass?.participantsVisible, false);
-  assert.deepEqual(hiddenFromOtherClass?.inscritsDetails, []);
+  const hiddenFromOtherClass = (await service.listSessions('primary2')).items;
+  assert.equal(hiddenFromOtherClass.length, 0);
   await assert.rejects(service.registerForSession('secondary', session.id), /inscriptions sont closes/);
+});
+
+test('overlapping sessions and unsafe capacity updates are rejected', async () => {
+  const { service } = createTestService();
+  const first = await service.createSession(
+    'primary',
+    sessionInput('cls-primaire-cm2', Date.now() + 2 * 60 * 60_000),
+  );
+  await service.registerForSession('primary2', first.id);
+
+  await assert.rejects(
+    service.createSession('primary', sessionInput('cls-primaire-cm2', Date.parse(first.dateHeure) + 30 * 60_000)),
+    /chevauche/,
+  );
+  const updated = await service.updateSession('primary', first.id, CreateSessionSchema.parse({
+    matiere: 'Mathématiques',
+    theme: 'Révision modifiée',
+    classeIds: ['cls-primaire-cm2'],
+    dateHeure: first.dateHeure,
+    dateFin: first.dateFin,
+    nbPlaces: 6,
+  }));
+  assert.equal(updated.theme, 'Révision modifiée');
+  assert.equal(updated.nbPlaces, 6);
+
+  await service.deleteSession('primary', first.id);
+  await assert.rejects(service.registerForSession('primary2', first.id), /introuvable/i);
 });
 
 test('scheduled sessions start and finish automatically', async () => {

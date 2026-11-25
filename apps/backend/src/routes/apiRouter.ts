@@ -1,7 +1,7 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import multer from 'multer';
-import { UnauthorizedError } from '@/lib/errors.js';
+import { NotFoundError, UnauthorizedError } from '@/lib/errors.js';
 import { registerPublicRoutes } from '@/modules/public/route/publicRoutes.js';
 import { registerCommunityRoutes } from '@/modules/community/route/communityRoutes.js';
 import { registerAssessmentsRoutes } from '@/modules/assessments/route/assessmentsRoutes.js';
@@ -48,6 +48,13 @@ export function createApiRouter(deps: ApiRouterDependencies) {
     standardHeaders: true,
     legacyHeaders: false,
   });
+  const sessionWriteLimiter = rateLimit({
+    windowMs: 10 * 60 * 1000,
+    limit: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
+
   const communityWriteLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 80,
@@ -81,7 +88,7 @@ export function createApiRouter(deps: ApiRouterDependencies) {
   const routeContext = {
     router, service, emailService, upload, requireAuth, parseOrThrow, wrap,
     setSessionCookie, registrationLimiter, authLimiter, emailLimiter,
-    eventProposalLimiter, communityWriteLimiter, isProduction, demoMode, emailVerificationEnabled, storageLocalDir,
+    eventProposalLimiter, sessionWriteLimiter, communityWriteLimiter, isProduction, demoMode, emailVerificationEnabled, storageLocalDir,
   };
   registerPublicRoutes(routeContext);
   registerCommunityRoutes(routeContext);
@@ -94,6 +101,7 @@ export function createApiRouter(deps: ApiRouterDependencies) {
   registerBulletinsRoutes(routeContext);
   registerProfileRoutes(routeContext);
 
+  router.use((_req, _res, next) => next(new NotFoundError('Route API introuvable.')));
   router.use(errorController);
 
   return router;

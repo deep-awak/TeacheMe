@@ -67,14 +67,18 @@ export class SessionRegistrationService {
           if (start < now + SESSION_REGISTRATION_CUTOFF_MS) {
             throw new ValidationError('La session doit être planifiée au moins 5 minutes à l’avance.');
           }
+          const duration = (end - start) / 60_000;
           if (
             !Number.isFinite(start) ||
             !Number.isFinite(end) ||
-            !Number.isInteger((end - start) / 60_000) ||
-            end - start < 15 * 60_000 ||
-            end - start > 180 * 60_000
+            !Number.isInteger(duration) ||
+            duration < 30 ||
+            duration > 180 ||
+            duration % 30 !== 0 ||
+            start % (30 * 60_000) !== 0 ||
+            end % (30 * 60_000) !== 0
           ) {
-            throw new ValidationError('La date de fin doit être comprise entre 15 et 180 minutes après le début.');
+            throw new ValidationError('Le créneau doit durer 30 à 180 minutes par demi-heures.');
           }
           const targetClasses = input.classeIds.map((classId) =>
             db.classes.find((schoolClass) => schoolClass.id === classId),
@@ -84,6 +88,17 @@ export class SessionRegistrationService {
           }
           const firstClass = targetClasses[0];
           if (!firstClass) throw new ValidationError('Veuillez choisir au moins une classe cible.');
+
+          const overlapping = db.sessions.find((existing) => {
+            if (existing.statut === 'TERMINEE' || existing.statut === 'ANNULEE') return false;
+            const existingClassIds = existing.classeIds ?? (existing.classeId ? [existing.classeId] : []);
+            const sharesClass = existingClassIds.some((classId) => input.classeIds.includes(classId));
+            if (!sharesClass) return false;
+            const existingStart = Date.parse(existing.dateHeure);
+            const existingEnd = Date.parse(existing.dateFin ?? existing.dateHeure);
+            return start < existingEnd && end > existingStart;
+          });
+          if (overlapping) throw new ValidationError('Ce créneau chevauche déjà une session de la même classe.');
 
           const session: StoredSession = {
             id: `ses-${crypto.randomUUID().slice(0, 8)}`,
@@ -105,7 +120,7 @@ export class SessionRegistrationService {
           for (const schoolClass of targetClasses) {
             if (!schoolClass) continue;
             db.globalPublications.unshift({
-              id: `publication-session-${crypto.randomUUID()}`,
+              id: `publication-session-${session.id}-${crypto.randomUUID()}`,
               authorId: actor.id,
               type: 'ANNONCE',
               classeId: schoolClass.id,

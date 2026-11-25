@@ -17,9 +17,20 @@ async function startServer() {
   app.set('trust proxy', 1);
   app.set('etag', 'weak');
   const server = http.createServer(app);
+  server.requestTimeout = 30_000;
+  server.headersTimeout = 35_000;
+  server.keepAliveTimeout = 65_000;
 
   app.use(express.json({ limit: '2mb' }));
   app.use(cookieParser());
+  app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=()');
+    if (req.path.startsWith('/api/')) res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
 
   app.use('/api', (req, res, next) => {
     if (req.method === 'GET') {
@@ -108,7 +119,10 @@ async function startServer() {
     store: container.store,
   });
 
+  let lifecycleRunning = false;
   const processScheduledSessions = async () => {
+    if (lifecycleRunning) return;
+    lifecycleRunning = true;
     try {
       const endedSessionIds = await container.service.processScheduledSessions();
       for (const sessionId of endedSessionIds) {
@@ -118,11 +132,40 @@ async function startServer() {
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       process.stderr.write(`Session scheduling error: ${message}\n`);
+    } finally {
+      lifecycleRunning = false;
     }
   };
   void processScheduledSessions();
   const sessionLifecycleTimer = setInterval(() => void processScheduledSessions(), 5_000);
   sessionLifecycleTimer.unref();
+
+  let shuttingDown = false;
+  const gracefulShutdown = (signal: string) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    process.stdout.write(`Shutting down TeachMe API (${signal})...\n`);
+    clearInterval(sessionLifecycleTimer);
+    const forceExit = setTimeout(() => process.exit(1), 10_000);
+    forceExit.unref();
+
+    io.close(() => {
+      server.close(async () => {
+        try {
+          await container.store.close();
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          process.stderr.write(`Store close error: ${message}\n`);
+        } finally {
+          clearTimeout(forceExit);
+          process.exit(0);
+        }
+      });
+    });
+  };
+
+  process.once('SIGTERM', () => gracefulShutdown('SIGTERM'));
+  process.once('SIGINT', () => gracefulShutdown('SIGINT'));
 
   server.listen(container.config.port, '0.0.0.0', () => {
     process.stdout.write(`TeachMe API listening on http://0.0.0.0:${container.config.port}\n`);
