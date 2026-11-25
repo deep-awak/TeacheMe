@@ -15,7 +15,7 @@ import { PageHeader, Tabs, TabsContent, TabsList, TabsTrigger } from '@/componen
 export function AdminView() {
   const { classes } = useApp();
   const [userSearch, setUserSearch] = useState('');
-  const [adminTab, setAdminTab] = useState<'users' | 'publications' | 'assessments' | 'programs'>('users');
+  const [adminTab, setAdminTab] = useState<'users' | 'publications' | 'assessments' | 'programs'>('programs');
   const data = useAdminData(userSearch);
   const actions = useAdminActions(data);
 
@@ -41,6 +41,9 @@ export function AdminView() {
         className="space-y-6"
       >
         <TabsList className="h-auto flex-wrap p-1">
+          <TabsTrigger value="programs" className="px-4 py-1.5">
+            Programmes officiels & Bibliothèque
+          </TabsTrigger>
           <TabsTrigger value="users" className="px-4 py-1.5">
             Comptes & Classes
           </TabsTrigger>
@@ -49,9 +52,6 @@ export function AdminView() {
           </TabsTrigger>
           <TabsTrigger value="assessments" className="px-4 py-1.5">
             Examens QCM
-          </TabsTrigger>
-          <TabsTrigger value="programs" className="px-4 py-1.5">
-            Programmes officiels
           </TabsTrigger>
         </TabsList>
 

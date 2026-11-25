@@ -1,16 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Download, RefreshCw, Sparkles, Upload } from 'lucide-react';
+import { BookOpen, CheckCircle2, Download, RefreshCw, Sparkles, Upload, X } from 'lucide-react';
 import type { OfficialProgram, SchoolClass } from '@teachme/shared';
 import { HttpApiError } from '@/lib/httpClient';
 import { useApp } from '@/context/AppContext';
-import { Button, Card, CardContent, CardHeader, CardTitle, NativeSelect } from '@/components/ui';
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, NativeSelect } from '@/components/ui';
 
 export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[] }) {
-    const { http, notify } = useApp();
+    const { http, notify, refreshClasses } = useApp();
     const [programs, setPrograms] = useState<OfficialProgram[]>([]);
+    const [previewProgramId, setPreviewProgramId] = useState<string | null>(null);
+    const [previewSectionId, setPreviewSectionId] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
     const [classeId, setClasseId] = useState(classes[0]?.id ?? '');
     const fileInput = useRef<HTMLInputElement>(null);
+    const previewProgram = programs.find((program) => program.id === previewProgramId) ?? null;
+    const previewSections = previewProgram?.plan?.sections ?? [];
+    const previewSection = previewSections.find((section) => section.id === previewSectionId) ?? previewSections[0] ?? null;
 
     const load = async () => {
         setLoading(true);
@@ -28,6 +33,7 @@ export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[]
         try {
             const result = await http.synchronizeOfficialPrograms();
             setPrograms(result.programs);
+            await refreshClasses();
             notify('Synchronisation du MEN terminée.', 'success');
         } catch (error) {
             notify(error instanceof HttpApiError ? error.message : 'Synchronisation impossible.', 'error');
@@ -99,6 +105,9 @@ export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[]
         <Card>
             <CardHeader>
                 <CardTitle className="font-display">Gestion des Programmes Officiels</CardTitle>
+                <CardDescription>
+                    Les PDF sont extraits et indexés. Les plans sont des brouillons à relire; aucun modèle IA ni API YouTube n’est configuré pour rédiger les leçons complètes ou choisir des vidéos vérifiées.
+                </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
                 <div className="flex flex-wrap items-center gap-3">
@@ -137,7 +146,7 @@ export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[]
                                     <td className="px-4 py-3 font-medium">{program.classeNom}</td>
                                     <td className="px-4 py-3">{program.niveau}</td>
                                     <td className="px-4 py-3">
-                                        {program.status === 'INDEXE' ? 'Indexé pour l’IA' : program.status === 'TELECHARGE' ? 'Téléchargé' : 'En attente'}
+                                        {program.status === 'INDEXE' ? 'Texte extrait et indexé' : program.status === 'TELECHARGE' ? 'Téléchargé' : 'En attente'}
                                         <div className="mt-1 text-xs text-muted-foreground">
                                             {program.publicationStatus === 'PUBLIEE' ? 'Publié dans la bibliothèque' : program.publicationStatus === 'VALIDEE' ? 'Validé, prêt à publier' : program.publicationStatus === 'BROUILLON' ? 'Brouillon interactif à relire' : 'Non analysé'}
                                         </div>
@@ -146,6 +155,19 @@ export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[]
                                     <td className="px-4 py-3">{new Date(program.updatedAt).toLocaleString('fr-FR')}</td>
                                     <td className="px-4 py-3">
                                         <div className="flex flex-wrap gap-2">
+                                            {program.plan && (
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant="outline"
+                                                    onClick={() => {
+                                                        setPreviewProgramId(program.id);
+                                                        setPreviewSectionId(program.plan?.sections[0]?.id ?? null);
+                                                    }}
+                                                >
+                                                    <BookOpen className="h-3.5 w-3.5" /> Voir le cours
+                                                </Button>
+                                            )}
                                             {program.storagePath && (
                                                 <a className="inline-flex items-center gap-1 font-medium text-primary" href={http.getOfficialProgramDownloadUrl(program.id)}>
                                                     <Download className="h-4 w-4" /> PDF
@@ -153,7 +175,7 @@ export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[]
                                             )}
                                             {program.status === 'INDEXE' && program.publicationStatus === 'NON_ANALYSE' && (
                                                 <Button type="button" size="sm" variant="outline" disabled={loading} onClick={() => void analyze(program.id)}>
-                                                    <Sparkles className="h-3.5 w-3.5" /> Analyser
+                                                    <Sparkles className="h-3.5 w-3.5" /> Générer le brouillon
                                                 </Button>
                                             )}
                                             {program.publicationStatus === 'BROUILLON' && (
@@ -181,6 +203,74 @@ export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[]
                         </tbody>
                     </table>
                 </div>
+
+                {previewProgram && previewSection && (
+                    <section className="overflow-hidden rounded-lg border border-border" aria-label={`Aperçu du cours ${previewProgram.classeNom}`}>
+                        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border bg-muted/30 p-4">
+                            <div>
+                                <p className="text-xs font-semibold uppercase tracking-wide text-primary">Aperçu non publié · {previewProgram.classeNom}</p>
+                                <h3 className="mt-1 font-display text-lg font-semibold">{previewProgram.plan?.title}</h3>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <a className="inline-flex items-center gap-1 text-sm font-medium text-primary" href={http.getOfficialProgramDownloadUrl(previewProgram.id)}>
+                                    <Download className="h-4 w-4" /> PDF officiel
+                                </a>
+                                <Button type="button" size="icon" variant="ghost" aria-label="Fermer l’aperçu" onClick={() => setPreviewProgramId(null)}>
+                                    <X className="h-4 w-4" />
+                                </Button>
+                            </div>
+                        </div>
+                        <div className="grid md:grid-cols-[250px_minmax(0,1fr)]">
+                            <nav className="max-h-[420px] overflow-y-auto border-b border-border p-2 md:border-b-0 md:border-r" aria-label="Chapitres du programme">
+                                {previewSections.map((section) => (
+                                    <button
+                                        key={section.id}
+                                        type="button"
+                                        onClick={() => setPreviewSectionId(section.id)}
+                                        className={`mb-1 w-full rounded-md px-3 py-2 text-left text-sm ${previewSection.id === section.id ? 'bg-accent font-semibold text-primary' : 'hover:bg-muted'}`}
+                                    >
+                                        <span className="block text-[11px] font-medium uppercase text-muted-foreground">{section.matiere}</span>
+                                        <span className="mt-0.5 block">{section.chapitre}</span>
+                                    </button>
+                                ))}
+                            </nav>
+                            <article className="max-h-[520px] space-y-4 overflow-y-auto p-4 sm:p-5">
+                                <div>
+                                    <p className="text-xs font-semibold uppercase tracking-wide text-primary">{previewSection.matiere}</p>
+                                    <h4 className="mt-1 font-display text-xl font-bold">{previewSection.chapitre}</h4>
+                                </div>
+                                <p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{previewSection.resume}</p>
+                                <div>
+                                    <h5 className="text-sm font-semibold">Objectifs extraits</h5>
+                                    <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                                        {previewSection.objectifs.map((objective) => <li key={objective}>{objective}</li>)}
+                                    </ul>
+                                </div>
+                                {previewSection.pretest?.map((question) => (
+                                    <div key={question.question} className="rounded-md border border-border p-3">
+                                        <p className="text-xs font-semibold uppercase text-muted-foreground">Pré-test</p>
+                                        <p className="mt-1 text-sm font-medium">{question.question}</p>
+                                        <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
+                                            {question.options.map((option, index) => <li key={option}>{index + 1}. {option}{index === question.correctIndex ? ' · Réponse prévue' : ''}</li>)}
+                                        </ul>
+                                    </div>
+                                ))}
+                                {previewSection.quiz.map((question) => (
+                                    <div key={question.question} className="rounded-md bg-accent/50 p-3">
+                                        <p className="text-xs font-semibold uppercase text-muted-foreground">Quiz</p>
+                                        <p className="mt-1 text-sm font-medium">{question.question}</p>
+                                        <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
+                                            {question.options.map((option, index) => <li key={option}>{index + 1}. {option}{index === question.correctIndex ? ' · Réponse prévue' : ''}</li>)}
+                                        </ul>
+                                    </div>
+                                ))}
+                                <a href={previewSection.youtubeSearchUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-primary underline">
+                                    Rechercher une vidéo YouTube pour ce chapitre
+                                </a>
+                            </article>
+                        </div>
+                    </section>
+                )}
             </CardContent>
         </Card>
     );

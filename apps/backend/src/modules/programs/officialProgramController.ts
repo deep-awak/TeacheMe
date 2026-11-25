@@ -40,15 +40,15 @@ export function createOfficialProgramController(context: ApiControllerContext) {
         chapterPretest: async (req, res) => {
             const programId = parseOrThrow(z.string().trim().min(1).max(120), String(req.params.id ?? ''));
             const chapterId = parseOrThrow(z.string().trim().min(1).max(120), String(req.params.chapterId ?? ''));
-            const input = parseOrThrow(z.object({ passed: z.boolean() }), req.body);
-            const result = await service.submitChapterPretest(req.userId ?? '', programId, chapterId, input.passed);
+            const input = parseOrThrow(z.object({ answers: z.array(z.number().int().min(0).max(5)).max(20) }), req.body);
+            const result = await service.submitChapterPretest(req.userId ?? '', programId, chapterId, input.answers);
             res.json(result);
         },
         chapterQuiz: async (req, res) => {
             const programId = parseOrThrow(z.string().trim().min(1).max(120), String(req.params.id ?? ''));
             const chapterId = parseOrThrow(z.string().trim().min(1).max(120), String(req.params.chapterId ?? ''));
-            const input = parseOrThrow(z.object({ score: z.number().int().min(0).max(100), notes: z.string().max(4000).optional().default('') }), req.body);
-            const result = await service.submitChapterQuiz(req.userId ?? '', programId, chapterId, input.score, input.notes);
+            const input = parseOrThrow(z.object({ answers: z.array(z.number().int().min(0).max(5)).max(20), notes: z.string().max(4000).optional().default('') }), req.body);
+            const result = await service.submitChapterQuiz(req.userId ?? '', programId, chapterId, input.answers, input.notes);
             res.json(result);
         },
         chapterNotes: async (req, res) => {

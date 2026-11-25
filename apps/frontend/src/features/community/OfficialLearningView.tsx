@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, ExternalLink, LockKeyhole, NotebookPen, Play, Trophy } from 'lucide-react';
-import type { LearningProgress, OfficialProgram, OfficialProgramSection } from '@teachme/shared';
+import type { OfficialProgram } from '@teachme/shared';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
 import { Button, Card, CardContent, FormField, Textarea } from '@/components/ui';
@@ -10,7 +10,7 @@ export function OfficialLearningView({ program }: { program: OfficialProgram }) 
     const { http, notify, user } = useApp();
     const [matiere, setMatiere] = useState(program.plan?.sections[0]?.matiere ?? '');
     const [chapterId, setChapterId] = useState(program.plan?.sections[0]?.id ?? '');
-    const [pretestAnswers, setPretestAnswers] = useState<Array<number | null>>([null, null, null]);
+    const [pretestAnswer, setPretestAnswer] = useState<number | null>(null);
     const [quizAnswer, setQuizAnswer] = useState<number | null>(null);
     const [notes, setNotes] = useState('');
     const [saving, setSaving] = useState(false);
@@ -56,15 +56,15 @@ export function OfficialLearningView({ program }: { program: OfficialProgram }) 
 
     const passPretest = async () => {
         if (!section) return;
-        if (pretestAnswers.some((answer) => answer === null)) {
-            notify('Répondez aux trois questions du pré-test.', 'error');
+        if (pretestAnswer === null) {
+            notify('Répondez au pré-test avant de continuer.', 'error');
             return;
         }
         setSaving(true);
         try {
-            await http.submitOfficialProgramPretest(program.id, section.id, true);
+            const result = await http.submitOfficialProgramPretest(program.id, section.id, [pretestAnswer]);
             await progressQuery.refetch();
-            notify('Pré-test réussi. Le chapitre est débloqué.', 'success');
+            notify(result.passed ? 'Pré-test réussi. Le chapitre est débloqué.' : `Pré-test: ${result.score}%. Réessayez pour obtenir 60%.`, result.passed ? 'success' : 'error');
         } catch (error) {
             notify(error instanceof HttpApiError ? error.message : 'Pré-test impossible.', 'error');
         } finally {
@@ -76,12 +76,11 @@ export function OfficialLearningView({ program }: { program: OfficialProgram }) 
         if (!section || quizAnswer === null) return;
         const quiz = section.quiz[0];
         if (!quiz) return;
-        const score = quizAnswer === quiz.correctIndex ? 100 : 0;
         setSaving(true);
         try {
-            await http.submitOfficialProgramQuiz(program.id, section.id, score, notes);
+            await http.submitOfficialProgramQuiz(program.id, section.id, [quizAnswer], notes);
             await progressQuery.refetch();
-            notify(score >= 60 ? 'Quiz réussi. Chapitre suivant débloqué.' : 'Réessayez: score minimum 60%.', score >= 60 ? 'success' : 'error');
+            notify('Quiz réussi. Chapitre suivant débloqué.', 'success');
             setQuizAnswer(null);
         } catch (error) {
             notify(error instanceof HttpApiError ? error.message : 'Quiz impossible.', 'error');
@@ -207,17 +206,22 @@ export function OfficialLearningView({ program }: { program: OfficialProgram }) 
                             <div>
                                 <Card>
                                     <CardContent className="py-5">
-                                        <FormField label="Pré-test" htmlFor="pretest" hint="Répondez pour débloquer ce chapitre.">
-                                            <div id="pretest" className="space-y-2">
-                                                {["Je connais les notions principales.", "Je peux appliquer une méthode du chapitre.", "Je sais expliquer un exemple."].map((question, index) => (
-                                                    <label key={question} className="flex cursor-pointer items-center gap-2 text-sm">
-                                                        <input type="checkbox" checked={pretestAnswers[index] === 1} onChange={(event) => setPretestAnswers((previous) => previous.map((answer, answerIndex) => answerIndex === index ? (event.target.checked ? 1 : 0) : answer))} />
-                                                        {question}
-                                                    </label>
-                                                ))}
-                                            </div>
-                                        </FormField>
-                                        <Button type="button" className="mt-4 w-full" variant="outline" disabled={saving} onClick={() => void passPretest()}>
+                                        <div>
+                                            <p className="text-sm font-semibold">Pré-test</p>
+                                            <p className="mt-1 text-xs text-muted-foreground">Répondez correctement pour débloquer le chapitre.</p>
+                                            {(section.pretest ?? []).map((question) => (
+                                                <fieldset key={question.question} className="mt-3 space-y-2">
+                                                    <legend className="text-sm">{question.question}</legend>
+                                                    {question.options.map((option, index) => (
+                                                        <label key={option} className="flex cursor-pointer items-center gap-2 text-sm">
+                                                            <input type="radio" name={`pretest-${section.id}`} checked={pretestAnswer === index} onChange={() => setPretestAnswer(index)} />
+                                                            {option}
+                                                        </label>
+                                                    ))}
+                                                </fieldset>
+                                            ))}
+                                        </div>
+                                        <Button type="button" className="mt-4 w-full" variant="outline" disabled={saving || pretestAnswer === null} onClick={() => void passPretest()}>
                                             Valider le pré-test
                                         </Button>
                                     </CardContent>

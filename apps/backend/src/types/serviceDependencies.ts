@@ -14,4 +14,5 @@ export type TeachMeServiceDeps = {
   demoMode?: boolean;
   emailVerificationEnabled?: boolean;
   officialStorageRoot?: string;
+  officialDriveRootParentId?: string;
 };

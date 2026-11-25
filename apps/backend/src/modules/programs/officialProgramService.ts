@@ -4,6 +4,7 @@ import { ForbiddenError, ValidationError } from '@/lib/errors.js';
 import type { TeachMeServiceRuntime } from '@/types/services.js';
 import type { OfficialProgram, OfficialProgramChunk } from '@teachme/shared';
 import type { OfficialProgramStorage } from '@/modules/programs/officalProgramStorage.js';
+import { analyzeOfficialProgramPdf } from '@/modules/programs/officialProgramAnalysis.js';
 
 export const OFFICIAL_PROGRAM_SOURCE = 'https://www.education.gov.mg/repartition-annuelle-du-programme-scolaire/';
 
@@ -24,6 +25,28 @@ function inferClassLabel(href: string, anchorText: string): string | null {
         if (haystack.includes(compact(candidate))) return candidate;
     }
     return null;
+}
+
+function teachMeClassName(classLabel: string): string {
+    return displayMenClass(classLabel);
+}
+
+function displayMenClass(classLabel: string): string {
+    return classLabel
+        .replace(/^11eme$/i, '11ème')
+        .replace(/^10eme$/i, '10ème')
+        .replace(/^9eme$/i, '9ème')
+        .replace(/^8eme$/i, '8ème')
+        .replace(/^7eme$/i, '7ème')
+        .replace(/^6eme$/i, '6ème')
+        .replace(/^5eme$/i, '5ème')
+        .replace(/^4eme$/i, '4ème')
+        .replace(/^3eme$/i, '3ème')
+        .replace(/^seconde$/i, 'Seconde')
+        .replace(/^premiere/i, 'Première')
+        .replace(/^terminale/i, 'Terminale')
+        .replace(/-([a-z])$/i, (_, stream: string) => ` ${stream.toUpperCase()}`)
+        .replace(/-ose$/i, ' OSE');
 }
 
 function chunkText(text: string, programId: string, classeId: string, classeNom: string, niveau: string): OfficialProgramChunk[] {
@@ -96,13 +119,29 @@ export class OfficialProgramService {
                 }
                 if (unique.size === 0) throw new ValidationError('Aucun lien REPARTITION-[CLASSE] vers un PDF n’a été détecté sur la page du MEN.');
 
+                await this.runtime.store.update((database) => {
+                    for (const classLabel of unique.keys()) {
+                        const className = teachMeClassName(classLabel);
+                        if (database.classes.some((schoolClass) => normalize(schoolClass.nom) === normalize(className))) continue;
+                        const niveau = /^(?:11|10|9|8|7|6|5|4|3)eme$/i.test(classLabel)
+                            ? (Number.parseInt(classLabel, 10) >= 7 ? 'Primaire' : 'Collège')
+                            : 'Lycée';
+                        database.classes.push({
+                            id: `cls-men-${normalize(classLabel).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+                            nom: className,
+                            niveau,
+                            createdAt: new Date().toISOString(),
+                        });
+                    }
+                });
                 const db = await this.runtime.store.read();
                 const results: OfficialProgram[] = [];
                 for (const [classLabel, link] of unique) {
                     try {
-                        const schoolClass = db.classes.find((candidate) => normalize(candidate.nom).includes(normalize(classLabel)) || normalize(classLabel).includes(normalize(candidate.nom)))
-                            ?? { id: `class-official-${classLabel}`, nom: classLabel.toUpperCase(), niveau: classLabel.includes('terminale') ? 'Lycee' : 'College' };
-                        results.push(await this.importPdf(actorId, schoolClass.id, schoolClass.nom, schoolClass.niveau ?? 'Autre', link.href));
+                        const mappedClassName = teachMeClassName(classLabel);
+                        const schoolClass = db.classes.find((candidate) => normalize(candidate.nom) === normalize(mappedClassName));
+                        if (!schoolClass) throw new Error(`Classe TeachMe « ${mappedClassName} » introuvable pour ${classLabel}.`);
+                        results.push(await this.importPdf(actorId, schoolClass.id, displayMenClass(classLabel), schoolClass.niveau ?? 'Autre', link.href));
                     } catch (error) {
                         results.push(await this.setError(actorId, classLabel, link.href, error));
                     }
@@ -125,37 +164,8 @@ export class OfficialProgramService {
                 const program = db.officialPrograms.find((candidate) => candidate.id === programId);
                 if (!program) throw new ValidationError('Programme officiel introuvable.');
                 if (!program.storagePath) throw new ValidationError('Le PDF doit être téléchargé avant analyse.');
-
-                const chunks = db.officialProgramChunks.filter((chunk) => chunk.programId === programId);
-                const grouped = new Map<string, typeof chunks>();
-                for (const chunk of chunks) {
-                    const matiere = chunk.matiere ?? 'Programme transversal';
-                    const existing = grouped.get(matiere) ?? [];
-                    existing.push(chunk);
-                    grouped.set(matiere, existing);
-                }
-
-                const sections = [...grouped.entries()].slice(0, 30).map(([matiere, matiereChunks], index) => {
-                    const text = matiereChunks.map((chunk) => chunk.content).join(' ').replace(/\s+/g, ' ').trim();
-                    const sentences = text.match(/[^.!?]{12,160}[.!?]/g) ?? [];
-                    const objectifs = [...new Set(sentences.map((sentence) => sentence.trim()).filter(Boolean))].slice(0, 4);
-                    const chapitre = objectifs[0]?.replace(/\b(MATIERE|TRIMESTRE|BIMESTRE|CHAPITRE)\b[^:]*:?/gi, '').trim().slice(0, 120) || `${matiere} — Programme officiel`;
-                    const illustration = (index % 3 === 0 ? 'fractions' : index % 3 === 1 ? 'equations' : 'mouvement') as 'fractions' | 'equations' | 'mouvement';
-                    return {
-                        id: `section-${crypto.randomUUID().slice(0, 10)}`,
-                        matiere,
-                        chapitre,
-                        objectifs: objectifs.length > 0 ? objectifs : [`Étudier les notions principales de ${matiere}.`, `Appliquer les compétences attendues du programme officiel.`],
-                        resume: text.slice(0, 900),
-                        illustration,
-                        quiz: [{
-                            question: `Quelle compétence est travaillée dans cette partie de ${matiere} ?`,
-                            options: ['Comprendre et appliquer les notions du chapitre', 'Mémoriser une information sans démonstration', 'Ignorer les objectifs du programme'],
-                            correctIndex: 0,
-                        }],
-                        youtubeSearchUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(`${matiere} ${chapitre} cours Madagascar ${program.classeNom}`)}`,
-                    };
-                });
+                const pdf = await this.storage.get(program.storagePath);
+                const plan = await analyzeOfficialProgramPdf(pdf, program);
 
                 let updated: OfficialProgram;
                 await this.runtime.store.update((db) => {
@@ -164,11 +174,7 @@ export class OfficialProgramService {
                     updated = {
                         ...target,
                         publicationStatus: 'BROUILLON',
-                        plan: {
-                            title: `Programme interactif — ${target.classeNom}`,
-                            trimestre: 'Répartition annuelle officielle',
-                            sections,
-                        },
+                        plan,
                     };
                     db.officialPrograms = db.officialPrograms.map((candidate) => candidate.id === programId ? updated : candidate);
                 });
@@ -243,7 +249,16 @@ export class OfficialProgramService {
                     throw new ForbiddenError('Seul un programme publié pour votre classe peut être téléchargé.');
                 }
                 if (!program) throw new ValidationError('Programme officiel introuvable.');
-                return { buffer: await this.storage.get(program.storagePath), name: program.downloadName };
+                try {
+                    return { buffer: await this.storage.get(program.storagePath), name: program.downloadName };
+                } catch (storageError) {
+                    if (!program.sourceUrl) throw storageError;
+                    const response = await fetch(program.sourceUrl, { redirect: 'follow', signal: AbortSignal.timeout(45_000) });
+                    if (!response.ok) throw new ValidationError(`Le PDF du MEN est temporairement indisponible (HTTP ${response.status}).`);
+                    const buffer = Buffer.from(await response.arrayBuffer());
+                    if (!buffer.subarray(0, 4).equals(Buffer.from('%PDF'))) throw new ValidationError('Le lien officiel ne retourne pas un PDF valide.');
+                    return { buffer, name: program.downloadName };
+                }
             },
 
             getLearningProgress: async (actorId: string, programId: string): Promise<{ progress: import('@teachme/shared').LearningProgress; leaderboard: import('@teachme/shared').LearningLeaderboardEntry[] }> => {
@@ -294,11 +309,16 @@ export class OfficialProgramService {
                 return { progress: publicProgress, leaderboard };
             },
 
-            submitChapterPretest: async (actorId: string, programId: string, chapterId: string, passed: boolean): Promise<{ progress: import('@teachme/shared').LearningProgress }> => {
+            submitChapterPretest: async (actorId: string, programId: string, chapterId: string, answers: number[]): Promise<{ progress: import('@teachme/shared').LearningProgress; score: number; passed: boolean }> => {
                 const db = await this.runtime.store.read();
                 const actor = this.runtime.findUserOrThrow(db, actorId);
                 const program = db.officialPrograms.find((candidate) => candidate.id === programId && candidate.publicationStatus === 'PUBLIEE');
                 if (!program?.plan || actor.classeId !== program.classeId) throw new ForbiddenError('Ce programme n’est pas publié pour votre classe.');
+                const section = program.plan.sections.find((candidate) => candidate.id === chapterId);
+                const questions = section?.pretest ?? [];
+                if (!section || questions.length === 0 || answers.length !== questions.length) throw new ValidationError('Le pré-test de ce chapitre est incomplet.');
+                const score = Math.round(answers.reduce((total, answer, index) => total + (answer === questions[index]?.correctIndex ? 1 : 0), 0) * 100 / questions.length);
+                const passed = score >= 60;
 
                 let publicProgress: import('@teachme/shared').LearningProgress;
                 await this.runtime.store.update((next) => {
@@ -312,15 +332,18 @@ export class OfficialProgramService {
                     const { userId: _userId, ...rest } = stored;
                     publicProgress = rest;
                 });
-                return { progress: publicProgress! };
+                return { progress: publicProgress!, score, passed };
             },
 
-            submitChapterQuiz: async (actorId: string, programId: string, chapterId: string, score: number, notes: string): Promise<{ progress: import('@teachme/shared').LearningProgress }> => {
-                if (!Number.isInteger(score) || score < 0 || score > 100) throw new ValidationError('Le score doit être compris entre 0 et 100.');
+            submitChapterQuiz: async (actorId: string, programId: string, chapterId: string, answers: number[], notes: string): Promise<{ progress: import('@teachme/shared').LearningProgress; score: number }> => {
                 const db = await this.runtime.store.read();
                 const actor = this.runtime.findUserOrThrow(db, actorId);
                 const program = db.officialPrograms.find((candidate) => candidate.id === programId && candidate.publicationStatus === 'PUBLIEE');
                 if (!program?.plan || actor.classeId !== program.classeId) throw new ForbiddenError('Ce programme n’est pas publié pour votre classe.');
+                const section = program.plan.sections.find((candidate) => candidate.id === chapterId);
+                const questions = section?.quiz ?? [];
+                if (!section || questions.length === 0 || answers.length !== questions.length) throw new ValidationError('Le quiz de ce chapitre est incomplet.');
+                const score = Math.round(answers.reduce((total, answer, index) => total + (answer === questions[index]?.correctIndex ? 1 : 0), 0) * 100 / questions.length);
 
                 let publicProgress: import('@teachme/shared').LearningProgress;
                 await this.runtime.store.update((next) => {
@@ -348,7 +371,7 @@ export class OfficialProgramService {
                     const { userId: _userId, ...rest } = stored;
                     publicProgress = rest;
                 });
-                return { progress: publicProgress! };
+                return { progress: publicProgress!, score };
             },
 
             saveChapterNotes: async (actorId: string, programId: string, chapterId: string, notes: string): Promise<{ progress: import('@teachme/shared').LearningProgress }> => {
@@ -385,13 +408,18 @@ export class OfficialProgramService {
     }
 
     private async setError(actorId: string, classLabel: string, sourceUrl: string, error: unknown): Promise<OfficialProgram> {
-        const id = `official-${normalize(classLabel).toLowerCase().replace(/-/g, '')}`;
+        const mappedClassName = teachMeClassName(classLabel);
+        const database = await this.runtime.store.read();
+        const schoolClass = database.classes.find((candidate) => normalize(candidate.nom) === normalize(mappedClassName));
+        const classeId = schoolClass?.id ?? `class-official-${classLabel}`;
+        const classeNom = displayMenClass(classLabel);
         const now = new Date().toISOString();
         let result: OfficialProgram | undefined;
         await this.runtime.store.update((db) => {
-            const existing = db.officialPrograms.find((candidate) => candidate.id === id);
+            const existing = db.officialPrograms.find((candidate) => candidate.classeId === classeId && candidate.classeNom === classeNom);
+            const id = existing?.id ?? `official-${normalize(classLabel).toLowerCase().replace(/-/g, '')}`;
             result = existing ? { ...existing, sourceUrl, updatedAt: now, status: 'EN_ATTENTE', error: error instanceof Error ? error.message : 'Erreur de synchronisation.' } : {
-                id, classeId: `class-official-${classLabel}`, classeNom: classLabel.toUpperCase(), niveau: 'Autre', sourceUrl,
+                id, classeId, classeNom, niveau: schoolClass?.niveau ?? 'Autre', sourceUrl,
                 storagePath: '', downloadName: `${classLabel}.pdf`, updatedAt: now, status: 'EN_ATTENTE', extractedTextLength: 0, chunkCount: 0,
                 error: error instanceof Error ? error.message : 'Erreur de synchronisation.',
                 publicationStatus: 'NON_ANALYSE', plan: null, publishedAt: null,
@@ -422,7 +450,7 @@ export class OfficialProgramService {
         }
 
         const id = `official-${crypto.randomUUID().slice(0, 12)}`;
-        const existing = (await this.runtime.store.read()).officialPrograms.find((candidate) => candidate.classeId === classeId);
+        const existing = (await this.runtime.store.read()).officialPrograms.find((candidate) => candidate.classeId === classeId && candidate.classeNom === classeNom);
         const chunks = chunkText(extracted, existing?.id ?? id, classeId, classeNom, niveau);
         let program: OfficialProgram;
         await this.runtime.store.update((db) => {
@@ -433,9 +461,9 @@ export class OfficialProgramService {
                 status: 'INDEXE', extractedTextLength: extracted.length, chunkCount: chunks.length, error: null,
                 publicationStatus: existing?.publicationStatus ?? 'NON_ANALYSE', plan: existing?.plan ?? null, publishedAt: existing?.publishedAt ?? null,
             };
-            db.officialPrograms = db.officialPrograms.filter((candidate) => candidate.classeId !== classeId);
+            db.officialPrograms = db.officialPrograms.filter((candidate) => !(candidate.classeId === classeId && candidate.classeNom === classeNom));
             db.officialPrograms.push(program);
-            db.officialProgramChunks = db.officialProgramChunks.filter((chunk) => chunk.classeId !== classeId);
+            db.officialProgramChunks = db.officialProgramChunks.filter((chunk) => chunk.programId !== programId);
             db.officialProgramChunks.push(...chunks.map((chunk) => ({ ...chunk, programId: programId })));
         });
         return program!;

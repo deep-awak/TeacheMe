@@ -9,6 +9,7 @@
     "admin:create": "tsx createAdmin.ts",
     "admin:clean-demo": "tsx cleanDemoData.ts",
     "admin:reset-password": "tsx resetAdminPassword.ts",
+    "admin:sync-official-programs": "tsx syncOfficialPrograms.ts",
     "build": "tsc --noEmit",
     "lint": "tsc --noEmit",
     "db:generate": "prisma generate --schema prisma",

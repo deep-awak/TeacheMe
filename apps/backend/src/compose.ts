@@ -43,6 +43,7 @@ export async function compose(env: NodeJS.ProcessEnv): Promise<AppContainer> {
     demoMode: config.demoMode,
     emailVerificationEnabled: config.emailVerificationEnabled,
     officialStorageRoot: config.storageLocalDir,
+    officialDriveRootParentId: config.googleDrive?.rootParentId,
   };
   const service = createTeachMeService(serviceDeps);
   const emailService = config.smtp

@@ -48,7 +48,15 @@ export function createTeachMeService(deps: TeachMeServiceDeps) {
     ...new BulletinService(runtime).operations(),
     ...new BulletinAuditService(runtime).operations(),
     ...new AssessmentService(runtime).operations(),
-    ...new OfficialProgramService(runtime, createOfficialProgramStorage(deps.officialStorageRoot ?? './data/uploads')).operations(),
+    ...new OfficialProgramService(
+      runtime,
+      createOfficialProgramStorage(
+        deps.officialStorageRoot ?? './data/uploads',
+        deps.driveStorage,
+        deps.officialDriveRootParentId,
+        deps.publicMediaStorage,
+      ),
+    ).operations(),
   };
 }
 

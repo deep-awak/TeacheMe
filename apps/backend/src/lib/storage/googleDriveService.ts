@@ -141,6 +141,10 @@ export function createGoogleDriveWorkspaceStorage(config: GoogleDriveConfig): Dr
       return createDriveFolder(name, parentDriveFolderId);
     },
 
+    async findOrCreateFolder(name, parentDriveFolderId): Promise<string> {
+      return findOrCreateFolder(name, parentDriveFolderId);
+    },
+
     async renameItem(driveItemId, newName, userRootDriveFolderId): Promise<void> {
       assertNotRoot(driveItemId, userRootDriveFolderId);
       await assertInsideUserTree(driveItemId, userRootDriveFolderId, false);
@@ -257,6 +261,10 @@ export function createLocalDriveWorkspaceStorage(fileStorage: FileStorage): Driv
 
     async createFolder(): Promise<string> {
       return `local-drive-folder-${crypto.randomUUID()}`;
+    },
+
+    async findOrCreateFolder(name, parentDriveFolderId): Promise<string> {
+      return `local-drive-folder-${parentDriveFolderId}-${name}`;
     },
 
     async renameItem(driveItemId, _newName, userRootDriveFolderId): Promise<void> {

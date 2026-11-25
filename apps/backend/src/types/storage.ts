@@ -37,6 +37,7 @@ export type DriveWorkspaceStorage = {
     existingSubfolderDriveIds?: Partial<Record<DefaultDriveFolderKey, string>>,
   ) => Promise<DriveProvisionedWorkspace>;
   createFolder: (name: string, parentDriveFolderId: string) => Promise<string>;
+  findOrCreateFolder: (name: string, parentDriveFolderId: string) => Promise<string>;
   renameItem: (
     driveItemId: string,
     newName: string,

@@ -14,6 +14,7 @@ export type OfficialProgramSection = {
     objectifs: string[];
     resume: string;
     illustration: 'fractions' | 'equations' | 'mouvement';
+    pretest?: OfficialProgramQuiz[];
     quiz: OfficialProgramQuiz[];
     youtubeSearchUrl: string;
 };

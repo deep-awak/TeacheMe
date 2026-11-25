@@ -200,13 +200,13 @@ export function createHttpClient(baseUrl = '/api') {
       request<{ program: import('@teachme/shared').OfficialProgram }>(`/admin/official-programs/${encodeURIComponent(programId)}/publish`, { method: 'POST' }),
     getOfficialProgramProgress: (programId: string) =>
       request<{ progress: import('@teachme/shared').LearningProgress; leaderboard: import('@teachme/shared').LearningLeaderboardEntry[] }>(`/official-programs/${encodeURIComponent(programId)}/progress`),
-    submitOfficialProgramPretest: (programId: string, chapterId: string, passed: boolean) =>
-      request<{ progress: import('@teachme/shared').LearningProgress }>(`/official-programs/${encodeURIComponent(programId)}/chapters/${encodeURIComponent(chapterId)}/pretest`, {
-        method: 'POST', body: JSON.stringify({ passed }),
+    submitOfficialProgramPretest: (programId: string, chapterId: string, answers: number[]) =>
+      request<{ progress: import('@teachme/shared').LearningProgress; score: number; passed: boolean }>(`/official-programs/${encodeURIComponent(programId)}/chapters/${encodeURIComponent(chapterId)}/pretest`, {
+        method: 'POST', body: JSON.stringify({ answers }),
       }),
-    submitOfficialProgramQuiz: (programId: string, chapterId: string, score: number, notes: string) =>
-      request<{ progress: import('@teachme/shared').LearningProgress }>(`/official-programs/${encodeURIComponent(programId)}/chapters/${encodeURIComponent(chapterId)}/quiz`, {
-        method: 'POST', body: JSON.stringify({ score, notes }),
+    submitOfficialProgramQuiz: (programId: string, chapterId: string, answers: number[], notes: string) =>
+      request<{ progress: import('@teachme/shared').LearningProgress; score: number }>(`/official-programs/${encodeURIComponent(programId)}/chapters/${encodeURIComponent(chapterId)}/quiz`, {
+        method: 'POST', body: JSON.stringify({ answers, notes }),
       }),
     saveOfficialProgramNotes: (programId: string, chapterId: string, notes: string) =>
       request<{ progress: import('@teachme/shared').LearningProgress }>(`/official-programs/${encodeURIComponent(programId)}/chapters/${encodeURIComponent(chapterId)}/notes`, {
