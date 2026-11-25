@@ -9,7 +9,7 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
         {!imgError ? (
           <img
             src="/assets/aistudio/Graduation_Mentorship_Celebration_f09aa3a1.png"
-            alt="Logo TeachMe — Les Enfants du Soleil Madagascar"
+            alt="Logo TeachMe"
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
             className="h-full w-full object-cover"
@@ -22,9 +22,6 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
         <div className="min-w-0">
           <span className="block font-display font-bold text-lg leading-tight text-[#1E2430] whitespace-nowrap">
             TeachMe
-          </span>
-          <span className="block text-xs text-[#525C6E] truncate">
-            Les Enfants du Soleil
           </span>
         </div>
       )}

@@ -42,39 +42,39 @@ export function AuthScreen() {
   useDocumentSeo(
     page === 'catalog'
       ? {
-          title: 'Cours publics — TeachMe',
-          description: 'Explorez les cours publics et les ressources pédagogiques TeachMe par classe et matière.',
-          canonicalPath: '/cours',
-        }
+        title: 'Cours publics — TeachMe',
+        description: 'Explorez les cours publics et les ressources pédagogiques TeachMe par classe et matière.',
+        canonicalPath: '/cours',
+      }
       : page === 'events'
         ? {
-            title: 'Événements éducatifs — TeachMe',
-            description: 'Découvrez les rencontres, concours et propositions d’événements éducatifs TeachMe.',
-            canonicalPath: '/evenements',
-          }
+          title: 'Événements éducatifs — TeachMe',
+          description: 'Découvrez les rencontres, concours et propositions d’événements éducatifs TeachMe.',
+          canonicalPath: '/evenements',
+        }
         : page === 'conditions'
           ? {
-              title: 'Conditions d’utilisation — TeachMe',
-              description: 'Consultez les conditions d’utilisation de la plateforme pédagogique TeachMe.',
-              canonicalPath: '/conditions',
-            }
+            title: 'Conditions d’utilisation — TeachMe',
+            description: 'Consultez les conditions d’utilisation de la plateforme pédagogique TeachMe.',
+            canonicalPath: '/conditions',
+          }
           : page === 'regles'
             ? {
-                title: 'Règles de communauté — TeachMe',
-                description: 'Découvrez les règles d’entraide, de respect et de sécurité de la communauté TeachMe.',
-                canonicalPath: '/regles',
-              }
+              title: 'Règles de communauté — TeachMe',
+              description: 'Découvrez les règles d’entraide, de respect et de sécurité de la communauté TeachMe.',
+              canonicalPath: '/regles',
+            }
             : page === 'course'
               ? {
-                  title: 'Cours — TeachMe',
-                  description: 'Consultez un cours pédagogique public sur la plateforme TeachMe.',
-                  canonicalPath: courseId ? `/cours/${courseId}` : '/cours',
-                }
+                title: 'Cours — TeachMe',
+                description: 'Consultez un cours pédagogique public sur la plateforme TeachMe.',
+                canonicalPath: courseId ? `/cours/${courseId}` : '/cours',
+              }
               : {
-                  title: 'TeachMe — Les Enfants du Soleil Madagascar',
-                  description: 'Plateforme collaborative d’apprentissage entre pairs pour les étudiants bénéficiaires de l’ONG Les Enfants du Soleil Madagascar.',
-                  canonicalPath: '/',
-                },
+                title: 'TeachMe',
+                description: 'Plateforme collaborative d’apprentissage entre pairs pour les étudiants.',
+                canonicalPath: '/',
+              },
   );
 
   useEffect(() => {

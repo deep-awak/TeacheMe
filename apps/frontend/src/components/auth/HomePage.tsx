@@ -44,7 +44,7 @@ export function HomePage({
         <div className="relative z-10 mx-auto w-full max-w-7xl px-6 py-20 sm:px-10 lg:px-12">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-white/90">
-              Les Enfants du Soleil · Madagascar
+              Plateforme pédagogique TeachMe
             </p>
             <h1 className="mt-5 font-display text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
               Apprendre aujourd’hui, construire l’avenir ensemble.

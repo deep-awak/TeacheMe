@@ -89,7 +89,7 @@ export function HomeImpactSections({ onNavigateSection }: { onNavigateSection: (
             </h2>
             <p className="mt-5 text-base leading-relaxed text-muted-foreground">
               TeachMe est une plateforme d’entraide scolaire pour les élèves accompagnés par
-              l’ONG Les Enfants du Soleil Madagascar et leur communauté éducative.
+              la communauté éducative TeachMe.
             </p>
             <p className="mt-4 text-base leading-relaxed text-muted-foreground">
               Son objectif : faciliter l’accès aux ressources pédagogiques, encourager le partage
@@ -161,7 +161,7 @@ export function HomeImpactSections({ onNavigateSection }: { onNavigateSection: (
                 Une idée pour soutenir les enfants ?
               </h2>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/85 sm:text-base">
-                Pour proposer un cours, une certification, un partenariat ou du bénévolat, contactez directement l’équipe des Enfants du Soleil.
+                Pour proposer un cours, une certification, un partenariat ou du bénévolat, contactez directement l’équipe TeachMe.
               </p>
               <a
                 href="mailto:contact@eds-madagascar.org"

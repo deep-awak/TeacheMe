@@ -41,7 +41,7 @@ function PolicyPage({ page, onNavigatePage }: { page: 'conditions' | 'regles'; o
           Retour à l’accueil
         </Button>
         <p className="mt-8 text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-          TeachMe · Les Enfants du Soleil Madagascar
+          TeachMe
         </p>
         <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
           {isConditions ? 'Conditions d’utilisation' : 'Règles de la communauté'}

@@ -53,7 +53,7 @@ export function SiteFooter({ onNavigatePage, onNavigateSection }: SiteFooterProp
             <BrandMark compact />
             <div>
               <p className="font-display text-lg font-bold leading-tight text-white">TeachMe</p>
-              <p className="text-xs text-white/65">Les Enfants du Soleil Madagascar</p>
+
             </div>
           </div>
           <address className="mt-5 text-sm not-italic leading-relaxed text-white/75">
@@ -149,7 +149,7 @@ export function SiteFooter({ onNavigatePage, onNavigateSection }: SiteFooterProp
       <div className="border-t border-white/10 bg-[#2D2D2D] px-5 py-5 sm:px-8 lg:px-10">
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
           <p className="text-xs text-white/55">
-            © {new Date().getFullYear()} Les Enfants du Soleil Madagascar. Tous droits réservés.
+            © {new Date().getFullYear()} TeachMe. Tous droits réservés.
           </p>
           <nav aria-label="Liens juridiques TeachMe" className="flex flex-wrap justify-center gap-x-5 gap-y-2">
             <button

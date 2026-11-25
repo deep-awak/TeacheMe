@@ -146,88 +146,88 @@ export function AppShell({
           ? 'h-full w-full overflow-hidden rounded-none border-0 bg-white shadow-none ring-0'
           : 'bg-background',
       )}>
-      {/* Mobile Header + Sheet Drawer */}
-      <div className="sticky top-0 z-30 flex shrink-0 items-center justify-between border-b border-border bg-card px-4 py-3 lg:hidden">
-        <BrandMark />
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          onClick={() => setMobileNavOpen(true)}
-          aria-label="Ouvrir le menu"
-        >
-          <Menu className="h-5 w-5" />
-        </Button>
-      </div>
+        {/* Mobile Header + Sheet Drawer */}
+        <div className="sticky top-0 z-30 flex shrink-0 items-center justify-between border-b border-border bg-card px-4 py-3 lg:hidden">
+          <BrandMark />
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => setMobileNavOpen(true)}
+            aria-label="Ouvrir le menu"
+          >
+            <Menu className="h-5 w-5" />
+          </Button>
+        </div>
 
-      <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-        <SheetContent side="left" className="w-72 p-0 sm:max-w-72">
-          <SheetTitle className="sr-only">Navigation principale</SheetTitle>
-          {sidebarContent}
-        </SheetContent>
-      </Sheet>
+        <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+          <SheetContent side="left" className="w-72 p-0 sm:max-w-72">
+            <SheetTitle className="sr-only">Navigation principale</SheetTitle>
+            {sidebarContent}
+          </SheetContent>
+        </Sheet>
 
-      {/* Desktop Sidebar */}
-      <aside className={cn(
-        'hidden border-r border-sidebar-border bg-sidebar lg:sticky lg:top-0 lg:flex lg:shrink-0 lg:flex-col',
-        fullBleed ? 'lg:h-full lg:w-56' : 'lg:h-screen lg:w-64',
-      )}>
-        {sidebarContent}
-      </aside>
-
-      {/* Main Content Area */}
-      <div className={cn('flex min-w-0 flex-1 flex-col', fullBleed && 'min-h-0 overflow-hidden')}>
-        <header className="hidden shrink-0 items-center justify-between gap-8 border-b border-border bg-card px-8 py-4 lg:flex">
-          <div className="flex items-center gap-2 text-sm">
-            <span className="text-muted-foreground">TeachMe</span>
-            <span className="text-muted-foreground/70">/</span>
-            <h1 className="font-display font-semibold text-foreground">
-              {pageTitle ?? TAB_TITLES[activeTab]}
-            </h1>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-4 text-xs text-muted-foreground">
-            <span className="whitespace-nowrap">
-              Identifiant : <strong className="font-mono text-foreground">{user.identifiant}</strong>
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="whitespace-nowrap">
-              Foyer : <span className="text-foreground">{user.emailFoyer}</span>
-            </span>
-          </div>
-        </header>
-
-        <main className={cn(
-          fullBleed
-            ? 'flex min-h-0 w-full max-w-none flex-1 flex-col overflow-hidden p-0'
-            : 'mx-auto w-full max-w-6xl flex-1 p-5 sm:p-8',
+        {/* Desktop Sidebar */}
+        <aside className={cn(
+          'hidden border-r border-sidebar-border bg-sidebar lg:sticky lg:top-0 lg:flex lg:shrink-0 lg:flex-col',
+          fullBleed ? 'lg:h-full lg:w-56' : 'lg:h-screen lg:w-64',
         )}>
-          {isPending || isSuspended ? (
-            <Card className="mx-auto mt-10 max-w-xl">
-              <CardContent className="space-y-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-primary">
-                  <Lock className="h-5 w-5" />
-                </div>
-                <h2 className="font-display text-xl font-bold text-foreground">
-                  {isPending ? 'Compte en attente de validation' : 'Compte suspendu'}
-                </h2>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {isPending
-                    ? `Bonjour ${user.nomComplet}. Votre compte bénéficiaire (${user.identifiant}) a bien été enregistré pour la classe ${user.classeNom ?? ''}. Par sécurité (règle RG-03), la responsable de l’ONG Les Enfants du Soleil doit valider votre inscription avant d’ouvrir l’accès aux cours, sessions Live et bibliothèque.`
-                    : 'Votre accès a été temporairement suspendu par la responsable de l’ONG. Contactez votre foyer ou l’équipe pédagogique.'}
-                </p>
-                <div className="pt-2">
-                  <Button type="button" onClick={() => void logout()}>
-                    Changer de compte
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ) : (
-            children
-          )}
-        </main>
-      </div>
+          {sidebarContent}
+        </aside>
+
+        {/* Main Content Area */}
+        <div className={cn('flex min-w-0 flex-1 flex-col', fullBleed && 'min-h-0 overflow-hidden')}>
+          <header className="hidden shrink-0 items-center justify-between gap-8 border-b border-border bg-card px-8 py-4 lg:flex">
+            <div className="flex items-center gap-2 text-sm">
+              <span className="text-muted-foreground">TeachMe</span>
+              <span className="text-muted-foreground/70">/</span>
+              <h1 className="font-display font-semibold text-foreground">
+                {pageTitle ?? TAB_TITLES[activeTab]}
+              </h1>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-4 text-xs text-muted-foreground">
+              <span className="whitespace-nowrap">
+                Identifiant : <strong className="font-mono text-foreground">{user.identifiant}</strong>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="whitespace-nowrap">
+                Foyer : <span className="text-foreground">{user.emailFoyer}</span>
+              </span>
+            </div>
+          </header>
+
+          <main className={cn(
+            fullBleed
+              ? 'flex min-h-0 w-full max-w-none flex-1 flex-col overflow-hidden p-0'
+              : 'mx-auto w-full max-w-6xl flex-1 p-5 sm:p-8',
+          )}>
+            {isPending || isSuspended ? (
+              <Card className="mx-auto mt-10 max-w-xl">
+                <CardContent className="space-y-4">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-primary">
+                    <Lock className="h-5 w-5" />
+                  </div>
+                  <h2 className="font-display text-xl font-bold text-foreground">
+                    {isPending ? 'Compte en attente de validation' : 'Compte suspendu'}
+                  </h2>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {isPending
+                      ? `Bonjour ${user.nomComplet}. Votre compte bénéficiaire (${user.identifiant}) a bien été enregistré pour la classe ${user.classeNom ?? ''}. Par sécurité (règle RG-03), un administrateur doit valider votre inscription avant d’ouvrir l’accès aux cours, sessions Live et bibliothèque.`
+                      : 'Votre accès a été temporairement suspendu par la responsable de l’ONG. Contactez votre foyer ou l’équipe pédagogique.'}
+                  </p>
+                  <div className="pt-2">
+                    <Button type="button" onClick={() => void logout()}>
+                      Changer de compte
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ) : (
+              children
+            )}
+          </main>
+        </div>
       </div>
     </div>
   );
