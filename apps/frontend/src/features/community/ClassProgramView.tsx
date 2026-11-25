@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useInfiniteQuery } from '@tanstack/react-query';
-import { BookOpen, CalendarDays, ClipboardCheck, ExternalLink, Trophy } from 'lucide-react';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { BookOpen, CalendarDays, ClipboardCheck, Download, ExternalLink, Trophy } from 'lucide-react';
 import { currentSchoolYear, curriculumReferencesForClass, type CourseResourceType } from '@teachme/shared';
 import { useApp } from '@/context/AppContext';
 import { CourseAssets } from '@/features/courses/CourseAssets';
 import { ClassAssessmentsPanel } from '@/features/community/ClassAssessmentsPanel';
+import { OfficialLearningView } from '@/features/community/OfficialLearningView';
 import { queryKeys } from '@/lib/queryKeys';
 import {
   Card,
@@ -81,6 +82,12 @@ export function ClassProgramView() {
   }, [schoolYear, years]);
 
   const curriculumReferences = curriculumReferencesForClass(user?.classeNom);
+  const publishedProgramQuery = useQuery({
+    queryKey: queryKeys.privateData(user?.id ?? '', 'published-official-program', user?.classeId ?? ''),
+    queryFn: () => http.getPublishedOfficialProgram(user?.classeId ?? ''),
+    enabled: Boolean(user?.id && user.classeId),
+  });
+  const publishedProgram = publishedProgramQuery.data?.program ?? null;
 
   return (
     <section className="space-y-5">
@@ -113,6 +120,50 @@ export function ClassProgramView() {
           </div>
         </CardHeader>
       </Card>
+
+      {publishedProgram?.plan && (
+        <OfficialLearningView program={publishedProgram} />
+      )}
+
+      {publishedProgram?.storagePath && !publishedProgram?.plan && (
+        <Card className="border-primary/20">
+          <CardHeader>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Programme officiel · Madagascar</p>
+            <CardTitle className="mt-1 font-display text-xl">{publishedProgram.plan?.title ?? publishedProgram.classeNom}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <a
+              href={http.getOfficialProgramDownloadUrl(publishedProgram.id)}
+              className="inline-flex items-center gap-2 font-semibold text-primary"
+              download
+            >
+              <Download className="h-4 w-4" /> Télécharger le PDF officiel
+            </a>
+            {publishedProgram.plan && (
+              <div className="grid gap-3 lg:grid-cols-2">
+                {publishedProgram.plan.sections.map((section) => (
+                  <div key={section.id} className="rounded-lg border border-border p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-primary">{section.matiere}</p>
+                    <h4 className="mt-1 font-display text-base font-semibold">{section.chapitre}</h4>
+                    <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                      {section.objectifs.slice(0, 3).map((objectif) => <li key={objectif}>{objectif}</li>)}
+                    </ul>
+                    {section.quiz.map((quiz) => (
+                      <div key={quiz.question} className="mt-3 rounded-md bg-accent/60 p-3 text-sm">
+                        <p className="font-semibold">Quiz : {quiz.question}</p>
+                        <p className="mt-1 text-muted-foreground">Réponse: {quiz.options[quiz.correctIndex]}</p>
+                      </div>
+                    ))}
+                    <a href={section.youtubeSearchUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+                      <ExternalLink className="h-3.5 w-3.5" /> Vidéos YouTube
+                    </a>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {curriculumReferences.length > 0 && (
         <Card className="border-primary/20 bg-accent/60">
@@ -195,16 +246,22 @@ export function ClassProgramView() {
                   <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
                     {course.description}
                   </p>
-                  {course.videoId && (
+                  {(course.videoId || course.youtubeSearchUrl) && (
                     <a
                       className="inline-block text-sm font-semibold text-accent-foreground underline"
-                      href={`https://www.youtube.com/watch?v=${course.videoId}`}
+                      href={course.videoId ? `https://www.youtube.com/watch?v=${course.videoId}` : course.youtubeSearchUrl}
                       target="_blank"
                       rel="noreferrer"
                     >
-                      Voir la vidéo du cours
+                      Voir les vidéos YouTube du cours
                     </a>
                   )}
+                  {course.quiz?.map((quiz) => (
+                    <div key={quiz.question} className="rounded-lg border border-border bg-accent/40 p-3 text-sm">
+                      <p className="font-semibold">Quiz : {quiz.question}</p>
+                      <p className="mt-1 text-muted-foreground">Réponse : {quiz.options[quiz.correctIndex]}</p>
+                    </div>
+                  ))}
                   <CourseAssets assets={course.assets ?? []} />
                 </CardContent>
               </Card>

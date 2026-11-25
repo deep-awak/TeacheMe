@@ -26,6 +26,12 @@ export const CreateCourseSchema = z.object({
 export const CourseIllustrationSchema = z.enum(['fractions', 'equations', 'mouvement']);
 export type CourseIllustration = z.infer<typeof CourseIllustrationSchema>;
 
+export type CourseQuiz = {
+  question: string;
+  options: string[];
+  correctIndex: number;
+};
+
 export type CourseAsset = {
   id: string;
   fileName: string;
@@ -53,6 +59,10 @@ export type Course = {
   videoCredit?: string;
   illustration?: CourseIllustration;
   assets?: CourseAsset[];
+  officialProgramId?: string;
+  officialProgramSectionId?: string;
+  quiz?: CourseQuiz[];
+  youtubeSearchUrl?: string;
 };
 
 export type CourseListQuery = CursorPageRequest & {

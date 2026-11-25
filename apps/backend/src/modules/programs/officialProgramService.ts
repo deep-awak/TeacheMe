@@ -119,12 +119,254 @@ export class OfficialProgramService {
                 return this.importPdf(actorId, schoolClass.id, schoolClass.nom, schoolClass.niveau ?? 'Autre', null, fileName, buffer);
             },
 
-            downloadOfficialProgram: async (actorId: string, programId: string): Promise<{ buffer: Buffer; name: string }> => {
+            analyzeOfficialProgram: async (actorId: string, programId: string): Promise<OfficialProgram> => {
                 await assertAdmin(actorId);
                 const db = await this.runtime.store.read();
                 const program = db.officialPrograms.find((candidate) => candidate.id === programId);
                 if (!program) throw new ValidationError('Programme officiel introuvable.');
+                if (!program.storagePath) throw new ValidationError('Le PDF doit être téléchargé avant analyse.');
+
+                const chunks = db.officialProgramChunks.filter((chunk) => chunk.programId === programId);
+                const grouped = new Map<string, typeof chunks>();
+                for (const chunk of chunks) {
+                    const matiere = chunk.matiere ?? 'Programme transversal';
+                    const existing = grouped.get(matiere) ?? [];
+                    existing.push(chunk);
+                    grouped.set(matiere, existing);
+                }
+
+                const sections = [...grouped.entries()].slice(0, 30).map(([matiere, matiereChunks], index) => {
+                    const text = matiereChunks.map((chunk) => chunk.content).join(' ').replace(/\s+/g, ' ').trim();
+                    const sentences = text.match(/[^.!?]{12,160}[.!?]/g) ?? [];
+                    const objectifs = [...new Set(sentences.map((sentence) => sentence.trim()).filter(Boolean))].slice(0, 4);
+                    const chapitre = objectifs[0]?.replace(/\b(MATIERE|TRIMESTRE|BIMESTRE|CHAPITRE)\b[^:]*:?/gi, '').trim().slice(0, 120) || `${matiere} — Programme officiel`;
+                    const illustration = (index % 3 === 0 ? 'fractions' : index % 3 === 1 ? 'equations' : 'mouvement') as 'fractions' | 'equations' | 'mouvement';
+                    return {
+                        id: `section-${crypto.randomUUID().slice(0, 10)}`,
+                        matiere,
+                        chapitre,
+                        objectifs: objectifs.length > 0 ? objectifs : [`Étudier les notions principales de ${matiere}.`, `Appliquer les compétences attendues du programme officiel.`],
+                        resume: text.slice(0, 900),
+                        illustration,
+                        quiz: [{
+                            question: `Quelle compétence est travaillée dans cette partie de ${matiere} ?`,
+                            options: ['Comprendre et appliquer les notions du chapitre', 'Mémoriser une information sans démonstration', 'Ignorer les objectifs du programme'],
+                            correctIndex: 0,
+                        }],
+                        youtubeSearchUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(`${matiere} ${chapitre} cours Madagascar ${program.classeNom}`)}`,
+                    };
+                });
+
+                let updated: OfficialProgram;
+                await this.runtime.store.update((db) => {
+                    const target = db.officialPrograms.find((candidate) => candidate.id === programId);
+                    if (!target) throw new ValidationError('Programme officiel introuvable.');
+                    updated = {
+                        ...target,
+                        publicationStatus: 'BROUILLON',
+                        plan: {
+                            title: `Programme interactif — ${target.classeNom}`,
+                            trimestre: 'Répartition annuelle officielle',
+                            sections,
+                        },
+                    };
+                    db.officialPrograms = db.officialPrograms.map((candidate) => candidate.id === programId ? updated : candidate);
+                });
+                return updated!;
+            },
+
+            validateOfficialProgram: async (actorId: string, programId: string): Promise<OfficialProgram> => {
+                await assertAdmin(actorId);
+                let updated: OfficialProgram;
+                await this.runtime.store.update((db) => {
+                    const target = db.officialPrograms.find((candidate) => candidate.id === programId);
+                    if (!target?.plan) throw new ValidationError('Analysez le programme avant sa validation.');
+                    updated = { ...target, publicationStatus: 'VALIDEE' };
+                    db.officialPrograms = db.officialPrograms.map((candidate) => candidate.id === programId ? updated : candidate);
+                });
+                return updated!;
+            },
+
+            publishOfficialProgram: async (actorId: string, programId: string): Promise<OfficialProgram> => {
+                await assertAdmin(actorId);
+                const db = await this.runtime.store.read();
+                const target = db.officialPrograms.find((candidate) => candidate.id === programId);
+                if (!target?.plan) throw new ValidationError('Analysez le programme avant publication.');
+                if (target.publicationStatus !== 'VALIDEE') throw new ValidationError('Le programme doit être validé par l’administrateur avant publication.');
+
+                const schoolClass = db.classes.find((candidate) => candidate.id === target.classeId)
+                    ?? db.classes.find((candidate) => candidate.nom.toLowerCase() === target.classeNom.toLowerCase());
+                if (!schoolClass) throw new ValidationError(`La classe « ${target.classeNom} » n’existe pas dans TeachMe.`);
+
+                let updated: OfficialProgram;
+                await this.runtime.store.update((next) => {
+                    const current = next.officialPrograms.find((candidate) => candidate.id === programId);
+                    if (!current?.plan) throw new ValidationError('Plan introuvable.');
+                    next.courses = next.courses.filter((course) => !(course.classeId === schoolClass.id && course.officialProgramId === programId));
+                    for (const section of current.plan.sections) {
+                        next.courses.push({
+                            id: `crs-${crypto.randomUUID().slice(0, 8)}`,
+                            titre: section.chapitre,
+                            matiere: section.matiere,
+                            classeId: schoolClass.id,
+                            classeNom: schoolClass.nom,
+                            anneeScolaire: new Date().getFullYear() >= 8 ? `${new Date().getFullYear()}-${new Date().getFullYear() + 1}` : `${new Date().getFullYear()}-${new Date().getFullYear() + 1}`,
+                            typeRessource: 'LECON',
+                            chapitre: section.chapitre,
+                            description: [section.resume, ...section.objectifs.map((objectif) => `Objectif: ${objectif}`)].join('\n'),
+                            auteurNom: 'Programme officiel MEN Madagascar',
+                            createdAt: new Date().toISOString(),
+                            isPublic: true,
+                            illustration: section.illustration,
+                            officialProgramId: programId,
+                            officialProgramSectionId: section.id,
+                            quiz: section.quiz,
+                            youtubeSearchUrl: section.youtubeSearchUrl,
+                        });
+                    }
+                    updated = { ...current, publicationStatus: 'PUBLIEE', publishedAt: new Date().toISOString() };
+                    next.officialPrograms = next.officialPrograms.map((candidate) => candidate.id === programId ? updated : candidate);
+                });
+                return updated!;
+            },
+
+            getPublishedOfficialProgram: async (classeId: string): Promise<OfficialProgram | null> => {
+                const db = await this.runtime.store.read();
+                return db.officialPrograms.find((candidate) => candidate.classeId === classeId && candidate.publicationStatus === 'PUBLIEE') ?? null;
+            },
+
+            downloadOfficialProgram: async (actorId: string, programId: string): Promise<{ buffer: Buffer; name: string }> => {
+                const db = await this.runtime.store.read();
+                const actor = this.runtime.findUserOrThrow(db, actorId);
+                const program = db.officialPrograms.find((candidate) => candidate.id === programId);
+                if (actor.role !== 'SUPERADMIN' && (!program || program.publicationStatus !== 'PUBLIEE' || actor.classeId !== program.classeId)) {
+                    throw new ForbiddenError('Seul un programme publié pour votre classe peut être téléchargé.');
+                }
+                if (!program) throw new ValidationError('Programme officiel introuvable.');
                 return { buffer: await this.storage.get(program.storagePath), name: program.downloadName };
+            },
+
+            getLearningProgress: async (actorId: string, programId: string): Promise<{ progress: import('@teachme/shared').LearningProgress; leaderboard: import('@teachme/shared').LearningLeaderboardEntry[] }> => {
+                const db = await this.runtime.store.read();
+                const actor = this.runtime.findUserOrThrow(db, actorId);
+                if (actor.role === 'SUPERADMIN') throw new ForbiddenError('La progression est réservée aux étudiants.');
+                const program = db.officialPrograms.find((candidate) => candidate.id === programId && candidate.publicationStatus === 'PUBLIEE');
+                if (!program?.plan || actor.classeId !== program.classeId) throw new ForbiddenError('Ce programme n’est pas publié pour votre classe.');
+
+                let progress = db.learningProgress.find((candidate) => candidate.userId === actorId && candidate.programId === programId);
+                if (!progress) {
+                    progress = {
+                        userId: actorId,
+                        programId,
+                        xp: 0,
+                        weeklyXp: 0,
+                        league: 'BRONZE',
+                        chapters: program.plan.sections.map((section, index) => ({
+                            chapterId: section.id,
+                            status: index === 0 ? 'DISPONIBLE' : 'VERROUILLE',
+                            pretestPassed: false,
+                            quizPassed: false,
+                            quizScore: 0,
+                            xpEarned: 0,
+                            notes: '',
+                            completedAt: null,
+                        })),
+                    };
+                    await this.runtime.store.update((next) => next.learningProgress.push(progress!));
+                }
+
+                const classmates = db.users.filter((candidate) => candidate.role !== 'SUPERADMIN' && candidate.classeId === actor.classeId);
+                const leaderboard: import('@teachme/shared').LearningLeaderboardEntry[] = classmates.map((candidate) => {
+                    const candidateProgress = db.learningProgress.find((entry) => entry.userId === candidate.id && entry.programId === programId);
+                    const xp = candidateProgress?.xp ?? 0;
+                    const weeklyXp = candidateProgress?.weeklyXp ?? 0;
+                    return {
+                        userId: candidate.id,
+                        nomComplet: candidate.nomComplet,
+                        identifiant: candidate.identifiant,
+                        xp,
+                        weeklyXp,
+                        league: (xp >= 2000 ? 'PLATINE' : xp >= 1000 ? 'OR' : xp >= 500 ? 'ARGENT' : 'BRONZE') as import('@teachme/shared').LearningProgress['league'],
+                    };
+                }).sort((left, right) => right.weeklyXp - left.weeklyXp).slice(0, 20);
+
+                const { userId: _userId, ...publicProgress } = progress;
+                return { progress: publicProgress, leaderboard };
+            },
+
+            submitChapterPretest: async (actorId: string, programId: string, chapterId: string, passed: boolean): Promise<{ progress: import('@teachme/shared').LearningProgress }> => {
+                const db = await this.runtime.store.read();
+                const actor = this.runtime.findUserOrThrow(db, actorId);
+                const program = db.officialPrograms.find((candidate) => candidate.id === programId && candidate.publicationStatus === 'PUBLIEE');
+                if (!program?.plan || actor.classeId !== program.classeId) throw new ForbiddenError('Ce programme n’est pas publié pour votre classe.');
+
+                let publicProgress: import('@teachme/shared').LearningProgress;
+                await this.runtime.store.update((next) => {
+                    let stored = next.learningProgress.find((candidate) => candidate.userId === actorId && candidate.programId === programId);
+                    if (!stored) throw new ValidationError('Initialisez d’abord votre progression.');
+                    const chapterIndex = stored.chapters.findIndex((chapter) => chapter.chapterId === chapterId);
+                    if (chapterIndex < 0) throw new ValidationError('Chapitre introuvable.');
+                    if (chapterIndex > 0 && stored.chapters[chapterIndex - 1]?.status !== 'TERMINE') throw new ForbiddenError('Terminez le chapitre précédent avant ce pré-test.');
+                    stored.chapters[chapterIndex]!.status = passed ? 'DISPONIBLE' : 'VERROUILLE';
+                    stored.chapters[chapterIndex]!.pretestPassed = passed;
+                    const { userId: _userId, ...rest } = stored;
+                    publicProgress = rest;
+                });
+                return { progress: publicProgress! };
+            },
+
+            submitChapterQuiz: async (actorId: string, programId: string, chapterId: string, score: number, notes: string): Promise<{ progress: import('@teachme/shared').LearningProgress }> => {
+                if (!Number.isInteger(score) || score < 0 || score > 100) throw new ValidationError('Le score doit être compris entre 0 et 100.');
+                const db = await this.runtime.store.read();
+                const actor = this.runtime.findUserOrThrow(db, actorId);
+                const program = db.officialPrograms.find((candidate) => candidate.id === programId && candidate.publicationStatus === 'PUBLIEE');
+                if (!program?.plan || actor.classeId !== program.classeId) throw new ForbiddenError('Ce programme n’est pas publié pour votre classe.');
+
+                let publicProgress: import('@teachme/shared').LearningProgress;
+                await this.runtime.store.update((next) => {
+                    const stored = next.learningProgress.find((candidate) => candidate.userId === actorId && candidate.programId === programId);
+                    if (!stored) throw new ValidationError('Initialisez d’abord votre progression.');
+                    const chapterIndex = stored.chapters.findIndex((chapter) => chapter.chapterId === chapterId);
+                    if (chapterIndex < 0) throw new ValidationError('Chapitre introuvable.');
+                    const chapter = stored.chapters[chapterIndex]!;
+                    if (!chapter.pretestPassed) throw new ForbiddenError('Passez le pré-test avant le quiz du chapitre.');
+                    if (score < 60) throw new ValidationError('Score insuffisant. Vous devez obtenir au moins 60 %.');
+                    const alreadyCompleted = chapter.status === 'TERMINE';
+                    chapter.quizPassed = true;
+                    chapter.quizScore = score;
+                    chapter.notes = notes.trim().slice(0, 4000);
+                    chapter.completedAt = chapter.completedAt ?? new Date().toISOString();
+                    chapter.status = 'TERMINE';
+                    if (!alreadyCompleted) {
+                        chapter.xpEarned = 20 + Math.max(0, score - 60);
+                        stored.xp += chapter.xpEarned;
+                        stored.weeklyXp += chapter.xpEarned;
+                        stored.league = stored.xp >= 2000 ? 'PLATINE' : stored.xp >= 1000 ? 'OR' : stored.xp >= 500 ? 'ARGENT' : 'BRONZE';
+                        const nextChapter = stored.chapters[chapterIndex + 1];
+                        if (nextChapter) nextChapter.status = 'DISPONIBLE';
+                    }
+                    const { userId: _userId, ...rest } = stored;
+                    publicProgress = rest;
+                });
+                return { progress: publicProgress! };
+            },
+
+            saveChapterNotes: async (actorId: string, programId: string, chapterId: string, notes: string): Promise<{ progress: import('@teachme/shared').LearningProgress }> => {
+                const db = await this.runtime.store.read();
+                const actor = this.runtime.findUserOrThrow(db, actorId);
+                const program = db.officialPrograms.find((candidate) => candidate.id === programId);
+                if (!program || actor.classeId !== program.classeId) throw new ForbiddenError('Programme indisponible pour votre classe.');
+                let publicProgress: import('@teachme/shared').LearningProgress;
+                await this.runtime.store.update((next) => {
+                    const stored = next.learningProgress.find((candidate) => candidate.userId === actorId && candidate.programId === programId);
+                    if (!stored) throw new ValidationError('Initialisez d’abord votre progression.');
+                    const chapter = stored.chapters.find((candidate) => candidate.chapterId === chapterId);
+                    if (!chapter) throw new ValidationError('Chapitre introuvable.');
+                    chapter.notes = notes.trim().slice(0, 4000);
+                    const { userId: _userId, ...rest } = stored;
+                    publicProgress = rest;
+                });
+                return { progress: publicProgress! };
             },
 
             searchOfficialProgram: async (classeId: string, matiere: string | null, query: string): Promise<OfficialProgramChunk[]> => {
@@ -152,6 +394,7 @@ export class OfficialProgramService {
                 id, classeId: `class-official-${classLabel}`, classeNom: classLabel.toUpperCase(), niveau: 'Autre', sourceUrl,
                 storagePath: '', downloadName: `${classLabel}.pdf`, updatedAt: now, status: 'EN_ATTENTE', extractedTextLength: 0, chunkCount: 0,
                 error: error instanceof Error ? error.message : 'Erreur de synchronisation.',
+                publicationStatus: 'NON_ANALYSE', plan: null, publishedAt: null,
             };
             db.officialPrograms = db.officialPrograms.filter((candidate) => candidate.id !== id);
             db.officialPrograms.push(result!);
@@ -188,6 +431,7 @@ export class OfficialProgramService {
                 id: programId, classeId, classeNom, niveau, sourceUrl,
                 storagePath, downloadName: fileName ?? `${classeNom}.pdf`, updatedAt: new Date().toISOString(),
                 status: 'INDEXE', extractedTextLength: extracted.length, chunkCount: chunks.length, error: null,
+                publicationStatus: existing?.publicationStatus ?? 'NON_ANALYSE', plan: existing?.plan ?? null, publishedAt: existing?.publishedAt ?? null,
             };
             db.officialPrograms = db.officialPrograms.filter((candidate) => candidate.classeId !== classeId);
             db.officialPrograms.push(program);

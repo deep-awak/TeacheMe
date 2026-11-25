@@ -192,6 +192,28 @@ export function createHttpClient(baseUrl = '/api') {
       request<{ programs: import('@teachme/shared').OfficialProgram[] }>('/admin/official-programs'),
     synchronizeOfficialPrograms: () =>
       request<{ programs: import('@teachme/shared').OfficialProgram[] }>('/admin/official-programs/synchronize', { method: 'POST' }),
+    analyzeOfficialProgram: (programId: string) =>
+      request<{ program: import('@teachme/shared').OfficialProgram }>(`/admin/official-programs/${encodeURIComponent(programId)}/analyze`, { method: 'POST' }),
+    validateOfficialProgram: (programId: string) =>
+      request<{ program: import('@teachme/shared').OfficialProgram }>(`/admin/official-programs/${encodeURIComponent(programId)}/validate`, { method: 'POST' }),
+    publishOfficialProgram: (programId: string) =>
+      request<{ program: import('@teachme/shared').OfficialProgram }>(`/admin/official-programs/${encodeURIComponent(programId)}/publish`, { method: 'POST' }),
+    getOfficialProgramProgress: (programId: string) =>
+      request<{ progress: import('@teachme/shared').LearningProgress; leaderboard: import('@teachme/shared').LearningLeaderboardEntry[] }>(`/official-programs/${encodeURIComponent(programId)}/progress`),
+    submitOfficialProgramPretest: (programId: string, chapterId: string, passed: boolean) =>
+      request<{ progress: import('@teachme/shared').LearningProgress }>(`/official-programs/${encodeURIComponent(programId)}/chapters/${encodeURIComponent(chapterId)}/pretest`, {
+        method: 'POST', body: JSON.stringify({ passed }),
+      }),
+    submitOfficialProgramQuiz: (programId: string, chapterId: string, score: number, notes: string) =>
+      request<{ progress: import('@teachme/shared').LearningProgress }>(`/official-programs/${encodeURIComponent(programId)}/chapters/${encodeURIComponent(chapterId)}/quiz`, {
+        method: 'POST', body: JSON.stringify({ score, notes }),
+      }),
+    saveOfficialProgramNotes: (programId: string, chapterId: string, notes: string) =>
+      request<{ progress: import('@teachme/shared').LearningProgress }>(`/official-programs/${encodeURIComponent(programId)}/chapters/${encodeURIComponent(chapterId)}/notes`, {
+        method: 'PATCH', body: JSON.stringify({ notes }),
+      }),
+    getPublishedOfficialProgram: (classeId: string) =>
+      request<{ program: import('@teachme/shared').OfficialProgram | null }>(`/official-programs/classes/${encodeURIComponent(classeId)}/published`),
     uploadOfficialProgram: (classeId: string, file: File) => {
       const formData = new FormData();
       formData.append('file', file);

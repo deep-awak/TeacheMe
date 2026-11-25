@@ -17,6 +17,52 @@ export function createOfficialProgramController(context: ApiControllerContext) {
             const program = await service.uploadOfficialProgram(req.userId ?? '', classeId, req.file.originalname, req.file.buffer);
             res.status(201).json({ program });
         },
+        analyze: async (req, res) => {
+            const programId = parseOrThrow(z.string().trim().min(1).max(120), String(req.params.id ?? ''));
+            const program = await service.analyzeOfficialProgram(req.userId ?? '', programId);
+            res.json({ program });
+        },
+        validate: async (req, res) => {
+            const programId = parseOrThrow(z.string().trim().min(1).max(120), String(req.params.id ?? ''));
+            const program = await service.validateOfficialProgram(req.userId ?? '', programId);
+            res.json({ program });
+        },
+        publish: async (req, res) => {
+            const programId = parseOrThrow(z.string().trim().min(1).max(120), String(req.params.id ?? ''));
+            const program = await service.publishOfficialProgram(req.userId ?? '', programId);
+            res.json({ program });
+        },
+        learningProgress: async (req, res) => {
+            const programId = parseOrThrow(z.string().trim().min(1).max(120), String(req.params.id ?? ''));
+            const result = await service.getLearningProgress(req.userId ?? '', programId);
+            res.json(result);
+        },
+        chapterPretest: async (req, res) => {
+            const programId = parseOrThrow(z.string().trim().min(1).max(120), String(req.params.id ?? ''));
+            const chapterId = parseOrThrow(z.string().trim().min(1).max(120), String(req.params.chapterId ?? ''));
+            const input = parseOrThrow(z.object({ passed: z.boolean() }), req.body);
+            const result = await service.submitChapterPretest(req.userId ?? '', programId, chapterId, input.passed);
+            res.json(result);
+        },
+        chapterQuiz: async (req, res) => {
+            const programId = parseOrThrow(z.string().trim().min(1).max(120), String(req.params.id ?? ''));
+            const chapterId = parseOrThrow(z.string().trim().min(1).max(120), String(req.params.chapterId ?? ''));
+            const input = parseOrThrow(z.object({ score: z.number().int().min(0).max(100), notes: z.string().max(4000).optional().default('') }), req.body);
+            const result = await service.submitChapterQuiz(req.userId ?? '', programId, chapterId, input.score, input.notes);
+            res.json(result);
+        },
+        chapterNotes: async (req, res) => {
+            const programId = parseOrThrow(z.string().trim().min(1).max(120), String(req.params.id ?? ''));
+            const chapterId = parseOrThrow(z.string().trim().min(1).max(120), String(req.params.chapterId ?? ''));
+            const input = parseOrThrow(z.object({ notes: z.string().max(4000).default('') }), req.body);
+            const result = await service.saveChapterNotes(req.userId ?? '', programId, chapterId, input.notes);
+            res.json(result);
+        },
+        publishedForClass: async (req, res) => {
+            const classeId = parseOrThrow(z.string().trim().min(1).max(120), String(req.params.classeId ?? ''));
+            const program = await service.getPublishedOfficialProgram(classeId);
+            res.json({ program });
+        },
         searchContext: async (req, res) => {
             const query = parseOrThrow(z.object({
                 classeId: z.string().trim().min(1).max(120),

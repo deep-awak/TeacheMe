@@ -17,7 +17,7 @@ async function resetAdminPassword(): Promise<void> {
   const prompt = createInterface({ input: stdin, output: stdout });
   let identifiant: string;
   try {
-    identifiant = (await prompt.question('Identifiant du superadmin [demo.admin] : ')).trim() || 'demo.admin';
+    identifiant = (await prompt.question('Identifiant du superadmin [superadmin] : ')).trim() || 'superadmin';
   } finally {
     prompt.close();
   }
@@ -39,14 +39,42 @@ async function resetAdminPassword(): Promise<void> {
       if (!rows[0]) throw new Error('Aucun état TeachMe trouvé.');
 
       const database = JSON.parse(JSON.stringify(rows[0].payload)) as TeachMeDatabase;
-      const admins = database.users.filter(
-        (user) => user.identifiant === identifiant && user.role === 'SUPERADMIN',
+      database.users ??= [];
+
+      let admins = database.users.filter(
+        (user) => user.identifiant.toLowerCase() === identifiant.toLowerCase() && user.role === 'SUPERADMIN',
       );
-      if (admins.length !== 1) throw new Error('Le superadmin demandé est introuvable ou ambigu.');
-      if (database.users.filter((user) => user.role === 'SUPERADMIN').length !== 1) {
-        throw new Error('La base doit contenir exactement un superadmin.');
+
+      if (admins.length === 0) {
+        const sqlAdmin = await tx.user.findFirst({
+          where: {
+            username: identifiant,
+            role: 'ADMIN',
+          },
+        });
+        if (!sqlAdmin) throw new Error(`Le superadmin « ${identifiant} » est introuvable.`);
+
+        const now = new Date().toISOString();
+        const repairedAdmin: TeachMeDatabase['users'][number] = {
+          id: sqlAdmin.appId ?? `usr-${sqlAdmin.username}`,
+          identifiant: sqlAdmin.username,
+          emailFoyer: sqlAdmin.email ?? `${sqlAdmin.username}@teachme.local`,
+          nomComplet: sqlAdmin.fullName ?? 'Superadministrateur TeachMe',
+          passwordHash,
+          role: 'SUPERADMIN',
+          statut: 'VALIDE',
+          classeId: null,
+          bio: '',
+          createdAt: sqlAdmin.createdAt.toISOString(),
+          emailVerifiedAt: sqlAdmin.emailVerifiedAt?.toISOString() ?? now,
+          requiresPasswordSetup: false,
+          requiresEmailVerification: false,
+        };
+        database.users.push(repairedAdmin);
+        admins = [repairedAdmin];
       }
 
+      if (admins.length !== 1) throw new Error('Le superadmin demandé est introuvable ou ambigu.');
       const admin = admins[0]!;
       admin.passwordHash = passwordHash;
       await tx.teachMeState.update({

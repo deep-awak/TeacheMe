@@ -26,6 +26,7 @@ export function normalizeTeachMeDatabase(db: TeachMeDatabase): TeachMeDatabase {
   db.assessments ??= [];
   db.officialPrograms ??= [];
   db.officialProgramChunks ??= [];
+  db.learningProgress ??= [];
   ensureDefaultSchoolClasses(db);
   ensureClassGroups(db);
   for (const folder of db.libraryFolders) {
@@ -56,6 +57,11 @@ export function normalizeTeachMeDatabase(db: TeachMeDatabase): TeachMeDatabase {
     session.acceptedInviteIds ??= [];
     session.declinedInviteIds ??= [];
   }
+  for (const program of db.officialPrograms) {
+    program.publicationStatus ??= 'NON_ANALYSE';
+    program.plan ??= null;
+    program.publishedAt ??= null;
+  }
   ensureDefaultLibraryFolders(db);
   for (const course of db.courses) {
     course.isPublic ??= false;
@@ -77,7 +83,7 @@ export function createEmptyTeachMeDatabase(): TeachMeDatabase {
     users: [], classes: [], courses: [], resources: [], libraryFolders: [], sessions: [],
     feedbacks: [], bulletins: [], bulletinAudits: [], eventProposals: [], classGroups: [],
     communityPosts: [], globalPublications: [], delegateElections: [], profileBadges: [], assessments: [],
-    officialPrograms: [], officialProgramChunks: [],
+    officialPrograms: [], officialProgramChunks: [], learningProgress: [],
   };
   return normalizeTeachMeDatabase(database);
 }
