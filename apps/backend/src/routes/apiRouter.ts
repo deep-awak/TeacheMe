@@ -12,6 +12,7 @@ import { registerLibraryRoutes } from '@/modules/library/route/libraryRoutes.js'
 import { registerSessionsRoutes } from '@/modules/sessions/route/sessionsRoutes.js';
 import { registerBulletinsRoutes } from '@/modules/bulletins/route/bulletinsRoutes.js';
 import { registerProfileRoutes } from '@/modules/profile/route/profileRoutes.js';
+import { registerOfficialProgramRoutes } from '@/modules/programs/officialProgramRoutes.js';
 import { errorController } from '@/controllers/errorController.js';
 import { parseOrThrow } from '@/validators/parseOrThrow.js';
 import { asyncHandler } from '@/utils/asyncHandler.js';
@@ -100,6 +101,7 @@ export function createApiRouter(deps: ApiRouterDependencies) {
   registerSessionsRoutes(routeContext);
   registerBulletinsRoutes(routeContext);
   registerProfileRoutes(routeContext);
+  registerOfficialProgramRoutes(routeContext);
 
   router.use((_req, _res, next) => next(new NotFoundError('Route API introuvable.')));
   router.use(errorController);

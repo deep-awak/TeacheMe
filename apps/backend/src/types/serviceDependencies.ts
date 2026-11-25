@@ -13,4 +13,5 @@ export type TeachMeServiceDeps = {
   randomSource?: () => number;
   demoMode?: boolean;
   emailVerificationEnabled?: boolean;
+  officialStorageRoot?: string;
 };

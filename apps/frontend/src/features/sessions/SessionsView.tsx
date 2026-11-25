@@ -184,15 +184,17 @@ export function SessionsView() {
           actions={
             <>
 
-              <Button type="button" onClick={() => {
-                setShowForm((visible) => !visible);
-                setEditingSessionId(null);
-                setDateHeure('');
-                setDateFin('');
-              }}>
-                <Plus className="h-4 w-4" />
-                <span>{showForm ? 'Fermer' : 'Animer une session'}</span>
-              </Button>
+              {user?.role !== 'SUPERADMIN' && (
+                <Button type="button" onClick={() => {
+                  setShowForm((visible) => !visible);
+                  setEditingSessionId(null);
+                  setDateHeure('');
+                  setDateFin('');
+                }}>
+                  <Plus className="h-4 w-4" />
+                  <span>{showForm ? 'Fermer' : 'Animer une session'}</span>
+                </Button>
+              )}
             </>
           }
         />

@@ -21,7 +21,7 @@ export function SessionCard({ session, user, onRegister, onEnterLive, onOpenFeed
     session.statut === 'EN_COURS' &&
     Date.now() >= Date.parse(session.dateHeure) &&
     Date.now() < Date.parse(session.dateFin) &&
-    (isHost || isAdmin || session.isSelectionne);
+    (isHost || session.isSelectionne);
 
   return (
     <Card>
@@ -98,7 +98,7 @@ export function SessionCard({ session, user, onRegister, onEnterLive, onOpenFeed
                 <span>Avis & Note</span>
               </Button>
             )}
-            {(isHost || isAdmin) && session.statut === 'OUVERTE' && (
+            {isHost && !isAdmin && session.statut === 'OUVERTE' && (
               <>
                 <Button type="button" size="sm" variant="outline" onClick={() => onCancel(session)}>
                   <Ban className="h-3.5 w-3.5" />

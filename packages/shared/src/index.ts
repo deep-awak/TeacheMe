@@ -7,4 +7,5 @@ export * from './community-types.js';
 export * from './courses.js';
 export * from './curriculum.js';
 export * from './library.js';
+export * from './officialPrograms.js';
 export * from './sessions.js';

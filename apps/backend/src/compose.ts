@@ -42,6 +42,7 @@ export async function compose(env: NodeJS.ProcessEnv): Promise<AppContainer> {
     publicMediaStorage,
     demoMode: config.demoMode,
     emailVerificationEnabled: config.emailVerificationEnabled,
+    officialStorageRoot: config.storageLocalDir,
   };
   const service = createTeachMeService(serviceDeps);
   const emailService = config.smtp

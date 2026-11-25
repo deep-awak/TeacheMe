@@ -24,6 +24,8 @@ export function normalizeTeachMeDatabase(db: TeachMeDatabase): TeachMeDatabase {
   db.delegateElections ??= [];
   db.profileBadges ??= [];
   db.assessments ??= [];
+  db.officialPrograms ??= [];
+  db.officialProgramChunks ??= [];
   ensureDefaultSchoolClasses(db);
   ensureClassGroups(db);
   for (const folder of db.libraryFolders) {
@@ -75,6 +77,7 @@ export function createEmptyTeachMeDatabase(): TeachMeDatabase {
     users: [], classes: [], courses: [], resources: [], libraryFolders: [], sessions: [],
     feedbacks: [], bulletins: [], bulletinAudits: [], eventProposals: [], classGroups: [],
     communityPosts: [], globalPublications: [], delegateElections: [], profileBadges: [], assessments: [],
+    officialPrograms: [], officialProgramChunks: [],
   };
   return normalizeTeachMeDatabase(database);
 }

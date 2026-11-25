@@ -60,6 +60,9 @@ export class SessionRegistrationService {
         return store.update((db) => {
           const actor = findUserOrThrow(db, actorId);
           assertValidatedAccount(actor);
+          if (actor.role === 'SUPERADMIN') {
+            throw new ForbiddenError('Les administrateurs ne peuvent pas créer de créneaux. Ils peuvent consulter la liste des sessions.');
+          }
 
           const now = Date.now();
           const start = Date.parse(input.dateHeure);
@@ -175,7 +178,10 @@ export class SessionRegistrationService {
           assertValidatedAccount(actor);
           const ses = db.sessions.find((candidate) => candidate.id === sessionId);
           if (!ses) throw new NotFoundError('Session introuvable.');
-          if (ses.animateurId !== actor.id && actor.role !== 'SUPERADMIN') {
+          if (actor.role === 'SUPERADMIN') {
+            throw new ForbiddenError('Les administrateurs ne peuvent pas inviter des participants à une session.');
+          }
+          if (ses.animateurId !== actor.id) {
             throw new ForbiddenError('Seul l’animateur peut inviter des participants.');
           }
 

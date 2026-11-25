@@ -1,0 +1,30 @@
+model OfficialProgram {
+  id                 String   @id
+  classeId           String
+  classeNom          String
+  niveau             String
+  sourceUrl          String?
+  storagePath        String
+  downloadName       String
+  updatedAt          DateTime @updatedAt
+  status             String
+  extractedTextLength Int
+  chunkCount         Int
+  error              String?
+  chunks             OfficialProgramChunk[]
+
+  @@index([classeId])
+}
+
+model OfficialProgramChunk {
+  id        String          @id
+  programId String
+  classeId  String
+  classeNom String
+  niveau    String
+  matiere   String?
+  content   String
+  program   OfficialProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@index([classeId, matiere])
+}

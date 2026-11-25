@@ -188,6 +188,24 @@ export function createHttpClient(baseUrl = '/api') {
     getProfileLearning: () => request<{ learning: ProfileLearningData }>('/profile/learning'),
 
     ...createAdminApi(request),
+    listOfficialPrograms: () =>
+      request<{ programs: import('@teachme/shared').OfficialProgram[] }>('/admin/official-programs'),
+    synchronizeOfficialPrograms: () =>
+      request<{ programs: import('@teachme/shared').OfficialProgram[] }>('/admin/official-programs/synchronize', { method: 'POST' }),
+    uploadOfficialProgram: (classeId: string, file: File) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      return request<{ program: import('@teachme/shared').OfficialProgram }>(
+        `/admin/official-programs/classes/${encodeURIComponent(classeId)}/upload`,
+        { method: 'POST', body: formData },
+      );
+    },
+    searchOfficialProgramContext: (classeId: string, matiere: string, query: string) =>
+      request<{ chunks: import('@teachme/shared').OfficialProgramChunk[] }>(
+        withQuery('/official-programs/context', { classeId, matiere, query }),
+      ),
+    getOfficialProgramDownloadUrl: (programId: string) =>
+      `${baseUrl}/admin/official-programs/${encodeURIComponent(programId)}/download`,
 
     // Courses
     listCourses: (query: CourseListQuery = {}) =>

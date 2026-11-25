@@ -21,6 +21,8 @@ import { SessionFeedbackService } from '@/modules/sessions/service/teachmeServic
 import { BulletinService } from '@/modules/bulletins/service/teachmeService.bulletins.js';
 import { BulletinAuditService } from '@/modules/bulletins/service/teachmeService.bulletinAudit.js';
 import { AssessmentService } from '@/modules/assessments/service/teachmeService.assessments.js';
+import { OfficialProgramService } from '@/modules/programs/officialProgramService.js';
+import { createOfficialProgramStorage } from '@/modules/programs/officalProgramStorage.js';
 
 export function createTeachMeService(deps: TeachMeServiceDeps) {
   const runtime = createTeachMeServiceRuntime(deps);
@@ -46,6 +48,7 @@ export function createTeachMeService(deps: TeachMeServiceDeps) {
     ...new BulletinService(runtime).operations(),
     ...new BulletinAuditService(runtime).operations(),
     ...new AssessmentService(runtime).operations(),
+    ...new OfficialProgramService(runtime, createOfficialProgramStorage(deps.officialStorageRoot ?? './data/uploads')).operations(),
   };
 }
 

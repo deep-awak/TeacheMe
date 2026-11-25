@@ -1,4 +1,4 @@
-import type { AccountStatus, BulletinAuditEntry, Course, ClassGroup, DelegateElection, LibraryResource, LibraryFolder, EventProposal, EventFormat, AdminPublicationType, ProfileBadge, PublicationImageKey, SchoolClass, SessionFeedback, SessionStatus, StoredCommunityComment, StoredCommunityPost, UserRole, StudentAssessmentQuestion } from '@teachme/shared';
+import type { AccountStatus, BulletinAuditEntry, Course, ClassGroup, DelegateElection, LibraryResource, LibraryFolder, EventProposal, EventFormat, AdminPublicationType, ProfileBadge, PublicationImageKey, SchoolClass, SessionFeedback, SessionStatus, StoredCommunityComment, StoredCommunityPost, UserRole, StudentAssessmentQuestion, OfficialProgram, OfficialProgramChunk } from '@teachme/shared';
 
 export type StoredUser = {
   id: string;
@@ -118,6 +118,8 @@ export type TeachMeDatabase = {
   delegateElections: DelegateElection[];
   profileBadges: StoredProfileBadge[];
   assessments: StoredAssessment[];
+  officialPrograms: OfficialProgram[];
+  officialProgramChunks: OfficialProgramChunk[];
 };
 
 export type DataStore = {
