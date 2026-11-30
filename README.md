@@ -2,23 +2,42 @@
 
 TeachMe est une plateforme pédagogique de l’ONG **Les Enfants du Soleil Madagascar**. Elle regroupe les comptes élèves, les classes, les actualités, les quiz et concours, les événements, les élections de délégués, les sessions Live, les ressources et le suivi scolaire.
 
+Le dépôt contient deux backends : le backend Java/Spring Boot, recommandé pour le développement actuel, et le backend Node.js historique, toujours présent pour compatibilité et certaines procédures de démonstration. Les commandes `npm run dev` et `./dev-java.sh` ne démarrent donc pas le même backend.
+
 > Les comptes et mots de passe de démonstration publiés ici sont destinés aux tests locaux uniquement. Pour une base distante, configurez un mot de passe admin dédié et ne réutilisez jamais les identifiants de démo sur des données réelles.
 
 ## Sommaire
 
 - [Démarrage local](#démarrage-local)
+- [Backend Java](#backend-java-spring-boot)
 - [Démonstration ONG](#démonstration-ong)
 - [Nettoyer les données de démonstration](#nettoyer-les-données-de-démonstration)
-- [Profil, notes et badges](#profil-notes-et-badges)
+- [Profil, notes et badges Node.js](#profil-notes-et-badges-backend-node-historique)
 - [Architecture](#architecture)
-- [Inscription et authentification](#inscription-et-authentification)
-- [Données et stockage](#données-et-stockage)
-- [API et temps réel](#api-et-temps-réel)
-- [Configuration](#configuration)
+- [Authentification Node.js](#inscription-et-authentification-du-backend-node-historique)
+- [API Node.js](#api-et-temps-réel-du-backend-node-historique)
+- [Configuration Node.js](#configuration-du-backend-node-historique)
 - [Déploiement démo sur Render et Aiven](#déploiement-démo-sur-render-et-aiven)
 - [Commandes et tests](#commandes-et-tests)
 
 ## Démarrage local
+
+### Backend Java et frontend (recommandé)
+
+Prérequis : Docker Engine avec Docker Compose v2, Node.js et npm. Java et Maven ne sont pas nécessaires pour le lancement Docker.
+
+1. Créez `apps/backend-java/.env` et renseignez les paramètres obligatoires de Compose : `AUTH_DB_NAME`, `AUTH_DB_USER`, `AUTH_DB_PASSWORD`, `EDUCATION_DB_NAME`, `EDUCATION_DB_USER`, `EDUCATION_DB_PASSWORD`, `SESSIONS_DB_NAME`, `SESSIONS_DB_USER`, `SESSIONS_DB_PASSWORD`, `RABBITMQ_USER`, `RABBITMQ_PASSWORD`, `JWT_SECRET`, `INTERNAL_SERVICE_TOKEN`, `BULLETIN_ENCRYPTION_KEY` et `CALENDAR_TOKEN_ENCRYPTION_KEY`. Utilisez des secrets aléatoires, gardez ce fichier hors de Git et ne réutilisez pas de secrets de production en local. Le dépôt ne contient pas actuellement de modèle `.env.example` pour ce backend.
+2. Depuis la racine du dépôt, lancez le backend Java et le frontend ensemble :
+
+   ```bash
+   ./dev-java.sh
+   ```
+
+   Le frontend est disponible sur [http://localhost:5173](http://localhost:5173) et la passerelle API sur [http://localhost:8080](http://localhost:8080). La documentation Swagger est accessible sur [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html). `Ctrl+C` arrête le frontend et les conteneurs sans supprimer les volumes PostgreSQL. Le projet Compose `teachme-java-dev` utilise des volumes distincts des anciens projets; les nouvelles bases sont donc vides. Le nom du projet peut être changé avec `COMPOSE_PROJECT_NAME` dans le fichier `.env`.
+
+Pour compiler et tester les modules Java sans Docker, installez JDK 21 et Maven 3.9 ou ultérieur, puis lancez `mvn -B -ntp verify` depuis `apps/backend-java`.
+
+### Backend Node.js historique
 
 Prérequis : Node.js, npm et PostgreSQL en local.
 
@@ -53,17 +72,9 @@ Prérequis : Node.js, npm et PostgreSQL en local.
 
    Ouvrez [http://localhost:5173](http://localhost:5173). Vite écoute sur toutes les interfaces réseau et affiche aussi l’adresse LAN disponible.
 
-### Backend Java et frontend
-
-Pour démarrer le backend Java avec ses dépendances Docker, puis le frontend Vite avec une seule commande, utilisez à la racine du dépôt :
-
-```bash
-./dev-java.sh
-```
-
-Le script démarre les services de `apps/backend-java/compose.yaml`, lance le frontend sur [http://localhost:5173](http://localhost:5173), puis arrête les conteneurs backend quand le frontend s’arrête. Il requiert Docker Compose v2, Node.js et npm. Sans `apps/backend-java/.env`, il utilise les paramètres de développement de `apps/backend-java/.env`; la connexion Google requiert toutefois des identifiants OAuth réels configurés dans `apps/backend-java/.env`. Le projet Compose dédié `teachme-java-dev` évite de réutiliser les anciens volumes PostgreSQL initialisés avec d’autres identifiants; ces volumes existants ne sont pas supprimés, et les nouvelles bases démarrent vides. Le nom peut être personnalisé avec `COMPOSE_PROJECT_NAME` dans le fichier `.env`.
-
 ## Démonstration ONG
+
+Les comptes, seeds et instructions de cette section concernent le backend Node.js historique; ils ne permettent pas de se connecter au backend Java.
 
 ### Comptes locaux
 
@@ -123,9 +134,9 @@ VITE_DEV_HTTPS_CERT=certs/lan.pem VITE_DEV_HTTPS_KEY=certs/lan-key.pem npm run d
 
 Remplacez `192.168.1.20` par l’adresse LAN de l’ordinateur. Les chemins des certificats sont relatifs à `apps/frontend`; `apps/frontend/certs/` est ignoré par Git. Il faut approuver l’autorité du certificat sur chaque appareil utilisé.
 
-## Profil, notes et badges
+## Profil, notes et badges (backend Node historique)
 
-Le profil montre l’évolution des moyennes générales par période, les notes par matière du dernier bulletin autorisé et les badges du compte connecté. Le graphique est construit avec les résultats enregistrés dans les bulletins ; il n’existe pas actuellement de module séparé de saisie d’examens. Dans **Informations personnelles**, chaque compte peut choisir parmi 24 portraits illustrés locaux et les modifier sans dépendre d’un service d’images externe. Les portraits sont volontairement adaptés à tous les âges.
+Dans le backend Node historique, le profil montre l’évolution des moyennes générales par période, les notes par matière du dernier bulletin autorisé et les badges du compte connecté. Son graphique est construit avec les résultats enregistrés dans les bulletins. Le backend Java dispose séparément d’APIs d’évaluations et de tentatives. Dans **Informations personnelles**, chaque compte peut choisir parmi 24 portraits illustrés locaux et les modifier sans dépendre d’un service d’images externe. Les portraits sont volontairement adaptés à tous les âges.
 
 Les comptes de démonstration sont préremplis avec des notes et badges explicitement fictifs afin de faire apparaître le graphique et les cartes de réussite immédiatement. Ne copiez jamais ces données sur des comptes réels.
 
@@ -139,6 +150,8 @@ Badges automatiques :
 - **Vie de classe** : élection comme délégué après clôture du scrutin.
 
 ## Architecture
+
+Les détails de stockage, d’authentification, d’API et de démonstration marqués **Node historique** décrivent l’ancienne implémentation. Le backend Java est présenté dans sa propre section et utilise des bases, des migrations et des mécanismes d’authentification distincts.
 
 ### Organisation du dépôt
 
@@ -161,6 +174,7 @@ apps/
       lib/httpClient.ts        # client HTTP typé
     vite.config.ts
   backend/
+    # Backend Node.js historique : voir les sections identifiées comme telles
     prisma/                    # schéma Prisma découpé par domaine
     src/
       server.ts                 # démarrage Express, Socket.IO et cycle des sessions
@@ -188,6 +202,13 @@ apps/
     seed/                       # scripts et données de démonstration
       seedDemoData.ts           # orchestrateur du seed de démonstration
       seedDemoElections.ts     # élections clôturées et délégué par classe
+  backend-java/
+    platform-contracts/       # contrats partagés et format d’erreurs API
+    gateway-service/          # passerelle HTTP et documentation OpenAPI
+    auth-service/             # OAuth Google et émission des JWT
+    education-service/        # classes, cours et domaines pédagogiques
+    sessions-service/         # sessions et intégration Calendar/Meet
+    historical-importer/      # import de l’état historique
 packages/
   shared/src/                   # contrats Zod et types par domaine
   tests/backend/services/       # tests backend regroupés dans leur workspace
@@ -195,7 +216,7 @@ README.md
 package.json
 ```
 
-Les applications, les contrats et les tests sont des workspaces npm distincts. `@teachme/shared` contient les contrats Zod et types indépendamment du frontend et du backend. Le backend importe ce package, jamais les fichiers de l’interface.
+Les applications, les contrats et les tests Node.js sont des workspaces npm distincts. `@teachme/shared` contient les contrats Zod et types indépendamment du frontend et du backend Node.js. Le backend Java est un réacteur Maven distinct, décrit plus bas.
 
 ### Frontend
 
@@ -212,7 +233,7 @@ Les applications, les contrats et les tests sont des workspaces npm distincts. `
 - Les réponses GET de l’API varient selon le cookie de session. Les routes avec des données personnelles (profil, communauté, bibliothèque, bulletins, sessions, examens et administration) utilisent `no-store`; les autres peuvent être revalidées avec les ETags Express, sans retransmettre leur contenu si elles n’ont pas changé. Cela réduit le trafic, mais les services qui lisent tout `TeachMeState` continuent de le reconstruire côté serveur.
 - Vite relaie `/api` et `/socket.io` vers le backend.
 
-### Backend
+### Backend Node.js historique
 
 - `src/server.ts` démarre Express et Socket.IO, installe les middlewares JSON/cookies et lance la vérification périodique des horaires de session.
 - `src/compose.ts` injecte les dépendances du stockage PostgreSQL, des services métier, de l’email, des fichiers, du chiffrement et des tokens.
@@ -224,7 +245,7 @@ Les applications, les contrats et les tests sont des workspaces npm distincts. `
 - Les comportements propres aux publications sont isolés dans `src/modules/community/service/publicationStrategies.ts` : une stratégie par type prend en charge les champs spécifiques, les réponses aux quiz/concours et les inscriptions aux événements.
 - `src/modules/live/` regroupe le protocole, l’état, le signaling et les handlers des salles Live.
 
-### Inscription et authentification
+### Inscription et authentification du backend Node historique
 
 Il existe deux parcours d’inscription :
 
@@ -251,7 +272,27 @@ Les fichiers privés de bibliothèque et les pièces jointes de bulletins resten
 - **Salle Live** : la salle WebRTC authentifie chaque connexion Socket.IO et exige que la session soit dans sa plage horaire. L’animateur, le superadmin et les élèves sélectionnés peuvent entrer. Tous les participants actifs peuvent envoyer des messages ; le partage d’écran est limité à l’animateur ou aux élèves autorisés.
 - **Bulletins** : chiffrés avec AES-256-GCM avant écriture ; le déchiffrement complet est réservé au superadmin et crée une entrée d’audit. Un résumé chiffré par bulletin n’est envoyé au profil de son propriétaire qu’après consentement spécifique.
 
-## API et temps réel
+## Backend Java (Spring Boot)
+
+Le backend Java utilise Spring Boot 3, Java 21, Maven, PostgreSQL, Flyway et RabbitMQ. Il est organisé en modules Maven : `platform-contracts`, `gateway-service`, `auth-service`, `education-service`, `sessions-service` et `historical-importer`. Docker Compose démarre la passerelle et les services, avec une base PostgreSQL isolée par service. Consultez [`apps/backend-java/README.md`](apps/backend-java/README.md) pour les détails de configuration et d’import.
+
+Les parcours pris en charge incluent l’authentification Google et les JWT, les profils et classes, cours et programmes, évaluations, devoirs et remises, communauté et publications, bibliothèque, bulletins chiffrés, tableaux de bord, collaboration/messagerie, notifications et audit, ainsi que les sessions, présences et intégration Google Calendar/Meet. La couverture réelle et les intégrations externes doivent être vérifiées dans l’environnement de déploiement; les identifiants Google et SMTP ne sont pas fournis.
+
+#### Connexion Google et premier administrateur
+
+Dans `apps/backend-java/.env`, configurez `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` à partir d’un client OAuth Google de type **Application Web**. Pour le développement local, autorisez l’origine JavaScript `http://localhost:5173` et l’URI de redirection exacte `http://localhost:8080/api/auth/oauth2/callback/google`. Le retour Google Calendar est distinct : `http://localhost:8080/api/sessions/calendar/callback`. Configurez `GOOGLE_REDIRECT_URI` si l’URL publique diffère; en production, utilisez les callbacks HTTPS publics.
+
+La première connexion Google avec une adresse vérifiée égale à `INITIAL_ADMIN_EMAIL` (par défaut `randriasolofo770@gmail.com`) crée le premier compte `SUPERADMIN` actif, uniquement si aucun superadministrateur n’existe déjà. Il n’y a pas de mot de passe admin séparé. Pour un autre compte initial, définissez `INITIAL_ADMIN_EMAIL` avant de démarrer le service Auth.
+
+#### API et disponibilité
+
+Les appels applicatifs passent par `http://localhost:8080`. Swagger UI est disponible à `/swagger-ui.html`; les documents OpenAPI des services sont servis par la passerelle. Les sondes de disponibilité sont accessibles sous `/actuator/health/readiness`. Les ports internes des services et des bases ne sont pas publiés sur l’hôte par Compose.
+
+#### Variables Java principales
+
+Les mots de passe de bases, `RABBITMQ_PASSWORD`, `JWT_SECRET`, `INTERNAL_SERVICE_TOKEN`, `BULLETIN_ENCRYPTION_KEY` et `CALENDAR_TOKEN_ENCRYPTION_KEY` sont obligatoires pour Compose. Les clés d’encryption doivent être des valeurs Base64 représentant 32 octets aléatoires; gardez les mêmes clés tant que les données chiffrées correspondantes sont conservées. Les variables `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `INITIAL_ADMIN_EMAIL`, `FRONTEND_BASE_URL`, `PUBLIC_API_BASE_URL`, `SECURE_COOKIES`, `CORS_ALLOWED_ORIGINS`, `DEMO_MODE` et `EMAIL_NOTIFICATIONS_ENABLED` règlent les intégrations et le comportement de l’application; leurs valeurs par défaut figurent dans `apps/backend-java/compose.yaml` et les fichiers `application.yml`.
+
+## API et temps réel du backend Node historique
 
 Toutes les routes HTTP sont préfixées par `/api`. Les routes privées utilisent le cookie de session.
 
@@ -270,7 +311,7 @@ Toutes les routes HTTP sont préfixées par `/api`. Les routes privées utilisen
 
 Socket.IO écoute sur `/socket.io`. Une connexion doit présenter le cookie TeachMe. `session:join` contrôle l’horaire, la sélection et la classe ; une fois dans la salle, Socket.IO relaie la signalisation WebRTC (offres, réponses, candidats ICE), les messages, les changements de caméra/micro/partage et les départs. Le chat est disponible pour tous les membres actifs de la salle.
 
-## Configuration
+## Configuration du backend Node historique
 
 Créez `apps/backend/.env` pour le développement local ou configurez ces variables dans le panneau de votre hébergeur :
 
@@ -410,3 +451,5 @@ npm run demo:seed    # données locales de démonstration
 ```
 
 Les tests backend sont maintenus dans `packages/tests` et se lancent avec `npm test`.
+
+Pour les modules Java, lancez `mvn -B -ntp verify` depuis `apps/backend-java`. Le build de production frontend reste disponible avec `npm run build --workspace apps/frontend`.

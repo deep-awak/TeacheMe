@@ -1,22 +1,22 @@
 # TeachMe Java backend
 
-This Maven reactor is the Spring Boot replacement backend scaffold. It contains an API gateway, independent Auth, Education, and Sessions services, three isolated PostgreSQL databases, and RabbitMQ for service messaging.
+This Maven reactor is the Spring Boot backend for TeachMe, built with Spring Boot 3 and Java 21. It contains an API gateway, shared platform contracts, independent Auth, Education, and Sessions services, a historical-state importer, three isolated PostgreSQL databases, and RabbitMQ for service messaging. Education includes the school, assessment, assignment, community, library, bulletin, dashboard, collaboration, notification, and audit APIs.
 
 ## Run locally with Docker Compose
 
-Prerequisites: Docker Engine and the Docker Compose plugin. The host does not need Java or Maven when using Compose.
+Prerequisites: Docker Engine, the Docker Compose v2 plugin, Node.js, and npm (the root launcher also starts Vite). The host does not need Java or Maven when using Compose.
 
 ```bash
-cd apps/backend-java
-cp .env .env
-# Edit .env and replace each local-only password.
-docker compose --env-file .env up --build -d
-docker compose --env-file .env ps
+./dev-java.sh
 ```
 
-The gateway is available at `http://localhost:8080`; its health endpoint is `http://localhost:8080/actuator/health`. Service health endpoints are available internally at `/actuator/health`. Auth paths (`/api/auth/**`) go to Auth, session paths (`/api/sessions/**`) go to Sessions, and other `/api/**` paths go to Education. API documentation is available at `http://localhost:8080/swagger-ui.html` (OpenAPI JSON: `/v3/api-docs`). Only the gateway is published on the host; each service can reach only its own database network.
+Run the command from the repository root.
 
-To stop the stack while retaining database volumes, run `docker compose --env-file .env down`. To remove the local database data volumes as well, run `docker compose --env-file .env down --volumes`.
+Before starting, create `apps/backend-java/.env` with the required database names, users and passwords (`AUTH_DB_*`, `EDUCATION_DB_*`, `SESSIONS_DB_*`), `RABBITMQ_USER`, `RABBITMQ_PASSWORD`, `JWT_SECRET`, `INTERNAL_SERVICE_TOKEN`, `BULLETIN_ENCRYPTION_KEY`, and `CALENDAR_TOKEN_ENCRYPTION_KEY`. There is no Java `.env.example` in this checkout; Compose reports any missing required variable. Use unique local secrets and never commit `.env`.
+
+The frontend is at `http://localhost:5173` and the gateway at `http://localhost:8080`. Auth paths (`/api/auth/**`) go to Auth, session paths (`/api/sessions/**`) go to Sessions, and other `/api/**` paths go to Education. Swagger UI is at `http://localhost:8080/swagger-ui.html`; readiness is exposed at `/actuator/health/readiness`. Only the gateway is published on the host. `Ctrl+C` stops the services while retaining database volumes. The root launcher uses the Compose project name `teachme-java-dev` by default; changing it creates a separate set of volumes.
+
+For backend-only operation after creating the environment file, run `docker compose --env-file .env up --build -d` from `apps/backend-java`; inspect the stack with `docker compose --env-file .env ps` and stop it with `docker compose --env-file .env down`. Add `--volumes` only if you intentionally want to delete that project's local database data.
 
 ## Build without Compose
 
@@ -49,8 +49,8 @@ Set `LEGACY_BULLETIN_ENCRYPTION_KEY` to the old Base64 AES key when it differs f
 
 ## Google OAuth configuration
 
-Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env` using a Google OAuth web client and enable the Google Calendar API. For local sign-in, `GOOGLE_REDIRECT_URI` defaults to `http://localhost:8080/api/auth/oauth2/callback/google`; register that exact URL as an authorized redirect URI in Google Cloud Console. Calendar uses a separate callback, `http://localhost:8080/api/sessions/calendar/callback`, which must also be registered. In deployment, set `GOOGLE_REDIRECT_URI` to the exact public HTTPS gateway callback and `PUBLIC_API_BASE_URL` to the public API origin for Calendar. Google sign-in requests only `openid`, `email` and `profile`. The first verified Google login for `INITIAL_ADMIN_EMAIL` (defaults to `randriasolofo770@gmail.com`) creates the initial active `SUPERADMIN`, only when no superadmin already exists; configure a different address through the environment if needed. An organizer separately connects Calendar through `/api/sessions/calendar/connect`, granting the minimum `calendar.events` scope before sessions can be scheduled. A Meet URL is returned only after Google Calendar supplies a video entry point.
+Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env` using a Google OAuth web client and enable the Google Calendar API. For local sign-in, add `http://localhost:5173` as an authorized JavaScript origin and register `http://localhost:8080/api/auth/oauth2/callback/google` as an authorized redirect URI. Calendar uses a separate callback, `http://localhost:8080/api/sessions/calendar/callback`, which must also be registered. In deployment, set `GOOGLE_REDIRECT_URI` to the exact public HTTPS gateway callback and `PUBLIC_API_BASE_URL` to the public API origin for Calendar. Google sign-in requests only `openid`, `email` and `profile`. The first verified Google login for `INITIAL_ADMIN_EMAIL` (defaults to `randriasolofo770@gmail.com`) creates the initial active `SUPERADMIN`, only when no superadmin already exists; configure a different address through the environment if needed. There is no separate admin password. An organizer separately connects Calendar through `/api/sessions/calendar/connect`, granting the minimum `calendar.events` scope before sessions can be scheduled. A Meet URL is returned only after Google Calendar supplies a video entry point.
 
 ## Deployment security
 
-`.env.example` contains local-only placeholders, not deployment credentials. For deployment, supply database, broker, JWT, internal-service, Calendar and bulletin encryption secrets through the platform's secret manager; use at least 32 random bytes for `JWT_SECRET` and `INTERNAL_SERVICE_TOKEN`, provide Base64-encoded 32-byte encryption keys, set `SECURE_COOKIES=true`, and configure an explicit `CORS_ALLOWED_ORIGINS` list. Do not copy the example values to a deployed environment. The Compose file intentionally does not publish database or broker ports, and no credentials are copied into application images.
+Create `.env` only for local development and keep it out of version control. For deployment, supply database, broker, JWT, internal-service, Calendar and bulletin encryption secrets through the platform's secret manager; use at least 32 random bytes for `JWT_SECRET` and `INTERNAL_SERVICE_TOKEN`, provide Base64-encoded 32-byte encryption keys, set `SECURE_COOKIES=true`, and configure an explicit `CORS_ALLOWED_ORIGINS` list. Do not reuse local credentials in a deployed environment. The Compose file intentionally does not publish database or broker ports, and no credentials are copied into application images.
