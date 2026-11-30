@@ -9,6 +9,7 @@ import {
   LogOut,
   Menu,
   ShieldCheck,
+  Trophy,
   UserCircle,
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
@@ -48,6 +49,7 @@ export function AppShell({
     { id: 'dashboard', label: 'Tableau de bord', icon: LayoutDashboard, visible: true },
     { id: 'community', label: 'Actualités de classe', icon: MessageCircle, visible: user.role !== 'SUPERADMIN' },
     { id: 'courses', label: 'Cours & Classes', icon: BookOpen, visible: true },
+    { id: 'leaderboard', label: 'Classement', icon: Trophy, visible: true },
     { id: 'library', label: 'Bibliothèque', icon: FolderLock, visible: true },
     { id: 'sessions', label: 'Sessions Live', icon: Calendar, visible: true },
     {

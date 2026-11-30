@@ -66,12 +66,17 @@ export function CoursePlayerPage(props: Props) {
               <ErrorState message={playerError} onRetry={retry} />
             ) : !course ? (
               <EmptyState
-                title="Ce cours est introuvable"
-                message="Il n’est peut-être plus publié ou le lien est incorrect."
+                title="Cours privé ou introuvable"
+                message="Ce cours est réservé aux membres connectés de la classe ou n’est pas publié en accès public."
                 action={(
-                  <Button type="button" onClick={onBackToCourses}>
-                    Retourner aux cours
-                  </Button>
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    <Button type="button" onClick={onLogin}>
+                      Se connecter
+                    </Button>
+                    <Button type="button" variant="outline" onClick={onBackToCourses}>
+                      Cours publics
+                    </Button>
+                  </div>
                 )}
               />
             ) : (

@@ -67,14 +67,38 @@ export class CourseService {
       const subjects = [...new Set(baseCourses.map((course) => course.matiere))].sort((left, right) => left.localeCompare(right, 'fr'));
       const courses = baseCourses.filter((course) =>
         (!query.courseId || course.id === query.courseId)
-        &&
-        (!query.anneeScolaire || course.anneeScolaire === query.anneeScolaire)
+        && (!query.visibility || query.visibility === 'ALL'
+          || (query.visibility === 'PUBLIC' ? course.isPublic === true : course.isPublic !== true))
+        && (!query.anneeScolaire || course.anneeScolaire === query.anneeScolaire)
         && (!query.matiere || course.matiere === query.matiere)
         && (!query.typeRessource || course.typeRessource === query.typeRessource)
         && (!search || [course.titre, course.description, course.matiere, course.classeNom]
           .some((value) => value.toLocaleLowerCase('fr').includes(search))),
       );
       return { ...paginateByCreatedAt(courses, query), schoolYears, subjects };
+    },
+
+    async setCourseVisibility(
+      actorId: string,
+      courseId: string,
+      isPublic: boolean,
+    ): Promise<Course> {
+      return store.update((db) => {
+        const actor = findUserOrThrow(db, actorId);
+        assertValidatedAccount(actor);
+        if (actor.role !== 'SUPERADMIN') {
+          throw new ForbiddenError('Seul le superadmin peut modifier la visibilité publique d’un cours.');
+        }
+        const course = db.courses.find((candidate) => candidate.id === courseId);
+        if (!course) {
+          throw new NotFoundError('Cours introuvable.');
+        }
+        course.isPublic = isPublic;
+        return {
+          ...course,
+          classeNom: db.classes.find((cls) => cls.id === course.classeId)?.nom ?? course.classeNom ?? 'Classe',
+        };
+      });
     },
 
     async createCourse(

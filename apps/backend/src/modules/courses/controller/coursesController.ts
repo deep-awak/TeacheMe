@@ -1,4 +1,10 @@
-import { CourseResourceTypeSchema, CreateCourseSchema } from '@teachme/shared';
+import {
+  CompleteCourseSchema,
+  CourseResourceTypeSchema,
+  CourseVisibilityFilterSchema,
+  CreateCourseSchema,
+  UpdateCourseVisibilitySchema,
+} from '@teachme/shared';
 import { z } from 'zod';
 import type { ApiController, ApiControllerContext } from '@/types/apiRouteContext.js';
 import { CursorPaginationSchema } from '@/validators/cursorPagination.js';
@@ -26,6 +32,7 @@ export function createCoursesController(context: ApiControllerContext) {
         anneeScolaire: z.string().regex(/^\d{4}-\d{4}$/).optional(),
         matiere: z.string().trim().max(60).optional(),
         typeRessource: CourseResourceTypeSchema.optional(),
+        visibility: CourseVisibilityFilterSchema.optional(),
       }), req.query);
       const courses = await service.listCourses(req.userId ?? '', query);
       res.json({ courses });
@@ -34,6 +41,15 @@ export function createCoursesController(context: ApiControllerContext) {
       const input = parseOrThrow(CreateCourseSchema, req.body);
       const course = await service.createCourse(req.userId ?? '', input);
       res.status(201).json({ course });
+    },
+    setVisibility: async (req, res) => {
+      const input = parseOrThrow(UpdateCourseVisibilitySchema, req.body);
+      const course = await service.setCourseVisibility(
+        req.userId ?? '',
+        String(req.params.id),
+        input.isPublic,
+      );
+      res.json({ course });
     },
     uploadAsset: async (req, res) => {
       if (!req.file) {
@@ -46,6 +62,11 @@ export function createCoursesController(context: ApiControllerContext) {
         { originalName: req.file.originalname, buffer: req.file.buffer },
       );
       res.status(201).json({ course });
+    },
+    complete: async (req, res) => {
+      const input = parseOrThrow(CompleteCourseSchema, req.body ?? {});
+      const completion = await service.completeCourse(req.userId ?? '', String(req.params.id), input);
+      res.json({ completion });
     },
   } satisfies Record<string, ApiController>;
   return controller;

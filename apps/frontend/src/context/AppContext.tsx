@@ -20,6 +20,7 @@ export function AppProvider({
   const authenticatedUserId = useRef<string | null>(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
+  const [pendingCourseSelection, setPendingCourseSelection] = useState<{ courseId: string; search?: string } | null>(null);
   const [liveSession, setLiveSession] = useState<StudySession | null>(null);
   const [livePreviewSession, setLivePreviewSession] = useState<StudySession | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -116,6 +117,15 @@ export function AppProvider({
     setLivePreviewSession(null);
   }, []);
 
+  const openCourse = useCallback((courseId: string, search?: string) => {
+    setPendingCourseSelection({ courseId, ...(search ? { search } : {}) });
+    setActiveTab('courses');
+  }, []);
+
+  const clearPendingCourseSelection = useCallback(() => {
+    setPendingCourseSelection(null);
+  }, []);
+
   const value = useMemo<AppContextValue>(
     () => ({
       http,
@@ -126,6 +136,9 @@ export function AppProvider({
       classesError: classesQuery.error ? 'Impossible de charger les classes.' : null,
       activeTab,
       setActiveTab,
+      pendingCourseSelection,
+      openCourse,
+      clearPendingCourseSelection,
       liveSession,
       livePreviewSession,
       openLiveRoom,
@@ -153,6 +166,9 @@ export function AppProvider({
       classesQuery.isPending,
       classesQuery.error,
       activeTab,
+      pendingCourseSelection,
+      openCourse,
+      clearPendingCourseSelection,
       liveSession,
       livePreviewSession,
       openLiveRoom,

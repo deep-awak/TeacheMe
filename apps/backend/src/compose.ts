@@ -1,6 +1,7 @@
 import { loadConfig } from '@/lib/config.js';
 import { createApiRouter } from '@/routes/apiRouter.js';
 import { createAesGcmEncryption, createPasswordHasher } from '@/lib/security/crypto.js';
+import { createGoogleOAuthHelper } from '@/lib/security/googleOAuth.js';
 import { createSessionTokenService } from '@/lib/security/sessionToken.js';
 import { createLocalDevEmailService, createRegistrationEmailService } from '@/lib/emailService.js';
 import { createTeachMeService } from '@/services/teachmeService.js';
@@ -28,6 +29,12 @@ export async function compose(env: NodeJS.ProcessEnv): Promise<AppContainer> {
     ? createGitHubMediaStorage(config.githubMedia)
     : (config.demoMode ? createLocalPublicMediaStorage(config.storageLocalDir) : null);
   const tokenService = createSessionTokenService(config.sessionSecret);
+  const googleOAuth = createGoogleOAuthHelper({
+    sessionSecret: config.sessionSecret,
+    appUrl: config.appUrl,
+    clientId: config.googleOAuth?.clientId,
+    clientSecret: config.googleOAuth?.clientSecret,
+  });
   const store = config.isLocalFileDb
     ? await createLocalFileDataStore({ filePath: resolveLocalDatabasePath(config.databaseUrl) })
     : await createPrismaDataStore({ databaseUrl: config.databaseUrl });
@@ -53,6 +60,7 @@ export async function compose(env: NodeJS.ProcessEnv): Promise<AppContainer> {
     service,
     emailService,
     tokenService,
+    googleOAuth,
     maxUploadBytes: config.maxUploadBytes,
     isProduction: config.nodeEnv === 'production',
     demoMode: config.demoMode,

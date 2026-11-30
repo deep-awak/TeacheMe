@@ -50,7 +50,9 @@ export function createOfficialProgramStorage(
             if (publicMediaStorage) {
                 try {
                     const uploaded = await publicMediaStorage.put(buffer, 'pdf', '.pdf');
-                    return `github:${uploaded.url}`;
+                    if (/^https?:\/\//i.test(uploaded.url)) {
+                        return `github:${uploaded.url}`;
+                    }
                 } catch {
                     // Keep the PDF available in local development if the public asset repository is unavailable.
                 }
@@ -63,7 +65,11 @@ export function createOfficialProgramStorage(
         },
         async get(storagePath) {
             if (storagePath.startsWith('github:')) {
-                const response = await fetch(storagePath.slice('github:'.length), { signal: AbortSignal.timeout(30_000) });
+                const remoteUrl = storagePath.slice('github:'.length);
+                if (!/^https?:\/\//i.test(remoteUrl)) {
+                    throw new Error('URL distante du programme non résolvable localement.');
+                }
+                const response = await fetch(remoteUrl, { signal: AbortSignal.timeout(30_000) });
                 if (!response.ok) throw new Error(`Le PDF public est indisponible (HTTP ${response.status}).`);
                 const buffer = Buffer.from(await response.arrayBuffer());
                 if (!buffer.subarray(0, 4).equals(Buffer.from('%PDF'))) throw new Error('Le fichier distant n’est pas un PDF valide.');

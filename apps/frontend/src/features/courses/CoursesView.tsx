@@ -1,20 +1,22 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   BookOpen,
   Calculator,
   CheckCircle2,
   ExternalLink,
+  Eye,
   FlaskConical,
   Globe,
   GraduationCap,
+  Lock,
   Play,
   Plus,
   Search,
   Sparkles,
   X,
 } from 'lucide-react';
-import { currentSchoolYear, type Course, type CourseResourceType } from '@teachme/shared';
+import { currentSchoolYear, type Course, type CourseResourceType, type CourseVisibilityFilter } from '@teachme/shared';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
 import { CourseForm } from '@/features/courses/CourseForm';
@@ -107,10 +109,19 @@ function CourseCardThumbnail({ course }: { course: Course }) {
 }
 
 export function CoursesView() {
-  const { http, user, classes, notify, refreshPublicCourses } = useApp();
+  const {
+    http,
+    user,
+    classes,
+    notify,
+    refreshPublicCourses,
+    pendingCourseSelection,
+    clearPendingCourseSelection,
+  } = useApp();
   const queryClient = useQueryClient();
 
   const [filterClassId, setFilterClassId] = useState('');
+  const [visibilityFilter, setVisibilityFilter] = useState<CourseVisibilityFilter>('ALL');
   const [activeType, setActiveType] = useState<FilterTab>('TOUT');
   const [selectedSubject, setSelectedSubject] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -119,6 +130,18 @@ export function CoursesView() {
   const [videoPlaying, setVideoPlaying] = useState(false);
   const [quizSelection, setQuizSelection] = useState<number | null>(null);
   const [quizFeedback, setQuizFeedback] = useState<'correct' | 'wrong' | null>(null);
+  const [completingCourseId, setCompletingCourseId] = useState<string | null>(null);
+  const [togglingVisibilityId, setTogglingVisibilityId] = useState<string | null>(null);
+
+  const insightsQuery = useQuery({
+    queryKey: queryKeys.privateData(user?.id ?? '', 'dashboard-insights'),
+    queryFn: async () => (await http.getDashboardInsights()).insights,
+    enabled: Boolean(user?.id),
+  });
+  const completedCourseIds = useMemo(
+    () => new Set(insightsQuery.data?.completedCourseIds ?? []),
+    [insightsQuery.data?.completedCourseIds],
+  );
 
   const [showForm, setShowForm] = useState(false);
   const [titre, setTitre] = useState('');
@@ -140,12 +163,14 @@ export function CoursesView() {
       user?.id ?? '',
       'course-list-v2',
       filterClassId,
+      visibilityFilter,
       activeType,
       selectedSubject,
     ),
     queryFn: async ({ pageParam }) =>
       http.listCourses({
         ...(filterClassId ? { classeId: filterClassId } : {}),
+        ...(visibilityFilter !== 'ALL' ? { visibility: visibilityFilter } : {}),
         ...(activeType !== 'TOUT' ? { typeRessource: activeType } : {}),
         ...(selectedSubject ? { matiere: selectedSubject } : {}),
         ...(searchTerm.trim() ? { search: searchTerm.trim() } : {}),
@@ -177,13 +202,35 @@ export function CoursesView() {
     );
   }, [allCourses, coursesQuery.data]);
 
+  const targetedCourseQuery = useQuery({
+    queryKey: queryKeys.privateData(user?.id ?? '', 'targeted-course', selectedCourseId ?? ''),
+    queryFn: async () =>
+      (await http.listCourses({ courseId: selectedCourseId!, limit: 1 })).courses.items[0] ?? null,
+    enabled: Boolean(
+      user?.id
+      && selectedCourseId
+      && !filteredCourses.some((course) => course.id === selectedCourseId),
+    ),
+  });
+
   const selectedCourse = useMemo(
     () =>
       filteredCourses.find((course) => course.id === selectedCourseId)
+      ?? (targetedCourseQuery.data?.id === selectedCourseId ? targetedCourseQuery.data : null)
       ?? filteredCourses[0]
       ?? null,
-    [filteredCourses, selectedCourseId],
+    [filteredCourses, selectedCourseId, targetedCourseQuery.data],
   );
+
+  useEffect(() => {
+    if (!pendingCourseSelection) return;
+    setSelectedCourseId(pendingCourseSelection.courseId);
+    if (pendingCourseSelection.search) {
+      setSearchOpen(true);
+      setSearchTerm(pendingCourseSelection.search);
+    }
+    clearPendingCourseSelection();
+  }, [clearPendingCourseSelection, pendingCourseSelection]);
 
   const moduleCourses = useMemo(() => {
     if (!selectedCourse) return [];
@@ -201,6 +248,29 @@ export function CoursesView() {
     setQuizFeedback(null);
   }, [selectedCourse?.id]);
 
+  const markCourseComplete = async (courseId: string, quizScore?: number) => {
+    if (completingCourseId === courseId) return;
+    setCompletingCourseId(courseId);
+    try {
+      const { completion } = await http.completeCourse(courseId, {
+        ...(quizScore !== undefined ? { quizScore } : {}),
+      });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.privateData(user?.id ?? '', 'dashboard-insights') }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.privateData(user?.id ?? '', 'leaderboard') }),
+      ]);
+      if (!completion.alreadyCompleted) {
+        notify(`Leçon validée · +${completion.xpEarned} XP gagnés !`, 'success');
+      } else {
+        notify('Leçon déjà validée dans votre progression.', 'info');
+      }
+    } catch (err) {
+      notify(err instanceof HttpApiError ? err.message : 'Validation impossible.', 'error');
+    } finally {
+      setCompletingCourseId(null);
+    }
+  };
+
   const loading = coursesQuery.isPending;
   const effectiveClassId = classeId || user?.classeId || classes[0]?.id || '';
 
@@ -217,6 +287,30 @@ export function CoursesView() {
       notify(err instanceof HttpApiError ? err.message : 'Envoi du média impossible.', 'error');
     } finally {
       setUploadingCourseId(null);
+    }
+  };
+
+  const toggleCourseVisibility = async (course: Course) => {
+    if (togglingVisibilityId === course.id) return;
+    const nextPublic = !course.isPublic;
+    setTogglingVisibilityId(course.id);
+    try {
+      await http.setCourseVisibility(course.id, nextPublic);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.privateData(user?.id ?? '', 'course-list-v2') }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.privateData(user?.id ?? '', 'targeted-course') }),
+        refreshPublicCourses(),
+      ]);
+      notify(
+        nextPublic
+          ? 'Ce cours est maintenant public sur la page d’accueil.'
+          : 'Ce cours est désormais réservé aux élèves connectés de sa classe.',
+        'success',
+      );
+    } catch (err) {
+      notify(err instanceof HttpApiError ? err.message : 'Modification de visibilité impossible.', 'error');
+    } finally {
+      setTogglingVisibilityId(null);
     }
   };
 
@@ -384,19 +478,31 @@ export function CoursesView() {
             )}
 
             {user?.role === 'SUPERADMIN' && (
-              <NativeSelect
-                value={filterClassId}
-                onChange={(event) => setFilterClassId(event.target.value)}
-                aria-label="Filtrer par classe"
-                className="h-9 w-full bg-background text-sm"
-              >
-                <option value="">Toutes les classes</option>
-                {classes.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.nom} · {c.niveau}
-                  </option>
-                ))}
-              </NativeSelect>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <NativeSelect
+                  value={filterClassId}
+                  onChange={(event) => setFilterClassId(event.target.value)}
+                  aria-label="Filtrer par classe"
+                  className="h-9 w-full bg-background text-sm"
+                >
+                  <option value="">Toutes les classes</option>
+                  {classes.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.nom} · {c.niveau}
+                    </option>
+                  ))}
+                </NativeSelect>
+                <NativeSelect
+                  value={visibilityFilter}
+                  onChange={(event) => setVisibilityFilter(event.target.value as CourseVisibilityFilter)}
+                  aria-label="Filtrer par visibilité"
+                  className="h-9 w-full bg-background text-sm"
+                >
+                  <option value="ALL">Publics et privés</option>
+                  <option value="PRIVATE">Privés (classe)</option>
+                  <option value="PUBLIC">Publics (accueil)</option>
+                </NativeSelect>
+              </div>
             )}
 
             {/* Underline Filter Tabs */}
@@ -502,6 +608,10 @@ export function CoursesView() {
                         <span>{course.classeNom ?? 'Classe'}</span>
                         <span aria-hidden="true">·</span>
                         <span>{course.matiere}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className={course.isPublic ? 'text-primary font-semibold' : ''}>
+                          {course.isPublic ? 'Public' : 'Privé'}
+                        </span>
                         {course.videoDuration && (
                           <>
                             <span aria-hidden="true">·</span>
@@ -612,6 +722,10 @@ export function CoursesView() {
                   <span>{selectedCourse.classeNom ?? 'Classe'}</span>
                   <span aria-hidden="true" className="text-muted-foreground">·</span>
                   <span>{selectedCourse.anneeScolaire ?? currentSchoolYear()}</span>
+                  <span aria-hidden="true" className="text-muted-foreground">·</span>
+                  <span className={selectedCourse.isPublic ? 'text-primary' : 'text-muted-foreground'}>
+                    {selectedCourse.isPublic ? 'Cours public' : 'Privé · classe uniquement'}
+                  </span>
                   {selectedCourse.videoDuration && (
                     <>
                       <span aria-hidden="true" className="text-muted-foreground">·</span>
@@ -647,6 +761,21 @@ export function CoursesView() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={completedCourseIds.has(selectedCourse.id) ? 'outline' : 'default'}
+                      disabled={completingCourseId === selectedCourse.id}
+                      onClick={() => void markCourseComplete(selectedCourse.id)}
+                      className="whitespace-nowrap shrink-0"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      <span>
+                        {completedCourseIds.has(selectedCourse.id)
+                          ? 'Leçon terminée'
+                          : 'Marquer terminé (+25 XP)'}
+                      </span>
+                    </Button>
                     {(activeVideoId || selectedCourse.youtubeSearchUrl) && (
                       <a
                         href={
@@ -661,6 +790,25 @@ export function CoursesView() {
                         <ExternalLink className="h-3.5 w-3.5 text-primary" />
                         <span>Voir sur YouTube</span>
                       </a>
+                    )}
+                    {user?.role === 'SUPERADMIN' && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={togglingVisibilityId === selectedCourse.id}
+                        onClick={() => void toggleCourseVisibility(selectedCourse)}
+                        className="whitespace-nowrap shrink-0"
+                      >
+                        {selectedCourse.isPublic ? <Lock className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                        <span>
+                          {togglingVisibilityId === selectedCourse.id
+                            ? 'Mise à jour...'
+                            : selectedCourse.isPublic
+                              ? 'Passer en privé'
+                              : 'Rendre public'}
+                        </span>
+                      </Button>
                     )}
                     {user?.role === 'SUPERADMIN' && selectedCourse.isPublic && (
                       <CourseAssetUpload
@@ -756,9 +904,11 @@ export function CoursesView() {
                           checked={quizSelection === optionIndex}
                           onChange={() => {
                             setQuizSelection(optionIndex);
-                            setQuizFeedback(
-                              optionIndex === selectedCourse.quiz![0]!.correctIndex ? 'correct' : 'wrong',
-                            );
+                            const correct = optionIndex === selectedCourse.quiz![0]!.correctIndex;
+                            setQuizFeedback(correct ? 'correct' : 'wrong');
+                            if (correct && !completedCourseIds.has(selectedCourse.id)) {
+                              void markCourseComplete(selectedCourse.id, 100);
+                            }
                           }}
                         />
                         <span>{option}</span>

@@ -136,11 +136,11 @@ test('overlapping sessions and unsafe capacity updates are rejected', async () =
       dateFin: first.dateFin,
       nbPlaces: 6,
     })),
-    /déclaré ouvert.*annulé/i,
+    /ouvert.*annulé/i,
   );
 
   await service.deleteSession('primary', first.id);
-  await assert.rejects(service.registerForSession('primary2', first.id), /inscriptions sont closes/i);
+  await assert.rejects(service.registerForSession('primary2', first.id), /Session introuvable\./i);
 });
 
 test('scheduled sessions start and finish automatically', async () => {

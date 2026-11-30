@@ -3,12 +3,16 @@ import type {
   CreateAssessmentInput,
   BulletinAuditEntry,
   BulletinSummary,
+  CompleteCourseInput,
   Course,
+  CourseCompletionResult,
   CoursePage,
   CourseListQuery,
   CourseIllustration,
   CourseResourceType,
+  CourseVisibilityFilter,
   CursorPage,
+  DashboardInsights,
   CommunityFeedQuery,
   CreateCommunityCommentInput,
   CreateCommunityPostInput,
@@ -20,6 +24,9 @@ import type {
   DecryptedBulletin,
   EventProposal,
   GlobalPublication,
+  GooglePasswordSetupInput,
+  LeaderboardQuery,
+  LeaderboardResponse,
   LibraryListQuery,
   LibraryRecipientOption,
   LibraryResource,
@@ -167,6 +174,13 @@ export function createHttpClient(baseUrl = '/api') {
         `/community/elections/${encodeURIComponent(electionId)}/votes`,
         { method: 'POST', body: JSON.stringify({ candidateId }) },
       ),
+    getGoogleAuthUrl: (intent: 'login' | 'register' = 'login') =>
+      request<{ url: string; configured: boolean }>(withQuery('/auth/google/url', { intent })),
+    setupGooglePassword: (input: GooglePasswordSetupInput) =>
+      request<{ status: 'PENDING_FIRST_LOGIN'; email: string; message: string }>('/auth/google/setup-password', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
     register: (input: RegisterInput) =>
       request<{ user: PublicUser; message: string; verificationRequired?: boolean }>('/auth/register', {
         method: 'POST',
@@ -180,12 +194,18 @@ export function createHttpClient(baseUrl = '/api') {
         body: JSON.stringify({ email }),
       }),
     login: (input: LoginInput) =>
-      request<{ user: PublicUser }>('/auth/login', { method: 'POST', body: JSON.stringify(input) }),
+      request<{ user: PublicUser; accountJustValidated?: boolean }>('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
     logout: () => request<{ ok: boolean }>('/auth/logout', { method: 'POST' }),
     me: () => request<{ user: PublicUser }>('/auth/me'),
     updateProfile: (input: UpdateProfileInput) =>
       request<{ user: PublicUser }>('/profile', { method: 'PUT', body: JSON.stringify(input) }),
     getProfileLearning: () => request<{ learning: ProfileLearningData }>('/profile/learning'),
+    getDashboardInsights: () => request<{ insights: DashboardInsights }>('/profile/dashboard'),
+    getLeaderboard: (query: LeaderboardQuery = {}) =>
+      request<{ leaderboard: LeaderboardResponse }>(withQuery('/profile/leaderboard', query)),
 
     ...createAdminApi(request),
     listOfficialPrograms: () =>
@@ -235,7 +255,7 @@ export function createHttpClient(baseUrl = '/api') {
       `${baseUrl}/admin/official-programs/${encodeURIComponent(programId)}/download`,
 
     // Courses
-    listCourses: (query: CourseListQuery = {}) =>
+    listCourses: (query: CourseListQuery & { visibility?: CourseVisibilityFilter } = {}) =>
       request<{ courses: CoursePage }>(withQuery('/courses', query)),
     createCourse: (input: {
       titre: string;
@@ -251,6 +271,16 @@ export function createHttpClient(baseUrl = '/api') {
       illustration?: CourseIllustration;
     }) =>
       request<{ course: Course }>('/courses', { method: 'POST', body: JSON.stringify(input) }),
+    setCourseVisibility: (courseId: string, isPublic: boolean) =>
+      request<{ course: Course }>(`/courses/${encodeURIComponent(courseId)}/visibility`, {
+        method: 'PATCH',
+        body: JSON.stringify({ isPublic }),
+      }),
+    completeCourse: (courseId: string, input: CompleteCourseInput = {}) =>
+      request<{ completion: CourseCompletionResult }>(`/courses/${encodeURIComponent(courseId)}/complete`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
     uploadCourseAsset: (courseId: string, file: File) => {
       const formData = new FormData();
       formData.append('file', file);

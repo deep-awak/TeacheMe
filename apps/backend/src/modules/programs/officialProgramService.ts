@@ -223,7 +223,10 @@ export class OfficialProgramService {
                     ?? db.classes.find((candidate) => candidate.nom.toLowerCase() === target.classeNom.toLowerCase());
                 if (!schoolClass) throw new ValidationError(`La classe « ${target.classeNom} » n’existe pas dans TeachMe.`);
 
-                const sectionsWithVideos = await this.enrichSectionsWithYouTubeVideos(target.plan.sections, schoolClass.nom);
+                const alreadyEnriched = target.plan.sections.some((section) => Boolean(section.videoId));
+                const sectionsWithVideos = alreadyEnriched
+                    ? target.plan.sections
+                    : await this.enrichSectionsWithYouTubeVideos(target.plan.sections, schoolClass.nom);
 
                 let updated: OfficialProgram;
                 await this.runtime.store.update((next) => {
@@ -244,7 +247,7 @@ export class OfficialProgramService {
                             description: [section.resume, ...section.objectifs.map((objectif) => `Objectif: ${objectif}`)].join('\n'),
                             auteurNom: 'Programme officiel MEN Madagascar',
                             createdAt: new Date().toISOString(),
-                            isPublic: true,
+                            isPublic: false,
                             illustration: section.illustration,
                             officialProgramId: programId,
                             officialProgramSectionId: section.id,

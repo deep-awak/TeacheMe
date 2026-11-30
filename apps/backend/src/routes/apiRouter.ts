@@ -19,7 +19,17 @@ import { asyncHandler } from '@/utils/asyncHandler.js';
 import type { ApiRouterDependencies, AuthedRequest } from '@/types/apiRouteContext.js';
 
 export function createApiRouter(deps: ApiRouterDependencies) {
-  const { service, emailService, tokenService, maxUploadBytes, isProduction, demoMode, emailVerificationEnabled, storageLocalDir } = deps;
+  const {
+    service,
+    emailService,
+    tokenService,
+    googleOAuth,
+    maxUploadBytes,
+    isProduction,
+    demoMode,
+    emailVerificationEnabled,
+    storageLocalDir,
+  } = deps;
   const router = express.Router();
   const upload = multer({
     storage: multer.memoryStorage(),
@@ -33,7 +43,7 @@ export function createApiRouter(deps: ApiRouterDependencies) {
   });
   const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: 10,
+    limit: 20,
     standardHeaders: true,
     legacyHeaders: false,
   });
@@ -68,8 +78,9 @@ export function createApiRouter(deps: ApiRouterDependencies) {
     const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https' || isProduction;
     res.cookie('teachme_session', token, {
       httpOnly: true,
-      sameSite: 'lax',
+      sameSite: isHttps ? 'none' : 'lax',
       secure: isHttps,
+      ...(isHttps ? { partitioned: true } : {}),
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
   };
@@ -87,7 +98,7 @@ export function createApiRouter(deps: ApiRouterDependencies) {
 
   const wrap = asyncHandler;
   const routeContext = {
-    router, service, emailService, upload, requireAuth, parseOrThrow, wrap,
+    router, service, emailService, googleOAuth, upload, requireAuth, parseOrThrow, wrap,
     setSessionCookie, registrationLimiter, authLimiter, emailLimiter,
     eventProposalLimiter, sessionWriteLimiter, communityWriteLimiter, isProduction, demoMode, emailVerificationEnabled, storageLocalDir,
   };

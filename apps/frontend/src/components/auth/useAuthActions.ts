@@ -1,10 +1,32 @@
 import type { FormEvent } from 'react';
 import type { PublicUser } from '@teachme/shared';
-import {
-  LoginSchema, RegisterSchema, ResendVerificationSchema, VerifyEmailSchema,
-} from '@teachme/shared';
+import { GooglePasswordSetupSchema, LoginSchema } from '@teachme/shared';
 import { HttpApiError, type HttpClient } from '@/lib/httpClient';
-import type { AuthMode } from '@/components/auth/PublicPages';
+import type { AuthMode } from '@/types/navigation';
+
+export type GoogleSetupProfile = {
+  email: string;
+  name: string;
+  isExistingAccount: boolean;
+};
+
+type GooglePopupEventData =
+  | { type: 'TEACHME_GOOGLE_AUTH'; status: 'SIGNED_IN' }
+  | { type: 'TEACHME_GOOGLE_AUTH'; status: 'NEEDS_FIRST_PASSWORD_LOGIN'; email: string }
+  | {
+      type: 'TEACHME_GOOGLE_AUTH';
+      status: 'ACCOUNT_NOT_FOUND';
+      email: string;
+      name: string;
+      setupToken: string;
+    }
+  | {
+      type: 'TEACHME_GOOGLE_AUTH';
+      status: 'NEEDS_PASSWORD_SETUP';
+      setupToken: string;
+      profile: GoogleSetupProfile;
+    }
+  | { type: 'TEACHME_GOOGLE_AUTH'; status: 'ERROR'; message: string };
 
 type Props = {
   http: HttpClient;
@@ -12,30 +34,34 @@ type Props = {
   notify: (message: string, tone?: 'success' | 'error' | 'info') => void;
   setSubmitting: (value: boolean) => void;
   setError: (message: string | null) => void;
+  setInfo: (message: string | null) => void;
   setMode: (mode: AuthMode) => void;
+  setLoginIdentifiant: (value: string) => void;
+  setLoginPassword: (value: string) => void;
+  setSetupToken: (value: string) => void;
+  setGoogleProfile: (profile: GoogleSetupProfile | null) => void;
+  setSetupNomComplet: (value: string) => void;
+  setSetupPassword: (value: string) => void;
+  setSetupPasswordConfirmation: (value: string) => void;
   loginIdentifiant: string;
   loginPassword: string;
-  regIdentifiant: string;
-  regEmailFoyer: string;
-  regNomComplet: string;
-  regClasseId: string;
-  regPassword: string;
-  regPasswordConfirmation: string;
-  regConsent: boolean;
-  verificationEmail: string;
-  verificationCode: string;
-  verificationPassword: string;
-  verificationPasswordConfirmation: string;
-  resendEmail: string;
-  setVerificationEmail: (email: string) => void;
-  setVerificationCode: (code: string) => void;
+  setupToken: string;
+  googleProfile: GoogleSetupProfile | null;
+  setupNomComplet: string;
+  setupClasseId: string;
+  setupPassword: string;
+  setupPasswordConfirmation: string;
+  setupConsent: boolean;
 };
 
 export function useAuthActions(props: Props) {
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     props.setError(null);
-    const parsed = LoginSchema.safeParse({ identifiant: props.loginIdentifiant, password: props.loginPassword });
+    const parsed = LoginSchema.safeParse({
+      identifiant: props.loginIdentifiant,
+      password: props.loginPassword,
+    });
     if (!parsed.success) {
       props.setError(parsed.error.issues[0]?.message ?? 'Champs invalides.');
       return;
@@ -44,104 +70,163 @@ export function useAuthActions(props: Props) {
     try {
       const response = await props.http.login(parsed.data);
       props.setUser(response.user);
-      props.notify(`Bienvenue, ${response.user.nomComplet}`, 'success');
+      props.notify(
+        response.accountJustValidated
+          ? `Compte validé ! Bienvenue, ${response.user.nomComplet}.`
+          : `Bienvenue, ${response.user.nomComplet}`,
+        'success',
+      );
     } catch (error) {
+      if (error instanceof HttpApiError && error.code === 'ACCOUNT_NOT_FOUND') {
+        props.setSetupToken('');
+        props.setGoogleProfile(null);
+        props.setMode('register');
+        props.setInfo(error.message);
+        return;
+      }
       props.setError(error instanceof HttpApiError ? error.message : 'Connexion impossible.');
     } finally {
       props.setSubmitting(false);
     }
   };
-  const handleRegister = async (event: FormEvent<HTMLFormElement>) => {
+
+  const handleGoogleAuth = async (intent: 'login' | 'register' = 'login') => {
+    props.setError(null);
+    props.setInfo(null);
+    props.setSubmitting(true);
+    try {
+      const { url } = await props.http.getGoogleAuthUrl(intent);
+      const width = 520;
+      const height = 640;
+      const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - width) / 2));
+      const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - height) / 2));
+      const popup = window.open(
+        url,
+        'teachme_google_auth',
+        `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`,
+      );
+      if (!popup) {
+        props.setError('Autorisez l’ouverture des fenêtres pop-up pour continuer avec Google.');
+        props.setSubmitting(false);
+        return;
+      }
+
+      const cleanup = () => {
+        window.removeEventListener('message', onMessage);
+        window.clearInterval(closedCheck);
+      };
+
+      const onMessage = async (event: MessageEvent<unknown>) => {
+        if (event.origin !== window.location.origin) return;
+        const data = event.data as Partial<GooglePopupEventData> | null;
+        if (!data || data.type !== 'TEACHME_GOOGLE_AUTH') return;
+        cleanup();
+        try {
+          if (data.status === 'SIGNED_IN') {
+            const me = await props.http.me();
+            props.setUser(me.user);
+            props.notify(`Bienvenue, ${me.user.nomComplet}`, 'success');
+            return;
+          }
+          if (data.status === 'NEEDS_FIRST_PASSWORD_LOGIN') {
+            props.setLoginIdentifiant(data.email ?? '');
+            props.setLoginPassword('');
+            props.setMode('first-login');
+            props.setInfo(
+              'Votre mot de passe est déjà enregistré. Saisissez votre email et ce mot de passe pour valider définitivement votre compte.',
+            );
+            return;
+          }
+          if (data.status === 'ACCOUNT_NOT_FOUND' && data.setupToken && data.email) {
+            const displayName = data.name ?? data.email;
+            props.setSetupToken(data.setupToken);
+            props.setGoogleProfile({
+              email: data.email,
+              name: displayName,
+              isExistingAccount: false,
+            });
+            props.setSetupNomComplet(displayName);
+            props.setMode('register');
+            props.setInfo(
+              `Aucun compte n’est encore lié à l’adresse ${data.email}. Créez votre compte ci-dessous pour vous inscrire.`,
+            );
+            return;
+          }
+          if (data.status === 'NEEDS_PASSWORD_SETUP' && data.setupToken && data.profile) {
+            props.setSetupToken(data.setupToken);
+            props.setGoogleProfile(data.profile);
+            props.setSetupNomComplet(data.profile.name);
+            props.setSetupPassword('');
+            props.setSetupPasswordConfirmation('');
+            props.setMode('google-setup');
+            return;
+          }
+          if (data.status === 'ERROR') {
+            props.setError(data.message ?? 'Connexion Google impossible.');
+          }
+        } catch (err) {
+          props.setError(err instanceof HttpApiError ? err.message : 'Connexion Google impossible.');
+        } finally {
+          props.setSubmitting(false);
+        }
+      };
+
+      window.addEventListener('message', onMessage);
+      const closedCheck = window.setInterval(() => {
+        if (popup.closed) {
+          cleanup();
+          props.setSubmitting(false);
+        }
+      }, 400);
+    } catch (error) {
+      props.setError(error instanceof HttpApiError ? error.message : 'Connexion Google indisponible.');
+      props.setSubmitting(false);
+    }
+  };
+
+  const handleGooglePasswordSetup = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     props.setError(null);
-    const parsed = RegisterSchema.safeParse({
-      identifiant: props.regIdentifiant,
-      emailFoyer: props.regEmailFoyer,
-      nomComplet: props.regNomComplet,
-      classeId: props.regClasseId,
-      password: props.regPassword,
-      confirmationMotDePasse: props.regPasswordConfirmation,
-      consentementMineur: props.regConsent,
+    const isExisting = Boolean(props.googleProfile?.isExistingAccount);
+    if (!isExisting && !props.setupClasseId) {
+      props.setError('Veuillez choisir votre classe.');
+      return;
+    }
+    if (!isExisting && !props.setupConsent) {
+      props.setError('Le consentement parental ou personnel est requis.');
+      return;
+    }
+    const parsed = GooglePasswordSetupSchema.safeParse({
+      setupToken: props.setupToken,
+      password: props.setupPassword,
+      confirmationMotDePasse: props.setupPasswordConfirmation,
+      ...(isExisting ? {} : {
+        classeId: props.setupClasseId,
+        nomComplet: props.setupNomComplet,
+        consentementMineur: props.setupConsent,
+      }),
     });
     if (!parsed.success) {
       props.setError(parsed.error.issues[0]?.message ?? 'Veuillez vérifier le formulaire.');
       return;
     }
+
     props.setSubmitting(true);
     try {
-      const response = await props.http.register(parsed.data);
-      if (response.verificationRequired === false || response.user.emailVerificationRequired === false) {
-        props.setUser(response.user);
-        props.notify(response.message, 'success');
-        return;
-      }
-      props.setVerificationEmail(parsed.data.emailFoyer);
-      props.setVerificationCode('');
-      props.setMode('verify');
-      props.notify(response.message, 'success');
+      const response = await props.http.setupGooglePassword(parsed.data);
+      props.setLoginIdentifiant(response.email);
+      props.setLoginPassword('');
+      props.setSetupToken('');
+      props.setGoogleProfile(null);
+      props.setMode('first-login');
+      props.setInfo(response.message);
+      props.notify('Mot de passe enregistré. Connectez-vous pour valider votre compte.', 'success');
     } catch (error) {
-      if (error instanceof HttpApiError && error.status === 503) {
-        props.setVerificationEmail(parsed.data.emailFoyer);
-        props.setVerificationCode('');
-        props.setMode('verify');
-      }
-      props.setError(error instanceof HttpApiError ? error.message : 'Inscription impossible.');
+      props.setError(error instanceof HttpApiError ? error.message : 'Enregistrement du mot de passe impossible.');
     } finally {
       props.setSubmitting(false);
     }
   };
-  const handleVerifyEmail = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    props.setError(null);
-    if (props.verificationPassword !== props.verificationPasswordConfirmation) {
-      props.setError('Les deux mots de passe ne correspondent pas.');
-      return;
-    }
-    const parsed = VerifyEmailSchema.safeParse({
-      email: props.verificationEmail,
-      code: props.verificationCode,
-      ...(props.verificationPassword ? { password: props.verificationPassword } : {}),
-    });
-    if (!parsed.success) {
-      props.setError(parsed.error.issues[0]?.message ?? 'Lien ou mot de passe invalide.');
-      return;
-    }
-    props.setSubmitting(true);
-    try {
-      const response = await props.http.verifyEmail(parsed.data);
-      props.setUser(response.user);
-      props.notify(`Adresse vérifiée. Bienvenue, ${response.user.nomComplet}.`, 'success');
-    } catch (error) {
-      props.setError(error instanceof HttpApiError ? error.message : 'Vérification impossible.');
-    } finally {
-      props.setSubmitting(false);
-    }
-  };
-  const handleResendVerification = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    props.setError(null);
-    const parsed = ResendVerificationSchema.safeParse({ email: props.resendEmail });
-    if (!parsed.success) {
-      props.setError(parsed.error.issues[0]?.message ?? 'Adresse email invalide.');
-      return;
-    }
-    props.setSubmitting(true);
-    try {
-      const response = await props.http.resendVerification(parsed.data.email);
-      if (response.verificationRequired === false) {
-        props.notify(response.message, 'info');
-        props.setMode('login');
-        return;
-      }
-      props.setVerificationEmail(parsed.data.email);
-      props.setVerificationCode('');
-      props.notify(response.message, 'success');
-      props.setMode('verify');
-    } catch (error) {
-      props.setError(error instanceof HttpApiError ? error.message : 'Envoi impossible.');
-    } finally {
-      props.setSubmitting(false);
-    }
-  };
-  return { handleLogin, handleRegister, handleVerifyEmail, handleResendVerification };
+
+  return { handleLogin, handleGoogleAuth, handleGooglePasswordSetup };
 }

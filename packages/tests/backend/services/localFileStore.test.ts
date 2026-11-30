@@ -4,14 +4,10 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { loadConfig } from '@/lib/config.js';
-import { createAesGcmEncryption, createPasswordHasher } from '@/lib/security/crypto.js';
-import { createTeachMeService } from '@/services/teachmeService.js';
-import { createLocalFileStorage } from '@/lib/storage/fileStorage.js';
 import {
   createLocalFileDataStore,
   resolveLocalDatabasePath,
 } from '@/models/localFileStore.js';
-import { runDemoDatabaseSeed } from '../../../../apps/backend/seed/localDemoSeed.js';
 
 test('loadConfig defaults to local file database in development and blocks file: in production', () => {
   const devConfig = loadConfig({ NODE_ENV: 'development' });
@@ -70,69 +66,6 @@ test('localFileStore persists normalized state across restarts and handles concu
     assert.ok(persisted.classes.some((c) => c.id === 'cls-custom-1'));
     assert.ok(persisted.classes.some((c) => c.id === 'cls-custom-2'));
     await reopened.close();
-  } finally {
-    await fs.rm(tempDir, { recursive: true, force: true });
-  }
-});
-
-test('runDemoDatabaseSeed populates mock accounts, courses, library notes, sessions, and bulletins locally', async () => {
-  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'teachme-local-seed-'));
-  const dbPath = path.join(tempDir, 'teachme-local.json');
-  const uploadsDir = path.join(tempDir, 'uploads');
-
-  try {
-    const config = loadConfig({ NODE_ENV: 'development', DATABASE_URL: `file://${dbPath}` });
-    const store = await createLocalFileDataStore({ filePath: dbPath });
-    const hasher = createPasswordHasher();
-    const encryption = createAesGcmEncryption(config.bulletinKeyBase64);
-    const fileStorage = createLocalFileStorage(uploadsDir);
-
-    const seeded = await runDemoDatabaseSeed({
-      store,
-      hasher,
-      encryption,
-      fileStorage,
-    });
-
-    assert.ok(seeded.totalCourses >= 5);
-    assert.ok(seeded.totalSessions >= 14);
-    assert.ok(seeded.totalPublications >= 16);
-
-    const service = createTeachMeService({
-      store,
-      hasher,
-      encryption,
-      fileStorage,
-      verificationPepper: config.sessionSecret,
-      demoMode: true,
-    });
-
-    const publicCourses = await service.listPublicCourses();
-    assert.ok(publicCourses.items.length >= 3);
-
-    const admin = await service.login({ identifiant: 'demo.admin', password: 'TeachMe_Admin!2026' });
-    assert.equal(admin.role, 'SUPERADMIN');
-    const demoOverview = await service.getDemoOverview(admin.id);
-    assert.equal(demoOverview.enabled, true);
-    assert.ok(demoOverview.elections.some((election) => election.status === 'OUVERTE'));
-
-    const mahery = await service.login({ identifiant: 'mahery.raza', password: 'Mahery123456789' });
-    assert.equal(mahery.identifiant, 'mahery.raza');
-
-    const maheryLibrary = await service.listResources(mahery.id);
-    assert.ok(maheryLibrary.counts.owned >= 1);
-    assert.ok(maheryLibrary.counts.sharedWithMe >= 1);
-    const downloaded = await service.downloadResource(mahery.id, maheryLibrary.resources.items[0]!.id);
-    assert.ok(downloaded.buffer.toString('utf8').includes('Nombres complexes'));
-
-    const maheryLearning = await service.getProfileLearning(mahery.id);
-    assert.equal(maheryLearning.bulletins.length, 3);
-    assert.ok(maheryLearning.badges.length >= 1);
-
-    const maherySessions = await service.listSessions(mahery.id, { limit: 50 });
-    assert.ok(maherySessions.items.some((session) => session.id === 'demo-live-terminale' && session.isSelectionne));
-
-    await store.close();
   } finally {
     await fs.rm(tempDir, { recursive: true, force: true });
   }

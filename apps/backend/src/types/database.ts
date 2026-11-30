@@ -19,6 +19,8 @@ export type StoredUser = {
   emailVerificationExpiresAt?: string | null;
   requiresPasswordSetup?: boolean;
   requiresEmailVerification?: boolean;
+  googleSub?: string | null;
+  pendingPasswordValidation?: boolean;
 };
 
 export type StoredResource = Omit<LibraryResource, 'ownerNom' | 'sharedWithIdentifiants'> & {
@@ -101,6 +103,16 @@ export type StoredAssessment = {
   createdAt: string;
 };
 
+export type StoredCourseCompletion = {
+  id: string;
+  userId: string;
+  courseId: string;
+  quizScore?: number;
+  minutesSpent: number;
+  xpEarned: number;
+  completedAt: string;
+};
+
 export type TeachMeDatabase = {
   users: StoredUser[];
   classes: SchoolClass[];
@@ -121,6 +133,7 @@ export type TeachMeDatabase = {
   officialPrograms: OfficialProgram[];
   officialProgramChunks: OfficialProgramChunk[];
   learningProgress: Array<LearningProgress & { userId: string }>;
+  courseCompletions: StoredCourseCompletion[];
 };
 
 export type DataStore = {

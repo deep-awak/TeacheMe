@@ -2,6 +2,7 @@ export type NavTab =
   | 'dashboard'
   | 'community'
   | 'courses'
+  | 'leaderboard'
   | 'library'
   | 'sessions'
   | 'bulletins'
@@ -12,4 +13,4 @@ export type ToastTone = 'success' | 'error' | 'info';
 
 export type PublicPage = 'home' | 'conditions' | 'regles' | 'catalog' | 'course' | 'events';
 
-export type AuthMode = 'login' | 'register' | 'verify' | 'resend';
+export type AuthMode = 'login' | 'register' | 'google-setup' | 'first-login';
