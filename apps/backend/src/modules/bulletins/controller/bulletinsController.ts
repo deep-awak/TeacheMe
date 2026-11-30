@@ -9,13 +9,14 @@ export function createBulletinsController(context: ApiControllerContext) {
       res.json({ bulletins });
     },
     deposit: async (req, res) => {
+      const rawBody = req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {};
       const normalizedBody = {
-        ...req.body,
-        redoublement: req.body.redoublement === 'true' || req.body.redoublement === true,
+        ...rawBody,
+        redoublement: rawBody.redoublement === 'true' || rawBody.redoublement === true,
         consentementChiffrement:
-          req.body.consentementChiffrement === 'true' || req.body.consentementChiffrement === true,
+          rawBody.consentementChiffrement === 'true' || rawBody.consentementChiffrement === true,
         consentementProfil:
-          req.body.consentementProfil === 'true' || req.body.consentementProfil === true,
+          rawBody.consentementProfil === 'true' || rawBody.consentementProfil === true,
       };
       const input = parseOrThrow(DepositBulletinSchema, normalizedBody);
       const attachment = req.file

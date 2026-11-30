@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ValidationError } from '@/lib/errors.js';
 import type { ApiController, ApiControllerContext } from '@/types/apiRouteContext.js';
 
 export function createOfficialProgramController(context: ApiControllerContext) {
@@ -17,7 +18,7 @@ export function createOfficialProgramController(context: ApiControllerContext) {
         },
         upload: async (req, res) => {
             const classeId = parseOrThrow(z.string().trim().min(1).max(120), String(req.params.classeId ?? ''));
-            if (!req.file) throw new Error('Aucun fichier PDF fourni.');
+            if (!req.file) throw new ValidationError('Aucun fichier PDF fourni.');
             const program = await service.uploadOfficialProgram(req.userId ?? '', classeId, req.file.originalname, req.file.buffer);
             res.status(201).json({ program });
         },

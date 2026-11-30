@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Server as SocketIOServer } from 'socket.io';
 import { compose } from '@/compose.js';
+import { errorController } from '@/controllers/errorController.js';
 import { registerLiveHandlers } from '@/modules/live/route/signaling.js';
 
 dotenv.config();
@@ -56,6 +57,7 @@ async function startServer() {
 
   // Mount API routes
   app.use('/api', container.apiRouter);
+  app.use('/api', errorController);
   app.get('/healthz', (_req, res) => {
     res.status(200).json({ ok: true, service: 'teachme' });
   });
