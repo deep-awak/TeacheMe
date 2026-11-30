@@ -150,7 +150,7 @@ export function DashboardPanels(props: Props) {
           <CardContent className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-medium text-primary">
-                <span>Session Live prête</span>
+                <span>Session Google Meet prête</span>
                 <span aria-hidden="true">·</span>
                 <span className="text-muted-foreground">{activeLive.matiere}</span>
                 <span aria-hidden="true">·</span>
@@ -172,7 +172,7 @@ export function DashboardPanels(props: Props) {
               className="self-start md:self-auto"
             >
               <Video className="h-4 w-4" />
-              <span>Rejoindre la salle Live</span>
+              <span>Ouvrir Google Meet</span>
               <ArrowRight className="h-4 w-4" />
             </Button>
           </CardContent>

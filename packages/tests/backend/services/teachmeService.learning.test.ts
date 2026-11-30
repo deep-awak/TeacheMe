@@ -57,7 +57,7 @@ test('class program courses retain their school year, chapter and resource type'
     classeId: 'cls-college-3e',
     description: 'Comparer des fractions à partir de représentations simples.',
     anneeScolaire: '2026-2027',
-    typeRessource: 'EXERCICE',
+    typeResource: 'EXERCICE',
     chapitre: 'Nombres et calculs',
     isPublic: false,
   });

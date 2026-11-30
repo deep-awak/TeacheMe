@@ -1,6 +1,5 @@
 import type { FormEvent } from 'react';
 import type { SchoolClass } from '@teachme/shared';
-import type { AuthMode } from '@/components/auth/PublicPages';
 import {
   Button,
   Checkbox,
@@ -17,9 +16,11 @@ import {
   TabsTrigger,
 } from '@/components/ui';
 
+type LegacyAuthMode = 'login' | 'register' | 'verify' | 'resend';
+
 type Props = {
   open: boolean;
-  mode: AuthMode;
+  mode: LegacyAuthMode;
   submitting: boolean;
   error: string | null;
   classes: SchoolClass[];
@@ -40,7 +41,7 @@ type Props = {
   verificationPasswordConfirmation: string;
   resendEmail: string;
   onClose: () => void;
-  onModeChange: (mode: AuthMode) => void;
+  onModeChange: (mode: LegacyAuthMode) => void;
   onLoginIdChange: (value: string) => void;
   onLoginPasswordChange: (value: string) => void;
   onRegisterIdChange: (value: string) => void;
@@ -94,7 +95,7 @@ export function AuthDialog(props: Props) {
         {(mode === 'login' || mode === 'register') && (
           <Tabs
             value={mode}
-            onValueChange={(value) => props.onModeChange(value as AuthMode)}
+            onValueChange={(value) => props.onModeChange(value as LegacyAuthMode)}
             className="mt-2"
           >
             <TabsList className="grid h-10 w-full grid-cols-2 rounded-xl">

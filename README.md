@@ -53,6 +53,16 @@ Prérequis : Node.js, npm et PostgreSQL en local.
 
    Ouvrez [http://localhost:5173](http://localhost:5173). Vite écoute sur toutes les interfaces réseau et affiche aussi l’adresse LAN disponible.
 
+### Backend Java et frontend
+
+Pour démarrer le backend Java avec ses dépendances Docker, puis le frontend Vite avec une seule commande, utilisez à la racine du dépôt :
+
+```bash
+./dev-java.sh
+```
+
+Le script démarre les services de `apps/backend-java/compose.yaml`, lance le frontend sur [http://localhost:5173](http://localhost:5173), puis arrête les conteneurs backend quand le frontend s’arrête. Il requiert Docker Compose v2, Node.js et npm. Sans `apps/backend-java/.env`, il utilise les paramètres de développement de `apps/backend-java/.env`; la connexion Google requiert toutefois des identifiants OAuth réels configurés dans `apps/backend-java/.env`. Le projet Compose dédié `teachme-java-dev` évite de réutiliser les anciens volumes PostgreSQL initialisés avec d’autres identifiants; ces volumes existants ne sont pas supprimés, et les nouvelles bases démarrent vides. Le nom peut être personnalisé avec `COMPOSE_PROJECT_NAME` dans le fichier `.env`.
+
 ## Démonstration ONG
 
 ### Comptes locaux

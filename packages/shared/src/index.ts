@@ -1,4 +1,5 @@
 export * from './accounts.js';
+export * from './assignments.js';
 export * from './assessments.js';
 export * from './bulletins.js';
 export * from './common.js';

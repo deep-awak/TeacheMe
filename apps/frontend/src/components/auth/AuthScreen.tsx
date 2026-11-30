@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import type { CreateEventProposalInput } from '@teachme/shared';
-import { AuthDialog } from '@/components/auth/AuthDialog';
+import { GoogleAuthDialog } from '@/components/auth/GoogleAuthDialog';
 import type { AuthMode, PublicPage } from '@/types/navigation';
 import { LoadingState } from '@/components/ui';
 import { courseIdFromPath, pageFromPath, pathForPage } from '@/components/auth/publicNavigation';
@@ -16,7 +16,7 @@ const PublicPages = lazy(async () => {
 export function AuthScreen() {
   const {
     http, classes, classesLoading, classesError, refreshClasses, publicCourses,
-    publicCoursesLoading, publicCoursesError, refreshPublicCourses, setUser, notify,
+    publicCoursesLoading, publicCoursesError, refreshPublicCourses, notify,
   } = useApp();
   const [page, setPage] = useState<PublicPage>(() => pageFromPath(window.location.pathname));
   const [courseId, setCourseId] = useState<string | null>(() => courseIdFromPath(window.location.pathname));
@@ -24,20 +24,9 @@ export function AuthScreen() {
   const [mode, setMode] = useState<AuthMode>('login');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [loginIdentifiant, setLoginIdentifiant] = useState('');
-  const [loginPassword, setLoginPassword] = useState('');
-  const [regIdentifiant, setRegIdentifiant] = useState('');
-  const [regEmailFoyer, setRegEmailFoyer] = useState('');
-  const [regNomComplet, setRegNomComplet] = useState('');
-  const [regClasseId, setRegClasseId] = useState('');
-  const [regPassword, setRegPassword] = useState('');
-  const [regPasswordConfirmation, setRegPasswordConfirmation] = useState('');
-  const [regConsent, setRegConsent] = useState(false);
-  const [verificationEmail, setVerificationEmail] = useState('');
-  const [verificationCode, setVerificationCode] = useState('');
-  const [verificationPassword, setVerificationPassword] = useState('');
-  const [verificationPasswordConfirmation, setVerificationPasswordConfirmation] = useState('');
-  const [resendEmail, setResendEmail] = useState('');
+  const [registrationName, setRegistrationName] = useState('');
+  const [registrationClassId, setRegistrationClassId] = useState('');
+  const [registrationConsent, setRegistrationConsent] = useState(false);
 
   useDocumentSeo(
     page === 'catalog'
@@ -87,6 +76,24 @@ export function AuthScreen() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const authError = url.searchParams.get('authError');
+    if (!authError) return;
+
+    setAuthOpen(true);
+    setMode('login');
+    setErrorMsg(authError === 'account_unavailable'
+      ? 'Ce compte est suspendu. Contactez l’équipe TeachMe.'
+      : authError === 'registration_required'
+        ? 'Aucun profil TeachMe ne correspond à ce compte. Choisissez « Créer un compte » pour demander une inscription.'
+        : authError === 'google_not_configured'
+          ? 'La connexion Google sera disponible après la configuration des identifiants OAuth par l’administrateur.'
+        : 'Connexion Google impossible. Vérifiez la configuration ou réessayez.');
+    url.searchParams.delete('authError');
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+  }, []);
+
   const navigatePage = (nextPage: PublicPage) => {
     const nextPath = pathForPage(nextPage);
     if (window.location.pathname !== nextPath) window.history.pushState(null, '', nextPath);
@@ -124,13 +131,7 @@ export function AuthScreen() {
     setMode(nextMode);
     setAuthOpen(true);
   };
-  const authActions = useAuthActions({
-    http, setUser, notify, setSubmitting, setError: setErrorMsg, setMode,
-    loginIdentifiant, loginPassword, regIdentifiant, regEmailFoyer, regNomComplet,
-    regClasseId, regPassword, regPasswordConfirmation, regConsent,
-    verificationEmail, verificationCode, verificationPassword, verificationPasswordConfirmation, resendEmail,
-    setVerificationEmail, setVerificationCode,
-  });
+  const authActions = useAuthActions({ http, setSubmitting, setError: setErrorMsg });
 
   return (
     <>
@@ -146,30 +147,27 @@ export function AuthScreen() {
           onRefreshPublicCourses={() => void refreshPublicCourses()}
         />
       </Suspense>
-      <AuthDialog
+      <GoogleAuthDialog
         open={authOpen}
         mode={mode} submitting={submitting} error={errorMsg}
-        classes={classes} classesLoading={classesLoading} classesError={classesError}
-        loginIdentifiant={loginIdentifiant} loginPassword={loginPassword}
-        regIdentifiant={regIdentifiant} regEmailFoyer={regEmailFoyer} regNomComplet={regNomComplet}
-        regClasseId={regClasseId} regPassword={regPassword} regPasswordConfirmation={regPasswordConfirmation}
-        regConsent={regConsent} verificationEmail={verificationEmail} verificationCode={verificationCode}
-        verificationPassword={verificationPassword}
-        verificationPasswordConfirmation={verificationPasswordConfirmation} resendEmail={resendEmail}
+        classes={classes}
+        classesLoading={classesLoading}
+        classesError={classesError}
+        fullName={registrationName}
+        classId={registrationClassId}
+        guardianConsent={registrationConsent}
         onClose={() => setAuthOpen(false)} onModeChange={(nextMode) => { setMode(nextMode); setErrorMsg(null); }}
-        onLoginIdChange={setLoginIdentifiant} onLoginPasswordChange={setLoginPassword}
-        onRegisterIdChange={setRegIdentifiant} onRegisterEmailChange={setRegEmailFoyer}
-        onRegisterNameChange={setRegNomComplet} onRegisterClassChange={setRegClasseId}
-        onRegisterPasswordChange={setRegPassword} onRegisterConfirmationChange={setRegPasswordConfirmation}
-        onConsentChange={setRegConsent} onVerificationPasswordChange={setVerificationPassword}
-        onVerificationEmailChange={setVerificationEmail}
-        onVerificationCodeChange={(value) => setVerificationCode(value.replace(/\D/g, '').slice(0, 6))}
-        onVerificationConfirmationChange={setVerificationPasswordConfirmation}
-        onResendEmailChange={setResendEmail}
-        onResendEmailStart={() => { setResendEmail(verificationEmail || regEmailFoyer); setMode('resend'); setErrorMsg(null); }}
+        onFullNameChange={setRegistrationName}
+        onClassChange={setRegistrationClassId}
+        onGuardianConsentChange={setRegistrationConsent}
         onRetryClasses={() => void refreshClasses()}
-        onLogin={authActions.handleLogin} onRegister={authActions.handleRegister}
-        onVerify={authActions.handleVerifyEmail} onResend={authActions.handleResendVerification}
+        onGoogleLogin={(nextMode) => authActions.handleGoogleLogin(nextMode, nextMode === 'register'
+          ? {
+            nomComplet: registrationName,
+            classeId: registrationClassId,
+            consentementMineur: registrationConsent,
+          }
+          : undefined)}
       />
     </>
   );

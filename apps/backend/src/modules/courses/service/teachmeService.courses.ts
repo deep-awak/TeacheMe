@@ -97,7 +97,7 @@ export class CourseService {
           classeId: cls.id,
           classeNom: cls.nom,
           anneeScolaire: input.anneeScolaire ?? currentSchoolYear(),
-          typeRessource: input.typeRessource ?? 'LECON',
+          typeResource: input.typeResource ?? 'LECON',
           chapitre: input.chapitre?.trim() || undefined,
           description: input.description,
           auteurNom: actor.nomComplet,

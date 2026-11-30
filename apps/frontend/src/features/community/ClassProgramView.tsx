@@ -5,6 +5,7 @@ import { currentSchoolYear, curriculumReferencesForClass, type CourseResourceTyp
 import { useApp } from '@/context/AppContext';
 import { CourseAssets } from '@/features/courses/CourseAssets';
 import { ClassAssessmentsPanel } from '@/features/community/ClassAssessmentsPanel';
+import { ClassAssignmentsPanel } from '@/features/community/ClassAssignmentsPanel';
 import { OfficialLearningView } from '@/features/community/OfficialLearningView';
 import { queryKeys } from '@/lib/queryKeys';
 import {
@@ -193,6 +194,7 @@ export function ClassProgramView() {
         </Card>
       )}
 
+      <ClassAssignmentsPanel />
       <ClassAssessmentsPanel />
 
       <Tabs

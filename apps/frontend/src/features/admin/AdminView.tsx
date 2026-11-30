@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { AdminClassesPanel } from '@/features/admin/AdminClassesPanel';
 import { AdminAssessmentsPanel } from '@/features/admin/AdminAssessmentsPanel';
+import { AdminAssignmentsPanel } from '@/features/admin/AdminAssignmentsPanel';
 import { AdminDemoPanel } from '@/features/admin/AdminDemoPanel';
 import { AdminProposalPanel } from '@/features/admin/AdminProposalPanel';
 import { AdminPublicationPanel } from '@/features/admin/AdminPublicationPanel';
@@ -15,7 +16,7 @@ import { PageHeader, Tabs, TabsContent, TabsList, TabsTrigger } from '@/componen
 export function AdminView() {
   const { classes } = useApp();
   const [userSearch, setUserSearch] = useState('');
-  const [adminTab, setAdminTab] = useState<'users' | 'publications' | 'assessments' | 'programs'>('programs');
+  const [adminTab, setAdminTab] = useState<'users' | 'publications' | 'assessments' | 'assignments' | 'programs'>('programs');
   const data = useAdminData(userSearch);
   const actions = useAdminActions(data);
 
@@ -52,6 +53,9 @@ export function AdminView() {
           </TabsTrigger>
           <TabsTrigger value="assessments" className="px-4 py-1.5">
             Examens QCM
+          </TabsTrigger>
+          <TabsTrigger value="assignments" className="px-4 py-1.5">
+            Devoirs & Corrections
           </TabsTrigger>
         </TabsList>
 
@@ -134,6 +138,9 @@ export function AdminView() {
 
         <TabsContent value="assessments" className="space-y-6">
           <AdminAssessmentsPanel classes={classes} />
+        </TabsContent>
+        <TabsContent value="assignments" className="space-y-6">
+          <AdminAssignmentsPanel classes={classes} />
         </TabsContent>
         <TabsContent value="programs" className="space-y-6">
           <AdminOfficialProgramsPanel classes={classes} />

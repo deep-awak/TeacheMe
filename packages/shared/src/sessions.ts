@@ -103,6 +103,7 @@ export type StudySession = {
   feedbackCount?: number;
   averageRating?: number | null;
   createdAt: string;
+  meetUrl?: string | null;
 };
 
 export type SessionListQuery = CursorPageRequest & {

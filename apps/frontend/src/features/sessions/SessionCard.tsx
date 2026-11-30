@@ -1,19 +1,21 @@
 import { CheckCircle2, MessageSquare, Ban, UserPlus, Video } from 'lucide-react';
 import type { PublicUser, StudySession } from '@teachme/shared';
 import { Button, Card, CardContent, Separator } from '@/components/ui';
+import { SessionAttendancePanel } from '@/features/sessions/SessionAttendancePanel';
 
 type Props = {
   session: StudySession;
   user: PublicUser;
   onRegister: (sessionId: string) => void;
-  onEnterLive: (session: StudySession) => void;
+  onOpenMeeting: (session: StudySession) => void;
+  onSyncMeeting: (sessionId: string) => void;
   onOpenFeedback: (session: StudySession) => void;
   onInviteAll: (sessionId: string) => void;
   onRespondInvitation: (sessionId: string, response: 'ACCEPTEE' | 'REFUSEE') => void;
   onCancel: (session: StudySession) => void;
 };
 
-export function SessionCard({ session, user, onRegister, onEnterLive, onOpenFeedback, onInviteAll, onRespondInvitation, onCancel }: Props) {
+export function SessionCard({ session, user, onRegister, onOpenMeeting, onSyncMeeting, onOpenFeedback, onInviteAll, onRespondInvitation, onCancel }: Props) {
   const isHost = session.animateurId === user.id;
   const isAdmin = user.role === 'SUPERADMIN';
   const isTargeted = Boolean(user.classeId && session.classeIds.includes(user.classeId));
@@ -87,10 +89,17 @@ export function SessionCard({ session, user, onRegister, onEnterLive, onOpenFeed
               </Button>
             )}
             {canJoinLive && (
-              <Button type="button" size="sm" onClick={() => onEnterLive(session)}>
-                <Video className="h-3.5 w-3.5" />
-                <span>Entrer en salle Live</span>
-              </Button>
+              session.meetUrl ? (
+                <Button type="button" size="sm" onClick={() => onOpenMeeting(session)}>
+                  <Video className="h-3.5 w-3.5" />
+                  <span>Ouvrir Google Meet</span>
+                </Button>
+              ) : isHost ? (
+                <Button type="button" size="sm" variant="outline" onClick={() => onSyncMeeting(session.id)}>
+                  <Video className="h-3.5 w-3.5" />
+                  <span>Créer le lien Meet</span>
+                </Button>
+              ) : null
             )}
             {session.statut === 'TERMINEE' && (
               <Button type="button" size="sm" variant="outline" onClick={() => onOpenFeedback(session)}>
@@ -147,6 +156,7 @@ export function SessionCard({ session, user, onRegister, onEnterLive, onOpenFeed
             </span>
           )}
         </div>
+        {session.statut === 'TERMINEE' && (isHost || isAdmin) && <SessionAttendancePanel session={session} />}
       </CardContent>
     </Card>
   );
