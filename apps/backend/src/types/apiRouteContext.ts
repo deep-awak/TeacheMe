@@ -3,6 +3,7 @@ import type multer from 'multer';
 import type { z } from 'zod';
 import type { RegistrationEmailService, TeachMeService } from '@/types/services.js';
 import type { SessionTokenService } from '@/types/security.js';
+import type { GoogleOAuthHelper } from '@/lib/security/googleOAuth.js';
 
 export type AuthedRequest = Request & { userId?: string };
 export type ApiMiddleware = (req: AuthedRequest, res: Response, next: NextFunction) => void;
@@ -12,6 +13,7 @@ export type ApiRouteContext = {
   router: Router;
   service: TeachMeService;
   emailService: RegistrationEmailService;
+  googleOAuth: GoogleOAuthHelper;
   upload: ReturnType<typeof multer>;
   requireAuth: ApiMiddleware;
   parseOrThrow: <T>(schema: z.ZodType<T>, raw: unknown) => T;
@@ -35,6 +37,7 @@ export type ApiRouterDependencies = {
   service: TeachMeService;
   emailService: RegistrationEmailService;
   tokenService: SessionTokenService;
+  googleOAuth: GoogleOAuthHelper;
   maxUploadBytes: number;
   isProduction: boolean;
   demoMode: boolean;

@@ -67,6 +67,14 @@ export type Course = {
   youtubeSearchUrl?: string;
 };
 
+export const CourseVisibilityFilterSchema = z.enum(['ALL', 'PUBLIC', 'PRIVATE']);
+export type CourseVisibilityFilter = z.infer<typeof CourseVisibilityFilterSchema>;
+
+export const UpdateCourseVisibilitySchema = z.object({
+  isPublic: z.boolean(),
+});
+export type UpdateCourseVisibilityInput = z.infer<typeof UpdateCourseVisibilitySchema>;
+
 export type CourseListQuery = CursorPageRequest & {
   courseId?: string;
   classeId?: string;
@@ -74,6 +82,7 @@ export type CourseListQuery = CursorPageRequest & {
   anneeScolaire?: string;
   matiere?: string;
   typeRessource?: CourseResourceType;
+  visibility?: CourseVisibilityFilter;
 };
 
 export type CoursePage = CursorPage<Course> & {

@@ -71,6 +71,12 @@ function createLibraryDriveTestHarness() {
       driveCalls.push({ op: 'createFolder', args: [name, parentId, id] });
       return id;
     },
+    findOrCreateFolder: async (name, parentId) => {
+      seq += 1;
+      const id = `gdrive-folder-${seq}`;
+      driveCalls.push({ op: 'findOrCreateFolder', args: [name, parentId, id] });
+      return id;
+    },
     renameItem: async (driveItemId, newName, rootId) => {
       if (driveItemId === rootId) {
         throw new ForbiddenError('Le dossier racine ne peut pas être renommé.');

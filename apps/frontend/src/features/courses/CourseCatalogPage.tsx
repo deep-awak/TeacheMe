@@ -97,7 +97,7 @@ export function CourseCatalogPage(props: Props) {
           </Card>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-display text-xl font-semibold text-foreground">
-              {hasFilters ? `${totalCount} résultat${totalCount > 1 ? 's' : ''}` : 'Cours accessibles sans compte'}
+              {hasFilters ? `${totalCount} résultat${totalCount > 1 ? 's' : ''}` : 'Cours publics en accès libre'}
             </h2>
             {hasFilters && (
               <Button

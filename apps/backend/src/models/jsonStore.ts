@@ -27,6 +27,7 @@ export function normalizeTeachMeDatabase(db: TeachMeDatabase): TeachMeDatabase {
   db.officialPrograms ??= [];
   db.officialProgramChunks ??= [];
   db.learningProgress ??= [];
+  db.courseCompletions ??= [];
   ensureDefaultSchoolClasses(db);
   ensureClassGroups(db);
   for (const folder of db.libraryFolders) {
@@ -72,6 +73,8 @@ export function normalizeTeachMeDatabase(db: TeachMeDatabase): TeachMeDatabase {
     user.emailVerificationExpiresAt ??= null;
     user.requiresPasswordSetup ??= false;
     user.requiresEmailVerification ??= !user.emailVerifiedAt;
+    user.googleSub ??= null;
+    user.pendingPasswordValidation ??= false;
     user.driveRootFolderId ??= null;
     user.emailFoyer = user.emailFoyer.trim().toLowerCase();
   }
@@ -83,7 +86,7 @@ export function createEmptyTeachMeDatabase(): TeachMeDatabase {
     users: [], classes: [], courses: [], resources: [], libraryFolders: [], sessions: [],
     feedbacks: [], bulletins: [], bulletinAudits: [], eventProposals: [], classGroups: [],
     communityPosts: [], globalPublications: [], delegateElections: [], profileBadges: [], assessments: [],
-    officialPrograms: [], officialProgramChunks: [], learningProgress: [],
+    officialPrograms: [], officialProgramChunks: [], learningProgress: [], courseCompletions: [],
   };
   return normalizeTeachMeDatabase(database);
 }

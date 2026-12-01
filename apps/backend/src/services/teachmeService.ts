@@ -4,6 +4,7 @@ import { AccountRegistrationService } from '@/modules/auth/service/teachmeServic
 import { BeneficiaryAccountService } from '@/modules/auth/service/teachmeService.beneficiaryAccounts.js';
 import { AccountAccessService } from '@/modules/auth/service/teachmeService.accountAccess.js';
 import { ProfileLearningService } from '@/modules/profile/service/teachmeService.profileLearning.js';
+import { DashboardLeaderboardService } from '@/modules/profile/service/teachmeService.dashboardLeaderboard.js';
 import { ClassCommunityService } from '@/modules/community/service/teachmeService.classCommunity.js';
 import { CommunityPostService } from '@/modules/community/service/teachmeService.communityPosts.js';
 import { PublicationInteractionService } from '@/modules/community/service/teachmeService.publicationInteractions.js';
@@ -31,6 +32,7 @@ export function createTeachMeService(deps: TeachMeServiceDeps) {
     ...new BeneficiaryAccountService(runtime).operations(),
     ...new AccountAccessService(runtime).operations(),
     ...new ProfileLearningService(runtime).operations(),
+    ...new DashboardLeaderboardService(runtime).operations(),
     ...new ClassCommunityService(runtime).operations(),
     ...new CommunityPostService(runtime).operations(),
     ...new PublicationInteractionService(runtime).operations(),

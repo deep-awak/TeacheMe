@@ -15,6 +15,8 @@ const optionalSecret = z.preprocess(
 const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  NGINX_PORT: z.coerce.number().int().min(1).max(65535).optional(),
+  DEFAULT_APP_PORT: z.coerce.number().int().min(1).max(65535).optional(),
   SESSION_SECRET: z.string().min(16).optional(),
   BULLETIN_ENCRYPTION_KEY: z.string().optional(),
   STORAGE_LOCAL_DIR: z.string().default(path.resolve(process.cwd(), 'data/uploads')),
@@ -35,6 +37,8 @@ const EnvSchema = z.object({
   GITHUB_MEDIA_REPO: optionalNonEmptyString,
   GITHUB_MEDIA_BRANCH: optionalNonEmptyString,
   GITHUB_MEDIA_TOKEN: optionalSecret,
+  GOOGLE_CLIENT_ID: optionalNonEmptyString,
+  GOOGLE_CLIENT_SECRET: optionalSecret,
   GOOGLE_DRIVE_CLIENT_EMAIL: optionalNonEmptyString,
   GOOGLE_DRIVE_PRIVATE_KEY: optionalSecret,
   GOOGLE_DRIVE_ROOT_PARENT_ID: optionalNonEmptyString,
@@ -74,6 +78,11 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
     (!parsed.GOOGLE_DRIVE_CLIENT_EMAIL || !parsed.GOOGLE_DRIVE_PRIVATE_KEY || !parsed.GOOGLE_DRIVE_ROOT_PARENT_ID)
   ) {
     throw new Error('GOOGLE_DRIVE_CLIENT_EMAIL, GOOGLE_DRIVE_PRIVATE_KEY et GOOGLE_DRIVE_ROOT_PARENT_ID doivent être définis ensemble.');
+  }
+
+  const hasGoogleOAuthConfig = Boolean(parsed.GOOGLE_CLIENT_ID || parsed.GOOGLE_CLIENT_SECRET);
+  if (hasGoogleOAuthConfig && (!parsed.GOOGLE_CLIENT_ID || !parsed.GOOGLE_CLIENT_SECRET)) {
+    throw new Error('GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET doivent être définis ensemble.');
   }
 
   const emailVerificationEnabled = parsed.EMAIL_VERIFICATION_ENABLED === 'true';
@@ -117,10 +126,14 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
   const demoMode =
     parsed.NODE_ENV === 'development' &&
     (isLocalFileDb || ['localhost', '127.0.0.1', '::1', '[::1]'].includes(databaseHost));
+  const effectivePort =
+    parsed.NGINX_PORT !== undefined && parsed.PORT === parsed.NGINX_PORT
+      ? (parsed.DEFAULT_APP_PORT ?? 3000)
+      : parsed.PORT;
 
   return Object.freeze({
     nodeEnv: parsed.NODE_ENV,
-    port: parsed.PORT,
+    port: effectivePort,
     sessionSecret,
     bulletinKeyBase64,
     storageLocalDir: parsed.STORAGE_LOCAL_DIR,
@@ -136,6 +149,12 @@ export function loadConfig(env: NodeJS.ProcessEnv): AppConfig {
           user: parsed.SMTP_USER!,
           pass: parsed.SMTP_PASS!,
           fromEmail: parsed.SMTP_FROM_EMAIL ?? `TeachMe <${parsed.SMTP_USER!}>`,
+        }
+      : null,
+    googleOAuth: hasGoogleOAuthConfig
+      ? {
+          clientId: parsed.GOOGLE_CLIENT_ID!,
+          clientSecret: parsed.GOOGLE_CLIENT_SECRET!,
         }
       : null,
     maxUploadBytes: parsed.MAX_UPLOAD_MB * 1024 * 1024,

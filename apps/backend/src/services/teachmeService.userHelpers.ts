@@ -33,12 +33,19 @@ export function toPublicUser(user: StoredUser, classes: SchoolClass[]): PublicUs
     createdAt: user.createdAt,
     emailVerified: Boolean(user.emailVerifiedAt),
     emailVerificationRequired: user.requiresEmailVerification ?? !user.emailVerifiedAt,
+    pendingPasswordValidation: Boolean(user.pendingPasswordValidation),
+    hasGoogleLinked: Boolean(user.googleSub),
   };
 }
 
 export function assertValidatedAccount(user: StoredUser): void {
+  if (user.pendingPasswordValidation) {
+    throw new ForbiddenError(
+      'Connectez-vous une première fois avec votre adresse email et le mot de passe choisi pour valider votre compte.',
+    );
+  }
   if (user.statut === 'EN_ATTENTE') {
-    throw new ForbiddenError('Compte en attente de validation par la responsable de l’ONG.');
+    throw new ForbiddenError('Compte en attente de validation.');
   }
   if (user.statut === 'SUSPENDU') {
     throw new ForbiddenError('Ce compte est actuellement suspendu.');

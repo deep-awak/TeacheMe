@@ -13,6 +13,7 @@ export const TAB_TITLES: Record<NavTab, string> = {
   community: 'Actualités de la classe',
   messages: 'Messagerie',
   courses: 'Cours & Classes',
+  leaderboard: 'Classement & Ligues',
   library: 'Bibliothèque privée',
   sessions: 'Sessions d’entraide',
   bulletins: 'Bulletins scolaires',

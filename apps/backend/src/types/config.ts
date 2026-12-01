@@ -9,6 +9,11 @@ export type SmtpConfig = Readonly<{
   fromEmail: string;
 }>;
 
+export type GoogleOAuthConfig = Readonly<{
+  clientId: string;
+  clientSecret: string;
+}>;
+
 export type AppConfig = Readonly<{
   nodeEnv: 'development' | 'production' | 'test';
   port: number;
@@ -20,6 +25,7 @@ export type AppConfig = Readonly<{
   appUrl: string;
   emailVerificationEnabled: boolean;
   smtp: SmtpConfig | null;
+  googleOAuth: GoogleOAuthConfig | null;
   maxUploadBytes: number;
   githubMedia: GitHubMediaConfig | null;
   googleDrive: GoogleDriveConfig | null;

@@ -5,7 +5,7 @@ import { GoogleAuthDialog } from '@/components/auth/GoogleAuthDialog';
 import type { AuthMode, PublicPage } from '@/types/navigation';
 import { LoadingState } from '@/components/ui';
 import { courseIdFromPath, pageFromPath, pathForPage } from '@/components/auth/publicNavigation';
-import { useAuthActions } from '@/components/auth/useAuthActions';
+import { useAuthActions, type GoogleSetupProfile } from '@/components/auth/useAuthActions';
 import { useDocumentSeo } from '@/hooks/useDocumentSeo';
 
 const PublicPages = lazy(async () => {
@@ -24,9 +24,16 @@ export function AuthScreen() {
   const [mode, setMode] = useState<AuthMode>('login');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [registrationName, setRegistrationName] = useState('');
-  const [registrationClassId, setRegistrationClassId] = useState('');
-  const [registrationConsent, setRegistrationConsent] = useState(false);
+  const [infoMsg, setInfoMsg] = useState<string | null>(null);
+  const [loginIdentifiant, setLoginIdentifiant] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [setupToken, setSetupToken] = useState('');
+  const [googleProfile, setGoogleProfile] = useState<GoogleSetupProfile | null>(null);
+  const [setupNomComplet, setSetupNomComplet] = useState('');
+  const [setupClasseId, setSetupClasseId] = useState('');
+  const [setupPassword, setSetupPassword] = useState('');
+  const [setupPasswordConfirmation, setSetupPasswordConfirmation] = useState('');
+  const [setupConsent, setSetupConsent] = useState(false);
 
   useDocumentSeo(
     page === 'catalog'
@@ -128,10 +135,40 @@ export function AuthScreen() {
   };
   const openAuth = (nextMode: AuthMode) => {
     setErrorMsg(null);
+    if (nextMode === 'login' || nextMode === 'register') {
+      setInfoMsg(null);
+      setSetupToken('');
+      setGoogleProfile(null);
+    }
     setMode(nextMode);
     setAuthOpen(true);
   };
-  const authActions = useAuthActions({ http, setSubmitting, setError: setErrorMsg });
+
+  const authActions = useAuthActions({
+    http,
+    setUser,
+    notify,
+    setSubmitting,
+    setError: setErrorMsg,
+    setInfo: setInfoMsg,
+    setMode,
+    setLoginIdentifiant,
+    setLoginPassword,
+    setSetupToken,
+    setGoogleProfile,
+    setSetupNomComplet,
+    setSetupPassword,
+    setSetupPasswordConfirmation,
+    loginIdentifiant,
+    loginPassword,
+    setupToken,
+    googleProfile,
+    setupNomComplet,
+    setupClasseId,
+    setupPassword,
+    setupPasswordConfirmation,
+    setupConsent,
+  });
 
   return (
     <>
@@ -149,25 +186,48 @@ export function AuthScreen() {
       </Suspense>
       <GoogleAuthDialog
         open={authOpen}
-        mode={mode} submitting={submitting} error={errorMsg}
+        mode={mode}
+        submitting={submitting}
+        error={errorMsg}
+        info={infoMsg}
         classes={classes}
         classesLoading={classesLoading}
         classesError={classesError}
-        fullName={registrationName}
-        classId={registrationClassId}
-        guardianConsent={registrationConsent}
-        onClose={() => setAuthOpen(false)} onModeChange={(nextMode) => { setMode(nextMode); setErrorMsg(null); }}
-        onFullNameChange={setRegistrationName}
-        onClassChange={setRegistrationClassId}
-        onGuardianConsentChange={setRegistrationConsent}
-        onRetryClasses={() => void refreshClasses()}
-        onGoogleLogin={(nextMode) => authActions.handleGoogleLogin(nextMode, nextMode === 'register'
-          ? {
-            nomComplet: registrationName,
-            classeId: registrationClassId,
-            consentementMineur: registrationConsent,
+        loginIdentifiant={loginIdentifiant}
+        loginPassword={loginPassword}
+        googleProfile={googleProfile}
+        hasPendingGoogleSetup={Boolean(setupToken && googleProfile)}
+        setupNomComplet={setupNomComplet}
+        setupClasseId={setupClasseId}
+        setupPassword={setupPassword}
+        setupPasswordConfirmation={setupPasswordConfirmation}
+        setupConsent={setupConsent}
+        onClose={() => setAuthOpen(false)}
+        onModeChange={(nextMode) => {
+          setMode(nextMode);
+          setErrorMsg(null);
+          if (nextMode === 'login' || nextMode === 'register') {
+            setInfoMsg(null);
+            setSetupToken('');
+            setGoogleProfile(null);
           }
-          : undefined)}
+        }}
+        onLoginIdChange={setLoginIdentifiant}
+        onLoginPasswordChange={setLoginPassword}
+        onSetupNameChange={setSetupNomComplet}
+        onSetupClassChange={setSetupClasseId}
+        onSetupPasswordChange={setSetupPassword}
+        onSetupConfirmationChange={setSetupPasswordConfirmation}
+        onSetupConsentChange={setSetupConsent}
+        onRetryClasses={() => void refreshClasses()}
+        onLogin={authActions.handleLogin}
+        onGoogleAuth={(intent) => void authActions.handleGoogleAuth(intent)}
+        onStartPendingGoogleSetup={() => {
+          setErrorMsg(null);
+          setInfoMsg(null);
+          setMode('google-setup');
+        }}
+        onGoogleSetup={authActions.handleGooglePasswordSetup}
       />
     </>
   );

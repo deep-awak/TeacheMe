@@ -36,10 +36,23 @@ export const CreateBeneficiarySchema = z.object({
 export type CreateBeneficiaryInput = z.infer<typeof CreateBeneficiarySchema>;
 
 export const LoginSchema = z.object({
-  identifiant: z.string().trim().min(1, 'Identifiant requis').max(40),
+  identifiant: z.string().trim().min(1, 'Adresse email ou identifiant requis').max(254),
   password: z.string().min(1, 'Mot de passe requis').max(128),
 });
 export type LoginInput = z.infer<typeof LoginSchema>;
+
+export const GooglePasswordSetupSchema = z.object({
+  setupToken: z.string().min(1, 'Session Google expirée. Reconnectez-vous avec Google.'),
+  password: z.string().min(12, 'Le mot de passe doit contenir au moins 12 caractères').max(128),
+  confirmationMotDePasse: z.string().min(1, 'Veuillez confirmer le mot de passe'),
+  classeId: z.string().min(1, 'Veuillez choisir une classe').optional(),
+  nomComplet: z.string().trim().min(2, 'Nom complet requis').max(80).optional(),
+  consentementMineur: z.boolean().optional(),
+}).refine((value) => value.password === value.confirmationMotDePasse, {
+  path: ['confirmationMotDePasse'],
+  message: 'Les deux mots de passe ne correspondent pas.',
+});
+export type GooglePasswordSetupInput = z.infer<typeof GooglePasswordSetupSchema>;
 
 export const VerifyEmailSchema = z.object({
   email: z.string().trim().toLowerCase().email('Adresse email invalide').max(254),
@@ -79,6 +92,8 @@ export type PublicUser = {
   createdAt: string;
   emailVerified: boolean;
   emailVerificationRequired?: boolean;
+  pendingPasswordValidation?: boolean;
+  hasGoogleLinked?: boolean;
 };
 
 export type AdminUserListQuery = CursorPageRequest & {

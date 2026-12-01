@@ -6,87 +6,58 @@ import { FeedbackAlert } from '@/components/ui';
 import { queryKeys } from '@/lib/queryKeys';
 
 export function DashboardView() {
-  const { http, user, setActiveTab, notify } = useApp();
+  const { http, user, setActiveTab, openCourse, openLiveRoom } = useApp();
   const userId = user?.id ?? '';
-  const coursesQuery = useQuery({
-    queryKey: queryKeys.privateData(userId, 'courses', ''),
-    queryFn: async () => (await http.listCourses({ limit: 20 })).courses,
+
+  const insightsQuery = useQuery({
+    queryKey: queryKeys.privateData(userId, 'dashboard-insights'),
+    queryFn: async () => (await http.getDashboardInsights()).insights,
     enabled: Boolean(user?.id),
-    meta: { persist: true },
+  });
+  const coursesQuery = useQuery({
+    queryKey: queryKeys.privateData(userId, 'courses-count'),
+    queryFn: async () => (await http.listCourses({ limit: 1 })).courses.totalCount,
+    enabled: user?.role === 'SUPERADMIN',
   });
   const sessionsQuery = useQuery({
     queryKey: queryKeys.privateData(userId, 'sessions'),
-    queryFn: async () => (await http.listSessions({ limit: 20 })).sessions,
+    queryFn: async () => (await http.listSessions({ limit: 10 })).sessions,
     enabled: Boolean(user?.id),
   });
   const liveSessionsQuery = useQuery({
     queryKey: queryKeys.privateData(userId, 'sessions', 'LIVE'),
-    queryFn: async () => (await http.listSessions({ statut: 'LIVE', limit: 100 })).sessions,
-    enabled: Boolean(user?.id),
-  });
-  const openSessionsQuery = useQuery({
-    queryKey: queryKeys.privateData(userId, 'sessions', 'OUVERTE'),
-    queryFn: async () => (await http.listSessions({ statut: 'OUVERTE', limit: 1 })).sessions,
+    queryFn: async () => (await http.listSessions({ statut: 'LIVE', limit: 50 })).sessions,
     enabled: Boolean(user?.id),
   });
   const libraryQuery = useQuery({
     queryKey: queryKeys.privateData(userId, 'library'),
     queryFn: () => http.listLibrary({ limit: 1 }),
-    enabled: Boolean(user?.id),
+    enabled: user?.role === 'SUPERADMIN',
   });
   const adminUsersQuery = useQuery({
     queryKey: queryKeys.privateData(userId, 'admin-users'),
     queryFn: async () => (await http.listAdminUsers({ statut: 'EN_ATTENTE', limit: 1 })).users,
     enabled: user?.role === 'SUPERADMIN',
   });
-  const studentDashboardQuery = useQuery({
-    queryKey: queryKeys.privateData(userId, 'dashboard'),
-    queryFn: () => http.getStudentDashboard(),
-    enabled: Boolean(user?.id) && user?.role !== 'SUPERADMIN',
-  });
-  const adminDashboardQuery = useQuery({
-    queryKey: queryKeys.privateData(userId, 'admin-dashboard'),
-    queryFn: () => http.getAdminDashboard(),
-    enabled: user?.role === 'SUPERADMIN',
-  });
-  const attendanceQuery = useQuery({
-    queryKey: queryKeys.privateData(userId, 'attendance'),
-    queryFn: async () => {
-      if (user?.role === 'SUPERADMIN') {
-        const summary = await http.getAdminAttendance();
-        return {
-          attendancePercent: summary.attendancePercent,
-          sessionsAttended: summary.presentCount,
-          sessionsRecorded: summary.recordedAttendance,
-        };
-      }
-      return http.getMyAttendance();
-    },
-    enabled: Boolean(user?.id),
-  });
-  const auditQuery = useQuery({
-    queryKey: queryKeys.privateData(userId, 'audit-events'),
-    queryFn: async () => (await http.listAuditEvents()).events,
-    enabled: user?.role === 'SUPERADMIN',
-  });
-  const courses = coursesQuery.data?.items ?? [];
-  const sessions = sessionsQuery.data?.items ?? [];
-  const liveSessions = liveSessionsQuery.data?.items ?? [];
-  const coursesCount = coursesQuery.data?.totalCount ?? 0;
-  const resourcesCount = (libraryQuery.data?.counts.owned ?? 0)
-    + (libraryQuery.data?.counts.sharedWithMe ?? 0);
-  const pendingUsersCount = adminUsersQuery.data?.totalCount ?? 0;
-  const queries = [
-    coursesQuery, sessionsQuery, liveSessionsQuery, openSessionsQuery, libraryQuery,
-    studentDashboardQuery, adminDashboardQuery, attendanceQuery,
-    ...(user?.role === 'SUPERADMIN' ? [adminUsersQuery] : []),
-    ...(user?.role === 'SUPERADMIN' ? [auditQuery] : []),
-  ];
-  const loading = queries.some((query) => query.isLoading);
-  const dashboardError = queries.find((query) => query.error)?.error;
-  const metricsLoading = studentDashboardQuery.isLoading || adminDashboardQuery.isLoading || attendanceQuery.isLoading;
 
   if (!user) return null;
+
+  const sessions = sessionsQuery.data?.items ?? [];
+  const liveSessions = liveSessionsQuery.data?.items ?? [];
+  const coursesCount = coursesQuery.data ?? 0;
+  const resourcesCount =
+    (libraryQuery.data?.counts.owned ?? 0) + (libraryQuery.data?.counts.sharedWithMe ?? 0);
+  const pendingUsersCount = adminUsersQuery.data?.totalCount ?? 0;
+
+  const queries = [
+    insightsQuery,
+    sessionsQuery,
+    liveSessionsQuery,
+    ...(user.role === 'SUPERADMIN' ? [coursesQuery, libraryQuery, adminUsersQuery] : []),
+  ];
+  const loading = insightsQuery.isPending;
+  const dashboardError = queries.find((query) => query.error)?.error;
+  const metricsLoading = studentDashboardQuery.isLoading || adminDashboardQuery.isLoading || attendanceQuery.isLoading;
 
   const activeLive = liveSessions.find(
     (session) =>
@@ -95,20 +66,14 @@ export function DashboardView() {
       Date.now() < Date.parse(session.dateFin) &&
       (user.role === 'SUPERADMIN' || session.animateurId === user.id || session.isSelectionne),
   );
-  const openSessionMeeting = (session: (typeof liveSessions)[number]) => {
-    if (!session.meetUrl) {
-      notify('Le lien Google Meet n’est pas encore disponible. Ouvrez la session pour réessayer.', 'info');
-      return;
-    }
-    window.open(session.meetUrl, '_blank', 'noopener,noreferrer');
-  };
-  const openSessionsCount = openSessionsQuery.data?.totalCount ?? 0;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {dashboardError && (
         <FeedbackAlert tone="error">
-          {dashboardError instanceof HttpApiError ? dashboardError.message : 'Impossible de charger le tableau de bord.'}
+          {dashboardError instanceof HttpApiError
+            ? dashboardError.message
+            : 'Impossible de charger le tableau de bord.'}
         </FeedbackAlert>
       )}
       {user.role === 'SUPERADMIN' ? (
@@ -144,16 +109,16 @@ export function DashboardView() {
       )}
       <DashboardPanels
         user={user}
-        courses={courses}
+        insights={insightsQuery.data}
         coursesCount={coursesCount}
         sessions={sessions}
         resourcesCount={resourcesCount}
         pendingUsersCount={pendingUsersCount}
         loading={loading}
         activeLive={activeLive}
-        openSessionsCount={openSessionsCount}
         onSelectTab={setActiveTab}
-        onOpenLive={openSessionMeeting}
+        onOpenCourse={openCourse}
+        onOpenLive={openLiveRoom}
       />
     </div>
   );

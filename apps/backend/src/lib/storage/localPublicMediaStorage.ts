@@ -10,6 +10,7 @@ export function resolveLocalPublicMediaFile(
 ): string | null {
   const allowedFolders = new Set<PublicMediaFolder>(['images', 'videos', 'pdf']);
   if (!allowedFolders.has(folder as PublicMediaFolder)) return null;
+  if (fileName.includes('\0')) return null;
   const sanitizedFileName = path.basename(fileName);
   if (!sanitizedFileName || sanitizedFileName !== fileName) return null;
   const rootDir = path.resolve(storageLocalDir, 'public-media', folder);

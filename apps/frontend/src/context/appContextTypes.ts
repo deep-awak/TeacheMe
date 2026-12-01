@@ -19,6 +19,9 @@ export type AppContextValue = {
   classesError: string | null;
   activeTab: NavTab;
   setActiveTab: (tab: NavTab) => void;
+  pendingCourseSelection: { courseId: string; search?: string } | null;
+  openCourse: (courseId: string, search?: string) => void;
+  clearPendingCourseSelection: () => void;
   liveSession: StudySession | null;
   livePreviewSession: StudySession | null;
   openLiveRoom: (session: StudySession) => void;

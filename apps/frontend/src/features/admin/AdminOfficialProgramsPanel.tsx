@@ -57,8 +57,37 @@ export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[]
     const synchronizeAndPublish = async () => {
         setLoading(true);
         try {
-            const result = await http.synchronizeAndPublishOfficialPrograms();
-            setPrograms(result.programs);
+            const syncResult = await http.synchronizeOfficialPrograms();
+            let currentList = syncResult.programs;
+            setPrograms(currentList);
+            await refreshClasses();
+
+            let publishedCount = 0;
+            for (const program of currentList) {
+                if (program.status !== 'INDEXE') continue;
+                try {
+                    let current = program;
+                    if (!current.plan || current.plan.sections.every((section) => !section.videoId)) {
+                        current = (await http.analyzeOfficialProgram(current.id)).program;
+                        updateProgram(current);
+                    }
+                    if (current.publicationStatus === 'BROUILLON') {
+                        current = (await http.validateOfficialProgram(current.id)).program;
+                        updateProgram(current);
+                    }
+                    if (current.publicationStatus === 'VALIDEE') {
+                        current = (await http.publishOfficialProgram(current.id)).program;
+                        updateProgram(current);
+                        publishedCount += 1;
+                    } else if (current.publicationStatus === 'PUBLIEE') {
+                        publishedCount += 1;
+                    }
+                    currentList = currentList.map((item) => item.id === current.id ? current : item);
+                } catch {
+                    // Continuer sur les autres classes si une classe rencontre une erreur temporaire.
+                }
+            }
+
             await Promise.all([
                 refreshClasses(),
                 queryClient.invalidateQueries({ queryKey: queryKeys.privateData(user?.id ?? '', 'course-list-v2') }),
@@ -66,7 +95,7 @@ export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[]
                 refreshPublicCourses(),
             ]);
             notify(
-                `${result.publishedCount} programme(s) publié(s) et ${result.coursesCreated} cours créés avec vidéos YouTube.`,
+                `${publishedCount} programme(s) synchronisé(s) et cours créés avec vidéos YouTube.`,
                 'success',
             );
         } catch (error) {

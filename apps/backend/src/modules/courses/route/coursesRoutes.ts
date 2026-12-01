@@ -27,5 +27,7 @@ export function registerCoursesRoutes(context: ApiRouteContext): void {
   router.get('/courses/public', wrap(controller.listPublic));
   router.get('/courses', requireAuth, wrap(controller.list));
   router.post('/courses', requireAuth, wrap(controller.create));
+  router.patch('/courses/:id/visibility', requireAuth, wrap(controller.setVisibility));
+  router.post('/courses/:id/complete', requireAuth, wrap(controller.complete));
   router.post('/courses/:id/assets', requireAuth, upload.single('file'), wrap(controller.uploadAsset));
 }
