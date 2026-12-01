@@ -17,14 +17,24 @@ type Request = <T>(path: string, init?: RequestInit) => Promise<T>;
 
 export function createAdminApi(request: Request) {
   return {
-    getDemoOverview: () => request<DemoOverview>('/admin/demo'),
+    getDemoOverview: async () => {
+      const [sessions, elections] = await Promise.all([
+        request<Pick<DemoOverview, 'enabled' | 'sessions'>>('/sessions/admin/demo'),
+        request<Pick<DemoOverview, 'enabled' | 'elections'>>('/community/admin/demo/elections'),
+      ]);
+      return {
+        enabled: sessions.enabled && elections.enabled,
+        sessions: sessions.sessions,
+        elections: elections.elections,
+      } satisfies DemoOverview;
+    },
     launchDemoSession: (sessionId: string) =>
-      request<{ session: StudySession }>(`/admin/demo/sessions/${encodeURIComponent(sessionId)}/launch`, {
+      request<{ session: StudySession }>(`/sessions/admin/demo/${encodeURIComponent(sessionId)}/launch`, {
         method: 'POST',
       }),
     closeDemoElection: (electionId: string) =>
       request<{ election: DemoElectionSummary }>(
-        `/admin/demo/elections/${encodeURIComponent(electionId)}/close`,
+        `/community/admin/demo/elections/${encodeURIComponent(electionId)}/close`,
         { method: 'POST' },
       ),
     listAdminUsers: (query: AdminUserListQuery = {}) => {

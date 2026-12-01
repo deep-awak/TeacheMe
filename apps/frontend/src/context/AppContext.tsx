@@ -56,6 +56,24 @@ export function AppProvider({
     }, 4500);
   }, []);
 
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const connected = url.searchParams.get('calendar_connected');
+    const error = url.searchParams.get('calendar_error');
+    if (connected === null && error === null) return;
+
+    if (connected === 'true') {
+      notify('Google Calendar est connecté. Vous pouvez maintenant planifier une session Meet.', 'success');
+    } else {
+      notify(error === 'consent_denied'
+        ? 'Le consentement Google Calendar a été refusé.'
+        : 'La connexion Google Calendar a échoué. Réessayez.', 'error');
+    }
+    url.searchParams.delete('calendar_connected');
+    url.searchParams.delete('calendar_error');
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [notify]);
+
   const refreshClasses = useCallback(async () => {
     await queryClient.invalidateQueries({ queryKey: queryKeys.classes });
   }, []);

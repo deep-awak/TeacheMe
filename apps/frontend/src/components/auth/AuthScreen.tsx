@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import type { CreateEventProposalInput } from '@teachme/shared';
-import { AuthDialog } from '@/components/auth/AuthDialog';
+import { GoogleAuthDialog } from '@/components/auth/GoogleAuthDialog';
 import type { AuthMode, PublicPage } from '@/types/navigation';
 import { LoadingState } from '@/components/ui';
 import { courseIdFromPath, pageFromPath, pathForPage } from '@/components/auth/publicNavigation';
@@ -16,7 +16,7 @@ const PublicPages = lazy(async () => {
 export function AuthScreen() {
   const {
     http, classes, classesLoading, classesError, refreshClasses, publicCourses,
-    publicCoursesLoading, publicCoursesError, refreshPublicCourses, setUser, notify,
+    publicCoursesLoading, publicCoursesError, refreshPublicCourses, notify,
   } = useApp();
   const [page, setPage] = useState<PublicPage>(() => pageFromPath(window.location.pathname));
   const [courseId, setCourseId] = useState<string | null>(() => courseIdFromPath(window.location.pathname));
@@ -81,6 +81,24 @@ export function AuthScreen() {
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const authError = url.searchParams.get('authError');
+    if (!authError) return;
+
+    setAuthOpen(true);
+    setMode('login');
+    setErrorMsg(authError === 'account_unavailable'
+      ? 'Ce compte est suspendu. Contactez l’équipe TeachMe.'
+      : authError === 'registration_required'
+        ? 'Aucun profil TeachMe ne correspond à ce compte. Choisissez « Créer un compte » pour demander une inscription.'
+        : authError === 'google_not_configured'
+          ? 'La connexion Google sera disponible après la configuration des identifiants OAuth par l’administrateur.'
+        : 'Connexion Google impossible. Vérifiez la configuration ou réessayez.');
+    url.searchParams.delete('authError');
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
   }, []);
 
   const navigatePage = (nextPage: PublicPage) => {
@@ -166,7 +184,7 @@ export function AuthScreen() {
           onRefreshPublicCourses={() => void refreshPublicCourses()}
         />
       </Suspense>
-      <AuthDialog
+      <GoogleAuthDialog
         open={authOpen}
         mode={mode}
         submitting={submitting}

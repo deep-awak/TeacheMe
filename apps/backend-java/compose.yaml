@@ -1,0 +1,285 @@
+name: ${COMPOSE_PROJECT_NAME:-teachme-java-dev}
+
+services:
+  gateway-service:
+    build:
+      context: .
+      args:
+        MODULE: gateway-service
+    ports:
+      - "8080:8080"
+    environment:
+      SERVER_PORT: 8080
+      AUTH_SERVICE_URL: http://auth-service:8081
+      EDUCATION_SERVICE_URL: http://education-service:8082
+      EDUCATION_SERVICE_WS_URL: ws://education-service:8082
+      SESSIONS_SERVICE_URL: http://sessions-service:8083
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      education-service:
+        condition: service_healthy
+      sessions-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/actuator/health/readiness"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 20s
+    networks:
+      - service-mesh
+    restart: unless-stopped
+
+  auth-service:
+    build:
+      context: .
+      args:
+        MODULE: auth-service
+    environment:
+      SERVER_PORT: 8081
+      SPRING_DATASOURCE_URL: jdbc:postgresql://auth-db:5432/${AUTH_DB_NAME:?Set AUTH_DB_NAME in .env}
+      SPRING_DATASOURCE_USERNAME: ${AUTH_DB_USER:?Set AUTH_DB_USER in .env}
+      SPRING_DATASOURCE_PASSWORD: ${AUTH_DB_PASSWORD:?Set AUTH_DB_PASSWORD in .env}
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:?Set RABBITMQ_USER in .env}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8080/api/auth/oauth2/callback/google}
+      INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:-randriasolofo770@gmail.com}
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://localhost:5173}
+      SECURE_COOKIES: ${SECURE_COOKIES:-false}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+      EDUCATION_SERVICE_URL: http://education-service:8082
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?Set INTERNAL_SERVICE_TOKEN in .env}
+    depends_on:
+      auth-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      education-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8081/actuator/health/readiness"]
+      interval: 10s
+      timeout: 3s
+      retries: 15
+      start_period: 40s
+    networks:
+      - service-mesh
+      - auth-data
+    restart: unless-stopped
+
+  education-service:
+    build:
+      context: .
+      args:
+        MODULE: education-service
+    environment:
+      SERVER_PORT: 8082
+      SPRING_DATASOURCE_URL: jdbc:postgresql://education-db:5432/${EDUCATION_DB_NAME:?Set EDUCATION_DB_NAME in .env}
+      SPRING_DATASOURCE_USERNAME: ${EDUCATION_DB_USER:?Set EDUCATION_DB_USER in .env}
+      SPRING_DATASOURCE_PASSWORD: ${EDUCATION_DB_PASSWORD:?Set EDUCATION_DB_PASSWORD in .env}
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:?Set RABBITMQ_USER in .env}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      JWT_ISSUER: ${JWT_ISSUER:-teachme-auth}
+      SECURE_COOKIES: ${SECURE_COOKIES:-false}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?Set INTERNAL_SERVICE_TOKEN in .env}
+      AUTH_SERVICE_URL: http://auth-service:8081
+      TEACHME_STORAGE_PATH: /app/data
+      BULLETIN_ENCRYPTION_KEY: ${BULLETIN_ENCRYPTION_KEY:?Set BULLETIN_ENCRYPTION_KEY in .env}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      EMAIL_NOTIFICATIONS_ENABLED: ${EMAIL_NOTIFICATIONS_ENABLED:-false}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-false}
+      MAIL_SMTP_STARTTLS: ${MAIL_SMTP_STARTTLS:-true}
+    depends_on:
+      education-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8082/actuator/health/readiness"]
+      interval: 10s
+      timeout: 3s
+      retries: 15
+      start_period: 40s
+    networks:
+      - service-mesh
+      - education-data
+    volumes:
+      - education-files:/app/data
+    restart: unless-stopped
+
+  sessions-service:
+    build:
+      context: .
+      args:
+        MODULE: sessions-service
+    environment:
+      SERVER_PORT: 8083
+      SPRING_DATASOURCE_URL: jdbc:postgresql://sessions-db:5432/${SESSIONS_DB_NAME:?Set SESSIONS_DB_NAME in .env}
+      SPRING_DATASOURCE_USERNAME: ${SESSIONS_DB_USER:?Set SESSIONS_DB_USER in .env}
+      SPRING_DATASOURCE_PASSWORD: ${SESSIONS_DB_PASSWORD:?Set SESSIONS_DB_PASSWORD in .env}
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:?Set RABBITMQ_USER in .env}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      JWT_ISSUER: ${JWT_ISSUER:-teachme-auth}
+      SECURE_COOKIES: ${SECURE_COOKIES:-false}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?Set INTERNAL_SERVICE_TOKEN in .env}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      AUTH_SERVICE_URL: http://auth-service:8081
+      EDUCATION_SERVICE_URL: http://education-service:8082
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      CALENDAR_TOKEN_ENCRYPTION_KEY: ${CALENDAR_TOKEN_ENCRYPTION_KEY:?Set CALENDAR_TOKEN_ENCRYPTION_KEY in .env}
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://localhost:5173}
+      PUBLIC_API_BASE_URL: ${PUBLIC_API_BASE_URL:-http://localhost:8080}
+    depends_on:
+      sessions-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+      education-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8083/actuator/health/readiness"]
+      interval: 10s
+      timeout: 3s
+      retries: 15
+      start_period: 40s
+    networks:
+      - service-mesh
+      - sessions-data
+    restart: unless-stopped
+
+  historical-importer:
+    profiles: ["migration"]
+    build:
+      context: .
+      args:
+        MODULE: historical-importer
+    environment:
+      AUTH_JDBC_URL: jdbc:postgresql://auth-db:5432/${AUTH_DB_NAME:?Set AUTH_DB_NAME in .env}
+      AUTH_DB_USER: ${AUTH_DB_USER:?Set AUTH_DB_USER in .env}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?Set AUTH_DB_PASSWORD in .env}
+      EDUCATION_JDBC_URL: jdbc:postgresql://education-db:5432/${EDUCATION_DB_NAME:?Set EDUCATION_DB_NAME in .env}
+      EDUCATION_DB_USER: ${EDUCATION_DB_USER:?Set EDUCATION_DB_USER in .env}
+      EDUCATION_DB_PASSWORD: ${EDUCATION_DB_PASSWORD:?Set EDUCATION_DB_PASSWORD in .env}
+      SESSIONS_JDBC_URL: jdbc:postgresql://sessions-db:5432/${SESSIONS_DB_NAME:?Set SESSIONS_DB_NAME in .env}
+      SESSIONS_DB_USER: ${SESSIONS_DB_USER:?Set SESSIONS_DB_USER in .env}
+      SESSIONS_DB_PASSWORD: ${SESSIONS_DB_PASSWORD:?Set SESSIONS_DB_PASSWORD in .env}
+      LEGACY_STATE_FILE: /import/teachme-state.json
+      LEGACY_UPLOADS_DIR: /import/uploads
+      LEGACY_BULLETIN_ENCRYPTION_KEY: ${LEGACY_BULLETIN_ENCRYPTION_KEY:-}
+      BULLETIN_ENCRYPTION_KEY: ${BULLETIN_ENCRYPTION_KEY:?Set BULLETIN_ENCRYPTION_KEY in .env}
+      TEACHEME_STORAGE_PATH: /app/data
+    volumes:
+      - ${LEGACY_STATE_FILE:-./legacy-state.json}:/import/teachme-state.json:ro
+      - ${LEGACY_UPLOADS_DIR:-./legacy-uploads}:/import/uploads:ro
+      - education-files:/app/data
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      education-service:
+        condition: service_healthy
+      sessions-service:
+        condition: service_healthy
+    networks:
+      - auth-data
+      - education-data
+      - sessions-data
+
+  auth-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${AUTH_DB_NAME:?Set AUTH_DB_NAME in .env}
+      POSTGRES_USER: ${AUTH_DB_USER:?Set AUTH_DB_USER in .env}
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD:?Set AUTH_DB_PASSWORD in .env}
+    volumes:
+      - auth-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - auth-data
+    restart: unless-stopped
+
+  education-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${EDUCATION_DB_NAME:?Set EDUCATION_DB_NAME in .env}
+      POSTGRES_USER: ${EDUCATION_DB_USER:?Set EDUCATION_DB_USER in .env}
+      POSTGRES_PASSWORD: ${EDUCATION_DB_PASSWORD:?Set EDUCATION_DB_PASSWORD in .env}
+    volumes:
+      - education-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - education-data
+    restart: unless-stopped
+
+  sessions-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${SESSIONS_DB_NAME:?Set SESSIONS_DB_NAME in .env}
+      POSTGRES_USER: ${SESSIONS_DB_USER:?Set SESSIONS_DB_USER in .env}
+      POSTGRES_PASSWORD: ${SESSIONS_DB_PASSWORD:?Set SESSIONS_DB_PASSWORD in .env}
+    volumes:
+      - sessions-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - sessions-data
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?Set RABBITMQ_USER in .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - service-mesh
+    restart: unless-stopped
+
+volumes:
+  auth-db-data:
+  education-db-data:
+  sessions-db-data:
+  education-files:
+
+networks:
+  service-mesh:
+  auth-data:
+    internal: true
+  education-data:
+    internal: true
+  sessions-data:
+    internal: true

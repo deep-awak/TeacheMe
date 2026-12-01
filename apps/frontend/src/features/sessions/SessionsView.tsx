@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
@@ -22,7 +22,7 @@ import {
 type SessionFilter = 'ALL' | 'OPEN' | 'LIVE' | 'DONE';
 
 export function SessionsView() {
-  const { http, user, classes, openLiveRoom, notify } = useApp();
+  const { http, user, classes, notify } = useApp();
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<SessionFilter>('ALL');
   const [showForm, setShowForm] = useState(false);
@@ -55,6 +55,11 @@ export function SessionsView() {
       lastPage.sessions.hasMore ? lastPage.sessions.nextCursor ?? undefined : undefined,
     enabled: Boolean(user?.id),
     refetchInterval: 5_000,
+  });
+  const calendarStatusQuery = useQuery({
+    queryKey: queryKeys.privateData(user?.id ?? '', 'calendar-status'),
+    queryFn: () => http.calendarStatus(),
+    enabled: Boolean(user?.id),
   });
 
   const sessions = sessionsQuery.data?.pages.flatMap((page) => page.sessions.items) ?? [];
@@ -171,6 +176,37 @@ export function SessionsView() {
     }
   };
 
+  const handleCalendarConnection = async () => {
+    if (!user) return;
+    try {
+      if (calendarStatusQuery.data?.connected) {
+        await http.disconnectCalendar();
+        notify('Google Calendar a été déconnecté.', 'success');
+        await calendarStatusQuery.refetch();
+        return;
+      }
+      const { authorizationUrl } = await http.connectCalendar();
+      window.location.assign(authorizationUrl);
+    } catch (error) {
+      notify(error instanceof HttpApiError ? error.message : 'Connexion à Google Calendar impossible.', 'error');
+    }
+  };
+
+  const handleOpenMeeting = (session: StudySession) => {
+    if (!session.meetUrl) return;
+    window.open(session.meetUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleSyncMeeting = async (sessionId: string) => {
+    try {
+      await http.syncSessionMeeting(sessionId);
+      notify('Le lien Google Meet est prêt.', 'success');
+      await refreshSessions();
+    } catch (error) {
+      notify(error instanceof HttpApiError ? error.message : 'Création du lien Google Meet impossible.', 'error');
+    }
+  };
+
   if (!user) return null;
 
 
@@ -180,10 +216,19 @@ export function SessionsView() {
       <div className={showForm ? 'shrink-0' : undefined}>
         <PageHeader
           title="Sessions d’entraide Live"
-          description="Groupes de 5 à 10 places avec inscriptions limitées aux places disponibles et visio WebRTC."
+          description="Groupes de 5 à 10 places avec inscriptions limitées et réunions Google Meet."
           actions={
             <>
-
+              {user.role !== 'SUPERADMIN' && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={calendarStatusQuery.isFetching}
+                  onClick={() => void handleCalendarConnection()}
+                >
+                  {calendarStatusQuery.data?.connected ? 'Déconnecter Calendar' : 'Connecter Google Calendar'}
+                </Button>
+              )}
               {user?.role !== 'SUPERADMIN' && (
                 <Button type="button" onClick={() => {
                   setShowForm((visible) => !visible);
@@ -254,7 +299,8 @@ export function SessionsView() {
               session={session}
               user={user}
               onRegister={(id) => void handleRegister(id)}
-              onEnterLive={openLiveRoom}
+              onOpenMeeting={handleOpenMeeting}
+              onSyncMeeting={(id) => void handleSyncMeeting(id)}
               onOpenFeedback={(item) => void openFeedbackPanel(item)}
               onInviteAll={(id) => void handleInviteAll(id)}
               onRespondInvitation={(id, response) => void handleRespondInvitation(id, response)}

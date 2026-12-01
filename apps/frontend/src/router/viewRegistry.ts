@@ -12,6 +12,10 @@ export const authenticatedViewRegistry: Record<NavTab, ComponentType<Authenticat
     const module = await import('@/features/community/ClassCommunityView');
     return { default: module.ClassCommunityView };
   }),
+  messages: lazy(async () => {
+    const module = await import('@/features/messages/MessagesView');
+    return { default: module.MessagesView };
+  }),
   courses: lazy(async () => {
     const module = await import('@/features/courses/CoursesView');
     return { default: module.CoursesView };

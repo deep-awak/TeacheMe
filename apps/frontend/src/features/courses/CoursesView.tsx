@@ -324,7 +324,7 @@ export function CoursesView() {
         classeId: effectiveClassId,
         description,
         anneeScolaire: schoolYear,
-        typeRessource: resourceType,
+        typeResource: resourceType,
         chapitre: chapter.trim() || undefined,
         isPublic: user?.role === 'SUPERADMIN' && isPublic,
         videoId: videoId.trim() || undefined,

@@ -1,0 +1,66 @@
+server:
+  port: ${SERVER_PORT:8082}
+
+spring:
+  application:
+    name: education-service
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 52MB
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/teachme_education}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+    placeholders:
+      service-name: ${spring.application.name}
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME}
+    password: ${SPRING_RABBITMQ_PASSWORD}
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_SMTP_STARTTLS:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+teachme:
+  auth-service-url: ${AUTH_SERVICE_URL:http://localhost:8081}
+  security:
+    jwt:
+      secret: ${JWT_SECRET}
+      issuer: ${JWT_ISSUER:teachme-auth}
+    secure-cookie: ${SECURE_COOKIES:false}
+  internal-service-token: ${INTERNAL_SERVICE_TOKEN}
+  storage:
+    root: ${TEACHME_STORAGE_PATH:./data}
+  bulletins:
+    encryption-key: ${BULLETIN_ENCRYPTION_KEY:}
+  demo:
+    enabled: ${DEMO_MODE:false}
+  notifications:
+    email:
+      enabled: ${EMAIL_NOTIFICATIONS_ENABLED:false}
+      from: ${EMAIL_FROM:}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}

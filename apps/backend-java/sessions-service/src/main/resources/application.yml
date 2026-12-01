@@ -1,0 +1,68 @@
+server:
+  port: ${SERVER_PORT:8083}
+
+spring:
+  application:
+    name: sessions-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/teachme_sessions}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+    placeholders:
+      service-name: ${spring.application.name}
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME}
+    password: ${SPRING_RABBITMQ_PASSWORD}
+  jackson:
+    default-property-inclusion: non_null
+
+teachme:
+  security:
+    jwt:
+      secret: ${JWT_SECRET}
+      issuer: ${JWT_ISSUER:teachme-auth}
+    secure-cookie: ${SECURE_COOKIES:false}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  internal-service-token: ${INTERNAL_SERVICE_TOKEN}
+  auth-service-url: ${AUTH_SERVICE_URL:http://localhost:8081}
+  education-service-url: ${EDUCATION_SERVICE_URL:http://localhost:8082}
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}
+    client-secret: ${GOOGLE_CLIENT_SECRET:}
+    callback-url: ${PUBLIC_API_BASE_URL:http://localhost:8080}/api/sessions/calendar/callback
+  calendar:
+    token-encryption-key: ${CALENDAR_TOKEN_ENCRYPTION_KEY:}
+  frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:5173}
+  demo:
+    enabled: ${DEMO_MODE:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: Sessions
+        url: /v3/api-docs
+      - name: Education
+        url: /education/v3/api-docs
+    urls-primary-name: Sessions

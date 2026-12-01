@@ -15,7 +15,7 @@ export const CreateCourseSchema = z.object({
   classeId: z.string().min(1, 'Classe requise'),
   description: z.string().trim().min(5, 'Description requise').max(400),
   anneeScolaire: z.string().regex(/^\d{4}-\d{4}$/, 'Format attendu : AAAA-AAAA').optional(),
-  typeRessource: CourseResourceTypeSchema.optional(),
+  typeResource: CourseResourceTypeSchema.optional(),
   chapitre: z.string().trim().max(120).optional(),
   isPublic: z.boolean().default(false),
   videoId: z.string().trim().regex(/^[A-Za-z0-9_-]{11}$/, 'Identifiant YouTube invalide').optional(),

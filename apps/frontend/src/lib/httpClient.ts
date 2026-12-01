@@ -1,6 +1,8 @@
 import type {
   ClassCommunity,
+  AdminAssignment,
   CreateAssessmentInput,
+  CreateAssignmentInput,
   BulletinAuditEntry,
   BulletinSummary,
   CompleteCourseInput,
@@ -32,15 +34,13 @@ import type {
   LibraryResource,
   LibraryFolder,
   LibraryResourcesResult,
-  LoginInput,
   AdminUserListQuery,
   PublicUser,
   ProfileLearningData,
-  RegisterInput,
-  VerifyEmailInput,
   SchoolClass,
   SessionFeedback,
   StudentAssessment,
+  StudentAssignment,
   StudySession,
   SessionListQuery,
   UpdateLibraryFolderInput,
@@ -62,6 +62,60 @@ export class HttpApiError extends Error {
     this.code = code;
   }
 }
+
+export type MessageContact = { userId: string; name: string; role: string; classId: string | null };
+export type ChatMessage = {
+  id: string;
+  scope: 'CLASS' | 'PRIVATE';
+  classId: string | null;
+  senderId: string;
+  senderName: string;
+  recipientId: string | null;
+  recipientName: string | null;
+  content: string;
+  createdAt: string;
+};
+export type UserNotification = {
+  id: string;
+  type: string;
+  title: string;
+  body: string;
+  resourceId: string | null;
+  createdAt: string;
+  readAt: string | null;
+};
+export type StudentDashboardData = {
+  coursesCount: number;
+  assignmentsCount: number;
+  submittedAssignmentsCount: number;
+  gradedAssignmentsCount: number;
+  assignmentAveragePercent: number | null;
+  assessmentAttemptsCount: number;
+  assessmentAveragePercent: number | null;
+  programsStarted: number;
+  chaptersCompleted: number;
+  chaptersTotal: number;
+  progressionPercent: number;
+};
+export type AdminDashboardData = {
+  studentsCount: number;
+  coursesCount: number;
+  assignmentsCount: number;
+  submissionsCount: number;
+  gradedSubmissionsCount: number;
+  assignmentAveragePercent: number | null;
+  assessmentAttemptsCount: number;
+  assessmentAveragePercent: number | null;
+  resourcesCount: number;
+  auditEventsCount: number;
+};
+
+type GoogleLoginInput = {
+  mode: 'login' | 'register';
+  nomComplet?: string;
+  classeId?: string;
+  consentementMineur?: boolean;
+};
 
 function safeErrorMessage(status: number): string {
   if (status === 0) return 'Connexion au service impossible. Vérifiez votre réseau puis réessayez.';
@@ -85,14 +139,29 @@ function withQuery(path: string, values: object): string {
 }
 
 export function createHttpClient(baseUrl = '/api') {
+  async function getCsrfToken(): Promise<string> {
+    const csrfResponse = await fetch(`${baseUrl}/auth/csrf`, { credentials: 'include' });
+    if (!csrfResponse.ok) {
+      throw new HttpApiError(csrfResponse.status, 'CSRF_ERROR', safeErrorMessage(csrfResponse.status));
+    }
+    const csrfPayload = await csrfResponse.json() as { token?: string };
+    if (!csrfPayload.token) throw new HttpApiError(403, 'CSRF_ERROR', safeErrorMessage(403));
+    return csrfPayload.token;
+  }
+
   async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const isFormData = typeof FormData !== 'undefined' && init?.body instanceof FormData;
     const headers: Record<string, string> = isFormData
       ? {}
       : { 'Content-Type': 'application/json' };
+    const method = (init?.method ?? 'GET').toUpperCase();
+    const needsCsrfToken = !['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(method);
 
     let res: Response;
     try {
+      if (needsCsrfToken) {
+        headers['X-XSRF-TOKEN'] = await getCsrfToken();
+      }
       res = await fetch(`${baseUrl}${path}`, {
         ...init,
         credentials: 'include',
@@ -101,7 +170,8 @@ export function createHttpClient(baseUrl = '/api') {
           ...(init?.headers as Record<string, string> | undefined),
         },
       });
-    } catch {
+    } catch (error) {
+      if (error instanceof HttpApiError) throw error;
       throw new HttpApiError(0, 'NETWORK_ERROR', safeErrorMessage(0));
     }
     if (!res.ok) {
@@ -147,6 +217,30 @@ export function createHttpClient(baseUrl = '/api') {
         method: 'POST',
         body: JSON.stringify(input),
       }),
+    listAssignments: () => request<{ assignments: StudentAssignment[] }>('/assignments'),
+    submitAssignment: (id: string, file: File) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      return request<{ assignment: StudentAssignment }>(`/assignments/${encodeURIComponent(id)}/submissions`, {
+        method: 'POST',
+        body: formData,
+      });
+    },
+    getAssignmentSubmissionDownloadUrl: (id: string) =>
+      `${baseUrl}/assignments/${encodeURIComponent(id)}/submissions/file`,
+    listAdminAssignments: () => request<{ assignments: AdminAssignment[] }>('/admin/assignments'),
+    createAssignment: (input: CreateAssignmentInput) =>
+      request<{ assignment: { id: string } }>('/admin/assignments', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
+    gradeAssignmentSubmission: (id: string, score: number, feedback: string) =>
+      request<{ submission: AdminAssignment['submissions'][number] }>(
+        `/admin/assignments/submissions/${encodeURIComponent(id)}/grade`,
+        { method: 'PATCH', body: JSON.stringify({ score, feedback }) },
+      ),
+    getAdminAssignmentSubmissionDownloadUrl: (id: string) =>
+      `${baseUrl}/admin/assignments/submissions/${encodeURIComponent(id)}/file`,
     createCommunityPost: (groupId: string, input: CreateCommunityPostInput) =>
       request<{ ok: boolean }>(`/community/groups/${encodeURIComponent(groupId)}/posts`, {
         method: 'POST',
@@ -199,7 +293,22 @@ export function createHttpClient(baseUrl = '/api') {
         body: JSON.stringify(input),
       }),
     logout: () => request<{ ok: boolean }>('/auth/logout', { method: 'POST' }),
-    me: () => request<{ user: PublicUser }>('/auth/me'),
+    me: async () => {
+      const [{ user: identity }, { user: profile }] = await Promise.all([
+        request<{ user: PublicUser }>('/auth/me'),
+        request<{ user: PublicUser }>('/profile'),
+      ]);
+      return {
+        user: {
+          ...identity,
+          ...profile,
+          role: identity.role,
+          statut: identity.statut,
+          emailFoyer: identity.emailFoyer,
+          emailVerified: identity.emailVerified,
+        },
+      };
+    },
     updateProfile: (input: UpdateProfileInput) =>
       request<{ user: PublicUser }>('/profile', { method: 'PUT', body: JSON.stringify(input) }),
     getProfileLearning: () => request<{ learning: ProfileLearningData }>('/profile/learning'),
@@ -263,7 +372,7 @@ export function createHttpClient(baseUrl = '/api') {
       classeId: string;
       description: string;
       anneeScolaire?: string;
-      typeRessource?: CourseResourceType;
+      typeResource?: CourseResourceType;
       chapitre?: string;
       isPublic?: boolean;
       videoId?: string;
@@ -308,14 +417,16 @@ export function createHttpClient(baseUrl = '/api') {
       }),
     uploadResource: (formData: FormData) =>
       request<{ resource: LibraryResource }>('/library', { method: 'POST', body: formData }),
-    uploadResourceWithProgress: (
+    uploadResourceWithProgress: async (
       formData: FormData,
       onProgress?: (percent: number) => void,
-    ): Promise<{ resource: LibraryResource }> =>
-      new Promise((resolve, reject) => {
+    ): Promise<{ resource: LibraryResource }> => {
+      const csrfToken = await getCsrfToken();
+      return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
         xhr.open('POST', `${baseUrl}/library`);
         xhr.withCredentials = true;
+        xhr.setRequestHeader('X-XSRF-TOKEN', csrfToken);
         xhr.upload.onprogress = (event) => {
           if (event.lengthComputable && onProgress) {
             onProgress(Math.min(99, Math.round((event.loaded / event.total) * 100)));
@@ -330,14 +441,27 @@ export function createHttpClient(baseUrl = '/api') {
               reject(new HttpApiError(xhr.status, 'INVALID_RESPONSE', 'Réponse du service illisible. Réessayez.'));
             }
           } else {
-            reject(new HttpApiError(xhr.status, 'API_ERROR', safeErrorMessage(xhr.status)));
+            let apiCode = 'API_ERROR';
+            let apiMessage: string | undefined;
+            try {
+              const payload = JSON.parse(xhr.responseText) as { code?: string; message?: string };
+              apiCode = payload.code ?? apiCode;
+              apiMessage = payload.message;
+            } catch {
+              // La réponse peut ne pas être du JSON; conserver le message HTTP générique.
+            }
+            reject(new HttpApiError(xhr.status, apiCode, apiMessage ?? safeErrorMessage(xhr.status)));
           }
         };
         xhr.onerror = () => {
           reject(new HttpApiError(0, 'NETWORK_ERROR', safeErrorMessage(0)));
         };
+        xhr.onabort = () => {
+          reject(new HttpApiError(0, 'UPLOAD_ABORTED', 'Envoi interrompu. Réessayez.'));
+        };
         xhr.send(formData);
-      }),
+      });
+    },
     updateResource: (resourceId: string, input: UpdateLibraryResourceInput) =>
       request<{ resource: LibraryResource }>(`/library/${encodeURIComponent(resourceId)}`, {
         method: 'PATCH',
@@ -405,6 +529,14 @@ export function createHttpClient(baseUrl = '/api') {
       request<{ feedback: SessionFeedback }>(`/sessions/${sessionId}/feedback`, {
         method: 'POST',
         body: JSON.stringify(input),
+      }),
+    calendarStatus: () => request<{ connected: boolean }>('/sessions/calendar/status'),
+    connectCalendar: () => request<{ authorizationUrl: string }>('/sessions/calendar/connect'),
+    disconnectCalendar: () =>
+      request<{ ok: boolean }>('/sessions/calendar/connection', { method: 'DELETE' }),
+    syncSessionMeeting: (sessionId: string) =>
+      request<{ session: StudySession }>(`/sessions/${encodeURIComponent(sessionId)}/calendar/sync`, {
+        method: 'POST',
       }),
 
     // Bulletins

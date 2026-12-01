@@ -11,6 +11,7 @@ export type NavItem = {
 export const TAB_TITLES: Record<NavTab, string> = {
   dashboard: 'Tableau de bord',
   community: 'Actualités de la classe',
+  messages: 'Messagerie',
   courses: 'Cours & Classes',
   leaderboard: 'Classement & Ligues',
   library: 'Bibliothèque privée',

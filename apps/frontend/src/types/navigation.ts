@@ -1,6 +1,7 @@
 export type NavTab =
   | 'dashboard'
   | 'community'
+  | 'messages'
   | 'courses'
   | 'leaderboard'
   | 'library'

@@ -4,6 +4,7 @@ import {
   Calendar,
   FolderLock,
   MessageCircle,
+  MessagesSquare,
   LayoutDashboard,
   Lock,
   LogOut,
@@ -48,6 +49,7 @@ export function AppShell({
   const navItems: NavItem[] = [
     { id: 'dashboard', label: 'Tableau de bord', icon: LayoutDashboard, visible: true },
     { id: 'community', label: 'Actualités de classe', icon: MessageCircle, visible: user.role !== 'SUPERADMIN' },
+    { id: 'messages', label: 'Messagerie', icon: MessagesSquare, visible: true },
     { id: 'courses', label: 'Cours & Classes', icon: BookOpen, visible: true },
     { id: 'leaderboard', label: 'Classement', icon: Trophy, visible: true },
     { id: 'library', label: 'Bibliothèque', icon: FolderLock, visible: true },
@@ -217,7 +219,7 @@ export function AppShell({
                   </h2>
                   <p className="text-sm leading-relaxed text-muted-foreground">
                     {isPending
-                      ? `Bonjour ${user.nomComplet}. Votre compte bénéficiaire (${user.identifiant}) a bien été enregistré pour la classe ${user.classeNom ?? ''}. Par sécurité (règle RG-03), un administrateur doit valider votre inscription avant d’ouvrir l’accès aux cours, sessions Live et bibliothèque.`
+                      ? `Bonjour ${user.nomComplet}. Votre compte bénéficiaire (${user.identifiant}) est en attente de validation par l’ONG. Par sécurité (règle RG-03), l’accès aux cours, sessions Live et bibliothèque sera ouvert après cette validation.`
                       : 'Votre accès a été temporairement suspendu par la responsable de l’ONG. Contactez votre foyer ou l’équipe pédagogique.'}
                   </p>
                   <div className="pt-2">

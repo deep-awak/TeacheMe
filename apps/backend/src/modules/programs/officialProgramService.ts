@@ -242,7 +242,7 @@ export class OfficialProgramService {
                             classeId: schoolClass.id,
                             classeNom: schoolClass.nom,
                             anneeScolaire: currentSchoolYear(),
-                            typeRessource: 'LECON',
+                            typeResource: 'LECON',
                             chapitre: section.chapitre,
                             description: [section.resume, ...section.objectifs.map((objectif) => `Objectif: ${objectif}`)].join('\n'),
                             auteurNom: 'Programme officiel MEN Madagascar',

@@ -15,9 +15,11 @@ import {
   NativeSelect,
 } from '@/components/ui';
 
+type LegacyAuthMode = 'login' | 'register' | 'verify' | 'resend';
+
 type Props = {
   open: boolean;
-  mode: AuthMode;
+  mode: LegacyAuthMode;
   submitting: boolean;
   error: string | null;
   info: string | null;
@@ -34,7 +36,7 @@ type Props = {
   setupPasswordConfirmation: string;
   setupConsent: boolean;
   onClose: () => void;
-  onModeChange: (mode: AuthMode) => void;
+  onModeChange: (mode: LegacyAuthMode) => void;
   onLoginIdChange: (value: string) => void;
   onLoginPasswordChange: (value: string) => void;
   onSetupNameChange: (value: string) => void;

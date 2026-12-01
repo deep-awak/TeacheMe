@@ -30,8 +30,6 @@ type GooglePopupEventData =
 
 type Props = {
   http: HttpClient;
-  setUser: (user: PublicUser | null) => void;
-  notify: (message: string, tone?: 'success' | 'error' | 'info') => void;
   setSubmitting: (value: boolean) => void;
   setError: (message: string | null) => void;
   setInfo: (message: string | null) => void;
@@ -55,8 +53,10 @@ type Props = {
 };
 
 export function useAuthActions(props: Props) {
-  const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleGoogleLogin = async (
+    mode: AuthMode,
+    registration?: { nomComplet: string; classeId: string; consentementMineur: boolean },
+  ) => {
     props.setError(null);
     const parsed = LoginSchema.safeParse({
       identifiant: props.loginIdentifiant,
@@ -181,6 +181,7 @@ export function useAuthActions(props: Props) {
     } catch (error) {
       props.setError(error instanceof HttpApiError ? error.message : 'Connexion Google indisponible.');
       props.setSubmitting(false);
+      props.setError(error instanceof HttpApiError ? error.message : 'Connexion Google impossible.');
     }
   };
 
