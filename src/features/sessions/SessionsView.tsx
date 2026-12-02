@@ -8,7 +8,6 @@ import { SessionCard } from '@/features/sessions/SessionCard';
 import { SessionFilterTabs } from '@/features/sessions/SessionFilterTabs';
 import { SessionFeedbackPanel } from '@/features/sessions/SessionFeedbackPanel';
 import { SessionPlanForm } from '@/features/sessions/SessionPlanForm';
-import { formatDateTimeLocal } from '@/features/sessions/sessionDates';
 import { queryKeys } from '@/lib/queryKeys';
 import {
   Button,

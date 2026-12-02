@@ -234,7 +234,7 @@ export function DashboardPanels({
               <p className="text-xs text-muted-foreground">
                 Animée par <strong className="text-foreground">{activeLive.animateurNom}</strong> ·{' '}
                 <span className="tabular-nums">
-                  {activeLive.selectionnesCount}/{activeLive.nbPlaces}
+                  {activeLive.inscritsCount}/{activeLive.nbPlaces}
                 </span>{' '}
                 participants
               </p>

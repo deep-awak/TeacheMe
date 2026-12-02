@@ -63,7 +63,7 @@ export function DashboardView() {
       session.statut === 'EN_COURS' &&
       Date.now() >= Date.parse(session.dateHeure) &&
       Date.now() < Date.parse(session.dateFin) &&
-      (user.role === 'SUPERADMIN' || session.animateurId === user.id || session.isSelectionne),
+      (user.role === 'SUPERADMIN' || session.animateurId === user.id || session.isInscrit),
   );
 
   return (

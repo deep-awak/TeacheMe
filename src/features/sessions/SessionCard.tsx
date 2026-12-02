@@ -23,7 +23,7 @@ export function SessionCard({ session, user, onRegister, onOpenFeedback, onInvit
     session.statut === 'EN_COURS' &&
     Date.now() >= Date.parse(session.dateHeure) &&
     Date.now() < Date.parse(session.dateFin) &&
-    (isHost || session.isSelectionne);
+    (isHost || session.isInscrit);
 
   return (
     <Card>
@@ -105,7 +105,7 @@ export function SessionCard({ session, user, onRegister, onOpenFeedback, onInvit
                 <span>Avis & Note</span>
               </Button>
             )}
-            {(isHost || isAdmin || session.isInscrit || session.isSelectionne) && (
+            {(isHost || isAdmin || session.isInscrit) && (
               <Button type="button" size="sm" variant="outline" onClick={() => setShowNotes((visible) => !visible)}>
                 <NotebookPen className="h-3.5 w-3.5" />
                 <span>{showNotes ? 'Fermer les notes' : 'Mes notes'}</span>
@@ -119,7 +119,7 @@ export function SessionCard({ session, user, onRegister, onOpenFeedback, onInvit
                 </Button>
                 <Button type="button" size="sm" variant="outline" onClick={() => onInviteAll(session.id)}>
                   <UserPlus className="h-3.5 w-3.5" />
-                  <span>Inviter toute la classe</span>
+                  <span>Inviter les élèves de ma classe</span>
                 </Button>
               </>
             )}
@@ -149,9 +149,8 @@ export function SessionCard({ session, user, onRegister, onOpenFeedback, onInvit
               <div className="flex flex-wrap gap-x-4 gap-y-1">
                 <span className="font-medium text-foreground">Participants :</span>
                 {session.inscritsDetails.map((participant) => (
-                  <span key={participant.id} className={participant.selectionne ? 'font-medium text-primary' : ''}>
+                  <span key={participant.id}>
                     {participant.nomComplet} ({participant.identifiant})
-                    {participant.selectionne ? ' · Retenu' : ''}
                   </span>
                 ))}
               </div>
@@ -160,7 +159,7 @@ export function SessionCard({ session, user, onRegister, onOpenFeedback, onInvit
             )
           ) : (
             <span>
-              La liste des participants sera visible 5 minutes avant le début · {session.inscritsCount} inscrit(s).
+              Les inscrits seront visibles 5 minutes avant le début · {session.inscritsCount} inscrit(s).
             </span>
           )}
         </div>
