@@ -1,9 +1,0 @@
-// ---------- À SUPPRIMER APRÈS MIGRATION ----------
-
-model TeachMeState {
-  id        Int      @id @default(1)
-  payload   Json
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  @@map("teachme_state")
-}
