@@ -178,7 +178,9 @@ export function createHttpClient(baseUrl = '/api') {
     getGoogleDriveConnectUrl: () =>
       request<{ url: string; configured: boolean }>('/auth/google/connect/url'),
     getGoogleDriveConnection: () =>
-      request<{ connected: boolean; email: string | null }>('/auth/google/connect/status'),
+      request<{ connected: boolean; email: string | null; storageMode: 'personal' | 'association' | null }>(
+        '/auth/google/connect/status',
+      ),
     setupGoogleProfile: (input: GoogleProfileSetupInput) =>
       request<{ status: 'SIGNED_IN'; user: PublicUser; message: string }>('/auth/google/setup-profile', {
         method: 'POST',

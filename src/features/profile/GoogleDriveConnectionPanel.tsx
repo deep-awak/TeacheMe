@@ -57,7 +57,11 @@ export function GoogleDriveConnectionPanel() {
           <h2 className="font-semibold">Google Drive</h2>
           <p className="text-sm text-muted-foreground">
             {connectionQuery.data?.connected
-              ? `Drive relié${connectionQuery.data.email ? ` · ${connectionQuery.data.email}` : ''}.`
+              ? `Drive relié${connectionQuery.data.email ? ` · ${connectionQuery.data.email}` : ''}. ${
+                  connectionQuery.data.storageMode === 'personal'
+                    ? 'Votre bibliothèque utilise ce Drive personnel.'
+                    : 'Votre bibliothèque existante reste dans le Drive de l’association; sa migration vers le Drive personnel n’est pas automatique.'
+                }`
               : 'Reliez votre Drive personnel pour y conserver vos ressources.'}
           </p>
         </div>

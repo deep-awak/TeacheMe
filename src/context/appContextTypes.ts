@@ -22,7 +22,6 @@ export type AppContextValue = {
   pendingCourseSelection: { courseId: string; search?: string } | null;
   openCourse: (courseId: string, search?: string) => void;
   clearPendingCourseSelection: () => void;
-  closeLiveRoom: () => void;
   setUser: (user: PublicUser | null) => void;
   refreshSession: () => Promise<void>;
   refreshClasses: () => Promise<void>;

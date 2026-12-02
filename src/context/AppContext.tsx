@@ -103,7 +103,6 @@ export function AppProvider({
   const clearPendingCourseSelection = useCallback(() => {
     setPendingCourseSelection(null);
   }, []);
-  const closeLiveRoom = useCallback(() => {}, []);
 
   const value = useMemo<AppContextValue>(
     () => ({
@@ -118,7 +117,6 @@ export function AppProvider({
       pendingCourseSelection,
       openCourse,
       clearPendingCourseSelection,
-      closeLiveRoom,
       setUser: setAuthenticatedUser,
       refreshSession,
       refreshClasses,
@@ -143,7 +141,6 @@ export function AppProvider({
       pendingCourseSelection,
       openCourse,
       clearPendingCourseSelection,
-      closeLiveRoom,
       setAuthenticatedUser,
       refreshSession,
       refreshClasses,

@@ -86,10 +86,12 @@ export function SessionsView() {
         dateFin: new Date(dateFin).toISOString(),
         nbPlaces,
       };
+      let meetingError: string | null = null;
       if (editingSessionId) {
         await http.updateSession(editingSessionId, input);
       } else {
-        await http.createSession(input);
+        const result = await http.createSession(input);
+        meetingError = result.session.meetingError ?? null;
       }
       setMatiere('');
       setTheme('');
@@ -98,7 +100,11 @@ export function SessionsView() {
       setDateFin('');
       setEditingSessionId(null);
       setShowForm(false);
-      notify(editingSessionId ? 'Créneau modifié avec succès.' : 'Session planifiée avec succès.', 'success');
+      if (meetingError) {
+        notify(`La session est enregistrée, mais Google Meet n’est pas disponible : ${meetingError}`, 'error');
+      } else {
+        notify(editingSessionId ? 'Créneau modifié avec succès.' : 'Session planifiée avec succès.', 'success');
+      }
       await refreshSessions();
     } catch (error) {
       notify(error instanceof HttpApiError ? error.message : 'Création impossible.', 'error');
