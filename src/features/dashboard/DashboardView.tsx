@@ -6,7 +6,7 @@ import { FeedbackAlert } from '@/components/ui';
 import { queryKeys } from '@/lib/queryKeys';
 
 export function DashboardView() {
-  const { http, user, setActiveTab, openCourse, openLiveRoom } = useApp();
+  const { http, user, setActiveTab, openCourse } = useApp();
   const userId = user?.id ?? '';
 
   const insightsQuery = useQuery({
@@ -86,7 +86,6 @@ export function DashboardView() {
         activeLive={activeLive}
         onSelectTab={setActiveTab}
         onOpenCourse={openCourse}
-        onOpenLive={openLiveRoom}
       />
     </div>
   );

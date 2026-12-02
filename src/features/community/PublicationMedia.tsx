@@ -6,8 +6,8 @@ export const publicationImageOptions: Array<{ value: PublicationImageKey; label:
 ];
 
 const imageSources: Record<PublicationImageKey, string> = {
-  COLLABORATION: '/images/online-collaboration.webp',
-  ORIENTATION: '/images/contact-online.webp',
+  COLLABORATION: '/assets/images/online-collaboration.webp',
+  ORIENTATION: '/assets/images/contact-online.webp',
 };
 
 export function PublicationMedia({

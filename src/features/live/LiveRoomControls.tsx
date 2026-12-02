@@ -2,7 +2,6 @@ import { Mic, MicOff, MonitorUp, PhoneOff, Video, VideoOff } from 'lucide-react'
 import { Button } from '@/components/ui';
 
 type Props = {
-  previewMode: boolean;
   micEnabled: boolean;
   camEnabled: boolean;
   sharingScreen: boolean;
@@ -14,7 +13,7 @@ type Props = {
 };
 
 export function LiveRoomControls({
-  previewMode, micEnabled, camEnabled, sharingScreen, canShare,
+  micEnabled, camEnabled, sharingScreen, canShare,
   onToggleMic, onToggleCam, onToggleScreen, onLeave,
 }: Props) {
   return (
@@ -23,7 +22,6 @@ export function LiveRoomControls({
         type="button"
         variant="ghost"
         onClick={onToggleMic}
-        disabled={previewMode}
         aria-label={micEnabled ? 'Couper le micro' : 'Activer le micro'}
         title={micEnabled ? 'Couper le micro' : 'Activer le micro'}
         aria-pressed={micEnabled}
@@ -37,7 +35,6 @@ export function LiveRoomControls({
         type="button"
         variant="ghost"
         onClick={onToggleCam}
-        disabled={previewMode}
         aria-label={camEnabled ? 'Désactiver la caméra' : 'Activer la caméra'}
         title={camEnabled ? 'Désactiver la caméra' : 'Activer la caméra'}
         aria-pressed={camEnabled}
@@ -51,7 +48,7 @@ export function LiveRoomControls({
         type="button"
         variant="ghost"
         onClick={onToggleScreen}
-        disabled={previewMode || !canShare}
+        disabled={!canShare}
         aria-label={sharingScreen ? 'Arrêter le partage d’écran' : canShare ? 'Partager l’écran' : 'Partage d’écran réservé à l’animateur'}
         title={sharingScreen ? 'Arrêter le partage d’écran' : canShare ? 'Partager l’écran' : 'Partage réservé à l’animateur'}
         aria-pressed={sharingScreen}

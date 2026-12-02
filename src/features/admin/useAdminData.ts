@@ -41,12 +41,6 @@ export function useAdminData(userSearch: string) {
     queryFn: async () => (await http.listAdminPublications()).publications,
     enabled: Boolean(userId),
   });
-  const demoQuery = useQuery({
-    queryKey: queryKeys.privateData(userId, 'demo-overview'),
-    queryFn: () => http.getDemoOverview(),
-    enabled: Boolean(userId),
-  });
-
   const loadUsers = useCallback(async () => {
     await queryClient.invalidateQueries({ queryKey: queryKeys.privateData(userId, 'admin-users') });
   }, [queryClient, userId]);
@@ -56,22 +50,17 @@ export function useAdminData(userSearch: string) {
   const loadPublications = useCallback(async () => {
     await queryClient.invalidateQueries({ queryKey: queryKeys.privateData(userId, 'admin-publications') });
   }, [queryClient, userId]);
-  const loadDemoOverview = useCallback(async () => {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.privateData(userId, 'demo-overview') });
-  }, [queryClient, userId]);
-
   useEffect(() => {
     const errors = [
       [usersQuery.error, 'Erreur de chargement des comptes.'],
       [pendingUsersQuery.error, 'Erreur de chargement des comptes en attente.'],
       [proposalsQuery.error, 'Erreur de chargement des propositions.'],
       [publicationsQuery.error, 'Erreur de chargement des publications.'],
-      [demoQuery.error, 'Impossible de charger les commandes de démonstration.'],
     ] as const;
     for (const [error, fallback] of errors) {
       if (error) notify(error instanceof HttpApiError ? error.message : fallback, 'error');
     }
-  }, [demoQuery.error, notify, pendingUsersQuery.error, proposalsQuery.error, publicationsQuery.error, usersQuery.error]);
+  }, [notify, pendingUsersQuery.error, proposalsQuery.error, publicationsQuery.error, usersQuery.error]);
 
   const users = usersQuery.data?.pages.flatMap((page) => page.items) ?? [];
   const pendingUsers = pendingUsersQuery.data?.pages.flatMap((page) => page.items) ?? [];
@@ -82,13 +71,13 @@ export function useAdminData(userSearch: string) {
     http, notify, users, loading: usersQuery.isPending || pendingUsersQuery.isPending, eventProposals,
     eventProposalsLoading: proposalsQuery.isPending,
     publications, publicationsLoading: publicationsQuery.isPending,
-    demoOverview: demoQuery.data, loadUsers,
+    loadUsers,
     pendingUsers, usersCount: usersQuery.data?.pages[0]?.totalCount ?? 0,
     pendingUsersCount: pendingUsersQuery.data?.pages[0]?.totalCount ?? 0,
     usersHasMore: Boolean(usersQuery.hasNextPage),
     pendingUsersHasMore: Boolean(pendingUsersQuery.hasNextPage),
     loadMoreUsers: () => usersQuery.fetchNextPage(),
     loadMorePendingUsers: () => pendingUsersQuery.fetchNextPage(),
-    loadEventProposals, loadPublications, loadDemoOverview,
+    loadEventProposals, loadPublications,
   };
 }

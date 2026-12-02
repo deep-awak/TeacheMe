@@ -66,7 +66,7 @@ export function BadgeCard({ badge }: { badge: ProfileBadge }) {
   const medal = badgeMedals[badge.category];
   return (
     <li className="flex items-start gap-3 rounded-xl border border-[#E7E3DD] bg-white p-3.5">
-      <span aria-hidden="true" className="h-[74px] w-[54px] shrink-0 rounded-lg bg-[#10062B]" style={{ backgroundImage: 'url(/images/achievement-medals.png)', backgroundPosition: `${-medal.x / 2}px ${-medal.y / 2}px`, backgroundRepeat: 'no-repeat', backgroundSize: '285px 175px' }} />
+      <span aria-hidden="true" className="h-[74px] w-[54px] shrink-0 rounded-lg bg-[#10062B]" style={{ backgroundImage: 'url(/assets/images/achievement-medals.png)', backgroundPosition: `${-medal.x / 2}px ${-medal.y / 2}px`, backgroundRepeat: 'no-repeat', backgroundSize: '285px 175px' }} />
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold text-[#1E2430]">{badge.title}</span>
         <span className="mt-0.5 block text-xs leading-relaxed text-[#788296]">{badge.description}</span>

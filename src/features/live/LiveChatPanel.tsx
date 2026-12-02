@@ -21,7 +21,6 @@ type Props = {
   user: PublicUser | null;
   mySocketId: string;
   isHost: boolean;
-  previewMode: boolean;
   meInRoom: boolean;
   text: string;
   chatEndRef: RefObject<HTMLDivElement | null>;
@@ -32,7 +31,7 @@ type Props = {
 };
 
 export function LiveChatPanel({
-  participants, messages, user, mySocketId, isHost, previewMode, meInRoom, text,
+  participants, messages, user, mySocketId, isHost, meInRoom, text,
   chatEndRef, onTextChange, onSubmit, onGrantScreen, onRevokeScreen,
 }: Props) {
   const [activePanel, setActivePanel] = useState<'participants' | 'chat'>('participants');
@@ -125,7 +124,6 @@ export function LiveChatPanel({
                   onClick={() => participant.canShareScreen
                     ? onRevokeScreen(participant.userId)
                     : onGrantScreen(participant.userId)}
-                  disabled={previewMode}
                   aria-label={participant.canShareScreen
                     ? `Retirer le partage à ${participant.nomComplet}`
                     : `Autoriser le partage à ${participant.nomComplet}`}
@@ -162,9 +160,7 @@ export function LiveChatPanel({
               <p className="mt-1 max-w-[220px] text-xs leading-relaxed text-[#858C93]">Posez une question ou partagez une idée avec les participants.</p>
             </div>
           ) : messages.map((message) => {
-            const isMine = previewMode
-              ? message.authorIdentifiant === 'preview-current-user'
-              : message.authorIdentifiant === user?.identifiant;
+            const isMine = message.authorIdentifiant === user?.identifiant;
             return (
               <div key={message.id} className={`flex items-end gap-2.5 ${isMine ? 'flex-row-reverse' : ''}`}>
                 <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${isMine ? 'bg-[#10141A] text-white' : 'bg-white text-[#343B42]'}`}>{initials(message.authorNom)}</span>
@@ -186,23 +182,23 @@ export function LiveChatPanel({
           <Input
             value={text}
             onChange={(event) => onTextChange(event.target.value)}
-            placeholder={previewMode ? 'Chat de démonstration' : meInRoom ? 'Écrire un message...' : 'Connexion à la salle...'}
+            placeholder={meInRoom ? 'Écrire un message...' : 'Connexion à la salle...'}
             aria-label="Votre message"
             maxLength={400}
-            disabled={!meInRoom || previewMode}
+            disabled={!meInRoom}
             className="min-w-0 flex-1 rounded-full bg-white"
           />
           <Button
             type="submit"
             size="icon-lg"
             aria-label="Envoyer le message"
-            disabled={!meInRoom || previewMode || !text.trim()}
+            disabled={!meInRoom || !text.trim()}
             className="rounded-full"
           >
             <Send className="h-4 w-4" />
           </Button>
         </div>
-        <p className="mt-2 px-1 text-[10px] text-[#92989E]">{previewMode ? 'Les messages affichés sont fictifs.' : 'Appuyez sur Entrée pour envoyer · 400 caractères maximum'}</p>
+        <p className="mt-2 px-1 text-[10px] text-[#92989E]">Appuyez sur Entrée pour envoyer · 400 caractères maximum</p>
       </form>
     </aside>
   );

@@ -22,7 +22,7 @@ import {
 type SessionFilter = 'ALL' | 'OPEN' | 'LIVE' | 'DONE';
 
 export function SessionsView() {
-  const { http, user, classes, openLiveRoom, notify } = useApp();
+  const { http, user, classes, notify } = useApp();
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<SessionFilter>('ALL');
   const [showForm, setShowForm] = useState(false);
@@ -179,8 +179,8 @@ export function SessionsView() {
     <div className={showForm ? 'flex h-full min-h-0 flex-col gap-4 overflow-hidden p-5' : 'h-full space-y-6 p-5'}>
       <div className={showForm ? 'shrink-0' : undefined}>
         <PageHeader
-          title="Sessions d’entraide Live"
-          description="Groupes de 5 à 10 places avec inscriptions limitées aux places disponibles et visio WebRTC."
+          title="Sessions d’entraide"
+          description="Planifiez des sessions de groupe et rejoignez-les avec Google Meet."
           actions={
             <>
 
@@ -254,7 +254,6 @@ export function SessionsView() {
               session={session}
               user={user}
               onRegister={(id) => void handleRegister(id)}
-              onEnterLive={openLiveRoom}
               onOpenFeedback={(item) => void openFeedbackPanel(item)}
               onInviteAll={(id) => void handleInviteAll(id)}
               onRespondInvitation={(id, response) => void handleRespondInvitation(id, response)}

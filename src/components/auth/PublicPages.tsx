@@ -72,7 +72,7 @@ function PolicyPage({ page, onNavigatePage }: { page: 'conditions' | 'regles'; o
 const conditionsSections = [
   {
     title: '1. Compte et accès',
-    text: 'Chaque membre utilise un compte personnel avec un identifiant unique et une adresse email de contact. Les adresses personnelles ne peuvent être utilisées que pour un seul compte; les adresses de l’ONG suivent les règles prévues pour les comptes concernés. Les informations communiquées doivent être exactes. Les inscriptions publiques sont activées après la création d’un mot de passe. Les comptes bénéficiaires créés par l’équipe autorisée conservent leur procédure de vérification et de validation.',
+    text: 'Chaque membre utilise un compte personnel avec un identifiant unique. L’adresse email du foyer sert de contact et peut être partagée entre plusieurs bénéficiaires. Les comptes bénéficiaires sont créés et activés par l’équipe autorisée; l’élève change le mot de passe initial à sa première connexion. Les autres membres s’inscrivent avec Google et peuvent ajouter un mot de passe depuis leur profil.',
   },
   {
     title: '2. Usage pédagogique',

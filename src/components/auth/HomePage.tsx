@@ -34,7 +34,7 @@ export function HomePage({
       />
       <section id="accueil" className="relative isolate flex min-h-[620px] items-center overflow-hidden bg-[#C43914] lg:min-h-[calc(100svh-5rem)]">
         <img
-          src="/images/enfant.jpg"
+          src="/assets/images/enfant.jpg"
           alt=""
           aria-hidden="true"
           fetchPriority="high"

@@ -6,17 +6,11 @@ import type { StudySession } from '../../../../api_teachme/packages/shared/src';
 import { LiveChatPanel } from '@/features/live/LiveChatPanel';
 import { LiveParticipantStage } from '@/features/live/LiveParticipantStage';
 import { LiveRoomControls } from '@/features/live/LiveRoomControls';
-import { useLiveRoom, type LiveChatMessage, type LiveParticipant } from '@/features/live/useLiveRoom';
+import { useLiveRoom } from '@/features/live/useLiveRoom';
 
-const previewChatMessages: LiveChatMessage[] = [
-  { id: 'preview-message-1', authorNom: 'Lova R.', authorIdentifiant: 'preview-lova', message: 'Bonjour, est-ce qu’on peut revoir la première étape ?', sentAt: new Date(Date.now() - 8 * 60_000).toISOString() },
-  { id: 'preview-message-2', authorNom: 'Aina M.', authorIdentifiant: 'preview-aina', message: 'Oui, je viens de noter la méthode dans mon cahier.', sentAt: new Date(Date.now() - 5 * 60_000).toISOString() },
-  { id: 'preview-message-3', authorNom: 'Vous', authorIdentifiant: 'preview-current-user', message: 'Parfait, on va faire un exemple ensemble.', sentAt: new Date(Date.now() - 2 * 60_000).toISOString() },
-];
+type Props = { session: StudySession };
 
-type Props = { session: StudySession; previewMode?: boolean; onClose?: () => void };
-
-export function LiveRoomView({ session, previewMode = false, onClose }: Props) {
+export function LiveRoomView({ session }: Props) {
   const { user, closeLiveRoom, notify } = useApp();
   const [chatText, setChatText] = useState('');
   const chatEndRef = useRef<HTMLDivElement | null>(null);
@@ -25,40 +19,19 @@ export function LiveRoomView({ session, previewMode = false, onClose }: Props) {
     closeLiveRoom();
     notify('La session est terminée.', 'success');
   }, [closeLiveRoom, notify]);
-  const room = useLiveRoom(session.id, handleRoomError, handleSessionEnded, !previewMode);
-  const previewParticipants: LiveParticipant[] = [
-    {
-      socketId: 'preview-current-user', userId: user?.id ?? 'preview-current-user',
-      identifiant: user?.identifiant ?? 'vous', nomComplet: user?.nomComplet ?? 'Vous',
-      isHost: true, canShareScreen: true, isSharingScreen: false,
-    },
-    ...[
-      ['preview-lova', 'preview-lova', 'Lova R.'],
-      ['preview-aina', 'preview-aina', 'Aina M.'],
-      ['preview-mika', 'preview-mika', 'Mika T.'],
-    ].map(([socketId, identifiant, nomComplet]) => ({
-      socketId: socketId ?? '', userId: socketId ?? '', identifiant: identifiant ?? '',
-      nomComplet: nomComplet ?? '', isHost: false, canShareScreen: false, isSharingScreen: false,
-    })),
-  ];
-  const participants = previewMode ? previewParticipants : room.participants;
-  const messages = previewMode ? previewChatMessages : room.chatMessages;
-  const connected = previewMode || room.connected;
-  const localStream = previewMode ? null : room.localStream;
-  const remoteStreams = previewMode ? {} : room.remoteStreams;
-  const mySocketId = previewMode ? 'preview-current-user' : room.mySocketId;
-  const micEnabled = previewMode ? false : room.micEnabled;
-  const camEnabled = previewMode ? false : room.camEnabled;
-  const sharingScreen = previewMode ? false : room.sharingScreen;
+  const room = useLiveRoom(session.id, handleRoomError, handleSessionEnded);
+  const participants = room.participants;
+  const messages = room.chatMessages;
+  const { connected, localStream, remoteStreams, mySocketId, micEnabled, camEnabled, sharingScreen } = room;
   const meInRoom = participants.some((participant) => participant.socketId === mySocketId);
-  const isHost = previewMode || user?.id === session.animateurId;
+  const isHost = user?.id === session.animateurId;
   const canShare = Boolean(participants.find((participant) => participant.socketId === mySocketId)?.canShareScreen || isHost);
-  const leaveRoom = previewMode ? onClose ?? closeLiveRoom : closeLiveRoom;
+  const leaveRoom = closeLiveRoom;
 
   const handleSendChat = (event: React.FormEvent) => {
     event.preventDefault();
     const message = chatText.trim();
-    if (!message || !meInRoom || previewMode) return;
+    if (!message || !meInRoom) return;
     room.sendChat(message);
     setChatText('');
   };
@@ -70,21 +43,20 @@ export function LiveRoomView({ session, previewMode = false, onClose }: Props) {
           <div className="mb-1 flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDF2EE] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#A82E0E]">
               <Circle className="h-2 w-2 fill-current" />
-              {previewMode ? 'Aperçu de la salle' : 'Salle en direct'}
+              Salle en direct
             </span>
             <span className="truncate text-xs text-[#8A929A]">{session.matiere} · {session.classeNom}</span>
           </div>
           <h1 className="truncate text-sm font-bold text-[#14171B] sm:text-base">{session.theme}</h1>
           <p className="mt-0.5 truncate text-[11px] text-[#77808A]">
             Animée par <span className="font-semibold text-[#333A42]">{session.animateurNom}</span>
-            {previewMode && <span className="hidden sm:inline"> · Démonstration sans caméra ni connexion réelle</span>}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2 sm:gap-4">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F1ED] px-2.5 py-1.5 text-[11px] font-medium text-[#525C6E] sm:px-3">
             <span className={`h-2 w-2 rounded-full ${meInRoom ? 'animate-pulse bg-[#35B58D]' : connected ? 'bg-amber-400' : 'bg-red-400'}`} />
-            <span className="hidden sm:inline">{previewMode ? 'Aperçu' : meInRoom ? 'En direct' : connected ? 'Connexion' : 'Hors ligne'}</span>
-            <span className="sm:hidden">{previewMode ? 'APERÇU' : meInRoom ? 'LIVE' : '...'}</span>
+            <span className="hidden sm:inline">{meInRoom ? 'En direct' : connected ? 'Connexion' : 'Hors ligne'}</span>
+            <span className="sm:hidden">{meInRoom ? 'LIVE' : '...'}</span>
           </span>
           <span className="hidden items-center gap-1.5 text-xs text-[#68717B] sm:inline-flex"><Users className="h-4 w-4" /><span className="tabular-nums">{participants.length}/{session.nbPlaces}</span></span>
           <Button
@@ -92,8 +64,8 @@ export function LiveRoomView({ session, previewMode = false, onClose }: Props) {
             variant="outline"
             size="icon"
             onClick={leaveRoom}
-            aria-label={previewMode ? 'Fermer l’aperçu' : 'Quitter la salle'}
-            title={previewMode ? 'Fermer l’aperçu' : 'Quitter la salle'}
+            aria-label="Quitter la salle"
+            title="Quitter la salle"
             className="h-9 w-9 shrink-0 rounded-full"
           >
             <X className="h-4 w-4" />
@@ -107,8 +79,8 @@ export function LiveRoomView({ session, previewMode = false, onClose }: Props) {
             remoteStreams={remoteStreams} camEnabled={camEnabled} sharingScreen={sharingScreen}
             controls={(
               <LiveRoomControls
-                previewMode={previewMode} micEnabled={micEnabled} camEnabled={camEnabled}
-                sharingScreen={sharingScreen} canShare={canShare} onToggleMic={room.toggleMic}
+                micEnabled={micEnabled} camEnabled={camEnabled} sharingScreen={sharingScreen}
+                canShare={canShare} onToggleMic={room.toggleMic}
                 onToggleCam={room.toggleCam}
                 onToggleScreen={() => sharingScreen ? room.stopScreenShare() : void room.startScreenShare()}
                 onLeave={leaveRoom}
@@ -119,7 +91,7 @@ export function LiveRoomView({ session, previewMode = false, onClose }: Props) {
         <LiveChatPanel
           participants={participants} messages={messages} user={user} mySocketId={mySocketId}
           isHost={isHost} onGrantScreen={room.grantScreen} onRevokeScreen={room.revokeScreen}
-          previewMode={previewMode} meInRoom={meInRoom} text={chatText} chatEndRef={chatEndRef}
+          meInRoom={meInRoom} text={chatText} chatEndRef={chatEndRef}
           onTextChange={setChatText} onSubmit={handleSendChat}
         />
       </div>

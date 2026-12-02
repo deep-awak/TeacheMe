@@ -1,19 +1,21 @@
-import { CheckCircle2, MessageSquare, Ban, UserPlus, Video } from 'lucide-react';
+import { useState } from 'react';
+import { CheckCircle2, MessageSquare, Ban, UserPlus, Video, NotebookPen } from 'lucide-react';
 import type { PublicUser, StudySession } from '../../../../api_teachme/packages/shared/src';
 import { Button, Card, CardContent, Separator } from '@/components/ui';
+import { SessionNotesPanel } from '@/features/sessions/SessionNotesPanel';
 
 type Props = {
   session: StudySession;
   user: PublicUser;
   onRegister: (sessionId: string) => void;
-  onEnterLive: (session: StudySession) => void;
   onOpenFeedback: (session: StudySession) => void;
   onInviteAll: (sessionId: string) => void;
   onRespondInvitation: (sessionId: string, response: 'ACCEPTEE' | 'REFUSEE') => void;
   onCancel: (session: StudySession) => void;
 };
 
-export function SessionCard({ session, user, onRegister, onEnterLive, onOpenFeedback, onInviteAll, onRespondInvitation, onCancel }: Props) {
+export function SessionCard({ session, user, onRegister, onOpenFeedback, onInviteAll, onRespondInvitation, onCancel }: Props) {
+  const [showNotes, setShowNotes] = useState(false);
   const isHost = session.animateurId === user.id;
   const isAdmin = user.role === 'SUPERADMIN';
   const isTargeted = Boolean(user.classeId && session.classeIds.includes(user.classeId));
@@ -86,16 +88,27 @@ export function SessionCard({ session, user, onRegister, onEnterLive, onOpenFeed
                 )}
               </Button>
             )}
-            {canJoinLive && (
-              <Button type="button" size="sm" onClick={() => onEnterLive(session)}>
+            {canJoinLive && session.meetUrl && (
+              <a
+                href={session.meetUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              >
                 <Video className="h-3.5 w-3.5" />
-                <span>Entrer en salle Live</span>
-              </Button>
+                <span>Rejoindre Google Meet</span>
+              </a>
             )}
             {session.statut === 'TERMINEE' && (
               <Button type="button" size="sm" variant="outline" onClick={() => onOpenFeedback(session)}>
                 <MessageSquare className="h-3.5 w-3.5" />
                 <span>Avis & Note</span>
+              </Button>
+            )}
+            {(isHost || isAdmin || session.isInscrit || session.isSelectionne) && (
+              <Button type="button" size="sm" variant="outline" onClick={() => setShowNotes((visible) => !visible)}>
+                <NotebookPen className="h-3.5 w-3.5" />
+                <span>{showNotes ? 'Fermer les notes' : 'Mes notes'}</span>
               </Button>
             )}
             {isHost && !isAdmin && session.statut === 'OUVERTE' && (
@@ -124,6 +137,10 @@ export function SessionCard({ session, user, onRegister, onEnterLive, onOpenFeed
         </div>
 
         <Separator />
+        {session.meetingError && (isHost || isAdmin) && (
+          <p role="status" className="text-sm text-destructive">{session.meetingError}</p>
+        )}
+        {showNotes && <SessionNotesPanel sessionId={session.id} />}
         <div className="text-xs text-muted-foreground">
           {!isTargeted && !isHost && !isAdmin ? (
             <span>Cette session est réservée aux classes ciblées.</span>

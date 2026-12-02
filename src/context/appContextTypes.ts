@@ -1,4 +1,4 @@
-import type { Course, PublicUser, SchoolClass, StudySession } from '../../../api_teachme/packages/shared/src';
+import type { Course, PublicUser, SchoolClass } from '../../../api_teachme/packages/shared/src';
 import type { HttpClient } from '@/lib/httpClient';
 import type { NavTab, ToastTone } from '@/types/navigation';
 
@@ -22,12 +22,7 @@ export type AppContextValue = {
   pendingCourseSelection: { courseId: string; search?: string } | null;
   openCourse: (courseId: string, search?: string) => void;
   clearPendingCourseSelection: () => void;
-  liveSession: StudySession | null;
-  livePreviewSession: StudySession | null;
-  openLiveRoom: (session: StudySession) => void;
-  openLivePreview: (session: StudySession) => void;
   closeLiveRoom: () => void;
-  closeLivePreview: () => void;
   setUser: (user: PublicUser | null) => void;
   refreshSession: () => Promise<void>;
   refreshClasses: () => Promise<void>;

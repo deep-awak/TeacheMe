@@ -31,8 +31,6 @@ export function AuthScreen() {
   const [googleProfile, setGoogleProfile] = useState<GoogleSetupProfile | null>(null);
   const [setupNomComplet, setSetupNomComplet] = useState('');
   const [setupClasseId, setSetupClasseId] = useState('');
-  const [setupPassword, setSetupPassword] = useState('');
-  const [setupPasswordConfirmation, setSetupPasswordConfirmation] = useState('');
   const [setupConsent, setSetupConsent] = useState(false);
 
   useDocumentSeo(
@@ -139,16 +137,12 @@ export function AuthScreen() {
     setSetupToken,
     setGoogleProfile,
     setSetupNomComplet,
-    setSetupPassword,
-    setSetupPasswordConfirmation,
     loginIdentifiant,
     loginPassword,
     setupToken,
     googleProfile,
     setupNomComplet,
     setupClasseId,
-    setupPassword,
-    setupPasswordConfirmation,
     setupConsent,
   });
 
@@ -181,8 +175,6 @@ export function AuthScreen() {
         hasPendingGoogleSetup={Boolean(setupToken && googleProfile)}
         setupNomComplet={setupNomComplet}
         setupClasseId={setupClasseId}
-        setupPassword={setupPassword}
-        setupPasswordConfirmation={setupPasswordConfirmation}
         setupConsent={setupConsent}
         onClose={() => setAuthOpen(false)}
         onModeChange={(nextMode) => {
@@ -198,8 +190,6 @@ export function AuthScreen() {
         onLoginPasswordChange={setLoginPassword}
         onSetupNameChange={setSetupNomComplet}
         onSetupClassChange={setSetupClasseId}
-        onSetupPasswordChange={setSetupPassword}
-        onSetupConfirmationChange={setSetupPasswordConfirmation}
         onSetupConsentChange={setSetupConsent}
         onRetryClasses={() => void refreshClasses()}
         onLogin={authActions.handleLogin}
@@ -209,7 +199,7 @@ export function AuthScreen() {
           setInfoMsg(null);
           setMode('google-setup');
         }}
-        onGoogleSetup={authActions.handleGooglePasswordSetup}
+        onGoogleSetup={authActions.handleGoogleProfileSetup}
       />
     </>
   );

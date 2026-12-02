@@ -24,7 +24,7 @@ import type {
   DecryptedBulletin,
   EventProposal,
   GlobalPublication,
-  GooglePasswordSetupInput,
+  GoogleProfileSetupInput,
   LeaderboardQuery,
   LeaderboardResponse,
   LibraryListQuery,
@@ -44,6 +44,7 @@ import type {
   UpdateLibraryFolderInput,
   UpdateLibraryResourceInput,
   UpdateProfileInput,
+  UpdatePasswordInput,
   UpdateResourceVisibilityInput,
   InviteSessionInput,
   RespondSessionInvitationInput,
@@ -174,8 +175,17 @@ export function createHttpClient(baseUrl = '/api') {
       ),
     getGoogleAuthUrl: (intent: 'login' | 'register' = 'login') =>
       request<{ url: string; configured: boolean }>(withQuery('/auth/google/url', { intent })),
-    setupGooglePassword: (input: GooglePasswordSetupInput) =>
-      request<{ status: 'SIGNED_IN'; user: PublicUser; message: string }>('/auth/google/setup-password', {
+    getGoogleDriveConnectUrl: () =>
+      request<{ url: string; configured: boolean }>('/auth/google/connect/url'),
+    getGoogleDriveConnection: () =>
+      request<{ connected: boolean; email: string | null }>('/auth/google/connect/status'),
+    setupGoogleProfile: (input: GoogleProfileSetupInput) =>
+      request<{ status: 'SIGNED_IN'; user: PublicUser; message: string }>('/auth/google/setup-profile', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
+    updatePassword: (input: UpdatePasswordInput) =>
+      request<{ user: PublicUser }>('/auth/change-password', {
         method: 'POST',
         body: JSON.stringify(input),
       }),
@@ -392,6 +402,15 @@ export function createHttpClient(baseUrl = '/api') {
         method: 'POST',
         body: JSON.stringify(input),
       }),
+    getSessionNotes: (sessionId: string) =>
+      request<{ notes: string; googleDocUrl: string | null; docsError: string | null }>(
+        `/sessions/${encodeURIComponent(sessionId)}/notes`,
+      ),
+    saveSessionNotes: (sessionId: string, notes: string) =>
+      request<{ notes: string; googleDocUrl: string | null; docsError: string | null }>(
+        `/sessions/${encodeURIComponent(sessionId)}/notes`,
+        { method: 'PUT', body: JSON.stringify({ notes }) },
+      ),
 
     // Bulletins
     listBulletins: () => request<{ bulletins: BulletinSummary[] }>('/bulletins'),

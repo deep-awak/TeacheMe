@@ -1,18 +1,18 @@
 import type { FormEvent } from 'react';
 import type { PublicUser } from '../../../../api_teachme/packages/shared/src';
-import { GooglePasswordSetupSchema, LoginSchema } from '../../../../api_teachme/packages/shared/src';
+import { GoogleProfileSetupSchema, LoginSchema } from '../../../../api_teachme/packages/shared/src';
 import { HttpApiError, type HttpClient } from '@/lib/httpClient';
 import type { AuthMode } from '@/types/navigation';
 
 export type GoogleSetupProfile = {
   email: string;
   name: string;
-  isExistingAccount: boolean;
 };
 
 type GooglePopupEventData =
   | { type: 'TEACHME_GOOGLE_AUTH'; status: 'SIGNED_IN' }
   | { type: 'TEACHME_GOOGLE_AUTH'; status: 'NEEDS_FIRST_PASSWORD_LOGIN'; email: string }
+  | { type: 'TEACHME_GOOGLE_AUTH'; status: 'PASSWORD_LOGIN_REQUIRED'; email: string }
   | {
     type: 'TEACHME_GOOGLE_AUTH';
     status: 'ACCOUNT_NOT_FOUND';
@@ -22,7 +22,7 @@ type GooglePopupEventData =
   }
   | {
     type: 'TEACHME_GOOGLE_AUTH';
-    status: 'NEEDS_PASSWORD_SETUP';
+    status: 'NEEDS_PROFILE_SETUP';
     setupToken: string;
     profile: GoogleSetupProfile;
   }
@@ -41,16 +41,12 @@ type Props = {
   setSetupToken: (value: string) => void;
   setGoogleProfile: (profile: GoogleSetupProfile | null) => void;
   setSetupNomComplet: (value: string) => void;
-  setSetupPassword: (value: string) => void;
-  setSetupPasswordConfirmation: (value: string) => void;
   loginIdentifiant: string;
   loginPassword: string;
   setupToken: string;
   googleProfile: GoogleSetupProfile | null;
   setupNomComplet: string;
   setupClasseId: string;
-  setupPassword: string;
-  setupPasswordConfirmation: string;
   setupConsent: boolean;
 };
 
@@ -137,13 +133,16 @@ export function useAuthActions(props: Props) {
             );
             return;
           }
+          if (data.status === 'PASSWORD_LOGIN_REQUIRED') {
+            props.setError('Ce compte bénéficiaire se connecte avec son identifiant et son mot de passe, pas avec Google.');
+            return;
+          }
           if (data.status === 'ACCOUNT_NOT_FOUND' && data.setupToken && data.email) {
             const displayName = data.name ?? data.email;
             props.setSetupToken(data.setupToken);
             props.setGoogleProfile({
               email: data.email,
               name: displayName,
-              isExistingAccount: false,
             });
             props.setSetupNomComplet(displayName);
             props.setMode('register');
@@ -152,12 +151,10 @@ export function useAuthActions(props: Props) {
             );
             return;
           }
-          if (data.status === 'NEEDS_PASSWORD_SETUP' && data.setupToken && data.profile) {
+          if (data.status === 'NEEDS_PROFILE_SETUP' && data.setupToken && data.profile) {
             props.setSetupToken(data.setupToken);
             props.setGoogleProfile(data.profile);
             props.setSetupNomComplet(data.profile.name);
-            props.setSetupPassword('');
-            props.setSetupPasswordConfirmation('');
             props.setMode('google-setup');
             return;
           }
@@ -184,27 +181,22 @@ export function useAuthActions(props: Props) {
     }
   };
 
-  const handleGooglePasswordSetup = async (event: FormEvent<HTMLFormElement>) => {
+  const handleGoogleProfileSetup = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     props.setError(null);
-    const isExisting = Boolean(props.googleProfile?.isExistingAccount);
-    if (!isExisting && !props.setupClasseId) {
+    if (!props.setupClasseId) {
       props.setError('Veuillez choisir votre classe.');
       return;
     }
-    if (!isExisting && !props.setupConsent) {
+    if (!props.setupConsent) {
       props.setError('Le consentement parental ou personnel est requis.');
       return;
     }
-    const parsed = GooglePasswordSetupSchema.safeParse({
+    const parsed = GoogleProfileSetupSchema.safeParse({
       setupToken: props.setupToken,
-      password: props.setupPassword,
-      confirmationMotDePasse: props.setupPasswordConfirmation,
-      ...(isExisting ? {} : {
-        classeId: props.setupClasseId,
-        nomComplet: props.setupNomComplet,
-        consentementMineur: props.setupConsent,
-      }),
+      classeId: props.setupClasseId,
+      nomComplet: props.setupNomComplet,
+      consentementMineur: props.setupConsent,
     });
     if (!parsed.success) {
       props.setError(parsed.error.issues[0]?.message ?? 'Veuillez vérifier le formulaire.');
@@ -213,7 +205,7 @@ export function useAuthActions(props: Props) {
 
     props.setSubmitting(true);
     try {
-      const response = await props.http.setupGooglePassword(parsed.data);
+      const response = await props.http.setupGoogleProfile(parsed.data);
       props.setUser(response.user);
       props.setLoginIdentifiant('');
       props.setLoginPassword('');
@@ -223,11 +215,11 @@ export function useAuthActions(props: Props) {
       props.setInfo(null);
       props.notify(`Bienvenue, ${response.user.nomComplet}. ${response.message}`, 'success');
     } catch (error) {
-      props.setError(error instanceof HttpApiError ? error.message : 'Enregistrement du mot de passe impossible.');
+      props.setError(error instanceof HttpApiError ? error.message : 'Création du compte impossible.');
     } finally {
       props.setSubmitting(false);
     }
   };
 
-  return { handleLogin, handleGoogleAuth, handleGooglePasswordSetup };
+  return { handleLogin, handleGoogleAuth, handleGoogleProfileSetup };
 }
