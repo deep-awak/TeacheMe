@@ -34,10 +34,25 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Validate backend API URL
+        env:
+          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          const value = process.env.VITE_API_BASE_URL?.trim();
+          if (!value) {
+            throw new Error('Define the VITE_API_BASE_URL Actions variable before deploying Pages.');
+          }
+          const url = new URL(value);
+          if (url.protocol !== 'https:' || url.pathname !== '/api' || url.search || url.hash) {
+            throw new Error('VITE_API_BASE_URL must be an HTTPS API base ending exactly in /api.');
+          }
+          NODE
+
       - name: Build frontend
         env:
           VITE_BASE_PATH: /TeacheMe/
-          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL || vars.VITE_API_BASE_URL }}
+          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL || secrets.VITE_API_BASE_URL }}
         run: |
           npm run build
           cp dist/index.html dist/404.html
