@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react';
 import { ArrowRight, CheckCircle2, MapPin } from 'lucide-react';
-import type { CreateEventProposalInput, EventFormat, EventProposalType } from '../../../../api_teachme/packages/shared/src';
+import type { CreateEventProposalInput, EventFormat, EventProposalType } from '@/shared';
 import {
   Button,
   Card,

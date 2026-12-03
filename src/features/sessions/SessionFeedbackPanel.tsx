@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react';
 import { Star } from 'lucide-react';
-import type { PublicUser, SessionFeedback, StudySession } from '../../../../api_teachme/packages/shared/src';
+import type { PublicUser, SessionFeedback, StudySession } from '@/shared';
 import {
   Button,
   Dialog,

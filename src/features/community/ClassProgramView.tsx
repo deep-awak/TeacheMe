@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { BookOpen, CalendarDays, ClipboardCheck, Download, ExternalLink, Trophy } from 'lucide-react';
-import { currentSchoolYear, curriculumReferencesForClass, type CourseResourceType } from '../../../../api_teachme/packages/shared/src';
+import { currentSchoolYear, curriculumReferencesForClass, type CourseResourceType } from '@/shared';
 import { useApp } from '@/context/AppContext';
 import { CourseAssets } from '@/features/courses/CourseAssets';
 import { ClassAssessmentsPanel } from '@/features/community/ClassAssessmentsPanel';

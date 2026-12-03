@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react';
-import type { PublicUser } from '../../../../api_teachme/packages/shared/src';
-import { GoogleProfileSetupSchema, LoginSchema } from '../../../../api_teachme/packages/shared/src';
+import type { PublicUser } from '@/shared';
+import { GoogleProfileSetupSchema, LoginSchema } from '@/shared';
 import { HttpApiError, type HttpClient } from '@/lib/httpClient';
 import type { AuthMode } from '@/types/navigation';
 

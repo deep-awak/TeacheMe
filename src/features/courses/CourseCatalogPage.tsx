@@ -1,7 +1,7 @@
 import { useDeferredValue, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Search, SlidersHorizontal } from 'lucide-react';
-import type { Course, SchoolClass } from '../../../../api_teachme/packages/shared/src';
+import type { Course, SchoolClass } from '@/shared';
 import type { HttpClient } from '@/lib/httpClient';
 import { Button, Card, CardContent, Input, NativeSelect } from '@/components/ui';
 import { CourseCatalogHeader } from '@/features/courses/CourseCatalogHeader';

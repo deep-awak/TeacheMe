@@ -1,5 +1,5 @@
 import { CheckCircle2, LoaderCircle, ShieldCheck, Vote } from 'lucide-react';
-import type { CommunityElection } from '../../../../api_teachme/packages/shared/src';
+import type { CommunityElection } from '@/shared';
 import { Button, Card, CardContent } from '@/components/ui';
 
 function getTimeRemaining(closesAt: string, now: number): string {

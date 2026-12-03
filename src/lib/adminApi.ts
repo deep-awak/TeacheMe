@@ -8,7 +8,7 @@ import type {
   GlobalPublication,
   PublicUser,
   SchoolClass,
-} from '../../../api_teachme/packages/shared/src';
+} from '@/shared';
 
 type Request = <T>(path: string, init?: RequestInit) => Promise<T>;
 

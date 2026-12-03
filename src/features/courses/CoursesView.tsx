@@ -16,7 +16,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { currentSchoolYear, type Course, type CourseResourceType, type CourseVisibilityFilter } from '../../../../api_teachme/packages/shared/src';
+import { currentSchoolYear, type Course, type CourseResourceType, type CourseVisibilityFilter } from '@/shared';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
 import { CourseForm } from '@/features/courses/CourseForm';

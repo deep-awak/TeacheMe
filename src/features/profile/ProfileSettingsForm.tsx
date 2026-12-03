@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react';
 import { Save } from 'lucide-react';
-import type { PublicUser, SchoolClass } from '../../../../api_teachme/packages/shared/src';
+import type { PublicUser, SchoolClass } from '@/shared';
 import {
   Button,
   Card,

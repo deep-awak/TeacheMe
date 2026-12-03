@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CheckCircle2, MessageSquare, Ban, UserPlus, Video, NotebookPen } from 'lucide-react';
-import type { PublicUser, StudySession } from '../../../../api_teachme/packages/shared/src';
+import type { PublicUser, StudySession } from '@/shared';
 import { Button, Card, CardContent, Separator } from '@/components/ui';
 import { SessionNotesPanel } from '@/features/sessions/SessionNotesPanel';
 

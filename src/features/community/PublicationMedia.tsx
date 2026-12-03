@@ -1,4 +1,4 @@
-import type { PublicationImageKey } from '../../../../api_teachme/packages/shared/src';
+import type { PublicationImageKey } from '@/shared';
 import { publicAsset } from '@/lib/publicAsset';
 
 export const publicationImageOptions: Array<{ value: PublicationImageKey; label: string }> = [

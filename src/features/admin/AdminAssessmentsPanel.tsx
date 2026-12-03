@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { CreateAssessmentSchema, type CreateAssessmentInput, type SchoolClass } from '../../../../api_teachme/packages/shared/src';
+import { CreateAssessmentSchema, type CreateAssessmentInput, type SchoolClass } from '@/shared';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
 import {

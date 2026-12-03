@@ -1,5 +1,5 @@
 import { BookOpenCheck } from 'lucide-react';
-import type { ProfileBadge, ProfileBadgeCategory, ProfileLearningData } from '../../../../api_teachme/packages/shared/src';
+import type { ProfileBadge, ProfileBadgeCategory, ProfileLearningData } from '@/shared';
 
 const badgeLabels: Record<ProfileBadgeCategory, string> = {
   QUIZ: 'Quiz',

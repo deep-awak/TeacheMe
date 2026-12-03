@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { CalendarDays, CheckCircle2, Heart, LoaderCircle, MessageCircle, Send } from 'lucide-react';
-import type { GlobalPublication } from '../../../../api_teachme/packages/shared/src';
+import type { GlobalPublication } from '@/shared';
 import { PublicationMedia } from '@/features/community/PublicationMedia';
 import { Button, Card, Input, ProfileAvatar, Separator } from '@/components/ui';
 

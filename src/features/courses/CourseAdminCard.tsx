@@ -1,4 +1,4 @@
-import type { Course } from '../../../../api_teachme/packages/shared/src';
+import type { Course } from '@/shared';
 import { CourseAssetUpload } from '@/features/courses/CourseAssets';
 import { Card, CardContent, Separator } from '@/components/ui';
 

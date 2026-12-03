@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react';
-import type { SchoolClass } from '../../../../api_teachme/packages/shared/src';
+import type { SchoolClass } from '@/shared';
 import type { AuthMode } from '@/types/navigation';
 import type { GoogleSetupProfile } from '@/components/auth/useAuthActions';
 import {

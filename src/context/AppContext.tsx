@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import type { HttpClient } from '@/lib/httpClient';
-import type { PublicUser } from '../../../api_teachme/packages/shared/src';
+import type { PublicUser } from '@/shared';
 import type { AppContextValue, NavTab, ToastMessage } from '@/context/appContextTypes';
 import { queryKeys } from '@/lib/queryKeys';
 import { queryClient } from '@/lib/queryClient';

@@ -1,5 +1,5 @@
 import { CalendarDays, Check, LoaderCircle, Mail } from 'lucide-react';
-import type { EventProposal } from '../../../../api_teachme/packages/shared/src';
+import type { EventProposal } from '@/shared';
 import { Button, Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
 
 const eventTypeLabels = {

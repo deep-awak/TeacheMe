@@ -7,7 +7,7 @@ import {
   type LibraryFolder,
   type LibraryResource,
   type ResourceVisibility,
-} from '../../../../api_teachme/packages/shared/src';
+} from '@/shared';
 import {
   FeedbackAlert,
   LoadMoreButton,

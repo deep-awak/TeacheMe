@@ -15,7 +15,7 @@ import type {
   LibraryRecipientOption,
   LibraryResource,
   ResourceVisibility,
-} from '../../../../api_teachme/packages/shared/src';
+} from '@/shared';
 import {
   Button,
   Checkbox,

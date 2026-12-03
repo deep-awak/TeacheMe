@@ -11,7 +11,7 @@ import {
   Sparkles,
   Trophy,
 } from 'lucide-react';
-import type { LeaderboardEntry, LeaderboardLeague } from '../../../../api_teachme/packages/shared/src';
+import type { LeaderboardEntry, LeaderboardLeague } from '@/shared';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
 import { queryKeys } from '@/lib/queryKeys';

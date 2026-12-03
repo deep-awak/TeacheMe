@@ -2,7 +2,7 @@ import { useCallback, useEffect } from 'react';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
-import type { EventProposal, GlobalPublication, PublicUser } from '../../../../api_teachme/packages/shared/src';
+import type { EventProposal, GlobalPublication, PublicUser } from '@/shared';
 import { queryKeys } from '@/lib/queryKeys';
 
 export function useAdminData(userSearch: string) {

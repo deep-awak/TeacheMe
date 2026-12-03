@@ -1,4 +1,4 @@
-import type { CourseAsset } from '../../../../api_teachme/packages/shared/src';
+import type { CourseAsset } from '@/shared';
 
 export function CourseAssets({ assets }: { assets: CourseAsset[] }) {
   if (assets.length === 0) return <p className="mt-3 text-sm text-[#788296]">Aucun document joint.</p>;

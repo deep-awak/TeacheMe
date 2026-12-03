@@ -12,7 +12,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import type { LibraryFolder, LibraryResource } from '../../../../api_teachme/packages/shared/src';
+import type { LibraryFolder, LibraryResource } from '@/shared';
 import {
   Button,
   ContextMenu,

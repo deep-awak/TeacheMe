@@ -3,7 +3,7 @@ import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
-import type { SessionFeedback, StudySession } from '../../../../api_teachme/packages/shared/src';
+import type { SessionFeedback, StudySession } from '@/shared';
 import { SessionCard } from '@/features/sessions/SessionCard';
 import { SessionFilterTabs } from '@/features/sessions/SessionFilterTabs';
 import { SessionFeedbackPanel } from '@/features/sessions/SessionFeedbackPanel';

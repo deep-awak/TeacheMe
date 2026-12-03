@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, BookOpen, ChevronRight, ExternalLink, FileText, NotebookPen, Play } from 'lucide-react';
-import type { Course } from '../../../../api_teachme/packages/shared/src';
+import type { Course } from '@/shared';
 import {
   Button,
   FormField,

@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
-import { CreateBeneficiarySchema, CreateAdminPublicationSchema } from '../../../../api_teachme/packages/shared/src';
-import type { AccountStatus, AdminPublicationType, EventProposal } from '../../../../api_teachme/packages/shared/src';
+import { CreateBeneficiarySchema, CreateAdminPublicationSchema } from '@/shared';
+import type { AccountStatus, AdminPublicationType, EventProposal } from '@/shared';
 import type { useAdminData } from '@/features/admin/useAdminData';
 
 type AdminData = ReturnType<typeof useAdminData>;

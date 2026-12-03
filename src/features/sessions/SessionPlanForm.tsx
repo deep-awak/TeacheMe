@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import type { SchoolClass, StudySession } from '../../../../api_teachme/packages/shared/src';
+import type { SchoolClass, StudySession } from '@/shared';
 import { CalendarDays, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { formatDateTimeLocal } from '@/features/sessions/sessionDates';
 import { Button, Checkbox, FormField, Input } from '@/components/ui';

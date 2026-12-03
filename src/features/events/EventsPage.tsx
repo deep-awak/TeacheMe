@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import {
   CreateEventProposalSchema,
   type CreateEventProposalInput,
-} from '../../../../api_teachme/packages/shared/src';
+} from '@/shared';
 import { EventHero, EventFormatCards } from '@/features/events/EventIntroSections';
 import { EventProposalForm } from '@/features/events/EventProposalForm';
 

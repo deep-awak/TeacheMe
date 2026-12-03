@@ -8,7 +8,7 @@ import {
   Lock,
   Users,
 } from 'lucide-react';
-import type { LibraryFolder, ResourceType, ResourceVisibility } from '../../../../api_teachme/packages/shared/src';
+import type { LibraryFolder, ResourceType, ResourceVisibility } from '@/shared';
 
 type FolderPalette = {
   back: string;

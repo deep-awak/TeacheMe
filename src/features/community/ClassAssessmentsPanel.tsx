@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { CalendarDays, CheckCircle2 } from 'lucide-react';
-import type { StudentAssessment } from '../../../../api_teachme/packages/shared/src';
+import type { StudentAssessment } from '@/shared';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
 import { queryKeys } from '@/lib/queryKeys';

@@ -48,7 +48,7 @@ import type {
   UpdateResourceVisibilityInput,
   InviteSessionInput,
   RespondSessionInvitationInput,
-} from '../../../api_teachme/packages/shared/src';
+} from '@/shared';
 import { createAdminApi } from '@/lib/adminApi';
 
 export class HttpApiError extends Error {
@@ -207,46 +207,46 @@ export function createHttpClient(baseUrl = '/api') {
 
     ...createAdminApi(request),
     listOfficialPrograms: () =>
-      request<{ programs: import('../../../api_teachme/packages/shared/src').OfficialProgram[] }>('/admin/official-programs'),
+      request<{ programs: import('@/shared').OfficialProgram[] }>('/admin/official-programs'),
     synchronizeOfficialPrograms: () =>
-      request<{ programs: import('../../../api_teachme/packages/shared/src').OfficialProgram[] }>('/admin/official-programs/synchronize', { method: 'POST' }),
+      request<{ programs: import('@/shared').OfficialProgram[] }>('/admin/official-programs/synchronize', { method: 'POST' }),
     synchronizeAndPublishOfficialPrograms: () =>
-      request<{ programs: import('../../../api_teachme/packages/shared/src').OfficialProgram[]; publishedCount: number; coursesCreated: number }>(
+      request<{ programs: import('@/shared').OfficialProgram[]; publishedCount: number; coursesCreated: number }>(
         '/admin/official-programs/synchronize-and-publish',
         { method: 'POST' },
       ),
     analyzeOfficialProgram: (programId: string) =>
-      request<{ program: import('../../../api_teachme/packages/shared/src').OfficialProgram }>(`/admin/official-programs/${encodeURIComponent(programId)}/analyze`, { method: 'POST' }),
+      request<{ program: import('@/shared').OfficialProgram }>(`/admin/official-programs/${encodeURIComponent(programId)}/analyze`, { method: 'POST' }),
     validateOfficialProgram: (programId: string) =>
-      request<{ program: import('../../../api_teachme/packages/shared/src').OfficialProgram }>(`/admin/official-programs/${encodeURIComponent(programId)}/validate`, { method: 'POST' }),
+      request<{ program: import('@/shared').OfficialProgram }>(`/admin/official-programs/${encodeURIComponent(programId)}/validate`, { method: 'POST' }),
     publishOfficialProgram: (programId: string) =>
-      request<{ program: import('../../../api_teachme/packages/shared/src').OfficialProgram }>(`/admin/official-programs/${encodeURIComponent(programId)}/publish`, { method: 'POST' }),
+      request<{ program: import('@/shared').OfficialProgram }>(`/admin/official-programs/${encodeURIComponent(programId)}/publish`, { method: 'POST' }),
     getOfficialProgramProgress: (programId: string) =>
-      request<{ progress: import('../../../api_teachme/packages/shared/src').LearningProgress; leaderboard: import('../../../api_teachme/packages/shared/src').LearningLeaderboardEntry[] }>(`/official-programs/${encodeURIComponent(programId)}/progress`),
+      request<{ progress: import('@/shared').LearningProgress; leaderboard: import('@/shared').LearningLeaderboardEntry[] }>(`/official-programs/${encodeURIComponent(programId)}/progress`),
     submitOfficialProgramPretest: (programId: string, chapterId: string, answers: number[]) =>
-      request<{ progress: import('../../../api_teachme/packages/shared/src').LearningProgress; score: number; passed: boolean }>(`/official-programs/${encodeURIComponent(programId)}/chapters/${encodeURIComponent(chapterId)}/pretest`, {
+      request<{ progress: import('@/shared').LearningProgress; score: number; passed: boolean }>(`/official-programs/${encodeURIComponent(programId)}/chapters/${encodeURIComponent(chapterId)}/pretest`, {
         method: 'POST', body: JSON.stringify({ answers }),
       }),
     submitOfficialProgramQuiz: (programId: string, chapterId: string, answers: number[], notes: string) =>
-      request<{ progress: import('../../../api_teachme/packages/shared/src').LearningProgress; score: number }>(`/official-programs/${encodeURIComponent(programId)}/chapters/${encodeURIComponent(chapterId)}/quiz`, {
+      request<{ progress: import('@/shared').LearningProgress; score: number }>(`/official-programs/${encodeURIComponent(programId)}/chapters/${encodeURIComponent(chapterId)}/quiz`, {
         method: 'POST', body: JSON.stringify({ answers, notes }),
       }),
     saveOfficialProgramNotes: (programId: string, chapterId: string, notes: string) =>
-      request<{ progress: import('../../../api_teachme/packages/shared/src').LearningProgress }>(`/official-programs/${encodeURIComponent(programId)}/chapters/${encodeURIComponent(chapterId)}/notes`, {
+      request<{ progress: import('@/shared').LearningProgress }>(`/official-programs/${encodeURIComponent(programId)}/chapters/${encodeURIComponent(chapterId)}/notes`, {
         method: 'PATCH', body: JSON.stringify({ notes }),
       }),
     getPublishedOfficialProgram: (classeId: string) =>
-      request<{ program: import('../../../api_teachme/packages/shared/src').OfficialProgram | null }>(`/official-programs/classes/${encodeURIComponent(classeId)}/published`),
+      request<{ program: import('@/shared').OfficialProgram | null }>(`/official-programs/classes/${encodeURIComponent(classeId)}/published`),
     uploadOfficialProgram: (classeId: string, file: File) => {
       const formData = new FormData();
       formData.append('file', file);
-      return request<{ program: import('../../../api_teachme/packages/shared/src').OfficialProgram }>(
+      return request<{ program: import('@/shared').OfficialProgram }>(
         `/admin/official-programs/classes/${encodeURIComponent(classeId)}/upload`,
         { method: 'POST', body: formData },
       );
     },
     searchOfficialProgramContext: (classeId: string, matiere: string, query: string) =>
-      request<{ chunks: import('../../../api_teachme/packages/shared/src').OfficialProgramChunk[] }>(
+      request<{ chunks: import('@/shared').OfficialProgramChunk[] }>(
         withQuery('/official-programs/context', { classeId, matiere, query }),
       ),
     getOfficialProgramDownloadUrl: (programId: string) =>

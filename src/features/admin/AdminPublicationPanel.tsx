@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react';
 import { BookOpen, CalendarDays, CircleHelp, LoaderCircle, Megaphone, Plus, Trophy } from 'lucide-react';
-import type { AdminPublicationType, GlobalPublication, SchoolClass } from '../../../../api_teachme/packages/shared/src';
+import type { AdminPublicationType, GlobalPublication, SchoolClass } from '@/shared';
 import { publicationImageOptions } from '@/features/community/PublicationMedia';
 import {
   Button,

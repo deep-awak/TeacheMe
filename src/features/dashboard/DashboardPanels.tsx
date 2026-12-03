@@ -22,7 +22,7 @@ import type {
   LeaderboardLeague,
   PublicUser,
   StudySession,
-} from '../../../../api_teachme/packages/shared/src';
+} from '@/shared';
 import type { NavTab } from '@/context/AppContext';
 import {
   Button,

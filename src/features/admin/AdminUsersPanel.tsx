@@ -1,5 +1,5 @@
 import { Check, Search, ShieldCheck, UserX } from 'lucide-react';
-import type { AccountStatus, PublicUser } from '../../../../api_teachme/packages/shared/src';
+import type { AccountStatus, PublicUser } from '@/shared';
 import {
   Button,
   Card,

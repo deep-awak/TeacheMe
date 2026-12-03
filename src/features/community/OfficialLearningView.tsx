@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, ExternalLink, LockKeyhole, NotebookPen, Play, Trophy } from 'lucide-react';
-import type { OfficialProgram } from '../../../../api_teachme/packages/shared/src';
+import type { OfficialProgram } from '@/shared';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
 import { Button, Card, CardContent, FormField, Textarea } from '@/components/ui';

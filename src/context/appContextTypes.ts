@@ -1,4 +1,4 @@
-import type { Course, PublicUser, SchoolClass } from '../../../api_teachme/packages/shared/src';
+import type { Course, PublicUser, SchoolClass } from '@/shared';
 import type { HttpClient } from '@/lib/httpClient';
 import type { NavTab, ToastTone } from '@/types/navigation';
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 import { BrandMark, Button, EmptyState, ErrorState, LoadingState } from '@/components/ui';
-import type { Course } from '../../../../api_teachme/packages/shared/src';
+import type { Course } from '@/shared';
 import type { HttpClient } from '@/lib/httpClient';
 import { CourseLessonContent } from '@/features/courses/CourseLessonContent';
 import { CoursePlaylist } from '@/features/courses/CoursePlaylist';

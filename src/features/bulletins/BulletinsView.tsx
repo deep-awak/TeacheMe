@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
-import type { DecryptedBulletin } from '../../../../api_teachme/packages/shared/src';
+import type { DecryptedBulletin } from '@/shared';
 import { BulletinDepositForm } from '@/features/bulletins/BulletinDepositForm';
 import { BulletinRecordsPanel } from '@/features/bulletins/BulletinRecordsPanel';
 import { DecryptedBulletinPanel } from '@/features/bulletins/DecryptedBulletinPanel';

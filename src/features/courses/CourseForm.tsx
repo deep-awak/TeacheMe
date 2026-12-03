@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react';
-import { type CourseResourceType, type SchoolClass } from '../../../../api_teachme/packages/shared/src';
+import { type CourseResourceType, type SchoolClass } from '@/shared';
 import {
   Button,
   Card,

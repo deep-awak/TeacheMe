@@ -1,6 +1,6 @@
 import { ArrowRight, Calculator, CircleHelp, FlaskConical, PieChart, Play } from 'lucide-react';
 import { motion } from 'motion/react';
-import type { Course } from '../../../../api_teachme/packages/shared/src';
+import type { Course } from '@/shared';
 import { Button, Card, CardContent, ErrorState } from '@/components/ui';
 
 type Props = {

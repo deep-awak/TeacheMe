@@ -1,5 +1,5 @@
 import { Play, RefreshCw } from 'lucide-react';
-import type { Course } from '../../../../api_teachme/packages/shared/src';
+import type { Course } from '@/shared';
 
 export function CoursePlaylist({
   courseId, courses, loading, error, courseIndex, onOpenCourse, onRetry,

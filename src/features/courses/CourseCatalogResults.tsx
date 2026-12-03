@@ -1,6 +1,6 @@
 import { ArrowRight, Calculator, FlaskConical, GraduationCap, PieChart, Play } from 'lucide-react';
 import { motion } from 'motion/react';
-import type { Course } from '../../../../api_teachme/packages/shared/src';
+import type { Course } from '@/shared';
 import { Button, Card, CardContent, EmptyState, ErrorState, LoadMoreButton } from '@/components/ui';
 
 const isValidVideoId = (value: string | undefined) => Boolean(value && /^[A-Za-z0-9_-]{11}$/.test(value));

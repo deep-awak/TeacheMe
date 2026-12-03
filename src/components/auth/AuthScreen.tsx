@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useApp } from '@/context/AppContext';
-import type { CreateEventProposalInput } from '../../../../api_teachme/packages/shared/src';
+import type { CreateEventProposalInput } from '@/shared';
 import { AuthDialog } from '@/components/auth/AuthDialog';
 import type { AuthMode, PublicPage } from '@/types/navigation';
 import { LoadingState } from '@/components/ui';

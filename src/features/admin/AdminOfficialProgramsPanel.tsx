@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { BookOpen, CheckCircle2, Download, RefreshCw, Sparkles, Upload, X } from 'lucide-react';
-import type { OfficialProgram, SchoolClass } from '../../../../api_teachme/packages/shared/src';
+import type { OfficialProgram, SchoolClass } from '@/shared';
 import { HttpApiError } from '@/lib/httpClient';
 import { useApp } from '@/context/AppContext';
 import { queryKeys } from '@/lib/queryKeys';

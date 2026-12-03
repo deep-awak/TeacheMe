@@ -1,4 +1,4 @@
-import type { DecryptedBulletin } from '../../../../api_teachme/packages/shared/src';
+import type { DecryptedBulletin } from '@/shared';
 import { Button, Card, CardAction, CardContent, CardHeader, CardTitle, Separator } from '@/components/ui';
 
 export function DecryptedBulletinPanel({

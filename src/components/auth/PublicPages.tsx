@@ -6,7 +6,7 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { CourseCatalogPage } from '@/features/courses/CourseCatalogPage';
 import { CoursePlayerPage } from '@/features/courses/CoursePlayerPage';
 import { EventsPage } from '@/features/events/EventsPage';
-import type { Course, CreateEventProposalInput, SchoolClass } from '../../../../api_teachme/packages/shared/src';
+import type { Course, CreateEventProposalInput, SchoolClass } from '@/shared';
 import type { HttpClient } from '@/lib/httpClient';
 import type { AuthMode, PublicPage } from '@/types/navigation';
 

@@ -1,5 +1,5 @@
 import { Award, BookOpenCheck, Medal } from 'lucide-react';
-import type { ProfileBadge, ProfileLearningData, PublicUser } from '../../../../api_teachme/packages/shared/src';
+import type { ProfileBadge, ProfileLearningData, PublicUser } from '@/shared';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, ProfileAvatar, StatCard } from '@/components/ui';
 import { BadgeCard, GradeTrendChart } from '@/features/profile/ProfileLearningPanels';
 

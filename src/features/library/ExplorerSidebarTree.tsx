@@ -11,7 +11,7 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
-import type { LibraryFolder } from '../../../../api_teachme/packages/shared/src';
+import type { LibraryFolder } from '@/shared';
 import {
   ContextMenu,
   ContextMenuContent,

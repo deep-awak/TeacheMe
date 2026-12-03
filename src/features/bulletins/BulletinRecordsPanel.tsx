@@ -1,5 +1,5 @@
 import { Eye, Lock, ShieldAlert } from 'lucide-react';
-import type { BulletinAuditEntry, BulletinSummary } from '../../../../api_teachme/packages/shared/src';
+import type { BulletinAuditEntry, BulletinSummary } from '@/shared';
 import {
   Button,
   Card,

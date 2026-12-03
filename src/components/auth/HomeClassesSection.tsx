@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, BookOpen, Calculator, ChevronDown, GraduationCap } from 'lucide-react';
-import type { Course, SchoolClass } from '../../../../api_teachme/packages/shared/src';
+import type { Course, SchoolClass } from '@/shared';
 import { Button, Card, ErrorState } from '@/components/ui';
 
 type Props = {

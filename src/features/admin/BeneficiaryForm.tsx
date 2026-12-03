@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react';
 import { Plus } from 'lucide-react';
-import type { SchoolClass } from '../../../../api_teachme/packages/shared/src';
+import type { SchoolClass } from '@/shared';
 import {
   Button,
   Card,

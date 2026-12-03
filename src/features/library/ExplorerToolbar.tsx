@@ -8,7 +8,7 @@ import {
   Search,
   Upload,
 } from 'lucide-react';
-import type { LibraryFolder } from '../../../../api_teachme/packages/shared/src';
+import type { LibraryFolder } from '@/shared';
 import { Button, Input } from '@/components/ui';
 import type { ExplorerScope } from '@/features/library/ExplorerSidebarTree';
 import { cn } from 'cn';
