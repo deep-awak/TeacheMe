@@ -7,6 +7,7 @@ import {
   type CarouselApi,
 } from '@/components/ui';
 import { cn } from 'cn';
+import { publicAsset } from '@/lib/publicAsset';
 
 type StepSlide = {
   number: string;
@@ -22,7 +23,7 @@ const HOW_IT_WORKS_STEPS: StepSlide[] = [
     number: '01',
     title: 'Rejoindre la communauté',
     text: 'Créez un compte sécurisé, validez votre profil et rejoignez votre classe ainsi que votre groupe d’entraide.',
-    image: '/assets/images/steps/step-1-join.jpg',
+    image: publicAsset('assets/images/steps/step-1-join.jpg'),
     imageAlt: 'Illustration de nouveaux élèves accueillis dans la communauté TeachMe',
     icon: UsersRound,
   },
@@ -30,7 +31,7 @@ const HOW_IT_WORKS_STEPS: StepSlide[] = [
     number: '02',
     title: 'Explorer les ressources Drive',
     text: 'Organisez vos cours, exercices, livres et audios dans votre espace Drive privé ou partagez-les avec votre classe.',
-    image: '/assets/images/steps/step-2-explore.jpg',
+    image: publicAsset('assets/images/steps/step-2-explore.jpg'),
     imageAlt: 'Illustration d’élèves explorant des dossiers, livres et documents pédagogiques',
     icon: FolderOpen,
   },
@@ -38,7 +39,7 @@ const HOW_IT_WORKS_STEPS: StepSlide[] = [
     number: '03',
     title: 'Apprendre ensemble en direct',
     text: 'Participez à des sessions vidéo collaboratives, quiz et concours pour réviser et partager vos connaissances.',
-    image: '/assets/images/steps/step-3-collaborate.jpg',
+    image: publicAsset('assets/images/steps/step-3-collaborate.jpg'),
     imageAlt: 'Illustration d’élèves collaborant autour d’une session vidéo en direct',
     icon: Video,
   },
@@ -46,7 +47,7 @@ const HOW_IT_WORKS_STEPS: StepSlide[] = [
     number: '04',
     title: 'Suivre vos progrès',
     text: 'Consultez l’évolution de vos moyennes, accédez à vos bulletins sécurisés et obtenez des badges de réussite.',
-    image: '/assets/images/steps/step-4-progress.jpg',
+    image: publicAsset('assets/images/steps/step-4-progress.jpg'),
     imageAlt: 'Illustration d’élèves célébrant leur progression avec un graphique et une médaille',
     icon: Award,
   },

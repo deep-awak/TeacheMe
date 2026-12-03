@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Button, Card, CardContent, buttonVariants } from '@/components/ui';
 import { cn } from 'cn';
+import { publicAsset } from '@/lib/publicAsset';
 
 const contributionActions = [
   { icon: BookOpen, title: 'Offrir un cours en ligne', text: 'Partagez votre savoir à distance et aidez les élèves à progresser dans une matière.', action: 'Proposer un cours', href: 'https://eds-madagascar.org/contact/' },
@@ -23,7 +24,7 @@ const contributionActions = [
 function OnlineLearningPhoto() {
   return (
     <figure className="relative min-h-[320px] overflow-hidden rounded-[2rem] sm:min-h-[420px]">
-      <img src="/assets/images/online-collaboration.webp" alt="Un groupe partage des ressources sur ordinateur" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+      <img src={publicAsset('assets/images/online-collaboration.webp')} alt="Un groupe partage des ressources sur ordinateur" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
       <figcaption className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-xl bg-white/95 px-4 py-3 text-sm font-semibold text-foreground shadow-lg sm:bottom-6 sm:left-6">
         <HeartHandshake className="h-5 w-5 text-primary" />
         Apprendre ensemble
@@ -59,7 +60,7 @@ export function HomeImpactSections({ onNavigateSection }: { onNavigateSection: (
               </div>
             </div>
             <div className="relative min-h-[310px] overflow-hidden rounded-3xl bg-[#8F280F]">
-              <img src="/assets/images/online-collaboration.webp" alt="Des participants échangent lors d'une rencontre éducative" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+              <img src={publicAsset('assets/images/online-collaboration.webp')} alt="Des participants échangent lors d'une rencontre éducative" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
               <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#43130D]/90 via-[#6F1C0E]/35 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/75">À découvrir sur TeachMe</p>
@@ -147,7 +148,7 @@ export function HomeImpactSections({ onNavigateSection }: { onNavigateSection: (
       <section id="contact" className="scroll-mt-8 px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
         <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[#1E2430] text-white">
           <img
-            src="/assets/images/contact-online.webp"
+            src={publicAsset('assets/images/contact-online.webp')}
             alt=""
             aria-hidden="true"
             loading="lazy"

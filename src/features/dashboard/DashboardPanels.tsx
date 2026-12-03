@@ -32,6 +32,7 @@ import {
   ProfileAvatar,
   StatCard,
 } from '@/components/ui';
+import { publicAsset } from '@/lib/publicAsset';
 
 type Props = {
   user: PublicUser;
@@ -59,10 +60,10 @@ const LEAGUE_LABELS: Record<LeaderboardLeague, string> = {
 function resolveCourseThumbnail(course: Course): { primary: string; fallback: string } {
   const haystack = `${course.matiere} ${course.illustration ?? ''}`.toLocaleLowerCase('fr');
   const fallback = /math|kajy|calcul|geometr|algebr|equations|fractions/.test(haystack)
-    ? '/asssets/images/courses/course-math.jpg'
+    ? publicAsset('assets/images/courses/course-math.jpg')
     : /physique|chimie|svt|science|biolog|mouvement/.test(haystack)
-      ? '/assets/images/courses/course-science.jpg'
-      : '/assets/images/courses/course-languages.jpg';
+      ? publicAsset('assets/images/courses/course-science.jpg')
+      : publicAsset('assets/images/courses/course-languages.jpg');
 
   const videoId = course.videoId && VALID_VIDEO_ID.test(course.videoId) ? course.videoId : null;
   return {

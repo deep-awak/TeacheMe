@@ -1,5 +1,6 @@
 import { ArrowLeft, BookOpen } from 'lucide-react';
 import { BrandMark, Button } from '@/components/ui';
+import { publicAsset } from '@/lib/publicAsset';
 
 export function CourseCatalogHeader({
   courseCount, onBackHome, onLogin,
@@ -23,7 +24,7 @@ export function CourseCatalogHeader({
         </div>
       </header>
       <section className="relative isolate flex min-h-[300px] items-center overflow-hidden bg-[#C43914] px-5 py-12 text-white sm:px-8 sm:py-16 lg:min-h-[340px] lg:px-10">
-        <img src="/assets/images/online-collaboration.webp" alt="" aria-hidden="true" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover object-center" />
+        <img src={publicAsset('assets/images/online-collaboration.webp')} alt="" aria-hidden="true" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover object-center" />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#621A0E]/90 via-[#C43914]/75 to-[#1E2430]/35" />
         <div className="relative mx-auto w-full max-w-7xl">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/75">Bibliothèque TeachMe</p>

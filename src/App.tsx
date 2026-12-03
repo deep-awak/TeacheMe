@@ -55,7 +55,10 @@ function TeachMeRouter() {
 }
 
 export default function App() {
-  const http = useMemo(() => createHttpClient('/api'), []);
+  const http = useMemo(
+    () => createHttpClient(import.meta.env.VITE_API_BASE_URL?.trim() || '/api'),
+    [],
+  );
 
   return (
     <PersistQueryClientProvider

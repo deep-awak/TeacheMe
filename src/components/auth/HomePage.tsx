@@ -7,6 +7,7 @@ import { HomeHowItWorksCarousel } from '@/components/auth/HomeHowItWorksCarousel
 import { HomeClassesSection } from '@/components/auth/HomeClassesSection';
 import { HomeCoursesSection } from '@/components/auth/HomeCoursesSection';
 import { HomeImpactSections } from '@/components/auth/HomeImpactSections';
+import { publicAsset } from '@/lib/publicAsset';
 
 export function HomePage({
   onNavigatePage,
@@ -34,7 +35,7 @@ export function HomePage({
       />
       <section id="accueil" className="relative isolate flex min-h-[620px] items-center overflow-hidden bg-[#C43914] lg:min-h-[calc(100svh-5rem)]">
         <img
-          src="/assets/images/enfant.jpg"
+          src={publicAsset('assets/images/enfant.jpg')}
           alt=""
           aria-hidden="true"
           fetchPriority="high"

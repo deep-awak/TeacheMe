@@ -15,7 +15,7 @@
     "@tanstack/query-sync-storage-persister": "^5.108.0",
     "@tanstack/react-query": "^5.108.0",
     "@tanstack/react-query-persist-client": "^5.108.0",
-    "@teachme/shared": "*",
+    "@teachme/shared": "file:../api_teachme/packages/shared",
     "@vitejs/plugin-react": "^6.1.1",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",

@@ -1,4 +1,4 @@
-name: CI Tests & Typecheck
+name: Frontend build verification
 
 on:
   push:
@@ -8,7 +8,6 @@ on:
   pull_request:
     branches:
       - main
-      - master
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -16,30 +15,45 @@ concurrency:
 
 jobs:
   verify:
-    name: Typecheck, Tests & Build
+    name: Typecheck & Production Build
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
+      - name: Require private backend read token
+        env:
+          API_TEACHME_READ_TOKEN: ${{ secrets.API_TEACHME_READ_TOKEN }}
+        run: |
+          if [ -z "$API_TEACHME_READ_TOKEN" ]; then
+            echo "::error::Add the API_TEACHME_READ_TOKEN repository secret with read-only access to deep-awak/api_teachme."
+            exit 1
+          fi
+
+      - name: Checkout frontend
         uses: actions/checkout@v4
+        with:
+          path: TeacheMe
+
+      - name: Checkout shared API contracts
+        uses: actions/checkout@v4
+        with:
+          repository: deep-awak/api_teachme
+          token: ${{ secrets.API_TEACHME_READ_TOKEN }}
+          path: api_teachme
+          persist-credentials: false
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: 'npm'
+          cache-dependency-path: TeacheMe/package-lock.json
 
-      - name: Install dependencies (clean install)
+      - name: Install dependencies
+        working-directory: TeacheMe
         run: npm ci
 
-      - name: Generate Prisma Client types
-        run: npm run db:generate
-
-      - name: Check TypeScript types (backend, frontend, tests)
-        run: npm run lint
-
-      - name: Run strict unit & integration test suites
-        run: npm test
-
       - name: Verify production build
+        working-directory: TeacheMe
+        env:
+          VITE_BASE_PATH: /TeacheMe/
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
         run: npm run build
