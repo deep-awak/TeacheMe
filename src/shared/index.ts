@@ -165,7 +165,14 @@ export interface RespondSessionInvitationInput {
 }
 
 export type ResourceType = 'PDF' | 'OFFICE' | 'VIDEO' | 'AUDIO' | 'NOTE';
-export type ResourceVisibility = 'PRIVATE' | 'SHARED_WITH_USERS' | 'PUBLIC_PLATFORM';
+export type ResourceVisibility =
+  | 'PRIVATE'
+  | 'SHARED_WITH_USERS'
+  | 'SHARED_WITH_CLASS'
+  | 'SHARED_WITH_GROUP'
+  | 'PUBLIC_PLATFORM';
+export type ResourcePublicationScope = 'NONE' | 'CLASS' | 'GROUP' | 'PLATFORM';
+export type ResourcePublicationStatus = 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export interface LibraryFolder {
   id: string;
@@ -187,6 +194,12 @@ export interface LibraryResource {
   ownerId: string;
   ownerNom: string;
   visibility: ResourceVisibility;
+  publicationScope?: ResourcePublicationScope;
+  publicationStatus?: ResourcePublicationStatus;
+  publicationTargetClassId?: string | null;
+  publicationTargetGroupId?: string | null;
+  moderatedById?: string | null;
+  moderatedAt?: string | null;
   sharedWithIds: string[];
   sharedWithIdentifiants: string[];
   createdAt: string;
@@ -239,6 +252,7 @@ export interface UpdateLibraryResourceInput {
 export interface UpdateResourceVisibilityInput {
   visibility: ResourceVisibility;
   sharedWithIdentifiants: string[];
+  publicationScope?: ResourcePublicationScope;
 }
 
 export interface CommunityComment {
