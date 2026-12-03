@@ -83,7 +83,37 @@ function withQuery(path: string, values: object): string {
   return serialized ? `${path}?${serialized}` : path;
 }
 
-export function createHttpClient(baseUrl = '/api') {
+export function normalizeApiBaseUrl(raw?: string): string {
+  const trimmed = raw?.trim();
+  if (!trimmed) return '/api';
+  const withoutTrailing = trimmed.replace(/\/+$/, '');
+  if (/^https?:\/\//i.test(withoutTrailing)) {
+    try {
+      const parsed = new URL(withoutTrailing);
+      if (parsed.pathname === '' || parsed.pathname === '/') {
+        return `${parsed.origin}/api`;
+      }
+      return withoutTrailing;
+    } catch {
+      return withoutTrailing;
+    }
+  }
+  return withoutTrailing;
+}
+
+function resolveOrigin(baseUrl: string): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    return new URL(baseUrl, window.location.origin).origin;
+  } catch {
+    return window.location.origin;
+  }
+}
+
+export function createHttpClient(rawBaseUrl = '/api') {
+  const baseUrl = normalizeApiBaseUrl(rawBaseUrl);
+  const apiOrigin = resolveOrigin(baseUrl);
+
   async function request<T>(path: string, init?: RequestInit & { timeoutMs?: number }): Promise<T> {
     const isFormData = typeof FormData !== 'undefined' && init?.body instanceof FormData;
     const headers: Record<string, string> = isFormData
@@ -123,6 +153,19 @@ export function createHttpClient(baseUrl = '/api') {
       } catch {
         // La réponse peut ne pas être du JSON; conserver le message HTTP générique.
       }
+      if (
+        res.status === 404
+        && !apiMessage
+        && baseUrl === '/api'
+        && typeof window !== 'undefined'
+        && window.location.hostname.endsWith('.github.io')
+      ) {
+        throw new HttpApiError(
+          404,
+          'API_URL_NOT_CONFIGURED',
+          'Le backend n’est pas encore configuré pour ce site (variable VITE_API_BASE_URL manquante lors du build).',
+        );
+      }
       throw new HttpApiError(res.status, apiCode, apiMessage ?? safeErrorMessage(res.status));
     }
 
@@ -135,6 +178,7 @@ export function createHttpClient(baseUrl = '/api') {
   }
 
   return {
+    apiOrigin,
     listClasses: () => request<{ classes: SchoolClass[] }>('/classes'),
     listPublicCourses: (query: CourseListQuery = {}) =>
       request<{ courses: CoursePage }>(withQuery('/courses/public', query)),

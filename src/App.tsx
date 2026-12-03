@@ -1,7 +1,7 @@
 import { lazy, Suspense, useMemo } from 'react';
 import { AppShell } from '@/components/layout/AppShell';
 import { AppProvider, useApp } from '@/context/AppContext';
-import { createHttpClient } from '@/lib/httpClient';
+import { createHttpClient, normalizeApiBaseUrl } from '@/lib/httpClient';
 import { authenticatedViewRegistry } from '@/router/viewRegistry';
 import { PageLoader } from '@/components/ui';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
@@ -49,7 +49,7 @@ function TeachMeRouter() {
 
 export default function App() {
   const http = useMemo(
-    () => createHttpClient(import.meta.env.VITE_API_BASE_URL?.trim() || '/api'),
+    () => createHttpClient(normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL)),
     [],
   );
 

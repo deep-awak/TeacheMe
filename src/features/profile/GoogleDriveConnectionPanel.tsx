@@ -25,7 +25,7 @@ export function GoogleDriveConnectionPanel() {
     setConnecting(true);
     const handleMessage = (event: MessageEvent<PopupMessage>) => {
       if (
-        event.origin !== window.location.origin ||
+        (event.origin !== window.location.origin && event.origin !== http.apiOrigin) ||
         event.source !== popup ||
         event.data?.type !== 'TEACHME_GOOGLE_AUTH'
       ) return;

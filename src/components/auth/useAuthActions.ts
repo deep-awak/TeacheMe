@@ -89,31 +89,25 @@ export function useAuthActions(props: Props) {
   const handleGoogleAuth = async (intent: 'login' | 'register' = 'login') => {
     props.setError(null);
     props.setInfo(null);
+    const width = 520;
+    const height = 640;
+    const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - width) / 2));
+    const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - height) / 2));
+    const popup = window.open(
+      'about:blank',
+      'teachme_google_auth',
+      `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`,
+    );
+    if (!popup) {
+      props.setError('Autorisez l’ouverture des fenêtres pop-up pour continuer avec Google.');
+      return;
+    }
+
     props.setSubmitting(true);
+    let cleanup = () => {};
     try {
-      const { url } = await props.http.getGoogleAuthUrl(intent);
-      const width = 520;
-      const height = 640;
-      const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - width) / 2));
-      const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - height) / 2));
-      const popup = window.open(
-        url,
-        'teachme_google_auth',
-        `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`,
-      );
-      if (!popup) {
-        props.setError('Autorisez l’ouverture des fenêtres pop-up pour continuer avec Google.');
-        props.setSubmitting(false);
-        return;
-      }
-
-      const cleanup = () => {
-        window.removeEventListener('message', onMessage);
-        window.clearInterval(closedCheck);
-      };
-
       const onMessage = async (event: MessageEvent<unknown>) => {
-        if (event.origin !== window.location.origin) return;
+        if (event.origin !== window.location.origin && event.origin !== props.http.apiOrigin) return;
         const data = event.data as Partial<GooglePopupEventData> | null;
         if (!data || data.type !== 'TEACHME_GOOGLE_AUTH') return;
         cleanup();
@@ -168,14 +162,24 @@ export function useAuthActions(props: Props) {
         }
       };
 
-      window.addEventListener('message', onMessage);
       const closedCheck = window.setInterval(() => {
         if (popup.closed) {
           cleanup();
           props.setSubmitting(false);
         }
       }, 400);
+
+      cleanup = () => {
+        window.removeEventListener('message', onMessage);
+        window.clearInterval(closedCheck);
+      };
+
+      window.addEventListener('message', onMessage);
+      const { url } = await props.http.getGoogleAuthUrl(intent);
+      popup.location.href = url;
     } catch (error) {
+      cleanup();
+      if (!popup.closed) popup.close();
       props.setError(error instanceof HttpApiError ? error.message : 'Connexion Google indisponible.');
       props.setSubmitting(false);
     }
