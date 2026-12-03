@@ -10,10 +10,11 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: write
 
 concurrency:
   group: github-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -36,8 +37,19 @@ jobs:
       - name: Build frontend
         env:
           VITE_BASE_PATH: /TeacheMe/
-          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
-        run: npm run build
+          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL || vars.VITE_API_BASE_URL }}
+        run: |
+          npm run build
+          cp dist/index.html dist/404.html
+
+      - name: Remove stale Pages artifacts from re-runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ids=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages" --jq '.artifacts[].id' 2>/dev/null || true)
+          for id in $ids; do
+            gh api --method DELETE "repos/${{ github.repository }}/actions/artifacts/$id" || true
+          done
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

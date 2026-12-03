@@ -75,13 +75,24 @@ export function AppProvider({
 
   const refreshSession = useCallback(async () => {
     setLoadingAuth(true);
+    let settled = false;
+    const safetyTimer = window.setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        setLoadingAuth(false);
+      }
+    }, 4500);
     try {
       const res = await http.me();
       setAuthenticatedUser(res.user);
     } catch {
-      setAuthenticatedUser(null);
+      if (!settled) setAuthenticatedUser(null);
     } finally {
-      setLoadingAuth(false);
+      window.clearTimeout(safetyTimer);
+      if (!settled) {
+        settled = true;
+        setLoadingAuth(false);
+      }
     }
   }, [http, setAuthenticatedUser]);
 

@@ -38,6 +38,9 @@ export function HomePage({
           src={publicAsset('assets/images/enfant.jpg')}
           alt=""
           aria-hidden="true"
+          width={1440}
+          height={619}
+          decoding="sync"
           fetchPriority="high"
           className="absolute inset-0 h-full w-full object-cover object-[58%_center]"
         />

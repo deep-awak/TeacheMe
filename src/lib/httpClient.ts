@@ -84,16 +84,24 @@ function withQuery(path: string, values: object): string {
 }
 
 export function createHttpClient(baseUrl = '/api') {
-  async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  async function request<T>(path: string, init?: RequestInit & { timeoutMs?: number }): Promise<T> {
     const isFormData = typeof FormData !== 'undefined' && init?.body instanceof FormData;
     const headers: Record<string, string> = isFormData
       ? {}
       : { 'Content-Type': 'application/json' };
 
+    const controller = typeof AbortController !== 'undefined' && !init?.signal && init?.timeoutMs
+      ? new AbortController()
+      : null;
+    const timeoutId = controller && init?.timeoutMs
+      ? globalThis.setTimeout(() => controller.abort(), init.timeoutMs)
+      : undefined;
+
     let res: Response;
     try {
       res = await fetch(`${baseUrl}${path}`, {
         ...init,
+        signal: init?.signal ?? controller?.signal,
         credentials: 'include',
         headers: {
           ...headers,
@@ -102,6 +110,8 @@ export function createHttpClient(baseUrl = '/api') {
       });
     } catch {
       throw new HttpApiError(0, 'NETWORK_ERROR', safeErrorMessage(0));
+    } finally {
+      if (timeoutId !== undefined) globalThis.clearTimeout(timeoutId);
     }
     if (!res.ok) {
       let apiCode = 'API_ERROR';
@@ -197,7 +207,7 @@ export function createHttpClient(baseUrl = '/api') {
         body: JSON.stringify(input),
       }),
     logout: () => request<{ ok: boolean }>('/auth/logout', { method: 'POST' }),
-    me: () => request<{ user: PublicUser }>('/auth/me'),
+    me: () => request<{ user: PublicUser }>('/auth/me', { timeoutMs: 4500 }),
     updateProfile: (input: UpdateProfileInput) =>
       request<{ user: PublicUser }>('/profile', { method: 'PUT', body: JSON.stringify(input) }),
     getProfileLearning: () => request<{ learning: ProfileLearningData }>('/profile/learning'),

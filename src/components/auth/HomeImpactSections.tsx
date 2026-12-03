@@ -24,7 +24,7 @@ const contributionActions = [
 function OnlineLearningPhoto() {
   return (
     <figure className="relative min-h-[320px] overflow-hidden rounded-[2rem] sm:min-h-[420px]">
-      <img src={publicAsset('assets/images/online-collaboration.webp')} alt="Un groupe partage des ressources sur ordinateur" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+      <img src={publicAsset('assets/images/online-collaboration.webp')} alt="Un groupe partage des ressources sur ordinateur" width={1200} height={771} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
       <figcaption className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-xl bg-white/95 px-4 py-3 text-sm font-semibold text-foreground shadow-lg sm:bottom-6 sm:left-6">
         <HeartHandshake className="h-5 w-5 text-primary" />
         Apprendre ensemble
@@ -60,7 +60,7 @@ export function HomeImpactSections({ onNavigateSection }: { onNavigateSection: (
               </div>
             </div>
             <div className="relative min-h-[310px] overflow-hidden rounded-3xl bg-[#8F280F]">
-              <img src={publicAsset('assets/images/online-collaboration.webp')} alt="Des participants échangent lors d'une rencontre éducative" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+              <img src={publicAsset('assets/images/online-collaboration.webp')} alt="Des participants échangent lors d'une rencontre éducative" width={1200} height={771} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
               <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#43130D]/90 via-[#6F1C0E]/35 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/75">À découvrir sur TeachMe</p>
@@ -151,7 +151,10 @@ export function HomeImpactSections({ onNavigateSection }: { onNavigateSection: (
             src={publicAsset('assets/images/contact-online.webp')}
             alt=""
             aria-hidden="true"
+            width={1200}
+            height={675}
             loading="lazy"
+            decoding="async"
             className="absolute inset-0 h-full w-full object-cover"
           />
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#621A0E]/90 via-[#1E2430]/80 to-[#1E2430]/55" />

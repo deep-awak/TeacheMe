@@ -1,17 +1,18 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import type { CreateEventProposalInput } from '@/shared';
 import { AuthDialog } from '@/components/auth/AuthDialog';
+import { PublicPages } from '@/components/auth/PublicPages';
 import type { AuthMode, PublicPage } from '@/types/navigation';
-import { LoadingState } from '@/components/ui';
-import { courseIdFromPath, pageFromPath, pathForPage } from '@/components/auth/publicNavigation';
+import {
+  courseIdFromPath,
+  pageFromPath,
+  pathForPage,
+  stripBasePath,
+  withBasePath,
+} from '@/components/auth/publicNavigation';
 import { useAuthActions, type GoogleSetupProfile } from '@/components/auth/useAuthActions';
 import { useDocumentSeo } from '@/hooks/useDocumentSeo';
-
-const PublicPages = lazy(async () => {
-  const module = await import('@/components/auth/PublicPages');
-  return { default: module.PublicPages };
-});
 
 export function AuthScreen() {
   const {
@@ -36,37 +37,37 @@ export function AuthScreen() {
   useDocumentSeo(
     page === 'catalog'
       ? {
-        title: 'Cours publics — TeachMe',
-        description: 'Explorez les cours publics et les ressources pédagogiques TeachMe par classe et matière.',
+        title: 'Cours publics et ressources scolaires — TeachMe',
+        description: 'Explorez les cours publics et ressources pédagogiques TeachMe classés par niveau scolaire et matière pour réviser gratuitement.',
         canonicalPath: '/cours',
       }
       : page === 'events'
         ? {
-          title: 'Événements éducatifs — TeachMe',
-          description: 'Découvrez les rencontres, concours et propositions d’événements éducatifs TeachMe.',
+          title: 'Événements et ateliers éducatifs — TeachMe',
+          description: 'Découvrez les rencontres en direct, concours et ateliers d’orientation organisés avec la communauté éducative TeachMe.',
           canonicalPath: '/evenements',
         }
         : page === 'conditions'
           ? {
             title: 'Conditions d’utilisation — TeachMe',
-            description: 'Consultez les conditions d’utilisation de la plateforme pédagogique TeachMe.',
+            description: 'Consultez les conditions d’utilisation et les engagements de la plateforme collaborative d’entraide scolaire TeachMe.',
             canonicalPath: '/conditions',
           }
           : page === 'regles'
             ? {
-              title: 'Règles de communauté — TeachMe',
-              description: 'Découvrez les règles d’entraide, de respect et de sécurité de la communauté TeachMe.',
+              title: 'Règles de la communauté — TeachMe',
+              description: 'Découvrez les règles d’entraide, de bienveillance et de sécurité partagées par les élèves et bénévoles sur TeachMe.',
               canonicalPath: '/regles',
             }
             : page === 'course'
               ? {
-                title: 'Cours — TeachMe',
-                description: 'Consultez un cours pédagogique public sur la plateforme TeachMe.',
+                title: 'Cours pédagogique en ligne — TeachMe',
+                description: 'Suivez un cours pédagogique public en ligne avec supports et vidéos éducatives sur la plateforme TeachMe.',
                 canonicalPath: courseId ? `/cours/${courseId}` : '/cours',
               }
               : {
-                title: 'TeachMe',
-                description: 'Plateforme collaborative d’apprentissage entre pairs pour les étudiants.',
+                title: 'TeachMe – Entraide scolaire et cours collaboratifs',
+                description: 'Rejoignez TeachMe, la plateforme collaborative d’entraide scolaire : cours gratuits, révisions en direct, bibliothèque partagée et suivi pédagogique.',
                 canonicalPath: '/',
               },
   );
@@ -82,7 +83,7 @@ export function AuthScreen() {
   }, []);
 
   const navigatePage = (nextPage: PublicPage) => {
-    const nextPath = pathForPage(nextPage);
+    const nextPath = withBasePath(pathForPage(nextPage));
     if (window.location.pathname !== nextPath) window.history.pushState(null, '', nextPath);
     setPage(nextPage);
     setCourseId(null);
@@ -94,7 +95,9 @@ export function AuthScreen() {
       return;
     }
     if (page !== 'home') {
-      window.history.pushState(null, '', '/');
+      if (stripBasePath(window.location.pathname) !== '/') {
+        window.history.pushState(null, '', withBasePath('/'));
+      }
       setPage('home');
       setCourseId(null);
       window.setTimeout(() => document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' }), 0);
@@ -104,7 +107,7 @@ export function AuthScreen() {
     else document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' });
   };
   const openCourse = (nextCourseId: string) => {
-    window.history.pushState(null, '', `/cours/${encodeURIComponent(nextCourseId)}`);
+    window.history.pushState(null, '', withBasePath(`/cours/${encodeURIComponent(nextCourseId)}`));
     setCourseId(nextCourseId);
     setPage('course');
     window.scrollTo({ top: 0 });
@@ -148,18 +151,16 @@ export function AuthScreen() {
 
   return (
     <>
-      <Suspense fallback={<LoadingState label="Chargement de la page publique…" />}>
-        <PublicPages
-          page={page} courseId={courseId} onNavigatePage={navigatePage}
-          onNavigateSection={navigateSection} onOpenCourse={openCourse}
-          onSubmitEventProposal={submitEventProposal} onOpenAuth={openAuth}
-          http={http}
-          classes={classes} classesLoading={classesLoading} classesError={classesError}
-          onRefreshClasses={() => void refreshClasses()} publicCourses={publicCourses}
-          publicCoursesLoading={publicCoursesLoading} publicCoursesError={publicCoursesError}
-          onRefreshPublicCourses={() => void refreshPublicCourses()}
-        />
-      </Suspense>
+      <PublicPages
+        page={page} courseId={courseId} onNavigatePage={navigatePage}
+        onNavigateSection={navigateSection} onOpenCourse={openCourse}
+        onSubmitEventProposal={submitEventProposal} onOpenAuth={openAuth}
+        http={http}
+        classes={classes} classesLoading={classesLoading} classesError={classesError}
+        onRefreshClasses={() => void refreshClasses()} publicCourses={publicCourses}
+        publicCoursesLoading={publicCoursesLoading} publicCoursesError={publicCoursesError}
+        onRefreshPublicCourses={() => void refreshPublicCourses()}
+      />
       <AuthDialog
         open={authOpen}
         mode={mode}

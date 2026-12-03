@@ -42,7 +42,12 @@ export function applyDocumentSeo(metadata: SeoMetadata): void {
     canonical.setAttribute('rel', 'canonical');
     document.head.appendChild(canonical);
   }
-  const path = metadata.canonicalPath ?? window.location.pathname;
-  canonical.setAttribute('href', new URL(path, window.location.origin).toString());
-  updateMeta('meta', 'property', 'og:url', new URL(path, window.location.origin).toString());
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+  const rawPath = metadata.canonicalPath ?? '/';
+  const resolvedPath = metadata.canonicalPath
+    ? `${base}${rawPath.startsWith('/') ? rawPath : `/${rawPath}`}`
+    : window.location.pathname;
+  const fullUrl = new URL(resolvedPath || '/', window.location.origin).toString();
+  canonical.setAttribute('href', fullUrl);
+  updateMeta('meta', 'property', 'og:url', fullUrl);
 }

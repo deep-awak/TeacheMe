@@ -174,3 +174,68 @@
   --sidebar-border: rgba(255, 255, 255, 0.12);
   --sidebar-ring: #E0532E;
 }
+
+@keyframes teachme-progress {
+  0% {
+    transform: scaleX(0.06);
+  }
+  92%, 100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes teachme-walk-across {
+  0% {
+    transform: translateX(0);
+  }
+  92%, 100% {
+    transform: translateX(calc(100% - 42px));
+  }
+}
+
+@keyframes teachme-child-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes teachme-stride-front {
+  0%, 100% {
+    transform: rotate(-16deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes teachme-stride-back {
+  0%, 100% {
+    transform: rotate(18deg);
+  }
+  50% {
+    transform: rotate(-16deg);
+  }
+}
+
+.teachme-progress-fill {
+  animation: teachme-progress 4.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.teachme-walk-across {
+  animation: teachme-walk-across 4.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.teachme-child-bob {
+  animation: teachme-child-bob 0.42s ease-in-out infinite;
+}
+
+.teachme-stride-front {
+  animation: teachme-stride-front 0.42s ease-in-out infinite;
+}
+
+.teachme-stride-back {
+  animation: teachme-stride-back 0.42s ease-in-out infinite;
+}

@@ -11,6 +11,9 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
           <img
             src={publicAsset('assets/images/logo.png')}
             alt="Logo TeachMe"
+            width={40}
+            height={40}
+            decoding="sync"
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
             className="h-full w-full object-cover"

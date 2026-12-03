@@ -77,6 +77,7 @@ export { LoadingState } from '@/components/ui/LoadingState';
 export { NativeSelect } from '@/components/ui/native-select';
 export { PageContainer } from '@/components/ui/PageContainer';
 export { PageHeader } from '@/components/ui/PageHeader';
+export { PageLoader } from '@/components/ui/PageLoader';
 export { ProfileAvatar } from '@/components/ui/ProfileAvatar';
 export {
   Progress,

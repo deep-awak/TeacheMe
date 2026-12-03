@@ -123,8 +123,11 @@ export function HomeHowItWorksCarousel() {
                       <img
                         src={step.image}
                         alt={step.imageAlt}
+                        width={800}
+                        height={597}
                         referrerPolicy="no-referrer"
                         loading="lazy"
+                        decoding="async"
                         className={cn(
                           'h-full w-full object-contain transition-transform duration-300',
                           isActive ? 'mix-blend-multiply' : 'opacity-75 mix-blend-multiply',
