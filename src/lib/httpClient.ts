@@ -405,6 +405,11 @@ export function createHttpClient(rawBaseUrl = '/api') {
         method: 'PATCH',
         body: JSON.stringify(input),
       }),
+    moderateLibraryResource: (resourceId: string, decision: 'APPROVE' | 'REJECT') =>
+      request<{ resource: LibraryResource }>(`/library/${encodeURIComponent(resourceId)}/moderation`, {
+        method: 'POST',
+        body: JSON.stringify({ decision }),
+      }),
     shareResource: (resourceId: string, destinataireIdentifiant: string) =>
       request<{ resource: LibraryResource }>(`/library/${encodeURIComponent(resourceId)}/share`, {
         method: 'POST',

@@ -79,9 +79,21 @@ const VISIBILITY_CHOICES: ReadonlyArray<{
       Icon: Users,
     },
     {
+      value: 'SHARED_WITH_CLASS',
+      label: 'Proposer à ma classe',
+      description: 'Visible par la classe après validation du superadmin.',
+      Icon: Users,
+    },
+    {
+      value: 'SHARED_WITH_GROUP',
+      label: 'Proposer à mon groupe',
+      description: 'Visible au groupe après validation par son délégué élu.',
+      Icon: Users,
+    },
+    {
       value: 'PUBLIC_PLATFORM',
-      label: 'Public sur la plateforme',
-      description: 'Consultable par tous les utilisateurs authentifiés de TeachMe.',
+      label: 'Proposer à toute la plateforme',
+      description: 'Visible par tous après validation du superadmin.',
       Icon: Globe,
     },
   ];
@@ -197,7 +209,7 @@ export function ExplorerUploadDialog({
             Déposer une ressource dans mon Drive
           </DialogTitle>
           <DialogDescription>
-            Tous les fichiers restent chiffrés et privés sur le serveur, accessibles uniquement selon les droits ci-dessous.
+            Le fichier est conservé dans votre Google Drive. Les propositions de partage attendent l’approbation requise.
           </DialogDescription>
         </DialogHeader>
 
@@ -300,7 +312,9 @@ export function ExplorerUploadDialog({
               >
                 <option value="PRIVATE">Privé (moi uniquement)</option>
                 <option value="SHARED_WITH_USERS">Partagé avec des étudiants</option>
-                <option value="PUBLIC_PLATFORM">Public sur la plateforme</option>
+                <option value="SHARED_WITH_CLASS">Proposer à ma classe</option>
+                <option value="SHARED_WITH_GROUP">Proposer à mon groupe</option>
+                <option value="PUBLIC_PLATFORM">Proposer à toute la plateforme</option>
               </NativeSelect>
             </FormField>
           </div>

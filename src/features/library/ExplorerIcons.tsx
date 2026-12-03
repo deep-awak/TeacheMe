@@ -208,6 +208,12 @@ export function getVisibilitySummary(
       Icon: Users,
     };
   }
+  if (visibility === 'SHARED_WITH_CLASS') {
+    return { label: 'Partagé avec la classe', Icon: Users };
+  }
+  if (visibility === 'SHARED_WITH_GROUP') {
+    return { label: 'Partagé avec le groupe', Icon: Users };
+  }
   return { label: 'Privé', Icon: Lock };
 }
 

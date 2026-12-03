@@ -9,6 +9,7 @@ import {
   type ResourceVisibility,
 } from '@/shared';
 import {
+  Button,
   FeedbackAlert,
   LoadMoreButton,
   PageHeader,
@@ -335,6 +336,19 @@ export function LibraryView() {
     }
   };
 
+  const handleModerate = async (resource: LibraryResource, decision: 'APPROVE' | 'REJECT') => {
+    try {
+      await http.moderateLibraryResource(resource.id, decision);
+      notify(
+        decision === 'APPROVE' ? 'Publication approuvée.' : 'Publication refusée.',
+        decision === 'APPROVE' ? 'success' : 'info',
+      );
+      await invalidateLibrary();
+    } catch (error) {
+      notify(error instanceof HttpApiError ? error.message : 'Modération impossible.', 'error');
+    }
+  };
+
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
@@ -457,6 +471,42 @@ export function LibraryView() {
             onShareVisibilityResource={setVisibilityResource}
             onDeleteResource={(resource) => setDeleteTarget({ kind: 'resource', resource })}
           />
+
+          {scope === 'moderation' && resources.length > 0 && (
+            <section aria-label="Décisions de modération" className="space-y-2">
+              {resources.map((resource) => (
+                <article
+                  key={resource.id}
+                  className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold">{resource.titre}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {resource.matiere} · {resource.fileName} · proposé par {resource.ownerNom} ·{' '}
+                      {resource.publicationScope === 'GROUP'
+                        ? 'groupe'
+                        : resource.publicationScope === 'CLASS' ? 'classe' : 'plateforme'}
+                    </p>
+                    <button
+                      type="button"
+                      className="mt-1 text-sm font-medium text-primary underline"
+                      onClick={() => setPreviewResource(resource)}
+                    >
+                      Consulter la ressource
+                    </button>
+                  </div>
+                  <div className="flex shrink-0 gap-2">
+                    <Button type="button" variant="outline" onClick={() => void handleModerate(resource, 'REJECT')}>
+                      Refuser
+                    </Button>
+                    <Button type="button" onClick={() => void handleModerate(resource, 'APPROVE')}>
+                      Approuver
+                    </Button>
+                  </div>
+                </article>
+              ))}
+            </section>
+          )}
 
           <LoadMoreButton
             hasNextPage={libraryQuery.hasNextPage}

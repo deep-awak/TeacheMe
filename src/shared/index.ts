@@ -218,7 +218,7 @@ export interface LibraryResourcesResult {
 }
 
 export interface LibraryListQuery {
-  scope?: 'owned' | 'shared' | 'public';
+  scope?: 'owned' | 'shared' | 'public' | 'moderation';
   folderId?: string;
   search?: string;
   cursor?: string;
@@ -608,6 +608,8 @@ export interface OfficialProgram {
   status: 'EN_ATTENTE' | 'TELECHARGE' | 'INDEXE';
   publicationStatus: 'NON_ANALYSE' | 'BROUILLON' | 'VALIDEE' | 'PUBLIEE';
   storagePath: string;
+  driveFileId?: string;
+  driveOwnerId?: string;
   updatedAt: string;
   error?: string;
   plan?: {

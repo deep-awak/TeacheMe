@@ -216,7 +216,9 @@ export function ExplorerGridAndList({
                     : 'Votre espace Drive est prêt'
                   : scope === 'shared'
                     ? 'Aucun document partagé avec vous'
-                    : 'Aucune ressource publique disponible'
+                    : scope === 'public'
+                      ? 'Aucune ressource publique disponible'
+                      : 'Aucune publication à valider'
             }
             message={
               search
@@ -225,7 +227,9 @@ export function ExplorerGridAndList({
                   ? 'Faites un clic droit ici pour créer un dossier, ou importez un cours, exercice, livre ou fichier audio.'
                   : scope === 'shared'
                     ? 'Lorsqu’un camarade vous partage un document, il apparaît automatiquement dans cet espace.'
-                    : 'Les documents partagés avec toute la plateforme apparaissent ici.'
+                    : scope === 'public'
+                      ? 'Les documents partagés avec toute la plateforme apparaissent ici.'
+                      : 'Les ressources en attente de validation apparaîtront ici.'
             }
           />
         ) : (

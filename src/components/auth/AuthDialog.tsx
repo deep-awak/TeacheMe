@@ -106,7 +106,7 @@ export function AuthDialog(props: Props) {
               <p className="text-xs text-muted-foreground">{googleProfile?.email}</p>
             </div>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Google a vérifié votre adresse. Complétez ces informations pour activer votre compte. Vous pourrez ajouter un mot de passe depuis votre profil après connexion.
+              Google a vérifié votre adresse et vous avez autorisé TeachMe à créer votre espace de bibliothèque dans Drive. Complétez ces informations pour activer votre compte.
             </p>
 
             <FormField label="Nom complet" htmlFor="auth-setup-name">
@@ -233,7 +233,7 @@ export function AuthDialog(props: Props) {
                   <span>{submitting ? 'Connexion Google en cours...' : 'Continuer avec Google'}</span>
                 </Button>
                 <p className="text-center text-xs leading-relaxed text-muted-foreground">
-                  Google vérifie votre adresse. Un mot de passe est facultatif et peut être ajouté depuis votre profil.
+                  Google vérifie votre adresse et vous demandera d’autoriser l’accès Drive afin de créer votre bibliothèque personnelle. Un mot de passe reste facultatif.
                 </p>
               </>
             )}

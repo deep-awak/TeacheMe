@@ -7,6 +7,7 @@ import {
   FolderPlus,
   Globe,
   HardDrive,
+  ShieldCheck,
   Pencil,
   Trash2,
   Users,
@@ -22,7 +23,7 @@ import {
 import { ExplorerFolderIcon } from '@/features/library/ExplorerIcons';
 import { cn } from 'cn';
 
-export type ExplorerScope = 'owned' | 'shared' | 'public';
+export type ExplorerScope = 'owned' | 'shared' | 'public' | 'moderation';
 
 type Props = {
   scope: ExplorerScope;
@@ -238,6 +239,19 @@ export function ExplorerSidebarTree({
           <span className="font-mono text-xs tabular-nums text-muted-foreground">
             {counts.publicPlatform}
           </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onSelectScope('moderation')}
+          className={cn(
+            'flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors',
+            scope === 'moderation'
+              ? 'bg-accent text-accent-foreground'
+              : 'text-foreground hover:bg-muted/70',
+          )}
+        >
+          <ShieldCheck className="h-4 w-4 text-amber-600" />
+          <span className="truncate">Publications à valider</span>
         </button>
       </div>
 

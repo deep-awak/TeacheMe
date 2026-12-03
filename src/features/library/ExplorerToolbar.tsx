@@ -86,6 +86,11 @@ export function ExplorerToolbar({
                 Ressources publiques TeachMe
               </span>
             )}
+            {scope === 'moderation' && (
+              <span className="font-medium text-foreground whitespace-nowrap">
+                Publications à valider
+              </span>
+            )}
             {scope === 'owned' &&
               breadcrumbs.map((crumb, index) => {
                 const isLast = index === breadcrumbs.length - 1;
