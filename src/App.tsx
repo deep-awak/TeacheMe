@@ -8,17 +8,13 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import { queryClient } from '@/lib/queryClient';
 import { queryPersister } from '@/lib/queryPersister';
 
-const LiveRoomView = lazy(async () => {
-  const module = await import('@/features/live/LiveRoomView');
-  return { default: module.LiveRoomView };
-});
 const AuthScreen = lazy(async () => {
   const module = await import('@/components/auth/AuthScreen');
   return { default: module.AuthScreen };
 });
 
 function TeachMeRouter() {
-  const { user, loadingAuth, activeTab, liveSession, livePreviewSession, closeLivePreview } = useApp();
+  const { user, loadingAuth, activeTab } = useApp();
 
   if (loadingAuth) {
     return (
@@ -36,21 +32,6 @@ function TeachMeRouter() {
       <Suspense fallback={<LoadingState label="Chargement de TeachMe…" />}>
         <AuthScreen />
       </Suspense>
-    );
-  }
-
-  const activeLiveSession = liveSession ?? livePreviewSession;
-  if (activeLiveSession) {
-    return (
-      <AppShell fullBleed pageTitle="Sessions d’entraide">
-        <Suspense fallback={<LoadingState label="Chargement de la salle Live…" />}>
-          <LiveRoomView
-            session={activeLiveSession}
-            previewMode={!liveSession}
-            onClose={closeLivePreview}
-          />
-        </Suspense>
-      </AppShell>
     );
   }
 
@@ -74,7 +55,10 @@ function TeachMeRouter() {
 }
 
 export default function App() {
-  const http = useMemo(() => createHttpClient('/api'), []);
+  const http = useMemo(
+    () => createHttpClient(import.meta.env.VITE_API_BASE_URL?.trim() || '/api'),
+    [],
+  );
 
   return (
     <PersistQueryClientProvider

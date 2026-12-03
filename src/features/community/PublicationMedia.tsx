@@ -1,4 +1,5 @@
 import type { PublicationImageKey } from '../../../../api_teachme/packages/shared/src';
+import { publicAsset } from '@/lib/publicAsset';
 
 export const publicationImageOptions: Array<{ value: PublicationImageKey; label: string }> = [
   { value: 'COLLABORATION', label: 'Échange et collaboration' },
@@ -6,8 +7,8 @@ export const publicationImageOptions: Array<{ value: PublicationImageKey; label:
 ];
 
 const imageSources: Record<PublicationImageKey, string> = {
-  COLLABORATION: '/images/online-collaboration.webp',
-  ORIENTATION: '/images/contact-online.webp',
+  COLLABORATION: publicAsset('assets/images/online-collaboration.webp'),
+  ORIENTATION: publicAsset('assets/images/contact-online.webp'),
 };
 
 export function PublicationMedia({

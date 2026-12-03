@@ -132,7 +132,9 @@ export function AdminUsersPanel({
                       {user.role === 'ETUDIANT_BENEFICIAIRE' ? 'Bénéficiaire' : 'Externe'}
                     </span>
                     <p className="mt-1 text-muted-foreground">
-                      {user.emailFoyer} · {user.hasGoogleLinked ? 'Compte Google associé' : 'Google non associé'}
+                      {user.emailFoyer} · {user.role === 'ETUDIANT_BENEFICIAIRE'
+                        ? user.mustChangePassword ? 'Mot de passe initial à changer' : 'Mot de passe actif'
+                        : `${user.hasGoogleLinked ? 'Compte Google associé' : 'Google non associé'} · ${user.hasPassword ? 'Mot de passe actif' : 'Sans mot de passe'}`}
                     </p>
                   </div>
                 </div>

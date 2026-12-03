@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
 import { ProfileLearningOverview } from '@/features/profile/ProfileLearningOverview';
+import { PasswordSettingsForm } from '@/features/profile/PasswordSettingsForm';
+import { GoogleDriveConnectionPanel } from '@/features/profile/GoogleDriveConnectionPanel';
 import { ProfileSettingsForm } from '@/features/profile/ProfileSettingsForm';
 import { queryKeys } from '@/lib/queryKeys';
 import { FeedbackAlert, PageHeader } from '@/components/ui';
@@ -90,6 +92,8 @@ export function ProfileView() {
         onAvatarChange={setAvatarId}
         onSubmit={(event) => void handleSave(event)}
       />
+      <PasswordSettingsForm />
+      <GoogleDriveConnectionPanel />
     </div>
   );
 }

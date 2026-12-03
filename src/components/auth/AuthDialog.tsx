@@ -30,8 +30,6 @@ type Props = {
   hasPendingGoogleSetup: boolean;
   setupNomComplet: string;
   setupClasseId: string;
-  setupPassword: string;
-  setupPasswordConfirmation: string;
   setupConsent: boolean;
   onClose: () => void;
   onModeChange: (mode: AuthMode) => void;
@@ -39,8 +37,6 @@ type Props = {
   onLoginPasswordChange: (value: string) => void;
   onSetupNameChange: (value: string) => void;
   onSetupClassChange: (value: string) => void;
-  onSetupPasswordChange: (value: string) => void;
-  onSetupConfirmationChange: (value: string) => void;
   onSetupConsentChange: (value: boolean) => void;
   onRetryClasses: () => void;
   onLogin: (event: FormEvent<HTMLFormElement>) => void;
@@ -83,7 +79,7 @@ export function AuthDialog(props: Props) {
 
   const title =
     mode === 'google-setup'
-      ? 'Choisissez votre mot de passe'
+      ? 'Finalisez votre inscription'
       : mode === 'first-login'
         ? 'Validez votre compte'
         : mode === 'register'
@@ -110,113 +106,80 @@ export function AuthDialog(props: Props) {
               <p className="text-xs text-muted-foreground">{googleProfile?.email}</p>
             </div>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Google a vérifié votre adresse. Choisissez un mot de passe sécurisé pour activer votre compte et vous connecter à TeachMe.
+              Google a vérifié votre adresse. Complétez ces informations pour activer votre compte. Vous pourrez ajouter un mot de passe depuis votre profil après connexion.
             </p>
 
-            {!googleProfile?.isExistingAccount && (
-              <>
-                <FormField label="Nom complet" htmlFor="auth-setup-name">
-                  <Input
-                    id="auth-setup-name"
-                    type="text"
-                    autoComplete="name"
-                    required
-                    value={props.setupNomComplet}
-                    onChange={(event) => props.onSetupNameChange(event.target.value)}
-                    placeholder="Votre nom complet"
-                  />
-                </FormField>
-                <FormField
-                  label="Classe actuelle"
-                  htmlFor="auth-setup-class"
-                  hint={
-                    classesError ? (
-                      <span className="flex items-center justify-between gap-2 text-accent-foreground">
-                        <span>{classesError}</span>
-                        <button type="button" onClick={props.onRetryClasses} className="shrink-0 font-semibold underline">
-                          Réessayer
-                        </button>
-                      </span>
-                    ) : (
-                      'Sélectionnez votre niveau scolaire afin d’accéder aux cours de votre classe.'
-                    )
-                  }
-                >
-                  <NativeSelect
-                    id="auth-setup-class"
-                    required
-                    value={props.setupClasseId}
-                    disabled={classesLoading || classes.length === 0}
-                    onChange={(event) => props.onSetupClassChange(event.target.value)}
-                  >
-                    <option value="">
-                      {classesLoading
-                        ? 'Chargement des classes...'
-                        : classes.length === 0
-                          ? 'Aucune classe disponible'
-                          : 'Choisissez votre niveau'}
-                    </option>
-                    {levels.map(([level, levelClasses]) => (
-                      <optgroup key={level} label={level}>
-                        {levelClasses.map((schoolClass) => (
-                          <option key={schoolClass.id} value={schoolClass.id}>
-                            {schoolClass.nom}
-                          </option>
-                        ))}
-                      </optgroup>
+            <FormField label="Nom complet" htmlFor="auth-setup-name">
+              <Input
+                id="auth-setup-name"
+                type="text"
+                autoComplete="name"
+                required
+                value={props.setupNomComplet}
+                onChange={(event) => props.onSetupNameChange(event.target.value)}
+                placeholder="Votre nom complet"
+              />
+            </FormField>
+            <FormField
+              label="Classe actuelle"
+              htmlFor="auth-setup-class"
+              hint={
+                classesError ? (
+                  <span className="flex items-center justify-between gap-2 text-accent-foreground">
+                    <span>{classesError}</span>
+                    <button type="button" onClick={props.onRetryClasses} className="shrink-0 font-semibold underline">
+                      Réessayer
+                    </button>
+                  </span>
+                ) : (
+                  'Sélectionnez votre niveau scolaire afin d’accéder aux cours de votre classe.'
+                )
+              }
+            >
+              <NativeSelect
+                id="auth-setup-class"
+                required
+                value={props.setupClasseId}
+                disabled={classesLoading || classes.length === 0}
+                onChange={(event) => props.onSetupClassChange(event.target.value)}
+              >
+                <option value="">
+                  {classesLoading
+                    ? 'Chargement des classes...'
+                    : classes.length === 0
+                      ? 'Aucune classe disponible'
+                      : 'Choisissez votre niveau'}
+                </option>
+                {levels.map(([level, levelClasses]) => (
+                  <optgroup key={level} label={level}>
+                    {levelClasses.map((schoolClass) => (
+                      <option key={schoolClass.id} value={schoolClass.id}>
+                        {schoolClass.nom}
+                      </option>
                     ))}
-                  </NativeSelect>
-                </FormField>
-              </>
-            )}
+                  </optgroup>
+                ))}
+              </NativeSelect>
+            </FormField>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormField label="Mot de passe (12 caractères min.)" htmlFor="auth-setup-pw">
-                <Input
-                  id="auth-setup-pw"
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={12}
-                  maxLength={128}
-                  required
-                  value={props.setupPassword}
-                  onChange={(event) => props.onSetupPasswordChange(event.target.value)}
-                />
-              </FormField>
-              <FormField label="Confirmer le mot de passe" htmlFor="auth-setup-pw-confirm">
-                <Input
-                  id="auth-setup-pw-confirm"
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={12}
-                  maxLength={128}
-                  required
-                  value={props.setupPasswordConfirmation}
-                  onChange={(event) => props.onSetupConfirmationChange(event.target.value)}
-                />
-              </FormField>
-            </div>
-
-            {!googleProfile?.isExistingAccount && (
-              <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-muted-foreground">
-                <Checkbox
-                  checked={props.setupConsent}
-                  onCheckedChange={(checked) => props.onSetupConsentChange(Boolean(checked))}
-                  className="mt-0.5"
-                />
-                <span>
-                  Je confirme avoir l’accord de mon représentant légal ou être majeur, et j’accepte le traitement de mes données pédagogiques par l’ONG.
-                </span>
-              </label>
-            )}
+            <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-muted-foreground">
+              <Checkbox
+                checked={props.setupConsent}
+                onCheckedChange={(checked) => props.onSetupConsentChange(Boolean(checked))}
+                className="mt-0.5"
+              />
+              <span>
+                Je confirme avoir l’accord de mon représentant légal ou être majeur, et j’accepte le traitement de mes données pédagogiques par l’ONG.
+              </span>
+            </label>
 
             <Button
               type="submit"
               size="lg"
-              disabled={submitting || (!googleProfile?.isExistingAccount && (classesLoading || classes.length === 0))}
+              disabled={submitting || classesLoading || classes.length === 0}
               className="w-full font-semibold"
             >
-              {submitting ? 'Enregistrement...' : 'Enregistrer mon mot de passe'}
+              {submitting ? 'Enregistrement...' : 'Créer mon compte'}
             </Button>
             <Button
               type="button"
@@ -270,7 +233,7 @@ export function AuthDialog(props: Props) {
                   <span>{submitting ? 'Connexion Google en cours...' : 'Continuer avec Google'}</span>
                 </Button>
                 <p className="text-center text-xs leading-relaxed text-muted-foreground">
-                  Google vérifie votre adresse. Vous choisirez ensuite un mot de passe pour activer votre compte.
+                  Google vérifie votre adresse. Un mot de passe est facultatif et peut être ajouté depuis votre profil.
                 </p>
               </>
             )}
@@ -312,7 +275,7 @@ export function AuthDialog(props: Props) {
             )}
 
             <form onSubmit={props.onLogin} className="space-y-4">
-              <FormField label="Adresse email ou identifiant" htmlFor="auth-login-id">
+              <FormField label="Email personnel ou identifiant unique" htmlFor="auth-login-id">
                 <Input
                   id="auth-login-id"
                   type="text"
@@ -320,7 +283,7 @@ export function AuthDialog(props: Props) {
                   required
                   value={props.loginIdentifiant}
                   onChange={(event) => props.onLoginIdChange(event.target.value)}
-                  placeholder="vous@gmail.com"
+                  placeholder="vous@gmail.com ou votre identifiant"
                 />
               </FormField>
               <FormField label="Mot de passe" htmlFor="auth-login-password">

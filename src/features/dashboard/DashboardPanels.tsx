@@ -32,6 +32,7 @@ import {
   ProfileAvatar,
   StatCard,
 } from '@/components/ui';
+import { publicAsset } from '@/lib/publicAsset';
 
 type Props = {
   user: PublicUser;
@@ -44,7 +45,6 @@ type Props = {
   activeLive: StudySession | undefined;
   onSelectTab: (tab: NavTab) => void;
   onOpenCourse: (courseId: string, search?: string) => void;
-  onOpenLive: (session: StudySession) => void;
 };
 
 const VALID_VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
@@ -60,10 +60,10 @@ const LEAGUE_LABELS: Record<LeaderboardLeague, string> = {
 function resolveCourseThumbnail(course: Course): { primary: string; fallback: string } {
   const haystack = `${course.matiere} ${course.illustration ?? ''}`.toLocaleLowerCase('fr');
   const fallback = /math|kajy|calcul|geometr|algebr|equations|fractions/.test(haystack)
-    ? '/images/courses/course-math.jpg'
+    ? publicAsset('assets/images/courses/course-math.jpg')
     : /physique|chimie|svt|science|biolog|mouvement/.test(haystack)
-      ? '/images/courses/course-science.jpg'
-      : '/images/courses/course-languages.jpg';
+      ? publicAsset('assets/images/courses/course-science.jpg')
+      : publicAsset('assets/images/courses/course-languages.jpg');
 
   const videoId = course.videoId && VALID_VIDEO_ID.test(course.videoId) ? course.videoId : null;
   return {
@@ -133,7 +133,6 @@ export function DashboardPanels({
   activeLive,
   onSelectTab,
   onOpenCourse,
-  onOpenLive,
 }: Props) {
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -220,7 +219,7 @@ export function DashboardPanels({
             className="whitespace-nowrap shrink-0"
           >
             <Calendar className="h-4 w-4" />
-            <span>Sessions Live</span>
+            <span>Sessions Google Meet</span>
           </Button>
         </div>
       </section>
@@ -230,26 +229,33 @@ export function DashboardPanels({
           <CardContent className="flex flex-col justify-between gap-4 py-4 md:flex-row md:items-center">
             <div className="space-y-1">
               <p className="text-xs font-semibold text-primary">
-                Session Live en cours · {activeLive.matiere} · {activeLive.classeNom}
+                Session en cours · {activeLive.matiere} · {activeLive.classeNom}
               </p>
               <h3 className="font-display text-base font-bold text-foreground">{activeLive.theme}</h3>
               <p className="text-xs text-muted-foreground">
                 Animée par <strong className="text-foreground">{activeLive.animateurNom}</strong> ·{' '}
                 <span className="tabular-nums">
-                  {activeLive.selectionnesCount}/{activeLive.nbPlaces}
+                  {activeLive.inscritsCount}/{activeLive.nbPlaces}
                 </span>{' '}
                 participants
               </p>
             </div>
-            <Button
-              type="button"
-              onClick={() => onOpenLive(activeLive)}
-              className="self-start whitespace-nowrap shrink-0 md:self-auto"
-            >
-              <Video className="h-4 w-4" />
-              <span>Rejoindre le Live</span>
-              <ArrowRight className="h-4 w-4" />
-            </Button>
+            {activeLive.meetUrl ? (
+              <a
+                href={activeLive.meetUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              >
+                <Video className="h-4 w-4" />
+                <span>Rejoindre Google Meet</span>
+                <ArrowRight className="h-4 w-4" />
+              </a>
+            ) : (
+              <p role="status" className="max-w-sm text-sm text-destructive">
+                {activeLive.meetingError ?? 'Google Meet n’est pas encore disponible pour cette session.'}
+              </p>
+            )}
           </CardContent>
         </Card>
       )}

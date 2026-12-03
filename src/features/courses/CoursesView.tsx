@@ -30,6 +30,7 @@ import {
   LoadMoreButton,
   NativeSelect,
 } from '@/components/ui';
+import { publicAsset } from '@/lib/publicAsset';
 
 type FilterTab = 'TOUT' | CourseResourceType;
 
@@ -52,12 +53,12 @@ const CONTENT_TILE_ACCENTS = [
 function resolveSubjectIllustration(course: Course): string {
   const haystack = `${course.matiere} ${course.illustration ?? ''}`.toLocaleLowerCase('fr');
   if (/math|kajy|calcul|geometr|algebre|equations|fractions/.test(haystack)) {
-    return '/images/courses/course-math.jpg';
+    return publicAsset('assets/images/courses/course-math.jpg');
   }
   if (/physique|chimie|svt|science|biolog|mouvement/.test(haystack)) {
-    return '/images/courses/course-science.jpg';
+    return publicAsset('assets/images/courses/course-science.jpg');
   }
-  return '/images/courses/course-languages.jpg';
+  return publicAsset('assets/images/courses/course-languages.jpg');
 }
 
 function SubjectIcon({ subject, className }: { subject: string; className?: string }) {

@@ -1,22 +1,21 @@
 import { useState, type FormEvent } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
 import { CreateBeneficiarySchema, CreateAdminPublicationSchema } from '../../../../api_teachme/packages/shared/src';
 import type { AccountStatus, AdminPublicationType, EventProposal } from '../../../../api_teachme/packages/shared/src';
 import type { useAdminData } from '@/features/admin/useAdminData';
-import { queryKeys } from '@/lib/queryKeys';
 
 type AdminData = ReturnType<typeof useAdminData>;
 
 export function useAdminActions(data: AdminData) {
-  const { http, user, classes, refreshClasses, notify } = useApp();
-  const queryClient = useQueryClient();
+  const { http, classes, refreshClasses, notify } = useApp();
   const [newClassName, setNewClassName] = useState('');
   const [newClassLevel, setNewClassLevel] = useState('');
   const [beneficiaryName, setBeneficiaryName] = useState('');
   const [beneficiaryUsername, setBeneficiaryUsername] = useState('');
   const [beneficiaryEmail, setBeneficiaryEmail] = useState('');
+  const [beneficiaryPassword, setBeneficiaryPassword] = useState('');
+  const [beneficiaryPasswordConfirmation, setBeneficiaryPasswordConfirmation] = useState('');
   const [beneficiaryClassId, setBeneficiaryClassId] = useState('');
   const [beneficiaryConsent, setBeneficiaryConsent] = useState(false);
   const [publicationType, setPublicationType] = useState<AdminPublicationType>('ANNONCE');
@@ -32,7 +31,6 @@ export function useAdminActions(data: AdminData) {
   const [eventLieu, setEventLieu] = useState('');
   const [publicationBusy, setPublicationBusy] = useState(false);
   const [publishingProposalId, setPublishingProposalId] = useState<string | null>(null);
-  const [demoBusy, setDemoBusy] = useState<string | null>(null);
 
   const handleStatusChange = async (userId: string, status: AccountStatus) => {
     try {
@@ -61,6 +59,8 @@ export function useAdminActions(data: AdminData) {
       nomComplet: beneficiaryName,
       identifiant: beneficiaryUsername,
       emailFoyer: beneficiaryEmail,
+      password: beneficiaryPassword,
+      confirmationMotDePasse: beneficiaryPasswordConfirmation,
       classeId: beneficiaryClassId || classes[0]?.id || '',
       consentementMineur: beneficiaryConsent,
     });
@@ -73,6 +73,8 @@ export function useAdminActions(data: AdminData) {
       setBeneficiaryName('');
       setBeneficiaryUsername('');
       setBeneficiaryEmail('');
+      setBeneficiaryPassword('');
+      setBeneficiaryPasswordConfirmation('');
       setBeneficiaryConsent(false);
       await data.loadUsers();
       notify(result.message, 'success');
@@ -134,52 +136,24 @@ export function useAdminActions(data: AdminData) {
       setPublishingProposalId(null);
     }
   };
-  const handleLaunchDemoSession = async (sessionId: string) => {
-    setDemoBusy(`session-${sessionId}`);
-    try {
-      await http.launchDemoSession(sessionId);
-      await Promise.all([
-        data.loadDemoOverview(),
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.privateData(user?.id ?? '', 'sessions'),
-        }),
-      ]);
-      notify('Tirage exécuté : la salle est immédiatement en direct.', 'success');
-    } catch (error) {
-      notify(error instanceof HttpApiError ? error.message : 'Impossible de lancer le tirage de démonstration.', 'error');
-    } finally {
-      setDemoBusy(null);
-    }
-  };
-  const handleCloseDemoElection = async (electionId: string) => {
-    setDemoBusy(`election-${electionId}`);
-    try {
-      const { election } = await http.closeDemoElection(electionId);
-      await data.loadDemoOverview();
-      notify(election.winnerName ? `Vote clôturé : ${election.winnerName} est élu(e).` : 'Vote clôturé à égalité.', election.winnerName ? 'success' : 'info');
-    } catch (error) {
-      notify(error instanceof HttpApiError ? error.message : 'Impossible de clôturer le vote.', 'error');
-    } finally {
-      setDemoBusy(null);
-    }
-  };
-
   const pendingUsers = data.pendingUsers.filter((user) => user.hasGoogleLinked);
   const studentUsers = data.users.filter((user) => user.role !== 'SUPERADMIN');
   const matchingUsers = studentUsers;
   return {
     newClassName, setNewClassName, newClassLevel, setNewClassLevel,
     beneficiaryName, setBeneficiaryName, beneficiaryUsername, setBeneficiaryUsername,
-    beneficiaryEmail, setBeneficiaryEmail, beneficiaryClassId, setBeneficiaryClassId,
+    beneficiaryEmail, setBeneficiaryEmail, beneficiaryPassword, setBeneficiaryPassword,
+    beneficiaryPasswordConfirmation, setBeneficiaryPasswordConfirmation,
+    beneficiaryClassId, setBeneficiaryClassId,
     beneficiaryConsent, setBeneficiaryConsent, publicationType, setPublicationType,
     publicationClassId, setPublicationClassId,
     publicationTitle, setPublicationTitle, publicationContent, setPublicationContent,
     publicationImageKey, setPublicationImageKey, publicationVideoId, setPublicationVideoId,
     quizOptions, setQuizOptions, quizCorrectIndex, setQuizCorrectIndex,
     eventStartsAt, setEventStartsAt, eventFormat, setEventFormat, eventLieu, setEventLieu,
-    publicationBusy, publishingProposalId, demoBusy, pendingUsers, studentUsers, matchingUsers,
+    publicationBusy, publishingProposalId, pendingUsers, studentUsers, matchingUsers,
     visibleUsers: matchingUsers, handleStatusChange,
     handleCreateClass, handleCreateBeneficiary, handleCreatePublication,
-    handlePublishProposal, handleLaunchDemoSession, handleCloseDemoElection,
+    handlePublishProposal,
   };
 }

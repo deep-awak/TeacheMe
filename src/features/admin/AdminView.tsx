@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { AdminClassesPanel } from '@/features/admin/AdminClassesPanel';
 import { AdminAssessmentsPanel } from '@/features/admin/AdminAssessmentsPanel';
-import { AdminDemoPanel } from '@/features/admin/AdminDemoPanel';
 import { AdminProposalPanel } from '@/features/admin/AdminProposalPanel';
 import { AdminPublicationPanel } from '@/features/admin/AdminPublicationPanel';
 import { AdminUsersPanel } from '@/features/admin/AdminUsersPanel';
@@ -25,15 +24,6 @@ export function AdminView() {
         title="Administration ONG"
         description="Création des comptes bénéficiaires, suivi des comptes et gestion des classes."
       />
-
-      {data.demoOverview?.enabled && (
-        <AdminDemoPanel
-          overview={data.demoOverview}
-          busy={actions.demoBusy}
-          onLaunchSession={(id) => void actions.handleLaunchDemoSession(id)}
-          onCloseElection={(id) => void actions.handleCloseDemoElection(id)}
-        />
-      )}
 
       <Tabs
         value={adminTab}
@@ -61,11 +51,15 @@ export function AdminView() {
             name={actions.beneficiaryName}
             username={actions.beneficiaryUsername}
             email={actions.beneficiaryEmail}
+            password={actions.beneficiaryPassword}
+            passwordConfirmation={actions.beneficiaryPasswordConfirmation}
             classId={actions.beneficiaryClassId}
             consent={actions.beneficiaryConsent}
             onNameChange={actions.setBeneficiaryName}
             onUsernameChange={actions.setBeneficiaryUsername}
             onEmailChange={actions.setBeneficiaryEmail}
+            onPasswordChange={actions.setBeneficiaryPassword}
+            onPasswordConfirmationChange={actions.setBeneficiaryPasswordConfirmation}
             onClassIdChange={actions.setBeneficiaryClassId}
             onConsentChange={actions.setBeneficiaryConsent}
             onSubmit={(event) => void actions.handleCreateBeneficiary(event)}

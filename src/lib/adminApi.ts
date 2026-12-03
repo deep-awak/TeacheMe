@@ -4,29 +4,16 @@ import type {
   CursorPage,
   CreateAdminPublicationInput,
   CreateBeneficiaryInput,
-  DemoElectionSummary,
-  DemoOverview,
   EventProposal,
   GlobalPublication,
   PublicUser,
   SchoolClass,
-  StudySession,
 } from '../../../api_teachme/packages/shared/src';
 
 type Request = <T>(path: string, init?: RequestInit) => Promise<T>;
 
 export function createAdminApi(request: Request) {
   return {
-    getDemoOverview: () => request<DemoOverview>('/admin/demo'),
-    launchDemoSession: (sessionId: string) =>
-      request<{ session: StudySession }>(`/admin/demo/sessions/${encodeURIComponent(sessionId)}/launch`, {
-        method: 'POST',
-      }),
-    closeDemoElection: (electionId: string) =>
-      request<{ election: DemoElectionSummary }>(
-        `/admin/demo/elections/${encodeURIComponent(electionId)}/close`,
-        { method: 'POST' },
-      ),
     listAdminUsers: (query: AdminUserListQuery = {}) => {
       const params = new URLSearchParams();
       for (const [key, value] of Object.entries(query)) {

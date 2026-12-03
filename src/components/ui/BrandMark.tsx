@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { publicAsset } from '@/lib/publicAsset';
 
 export function BrandMark({ compact = false }: { compact?: boolean }) {
   const [imgError, setImgError] = useState(false);
@@ -8,7 +9,7 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
       <div className="h-10 w-10 rounded-lg overflow-hidden bg-[#B82510] shrink-0 flex items-center justify-center border border-[#9E1F0D]">
         {!imgError ? (
           <img
-            src="/assets/aistudio/Graduation_Mentorship_Celebration_f09aa3a1.png"
+            src={publicAsset('assets/images/logo.png')}
             alt="Logo TeachMe"
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}

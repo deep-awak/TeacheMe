@@ -26,6 +26,7 @@ import {
   SheetTitle,
 } from '@/components/ui';
 import { TAB_TITLES, type NavItem } from '@/components/layout/shellNavigation';
+import { PasswordSettingsForm } from '@/features/profile/PasswordSettingsForm';
 import { cn } from 'cn';
 
 export function AppShell({
@@ -42,6 +43,21 @@ export function AppShell({
 
   if (!user) return null;
 
+  if (user.mustChangePassword) {
+    return (
+      <main className="min-h-screen bg-background px-5 py-10 sm:px-8">
+        <div className="mx-auto max-w-xl space-y-6">
+          <BrandMark />
+          <PasswordSettingsForm required />
+          <Button type="button" variant="outline" onClick={() => void logout()} className="w-full">
+            <LogOut className="h-4 w-4" />
+            Se déconnecter
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
   const isPending = user.statut === 'EN_ATTENTE';
   const isSuspended = user.statut === 'SUSPENDU';
 
@@ -51,7 +67,7 @@ export function AppShell({
     { id: 'courses', label: 'Cours & Classes', icon: BookOpen, visible: true },
     { id: 'leaderboard', label: 'Classement', icon: Trophy, visible: true },
     { id: 'library', label: 'Bibliothèque', icon: FolderLock, visible: true },
-    { id: 'sessions', label: 'Sessions Live', icon: Calendar, visible: true },
+    { id: 'sessions', label: 'Sessions Meet', icon: Calendar, visible: true },
     {
       id: 'bulletins',
       label: 'Bulletins chiffrés',

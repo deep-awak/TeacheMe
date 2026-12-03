@@ -17,18 +17,22 @@ type Props = {
   name: string;
   username: string;
   email: string;
+  password: string;
+  passwordConfirmation: string;
   classId: string;
   consent: boolean;
   onNameChange: (value: string) => void;
   onUsernameChange: (value: string) => void;
   onEmailChange: (value: string) => void;
+  onPasswordChange: (value: string) => void;
+  onPasswordConfirmationChange: (value: string) => void;
   onClassIdChange: (value: string) => void;
   onConsentChange: (value: boolean) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 };
 
 export function BeneficiaryForm(props: Props) {
-  const { classes, name, username, email, classId, consent } = props;
+  const { classes, name, username, email, password, passwordConfirmation, classId, consent } = props;
   return (
     <Card>
       <CardHeader>
@@ -53,7 +57,27 @@ export function BeneficiaryForm(props: Props) {
             type="email"
             value={email}
             onChange={(event) => props.onEmailChange(event.target.value)}
-            placeholder="Adresse email unique"
+            placeholder="Email du foyer (peut être partagé)"
+          />
+          <Input
+            required
+            type="password"
+            autoComplete="new-password"
+            minLength={12}
+            maxLength={128}
+            value={password}
+            onChange={(event) => props.onPasswordChange(event.target.value)}
+            placeholder="Mot de passe initial (12 caractères min.)"
+          />
+          <Input
+            required
+            type="password"
+            autoComplete="new-password"
+            minLength={12}
+            maxLength={128}
+            value={passwordConfirmation}
+            onChange={(event) => props.onPasswordConfirmationChange(event.target.value)}
+            placeholder="Confirmer le mot de passe initial"
           />
           <NativeSelect
             required
@@ -74,6 +98,9 @@ export function BeneficiaryForm(props: Props) {
             />
             <span>Le consentement du bénéficiaire ou de son représentant légal a été recueilli.</span>
           </label>
+          <p className="text-xs text-muted-foreground sm:col-span-2">
+            Le compte sera activé immédiatement. L’élève devra changer ce mot de passe à sa première connexion.
+          </p>
           <Button type="submit" className="sm:col-span-2">
             <Plus className="h-4 w-4" />
             <span>Créer le compte bénéficiaire</span>

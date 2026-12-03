@@ -6,7 +6,7 @@ import { FeedbackAlert } from '@/components/ui';
 import { queryKeys } from '@/lib/queryKeys';
 
 export function DashboardView() {
-  const { http, user, setActiveTab, openCourse, openLiveRoom } = useApp();
+  const { http, user, setActiveTab, openCourse } = useApp();
   const userId = user?.id ?? '';
 
   const insightsQuery = useQuery({
@@ -63,7 +63,7 @@ export function DashboardView() {
       session.statut === 'EN_COURS' &&
       Date.now() >= Date.parse(session.dateHeure) &&
       Date.now() < Date.parse(session.dateFin) &&
-      (user.role === 'SUPERADMIN' || session.animateurId === user.id || session.isSelectionne),
+      (user.role === 'SUPERADMIN' || session.animateurId === user.id || session.isInscrit),
   );
 
   return (
@@ -86,7 +86,6 @@ export function DashboardView() {
         activeLive={activeLive}
         onSelectTab={setActiveTab}
         onOpenCourse={openCourse}
-        onOpenLive={openLiveRoom}
       />
     </div>
   );

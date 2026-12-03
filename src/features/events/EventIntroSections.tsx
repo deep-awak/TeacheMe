@@ -11,13 +11,14 @@ import {
 import { motion } from 'motion/react';
 import { Button, Card, CardContent, FeedbackAlert, buttonVariants } from '@/components/ui';
 import { cn } from 'cn';
+import { publicAsset } from '@/lib/publicAsset';
 
 const eventFormats = [
   {
     title: 'Salon des études et des formations',
     category: 'Orientation',
     description: 'Rencontrez des étudiants, des écoles et des organismes de formation pour mieux imaginer la suite de votre parcours.',
-    image: '/images/online-collaboration.webp',
+    image: publicAsset('assets/images/online-collaboration.webp'),
     imageAlt: 'Des jeunes échangent autour de leurs études',
     icon: GraduationCap,
     formats: 'En ligne ou en direct',
@@ -26,7 +27,7 @@ const eventFormats = [
     title: 'À la découverte des métiers',
     category: 'Métiers',
     description: 'Posez vos questions à des professionnels bénévoles et découvrez leur quotidien, leurs compétences et leur parcours.',
-    image: '/images/contact-online.webp',
+    image: publicAsset('assets/images/contact-online.webp'),
     imageAlt: 'Une rencontre à distance avec un professionnel',
     icon: BriefcaseBusiness,
     formats: 'En ligne, en direct ou hybride',
@@ -35,7 +36,7 @@ const eventFormats = [
     title: 'Rencontre et atelier avec des bénévoles',
     category: 'Échanges',
     description: 'Participez à un atelier pratique, un échange de conseils ou une séance de questions-réponses avec la communauté.',
-    image: '/peer.jpg',
+    image: publicAsset('assets/images/online-collaboration.webp'),
     imageAlt: 'Des participants apprennent ensemble',
     icon: UsersRound,
     formats: 'En ligne ou en présentiel',
@@ -45,7 +46,7 @@ const eventFormats = [
 export function EventHero({ onNavigateHome }: { onNavigateHome: () => void }) {
   return (
     <section className="relative isolate overflow-hidden bg-[#8F280F] text-white">
-      <img src="/images/online-collaboration.webp" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
+      <img src={publicAsset('assets/images/online-collaboration.webp')} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#5B180D]/95 via-[#8F280F]/85 to-[#C43914]/65" />
       <div className="relative mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-28">
         <Button

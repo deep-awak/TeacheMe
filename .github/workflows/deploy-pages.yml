@@ -1,0 +1,79 @@
+name: Deploy TeachMe to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require private backend read token
+        env:
+          API_TEACHME_READ_TOKEN: ${{ secrets.API_TEACHME_READ_TOKEN }}
+        run: |
+          if [ -z "$API_TEACHME_READ_TOKEN" ]; then
+            echo "::error::Add the API_TEACHME_READ_TOKEN repository secret with read-only access to deep-awak/api_teachme."
+            exit 1
+          fi
+
+      - name: Checkout frontend
+        uses: actions/checkout@v4
+        with:
+          path: TeacheMe
+
+      - name: Checkout shared API contracts
+        uses: actions/checkout@v4
+        with:
+          repository: deep-awak/api_teachme
+          token: ${{ secrets.API_TEACHME_READ_TOKEN }}
+          path: api_teachme
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: TeacheMe/package-lock.json
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Install dependencies
+        working-directory: TeacheMe
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: TeacheMe
+        env:
+          VITE_BASE_PATH: /TeacheMe/
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+        run: npm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: TeacheMe/dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

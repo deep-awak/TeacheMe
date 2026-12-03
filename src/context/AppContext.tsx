@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import type { HttpClient } from '@/lib/httpClient';
-import type { PublicUser, StudySession } from '../../../api_teachme/packages/shared/src';
+import type { PublicUser } from '../../../api_teachme/packages/shared/src';
 import type { AppContextValue, NavTab, ToastMessage } from '@/context/appContextTypes';
 import { queryKeys } from '@/lib/queryKeys';
 import { queryClient } from '@/lib/queryClient';
@@ -21,8 +21,6 @@ export function AppProvider({
   const [loadingAuth, setLoadingAuth] = useState(true);
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
   const [pendingCourseSelection, setPendingCourseSelection] = useState<{ courseId: string; search?: string } | null>(null);
-  const [liveSession, setLiveSession] = useState<StudySession | null>(null);
-  const [livePreviewSession, setLivePreviewSession] = useState<StudySession | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const classesQuery = useQuery({
     queryKey: queryKeys.classes,
@@ -94,28 +92,8 @@ export function AppProvider({
   const logout = useCallback(async () => {
     await http.logout();
     setAuthenticatedUser(null);
-    setLiveSession(null);
-    setLivePreviewSession(null);
     setActiveTab('dashboard');
   }, [http, setAuthenticatedUser]);
-
-  const openLiveRoom = useCallback((session: StudySession) => {
-    setLivePreviewSession(null);
-    setLiveSession(session);
-  }, []);
-
-  const openLivePreview = useCallback((session: StudySession) => {
-    setLiveSession(null);
-    setLivePreviewSession(session);
-  }, []);
-
-  const closeLiveRoom = useCallback(() => {
-    setLiveSession(null);
-  }, []);
-
-  const closeLivePreview = useCallback(() => {
-    setLivePreviewSession(null);
-  }, []);
 
   const openCourse = useCallback((courseId: string, search?: string) => {
     setPendingCourseSelection({ courseId, ...(search ? { search } : {}) });
@@ -139,12 +117,6 @@ export function AppProvider({
       pendingCourseSelection,
       openCourse,
       clearPendingCourseSelection,
-      liveSession,
-      livePreviewSession,
-      openLiveRoom,
-      openLivePreview,
-      closeLiveRoom,
-      closeLivePreview,
       setUser: setAuthenticatedUser,
       refreshSession,
       refreshClasses,
@@ -169,12 +141,6 @@ export function AppProvider({
       pendingCourseSelection,
       openCourse,
       clearPendingCourseSelection,
-      liveSession,
-      livePreviewSession,
-      openLiveRoom,
-      openLivePreview,
-      closeLiveRoom,
-      closeLivePreview,
       setAuthenticatedUser,
       refreshSession,
       refreshClasses,

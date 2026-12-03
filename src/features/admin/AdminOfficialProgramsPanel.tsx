@@ -63,6 +63,7 @@ export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[]
             await refreshClasses();
 
             let publishedCount = 0;
+            let failedCount = 0;
             for (const program of currentList) {
                 if (program.status !== 'INDEXE') continue;
                 try {
@@ -83,8 +84,11 @@ export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[]
                         publishedCount += 1;
                     }
                     currentList = currentList.map((item) => item.id === current.id ? current : item);
-                } catch {
-                    // Continuer sur les autres classes si une classe rencontre une erreur temporaire.
+                } catch (error) {
+                    failedCount += 1;
+                    const message = error instanceof HttpApiError ? error.message : 'Échec de l’analyse ou de la publication.';
+                    currentList = currentList.map((item) => item.id === program.id ? { ...item, error: message } : item);
+                    setPrograms(currentList);
                 }
             }
 
@@ -95,8 +99,10 @@ export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[]
                 refreshPublicCourses(),
             ]);
             notify(
-                `${publishedCount} programme(s) synchronisé(s) et cours créés avec vidéos YouTube.`,
-                'success',
+                failedCount
+                    ? `${publishedCount} programme(s) publiés; ${failedCount} échec(s) sont indiqués dans la liste.`
+                    : `${publishedCount} programme(s) synchronisé(s) et cours créés avec vidéos YouTube.`,
+                failedCount ? 'error' : 'success',
             );
         } catch (error) {
             notify(error instanceof HttpApiError ? error.message : 'Création automatique impossible.', 'error');

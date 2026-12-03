@@ -1,3 +1,5 @@
+import { publicAsset } from '@/lib/publicAsset';
+
 export type SeoMetadata = {
   title: string;
   description: string;
@@ -25,13 +27,13 @@ export function applyDocumentSeo(metadata: SeoMetadata): void {
     'meta',
     'property',
     'og:image',
-    new URL('/peer.jpg', window.location.origin).toString(),
+    new URL(publicAsset('assets/images/logo.png'), window.location.origin).toString(),
   );
   updateMeta(
     'meta',
     'name',
     'twitter:image',
-    new URL('/peer.jpg', window.location.origin).toString(),
+    new URL(publicAsset('assets/images/logo.png'), window.location.origin).toString(),
   );
 
   let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
