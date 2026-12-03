@@ -32,6 +32,7 @@ export interface CourseAsset {
   fileName: string;
   mimeType: string;
   url: string;
+  driveFileId?: string;
 }
 
 export interface QuizQuestion {
