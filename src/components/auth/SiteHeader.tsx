@@ -48,6 +48,11 @@ export function SiteHeader({ onNavigatePage, onNavigateSection, onOpenAuth }: Si
     setMobileMenuOpen(false);
     onNavigatePage('events');
   };
+  const navigateNews = () => {
+    setProgramMenuOpen(false);
+    setMobileMenuOpen(false);
+    onNavigatePage('actualites');
+  };
   const openAuth = (mode: AuthMode) => {
     setProgramMenuOpen(false);
     setMobileMenuOpen(false);
@@ -84,14 +89,14 @@ export function SiteHeader({ onNavigatePage, onNavigateSection, onOpenAuth }: Si
           <Button type="button" variant="ghost" size="sm" onClick={navigateEvents} className="text-muted-foreground hover:text-primary">
             Événements
           </Button>
+          <Button type="button" variant="ghost" size="sm" onClick={navigateNews} className="text-muted-foreground hover:text-primary">
+            Actualités
+          </Button>
           <Button type="button" variant="ghost" size="sm" onClick={() => navigateToSection('fonctionnement')} className="text-muted-foreground hover:text-primary">
             Fonctionnement
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={() => navigateToSection('about')} className="text-muted-foreground hover:text-primary">
             À propos
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={() => navigateToSection('agir')} className="text-muted-foreground hover:text-primary">
-            Soutenir
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={() => navigateToSection('contact')} className="text-muted-foreground hover:text-primary">
             Contact
@@ -162,6 +167,9 @@ export function SiteHeader({ onNavigatePage, onNavigateSection, onOpenAuth }: Si
             )}
             <Button type="button" variant="ghost" onClick={navigateEvents} className="justify-start text-foreground">
               Événements
+            </Button>
+            <Button type="button" variant="ghost" onClick={navigateNews} className="justify-start text-foreground">
+              Actualités
             </Button>
             <Button type="button" variant="ghost" onClick={() => navigateToSection('fonctionnement')} className="justify-start text-foreground">
               Fonctionnement

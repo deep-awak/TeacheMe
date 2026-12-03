@@ -20,18 +20,24 @@ export const courseIdFromPath = (pathname: string): string | null =>
   stripBasePath(pathname).match(/^\/cours\/([^/]+)\/?$/)?.[1] ?? null;
 
 export const pageFromPath = (pathname: string): PublicPage => {
-  const path = stripBasePath(pathname);
-  if (path === '/cours' || path === '/cours/') return 'catalog';
-  if (path === '/evenements' || path === '/evenements/') return 'events';
+  const path = stripBasePath(pathname).replace(/\/+$/, '') || '/';
+  if (path === '/cours') return 'catalog';
+  if (path === '/evenements') return 'events';
+  if (path === '/actualites') return 'actualites';
   if (courseIdFromPath(path)) return 'course';
-  if (path === '/conditions') return 'conditions';
+  if (path === '/conditions' || path === '/conditions-utilisation') return 'conditions';
+  if (path === '/confidentialite' || path === '/politique-de-confidentialite') return 'confidentialite';
+  if (path === '/mentions-legales') return 'mentions-legales';
   if (path === '/regles') return 'regles';
   return 'home';
 };
 
 export const pathForPage = (page: PublicPage) => {
   if (page === 'conditions') return '/conditions';
+  if (page === 'confidentialite') return '/confidentialite';
+  if (page === 'mentions-legales') return '/mentions-legales';
   if (page === 'regles') return '/regles';
+  if (page === 'actualites') return '/actualites';
   if (page === 'catalog') return '/cours';
   if (page === 'events') return '/evenements';
   return '/';

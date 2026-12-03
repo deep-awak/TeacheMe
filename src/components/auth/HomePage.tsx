@@ -92,7 +92,7 @@ export function HomePage({
 
       <HomeCoursesSection courses={publicCourses} loading={publicCoursesLoading} error={publicCoursesError} onRetry={onRefreshPublicCourses} selectedClassId={selectedClassId} selectedClassName={selectedClass?.nom} onSelectClass={setSelectedClassId} onOpenCourse={onOpenCourse} onNavigateSection={onNavigateSection} />
 
-      <HomeImpactSections onNavigateSection={onNavigateSection} />
+      <HomeImpactSections onNavigateSection={onNavigateSection} onNavigatePage={onNavigatePage} />
     </>
   );
 }

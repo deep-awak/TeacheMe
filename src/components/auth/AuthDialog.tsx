@@ -169,7 +169,7 @@ export function AuthDialog(props: Props) {
                 className="mt-0.5"
               />
               <span>
-                Je confirme avoir l’accord de mon représentant légal ou être majeur, et j’accepte le traitement de mes données pédagogiques par l’ONG.
+                Je confirme avoir l’accord de mon représentant légal ou être majeur, et j’accepte la politique de confidentialité ainsi que le traitement de mes données pédagogiques sur la plateforme TeachMe.
               </span>
             </label>
 

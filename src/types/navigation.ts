@@ -11,6 +11,15 @@ export type NavTab =
 
 export type ToastTone = 'success' | 'error' | 'info';
 
-export type PublicPage = 'home' | 'conditions' | 'regles' | 'catalog' | 'course' | 'events';
+export type PublicPage =
+  | 'home'
+  | 'conditions'
+  | 'confidentialite'
+  | 'mentions-legales'
+  | 'regles'
+  | 'actualites'
+  | 'catalog'
+  | 'course'
+  | 'events';
 
 export type AuthMode = 'login' | 'register' | 'google-setup' | 'first-login';

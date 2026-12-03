@@ -47,29 +47,47 @@ export function AuthScreen() {
           description: 'Découvrez les rencontres en direct, concours et ateliers d’orientation organisés avec la communauté éducative TeachMe.',
           canonicalPath: '/evenements',
         }
-        : page === 'conditions'
+        : page === 'actualites'
           ? {
-            title: 'Conditions d’utilisation — TeachMe',
-            description: 'Consultez les conditions d’utilisation et les engagements de la plateforme collaborative d’entraide scolaire TeachMe.',
-            canonicalPath: '/conditions',
+            title: 'Actualités et nouveautés — TeachMe',
+            description: 'Suivez les dernières actualités, nouveautés produit et événements éducatifs de la plateforme collaborative TeachMe.',
+            canonicalPath: '/actualites',
           }
-          : page === 'regles'
+          : page === 'confidentialite'
             ? {
-              title: 'Règles de la communauté — TeachMe',
-              description: 'Découvrez les règles d’entraide, de bienveillance et de sécurité partagées par les élèves et bénévoles sur TeachMe.',
-              canonicalPath: '/regles',
+              title: 'Politique de confidentialité — TeachMe',
+              description: 'Découvrez comment TeachMe protège vos données personnelles et gère les informations de connexion Google en toute transparence.',
+              canonicalPath: '/confidentialite',
             }
-            : page === 'course'
+            : page === 'mentions-legales'
               ? {
-                title: 'Cours pédagogique en ligne — TeachMe',
-                description: 'Suivez un cours pédagogique public en ligne avec supports et vidéos éducatives sur la plateforme TeachMe.',
-                canonicalPath: courseId ? `/cours/${courseId}` : '/cours',
+                title: 'Mentions légales — TeachMe',
+                description: 'Consultez les mentions légales, informations d’édition et coordonnées de contact de la plateforme éducative TeachMe.',
+                canonicalPath: '/mentions-legales',
               }
-              : {
-                title: 'TeachMe – Entraide scolaire et cours collaboratifs',
-                description: 'Rejoignez TeachMe, la plateforme collaborative d’entraide scolaire : cours gratuits, révisions en direct, bibliothèque partagée et suivi pédagogique.',
-                canonicalPath: '/',
-              },
+              : page === 'conditions'
+                ? {
+                  title: 'Conditions d’utilisation — TeachMe',
+                  description: 'Consultez les conditions d’utilisation et les engagements de la plateforme collaborative d’entraide scolaire TeachMe.',
+                  canonicalPath: '/conditions',
+                }
+                : page === 'regles'
+                  ? {
+                    title: 'Règles de la communauté — TeachMe',
+                    description: 'Découvrez les règles d’entraide, de bienveillance et de sécurité partagées par les élèves et mentors sur TeachMe.',
+                    canonicalPath: '/regles',
+                  }
+                  : page === 'course'
+                    ? {
+                      title: 'Cours pédagogique en ligne — TeachMe',
+                      description: 'Suivez un cours pédagogique public en ligne avec supports et vidéos éducatives sur la plateforme TeachMe.',
+                      canonicalPath: courseId ? `/cours/${courseId}` : '/cours',
+                    }
+                    : {
+                      title: 'TeachMe – Entraide scolaire et cours collaboratifs',
+                      description: 'Rejoignez TeachMe, la plateforme collaborative d’entraide scolaire : cours gratuits, révisions en direct, bibliothèque partagée et suivi pédagogique.',
+                      canonicalPath: '/',
+                    },
   );
 
   useEffect(() => {

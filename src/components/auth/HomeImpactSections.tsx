@@ -1,30 +1,62 @@
 import {
   ArrowDown,
   ArrowRight,
-  ArrowUpRight,
   Award,
   BookOpen,
   CalendarDays,
   GraduationCap,
-  Heart,
   HeartHandshake,
   Mail,
+  Newspaper,
 } from 'lucide-react';
 import { Button, Card, CardContent, buttonVariants } from '@/components/ui';
 import { cn } from 'cn';
 import { publicAsset } from '@/lib/publicAsset';
+import type { PublicPage } from '@/types/navigation';
 
 const contributionActions = [
-  { icon: BookOpen, title: 'Offrir un cours en ligne', text: 'Partagez votre savoir à distance et aidez les élèves à progresser dans une matière.', action: 'Proposer un cours', href: 'https://eds-madagascar.org/contact/' },
-  { icon: Award, title: 'Financer une certification', text: 'Entreprises et fondations peuvent aider les jeunes à accéder à des formations et certifications.', action: 'Proposer un partenariat', href: 'https://eds-madagascar.org/agir-avec-eds/#titre-5' },
-  { icon: GraduationCap, title: 'Devenir formateur bénévole', text: 'Mettez vos compétences au service de cours, d’ateliers ou d’un accompagnement à distance.', action: 'Rejoindre les bénévoles', href: 'https://eds-madagascar.org/agir-avec-eds/#titre-4' },
-  { icon: HeartHandshake, title: 'Accompagner un enfant', text: 'Soutenez son parcours et contribuez à lui ouvrir des perspectives pour l’avenir.', action: 'Découvrir le parrainage', href: 'https://eds-madagascar.org/agir-avec-eds/#titre-1' },
+  {
+    icon: BookOpen,
+    title: 'Offrir un cours en ligne',
+    text: 'Partagez votre savoir à distance et aidez les élèves à progresser dans une matière.',
+    action: 'Proposer un cours',
+    href: 'mailto:razafimanantsoaamarah@gmail.com?subject=Proposer%20un%20cours%20sur%20TeachMe',
+  },
+  {
+    icon: Award,
+    title: 'Soutenir les parcours',
+    text: 'Contribuez avec du matériel, des ressources ou des opportunités pour aider les jeunes à progresser.',
+    action: 'Proposer une collaboration',
+    href: 'mailto:razafimanantsoaamarah@gmail.com?subject=Collaboration%20TeachMe',
+  },
+  {
+    icon: GraduationCap,
+    title: 'Devenir mentor bénévole',
+    text: 'Mettez vos compétences au service de cours, d’ateliers ou d’un accompagnement à distance.',
+    action: 'Rejoindre les mentors',
+    href: 'mailto:razafimanantsoaamarah@gmail.com?subject=Devenir%20mentor%20sur%20TeachMe',
+  },
+  {
+    icon: HeartHandshake,
+    title: 'Accompagner un élève',
+    text: 'Soutenez la réussite scolaire par l’entraide entre pairs et les séances de révision guidées.',
+    action: 'Contacter l’équipe',
+    href: 'mailto:razafimanantsoaamarah@gmail.com?subject=Accompagnement%20scolaire%20TeachMe',
+  },
 ];
 
 function OnlineLearningPhoto() {
   return (
     <figure className="relative min-h-[320px] overflow-hidden rounded-[2rem] sm:min-h-[420px]">
-      <img src={publicAsset('assets/images/online-collaboration.webp')} alt="Un groupe partage des ressources sur ordinateur" width={1200} height={771} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+      <img
+        src={publicAsset('assets/images/online-collaboration.webp')}
+        alt="Un groupe partage des ressources sur ordinateur"
+        width={1200}
+        height={771}
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-0 h-full w-full object-cover"
+      />
       <figcaption className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-xl bg-white/95 px-4 py-3 text-sm font-semibold text-foreground shadow-lg sm:bottom-6 sm:left-6">
         <HeartHandshake className="h-5 w-5 text-primary" />
         Apprendre ensemble
@@ -33,7 +65,13 @@ function OnlineLearningPhoto() {
   );
 }
 
-export function HomeImpactSections({ onNavigateSection }: { onNavigateSection: (section: string) => void }) {
+export function HomeImpactSections({
+  onNavigateSection,
+  onNavigatePage,
+}: {
+  onNavigateSection: (section: string) => void;
+  onNavigatePage: (page: PublicPage) => void;
+}) {
   return (
     <>
       <section id="evenements" className="scroll-mt-8 overflow-hidden bg-background px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
@@ -60,7 +98,15 @@ export function HomeImpactSections({ onNavigateSection }: { onNavigateSection: (
               </div>
             </div>
             <div className="relative min-h-[310px] overflow-hidden rounded-3xl bg-[#8F280F]">
-              <img src={publicAsset('assets/images/online-collaboration.webp')} alt="Des participants échangent lors d'une rencontre éducative" width={1200} height={771} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+              <img
+                src={publicAsset('assets/images/online-collaboration.webp')}
+                alt="Des participants échangent lors d'une rencontre éducative"
+                width={1200}
+                height={771}
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
               <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#43130D]/90 via-[#6F1C0E]/35 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/75">À découvrir sur TeachMe</p>
@@ -89,22 +135,32 @@ export function HomeImpactSections({ onNavigateSection }: { onNavigateSection: (
               Une communauté qui fait grandir le savoir.
             </h2>
             <p className="mt-5 text-base leading-relaxed text-muted-foreground">
-              TeachMe est une plateforme d’entraide scolaire pour les élèves accompagnés par
-              la communauté éducative TeachMe.
+              TeachMe est une plateforme indépendante d’entraide scolaire dédiée aux élèves, étudiants et mentors.
             </p>
             <p className="mt-4 text-base leading-relaxed text-muted-foreground">
               Son objectif : faciliter l’accès aux ressources pédagogiques, encourager le partage
               entre élèves et créer des occasions d’apprendre ensemble, dans un cadre bienveillant.
             </p>
-            <Button
-              type="button"
-              variant="link"
-              onClick={() => onNavigateSection('fonctionnement')}
-              className="mt-5 h-auto px-0 font-semibold text-primary"
-            >
-              Voir comment ça marche
-              <ArrowDown className="h-4 w-4" />
-            </Button>
+            <div className="mt-5 flex flex-wrap items-center gap-5">
+              <Button
+                type="button"
+                variant="link"
+                onClick={() => onNavigateSection('fonctionnement')}
+                className="h-auto px-0 font-semibold text-primary"
+              >
+                Voir comment ça marche
+                <ArrowDown className="h-4 w-4" />
+              </Button>
+              <Button
+                type="button"
+                variant="link"
+                onClick={() => onNavigatePage('actualites')}
+                className="h-auto px-0 font-semibold text-[#A82E0E]"
+              >
+                Actualités TeachMe
+                <Newspaper className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         </div>
       </section>
@@ -117,7 +173,7 @@ export function HomeImpactSections({ onNavigateSection }: { onNavigateSection: (
               Vos compétences peuvent ouvrir de nouvelles portes.
             </h2>
             <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-              Offrez du temps, des savoirs ou des opportunités professionnelles aux enfants et aux jeunes accompagnés par l’association.
+              Partagez du temps, des cours ou des ressources pédagogiques avec les élèves et les jeunes apprenants sur TeachMe.
             </p>
           </div>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -131,12 +187,10 @@ export function HomeImpactSections({ onNavigateSection }: { onNavigateSection: (
                   <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{text}</p>
                   <a
                     href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#A82E0E] hover:text-[#7E220B]"
                   >
                     {action}
-                    <ArrowUpRight className="h-4 w-4" />
+                    <ArrowRight className="h-4 w-4" />
                   </a>
                 </CardContent>
               </Card>
@@ -162,41 +216,37 @@ export function HomeImpactSections({ onNavigateSection }: { onNavigateSection: (
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.16em] text-white/80">Contact</p>
               <h2 className="mt-3 max-w-2xl font-display text-3xl font-bold tracking-tight sm:text-4xl">
-                Une idée pour soutenir les enfants ?
+                Une idée pour enrichir TeachMe ?
               </h2>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/85 sm:text-base">
-                Pour proposer un cours, une certification, un partenariat ou du bénévolat, contactez directement l’équipe TeachMe.
+                Pour proposer un cours, suggérer un atelier, poser une question technique ou rejoindre le projet, écrivez directement à l’équipe TeachMe.
               </p>
               <a
-                href="mailto:contact@eds-madagascar.org"
+                href="mailto:razafimanantsoaamarah@gmail.com"
                 className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white underline decoration-white/60 underline-offset-4 hover:decoration-white"
               >
                 <Mail className="h-4 w-4" />
-                contact@eds-madagascar.org
+                razafimanantsoaamarah@gmail.com
               </a>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row md:flex-col">
               <a
-                href="https://eds-madagascar.org/faire-un-don/"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="mailto:razafimanantsoaamarah@gmail.com?subject=Contact%20TeachMe"
                 className={cn(buttonVariants({ size: 'lg' }), 'rounded-full')}
               >
-                Faire un don
-                <Heart className="h-4 w-4" />
+                Écrire à TeachMe
+                <Mail className="h-4 w-4" />
               </a>
-              <a
-                href="https://eds-madagascar.org/contact/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(
-                  buttonVariants({ variant: 'outline', size: 'lg' }),
-                  'rounded-full border-white/70 bg-white/10 text-white hover:bg-white/20 hover:text-white',
-                )}
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={() => onNavigatePage('actualites')}
+                className="rounded-full border-white/70 bg-white/10 text-white hover:bg-white/20 hover:text-white"
               >
-                Contacter l’association
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
+                Lire les actualités
+                <Newspaper className="h-4 w-4" />
+              </Button>
             </div>
           </div>
         </div>
@@ -204,4 +254,3 @@ export function HomeImpactSections({ onNavigateSection }: { onNavigateSection: (
     </>
   );
 }
-

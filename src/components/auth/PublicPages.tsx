@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Button, Card, CardContent, FeedbackAlert } from '@/components/ui';
 import { SiteHeader } from '@/components/auth/SiteHeader';
 import { HomePage } from '@/components/auth/HomePage';
+import { NewsPage } from '@/components/auth/NewsPage';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { CourseCatalogPage } from '@/features/courses/CourseCatalogPage';
 import { CoursePlayerPage } from '@/features/courses/CoursePlayerPage';
@@ -31,8 +32,133 @@ export type PublicPagesProps = {
   onRefreshPublicCourses: () => void;
 };
 
-function PolicyPage({ page, onNavigatePage }: { page: 'conditions' | 'regles'; onNavigatePage: (page: PublicPage) => void }) {
-  const isConditions = page === 'conditions';
+type LegalPageKey = 'conditions' | 'confidentialite' | 'mentions-legales' | 'regles';
+
+const LEGAL_PAGES: Record<
+  LegalPageKey,
+  {
+    title: string;
+    intro: string;
+    notice: string;
+    sections: Array<{ title: string; text: string }>;
+  }
+> = {
+  conditions: {
+    title: 'Conditions d’utilisation',
+    intro:
+      'Ces conditions précisent le cadre d’utilisation de la plateforme éducative TeachMe et les engagements attendus de chaque utilisateur.',
+    notice:
+      'Pour toute question relative aux présentes conditions d’utilisation, contactez l’équipe TeachMe à l’adresse razafimanantsoaamarah@gmail.com.',
+    sections: [
+      {
+        title: '1. Compte et accès',
+        text: 'Chaque utilisateur accède à TeachMe avec un compte personnel. Les apprenants, mentors et étudiants peuvent s’inscrire et se connecter via Google ou avec leurs identifiants personnels. Vous êtes responsable de la confidentialité de vos accès.',
+      },
+      {
+        title: '2. Usage pédagogique',
+        text: 'TeachMe est un espace dédié à l’apprentissage collaboratif, au partage de supports de cours et aux séances de révision entre pairs. Tout usage commercial non autorisé, automatisé ou contraire à la finalité éducative est interdit.',
+      },
+      {
+        title: '3. Ressources et contenus',
+        text: 'Ne publiez que des documents et messages que vous êtes autorisé à partager. Respectez les droits des auteurs ainsi que la vie privée des autres participants. Tout contenu inapproprié peut être retiré sans préavis.',
+      },
+      {
+        title: '4. Données et confidentialité',
+        text: 'Les données saisies lors de l’inscription et de l’utilisation du service sont traitées uniquement pour fournir les fonctionnalités éducatives de TeachMe, conformément à notre politique de confidentialité.',
+      },
+      {
+        title: '5. Disponibilité et modération',
+        text: 'L’administration de TeachMe peut suspendre un accès en cas de non-respect des règles ou d’usage abusif. La plateforme peut évoluer ou faire l’objet d’opérations de maintenance technique.',
+      },
+    ],
+  },
+  confidentialite: {
+    title: 'Politique de confidentialité',
+    intro:
+      'TeachMe accorde une importance particulière à la protection de vos données personnelles et à la transparence sur les informations utilisées lors de la connexion Google.',
+    notice:
+      'Responsable du traitement et contact confidentialité : razafimanantsoaamarah@gmail.com.',
+    sections: [
+      {
+        title: '1. Données collectées',
+        text: 'Lors de votre inscription ou connexion avec Google, TeachMe reçoit uniquement les informations nécessaires à la création et à l’identification de votre profil : votre nom complet, votre adresse email et votre niveau scolaire (classe sélectionnée).',
+      },
+      {
+        title: '2. Utilisation des données Google et Google Drive',
+        text: 'Votre adresse email et votre nom servent exclusivement à vous authentifier et à personnaliser votre espace d’apprentissage. Si vous choisissez de relier votre compte Google Drive depuis votre profil, l’accès est utilisé uniquement pour enregistrer et consulter vos propres documents pédagogiques dans votre bibliothèque.',
+      },
+      {
+        title: '3. Partage et sécurité des informations',
+        text: 'TeachMe ne vend, ne loue et ne cède aucune donnée personnelle à des tiers à des fins publicitaires ou commerciales. Les sessions utilisent des cookies sécurisés et les échanges sont protégés par chiffrement HTTPS.',
+      },
+      {
+        title: '4. Conservation et suppression',
+        text: 'Vos données sont conservées tant que votre compte reste actif sur TeachMe. Vous pouvez demander l’accès, la rectification ou la suppression complète de votre compte et des données associées à tout moment.',
+      },
+      {
+        title: '5. Exercer vos droits',
+        text: 'Pour toute demande liée à vos données personnelles ou au retrait de votre consentement, écrivez à razafimanantsoaamarah@gmail.com.',
+      },
+    ],
+  },
+  'mentions-legales': {
+    title: 'Mentions légales',
+    intro:
+      'Informations légales relatives à l’édition, à l’hébergement et au fonctionnement de la plateforme numérique indépendante TeachMe.',
+    notice:
+      'Contact officiel de l’éditeur TeachMe : razafimanantsoaamarah@gmail.com.',
+    sections: [
+      {
+        title: '1. Éditeur de la plateforme',
+        text: 'TeachMe est une plateforme éducative collaborative indépendante dédiée à l’entraide scolaire et au partage de ressources pédagogiques en ligne. Responsable de la publication : Amarah Razafimanantsoa (contact : razafimanantsoaamarah@gmail.com).',
+      },
+      {
+        title: '2. Hébergement',
+        text: 'L’interface web publique de TeachMe est hébergée via GitHub Pages (GitHub, Inc.) et les services applicatifs API sont hébergés sur une infrastructure cloud sécurisée.',
+      },
+      {
+        title: '3. Propriété intellectuelle',
+        text: 'Les marques, logos, interfaces, textes et visuels propres à TeachMe sont protégés. Les cours et documents partagés par les contributeurs restent sous la responsabilité de leurs auteurs respectifs.',
+      },
+      {
+        title: '4. Signalement et contact',
+        text: 'Pour signaler un contenu, poser une question technique ou contacter l’administration de la plateforme, adressez un message à razafimanantsoaamarah@gmail.com.',
+      },
+    ],
+  },
+  regles: {
+    title: 'Règles de la communauté',
+    intro:
+      'Ces règles favorisent un espace d’apprentissage respectueux, bienveillant et constructif pour l’ensemble des utilisateurs de TeachMe.',
+    notice:
+      'Pour signaler un comportement ou demander de l’aide, écrivez directement à razafimanantsoaamarah@gmail.com.',
+    sections: [
+      {
+        title: 'Respecter chaque membre',
+        text: 'Échangez avec bienveillance. Les insultes, menaces, discriminations, intimidations et comportements de harcèlement n’ont pas leur place dans les cours, les sessions ou les espaces de discussion.',
+      },
+      {
+        title: 'Partager de façon responsable',
+        text: 'Publiez des ressources utiles à l’apprentissage et vérifiez que vous avez le droit de les partager. N’usurpez pas l’identité d’une autre personne et ne diffusez pas de contenus trompeurs ou dangereux.',
+      },
+      {
+        title: 'Protéger les informations personnelles',
+        text: 'Ne publiez pas les coordonnées, images, identifiants ou documents scolaires d’une autre personne sans son accord. Gardez vos informations de connexion privées.',
+      },
+      {
+        title: 'Contribuer aux sessions d’entraide',
+        text: 'Respectez les horaires, les consignes de l’animateur et le temps de parole de chacun. Le partage d’écran et les ressources de la session doivent rester liés à son objectif éducatif.',
+      },
+      {
+        title: 'Signaler un problème',
+        text: 'Si un contenu ou un comportement vous préoccupe, informez rapidement l’équipe TeachMe à l’adresse razafimanantsoaamarah@gmail.com afin qu’elle puisse intervenir.',
+      },
+    ],
+  },
+};
+
+function PolicyPage({ page, onNavigatePage }: { page: LegalPageKey; onNavigatePage: (page: PublicPage) => void }) {
+  const content = LEGAL_PAGES[page];
   return (
     <main className="min-h-[65vh] px-5 py-12 sm:px-8 lg:px-10 lg:py-16">
       <div className="mx-auto max-w-4xl">
@@ -44,15 +170,13 @@ function PolicyPage({ page, onNavigatePage }: { page: 'conditions' | 'regles'; o
           TeachMe
         </p>
         <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-          {isConditions ? 'Conditions d’utilisation' : 'Règles de la communauté'}
+          {content.title}
         </h1>
         <p className="mt-5 max-w-3xl text-base leading-relaxed text-muted-foreground">
-          {isConditions
-            ? 'Ces conditions expliquent le cadre d’utilisation de TeachMe et les engagements attendus de chaque membre.'
-            : 'Ces règles favorisent un espace d’apprentissage respectueux, sûr et accueillant pour tous.'}
+          {content.intro}
         </p>
         <div className="mt-9 space-y-6">
-          {(isConditions ? conditionsSections : rulesSections).map((section) => (
+          {content.sections.map((section) => (
             <Card key={section.title} className="rounded-3xl">
               <CardContent>
                 <h2 className="font-display text-xl font-semibold text-foreground">{section.title}</h2>
@@ -62,58 +186,12 @@ function PolicyPage({ page, onNavigatePage }: { page: 'conditions' | 'regles'; o
           ))}
         </div>
         <FeedbackAlert tone="info" className="mt-8 border-[#F3CFC4] bg-[#FDF2EE] text-[#A82E0E]">
-          Ces informations constituent une base de présentation et doivent être validées par l’ONG avant toute publication comme document juridique officiel.
+          {content.notice}
         </FeedbackAlert>
       </div>
     </main>
   );
 }
-
-const conditionsSections = [
-  {
-    title: '1. Compte et accès',
-    text: 'Chaque membre utilise un compte personnel avec un identifiant unique. L’adresse email du foyer sert de contact et peut être partagée entre plusieurs bénéficiaires. Les comptes bénéficiaires sont créés et activés par l’équipe autorisée; l’élève change le mot de passe initial à sa première connexion. Les autres membres s’inscrivent avec Google et peuvent ajouter un mot de passe depuis leur profil.',
-  },
-  {
-    title: '2. Usage pédagogique',
-    text: 'TeachMe sert à apprendre, partager des ressources et participer à des activités d’entraide scolaire. Chaque membre est responsable des actions réalisées avec son compte et doit préserver la confidentialité de ses moyens de connexion.',
-  },
-  {
-    title: '3. Ressources et contenus',
-    text: 'Ne publiez que des contenus que vous êtes autorisé à partager. Respectez le travail de leurs auteurs, les droits applicables et la vie privée des personnes représentées. Les contenus contraires à ces conditions peuvent être retirés.',
-  },
-  {
-    title: '4. Données et confidentialité',
-    text: 'Les informations de compte sont utilisées pour faire fonctionner les services éducatifs. Les documents scolaires déposés dans l’espace dédié sont chiffrés; leur accès est réservé aux rôles autorisés par la plateforme.',
-  },
-  {
-    title: '5. Sécurité et disponibilité',
-    text: 'L’équipe peut restreindre ou suspendre un compte en cas d’utilisation abusive, de risque pour un membre ou de non-respect des règles. La plateforme peut évoluer ou être temporairement indisponible pour maintenance.',
-  },
-];
-
-const rulesSections = [
-  {
-    title: 'Respecter chaque membre',
-    text: 'Échangez avec bienveillance. Les insultes, menaces, discriminations, intimidations et comportements de harcèlement n’ont pas leur place dans les cours, les sessions ou les espaces de discussion.',
-  },
-  {
-    title: 'Partager de façon responsable',
-    text: 'Publiez des ressources utiles à l’apprentissage et vérifiez que vous avez le droit de les partager. N’usurpez pas l’identité d’une autre personne et ne diffusez pas de contenus trompeurs ou dangereux.',
-  },
-  {
-    title: 'Protéger les informations personnelles',
-    text: 'Ne publiez pas les coordonnées, images, identifiants ou documents scolaires d’une autre personne sans son accord. Gardez vos informations de connexion privées.',
-  },
-  {
-    title: 'Contribuer aux sessions d’entraide',
-    text: 'Respectez les horaires, les consignes de l’animateur et le temps de parole de chacun. Le partage d’écran et les ressources de la session doivent rester liés à son objectif éducatif.',
-  },
-  {
-    title: 'Signaler un problème',
-    text: 'Si un contenu ou un comportement vous préoccupe, informez l’équipe éducative ou le responsable ONG de votre établissement afin qu’il puisse vous accompagner.',
-  },
-];
 
 export function PublicPages(props: PublicPagesProps) {
   const { page, courseId, onNavigatePage, onNavigateSection, onOpenAuth, http } = props;
@@ -146,6 +224,14 @@ export function PublicPages(props: PublicPagesProps) {
           <EventsPage
             onNavigateHome={() => onNavigatePage('home')}
             onSubmitProposal={props.onSubmitEventProposal}
+          />
+        </>
+      ) : page === 'actualites' ? (
+        <>
+          <SiteHeader {...props} />
+          <NewsPage
+            onNavigatePage={onNavigatePage}
+            onNavigateSection={onNavigateSection}
           />
         </>
       ) : page === 'home' ? (
