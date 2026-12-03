@@ -19,44 +19,21 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Require private backend read token
-        env:
-          API_TEACHME_READ_TOKEN: ${{ secrets.API_TEACHME_READ_TOKEN }}
-        run: |
-          if [ -z "$API_TEACHME_READ_TOKEN" ]; then
-            echo "::error::Add the API_TEACHME_READ_TOKEN repository secret with read-only access to deep-awak/api_teachme."
-            exit 1
-          fi
-
-      - name: Checkout frontend
+      - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          path: TeacheMe
-
-      - name: Checkout shared API contracts
-        uses: actions/checkout@v4
-        with:
-          repository: deep-awak/api_teachme
-          token: ${{ secrets.API_TEACHME_READ_TOKEN }}
-          path: api_teachme
-          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: TeacheMe/package-lock.json
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
       - name: Install dependencies
-        working-directory: TeacheMe
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Build frontend
-        working-directory: TeacheMe
         env:
           VITE_BASE_PATH: /TeacheMe/
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
@@ -65,7 +42,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: TeacheMe/dist
+          path: dist
 
   deploy:
     environment:
