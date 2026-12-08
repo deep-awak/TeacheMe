@@ -4,8 +4,19 @@ import { HttpApiError } from '@/lib/httpClient';
 import { DashboardPanels } from '@/features/dashboard/DashboardPanels';
 import { FeedbackAlert } from '@/components/ui';
 import { queryKeys } from '@/lib/queryKeys';
+import { SuperadminDashboard } from '@/features/dashboard/SuperadminDashboard';
 
 export function DashboardView() {
+  const { user } = useApp();
+
+  if (user?.role === 'SUPERADMIN') {
+    return <SuperadminDashboard />;
+  }
+
+  return <StudentDashboardView />;
+}
+
+function StudentDashboardView() {
   const { http, user, setActiveTab, openCourse } = useApp();
   const userId = user?.id ?? '';
 
@@ -13,11 +24,6 @@ export function DashboardView() {
     queryKey: queryKeys.privateData(userId, 'dashboard-insights'),
     queryFn: async () => (await http.getDashboardInsights()).insights,
     enabled: Boolean(user?.id),
-  });
-  const coursesQuery = useQuery({
-    queryKey: queryKeys.privateData(userId, 'courses-count'),
-    queryFn: async () => (await http.listCourses({ limit: 1 })).courses.totalCount,
-    enabled: user?.role === 'SUPERADMIN',
   });
   const sessionsQuery = useQuery({
     queryKey: queryKeys.privateData(userId, 'sessions'),
@@ -29,34 +35,13 @@ export function DashboardView() {
     queryFn: async () => (await http.listSessions({ statut: 'LIVE', limit: 50 })).sessions,
     enabled: Boolean(user?.id),
   });
-  const libraryQuery = useQuery({
-    queryKey: queryKeys.privateData(userId, 'library'),
-    queryFn: () => http.listLibrary({ limit: 1 }),
-    enabled: user?.role === 'SUPERADMIN',
-  });
-  const adminUsersQuery = useQuery({
-    queryKey: queryKeys.privateData(userId, 'admin-users'),
-    queryFn: async () => (await http.listAdminUsers({ statut: 'EN_ATTENTE', limit: 1 })).users,
-    enabled: user?.role === 'SUPERADMIN',
-  });
-
-  if (!user) return null;
+  if (!user || user.role === 'SUPERADMIN') return null;
 
   const sessions = sessionsQuery.data?.items ?? [];
   const liveSessions = liveSessionsQuery.data?.items ?? [];
-  const coursesCount = coursesQuery.data ?? 0;
-  const resourcesCount =
-    (libraryQuery.data?.counts.owned ?? 0) + (libraryQuery.data?.counts.sharedWithMe ?? 0);
-  const pendingUsersCount = adminUsersQuery.data?.totalCount ?? 0;
-
-  const queries = [
-    insightsQuery,
-    sessionsQuery,
-    liveSessionsQuery,
-    ...(user.role === 'SUPERADMIN' ? [coursesQuery, libraryQuery, adminUsersQuery] : []),
-  ];
   const loading = insightsQuery.isPending;
-  const dashboardError = queries.find((query) => query.error)?.error;
+  const dashboardError = [insightsQuery, sessionsQuery, liveSessionsQuery]
+    .find((query) => query.error)?.error;
 
   const activeLive = liveSessions.find(
     (session) =>
@@ -78,10 +63,7 @@ export function DashboardView() {
       <DashboardPanels
         user={user}
         insights={insightsQuery.data}
-        coursesCount={coursesCount}
         sessions={sessions}
-        resourcesCount={resourcesCount}
-        pendingUsersCount={pendingUsersCount}
         loading={loading}
         activeLive={activeLive}
         onSelectTab={setActiveTab}

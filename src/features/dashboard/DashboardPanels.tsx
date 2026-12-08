@@ -7,11 +7,9 @@ import {
   CheckCircle2,
   Clock,
   Flame,
-  FolderLock,
   GraduationCap,
   Play,
   Search,
-  ShieldCheck,
   Target,
   Trophy,
   Video,
@@ -30,17 +28,13 @@ import {
   CardContent,
   Input,
   ProfileAvatar,
-  StatCard,
 } from '@/components/ui';
 import { publicAsset } from '@/lib/publicAsset';
 
 type Props = {
   user: PublicUser;
   insights: DashboardInsights | undefined;
-  coursesCount: number;
   sessions: StudySession[];
-  resourcesCount: number;
-  pendingUsersCount: number;
   loading: boolean;
   activeLive: StudySession | undefined;
   onSelectTab: (tab: NavTab) => void;
@@ -125,10 +119,7 @@ function RecommendedThumbnail({
 export function DashboardPanels({
   user,
   insights,
-  coursesCount,
   sessions,
-  resourcesCount,
-  pendingUsersCount,
   loading,
   activeLive,
   onSelectTab,
@@ -137,11 +128,9 @@ export function DashboardPanels({
   const [searchQuery, setSearchQuery] = useState('');
 
   const roleLabel =
-    user.role === 'SUPERADMIN'
-      ? 'Coordination ONG'
-      : user.role === 'ETUDIANT_BENEFICIAIRE'
-        ? 'Étudiant bénéficiaire'
-        : 'Étudiant externe';
+    user.role === 'ETUDIANT_BENEFICIAIRE'
+      ? 'Étudiant bénéficiaire'
+      : 'Étudiant externe';
 
   const stats = insights?.stats ?? {
     totalXp: 0,
@@ -258,33 +247,6 @@ export function DashboardPanels({
             )}
           </CardContent>
         </Card>
-      )}
-
-      {user.role === 'SUPERADMIN' && (
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <StatCard
-            label="Cours disponibles"
-            value={loading ? '—' : coursesCount}
-            icon={BookOpen}
-            tone="brand"
-            description="Toutes classes confondues"
-            onClick={() => onSelectTab('courses')}
-          />
-          <StatCard
-            label="Ressources accessibles"
-            value={loading ? '—' : resourcesCount}
-            icon={FolderLock}
-            description="Bibliothèque privée & partages"
-            onClick={() => onSelectTab('library')}
-          />
-          <StatCard
-            label="Comptes à valider"
-            value={loading ? '—' : pendingUsersCount}
-            icon={ShieldCheck}
-            description="Demandes d’étudiants bénéficiaires"
-            onClick={() => onSelectTab('admin')}
-          />
-        </section>
       )}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">

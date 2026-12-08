@@ -14,7 +14,7 @@ import { PageHeader, Tabs, TabsContent, TabsList, TabsTrigger } from '@/componen
 export function AdminView() {
   const { classes } = useApp();
   const [userSearch, setUserSearch] = useState('');
-  const [adminTab, setAdminTab] = useState<'users' | 'publications' | 'assessments' | 'programs'>('programs');
+  const [adminTab, setAdminTab] = useState<'users' | 'publications' | 'assessments' | 'programs'>('users');
   const data = useAdminData(userSearch);
   const actions = useAdminActions(data);
 
