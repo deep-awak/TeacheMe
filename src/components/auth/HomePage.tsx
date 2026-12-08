@@ -1,12 +1,4 @@
-import {
-  ArrowDown,
-  ArrowRight,
-  Calculator,
-  FlaskConical,
-  Globe,
-  Trophy,
-  UsersRound,
-} from 'lucide-react';
+import { ArrowDown, UsersRound } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui';
 import type { PublicPagesProps } from '@/components/auth/PublicPages';
@@ -19,41 +11,6 @@ import { publicAsset } from '@/lib/publicAsset';
 
 const heroStudentsImg = publicAsset('assets/images/hero/hero-students.webp');
 const heroSkyImg = publicAsset('assets/images/hero/hero-sky.webp');
-
-const SKILL_DOMAINS = [
-  {
-    title: 'Mathématiques',
-    subtitle: 'Calcul, fractions & géométrie',
-    icon: Calculator,
-    cardClass: 'bg-[#FDF2EE] border-[#F6D5CA] hover:border-[#C43914]/45',
-    iconClass: 'bg-[#C43914] text-white',
-    target: 'cours-publics',
-  },
-  {
-    title: 'Sciences & Labo',
-    subtitle: 'Physique, chimie & expériences',
-    icon: FlaskConical,
-    cardClass: 'bg-[#ECFDF5] border-[#CBEFE0] hover:border-[#059669]/45',
-    iconClass: 'bg-[#059669] text-white',
-    target: 'cours-publics',
-  },
-  {
-    title: 'Langues & Lecture',
-    subtitle: 'Français, anglais & expression',
-    icon: Globe,
-    cardClass: 'bg-[#EFF6FF] border-[#D2E3FC] hover:border-[#2563EB]/45',
-    iconClass: 'bg-[#2563EB] text-white',
-    target: 'cours-publics',
-  },
-  {
-    title: 'Défis & Direct',
-    subtitle: 'Ateliers, quiz & entraide live',
-    icon: Trophy,
-    cardClass: 'bg-[#FEF6E6] border-[#F6E2B3] hover:border-[#D97706]/45',
-    iconClass: 'bg-[#D97706] text-white',
-    target: 'evenements',
-  },
-];
 
 export function HomePage({
   onNavigatePage,
@@ -97,6 +54,42 @@ export function HomePage({
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/30 via-transparent to-transparent"
           />
+
+          {/* Sweeping sky dotted line with left loop and ascending right arc */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1440 760"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
+          >
+            <path
+              d="M -20 90 C 115 70, 225 140, 192 225 C 160 308, 52 282, 88 194 C 122 110, 290 225, 455 340 C 685 500, 965 465, 1185 315 C 1300 236, 1370 112, 1465 82"
+              fill="none"
+              stroke="#1D4ED8"
+              strokeOpacity="0.32"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeDasharray="1.5 9"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 400 560"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 h-full w-full lg:hidden"
+          >
+            <path
+              d="M -10 55 C 55 45, 85 110, 48 145 C 12 178, -5 105, 42 115 C 95 128, 175 265, 305 245 C 360 236, 392 175, 412 135"
+              fill="none"
+              stroke="#1D4ED8"
+              strokeOpacity="0.28"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeDasharray="1.5 8"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
 
           <div className="relative z-10 mx-auto flex max-w-6xl flex-col items-center text-center">
             <h1 className="max-w-3xl text-balance font-display text-4xl font-bold leading-[1.06] tracking-tight text-[#1E2430] sm:text-5xl lg:text-[3.75rem]">
@@ -144,46 +137,7 @@ export function HomePage({
             </div>
           </div>
         </div>
-
-        {/* Generous bottom spacing before Explorer par domaine & following sections */}
-        <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-display text-lg font-bold text-foreground sm:text-xl">
-                Explorer par domaine
-              </h2>
-              <button
-                type="button"
-                onClick={() => onNavigateSection('catalog')}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#A82E0E] hover:underline"
-              >
-                Tout le catalogue
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {SKILL_DOMAINS.map(({ title, subtitle, icon: Icon, cardClass, iconClass, target }) => (
-                <button
-                  key={title}
-                  type="button"
-                  onClick={() => onNavigateSection(target)}
-                  className={`group flex items-center gap-4 rounded-2xl border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${cardClass}`}
-                >
-                  <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-xs transition-transform duration-200 group-hover:scale-105 ${iconClass}`}>
-                    <Icon className="h-6 w-6" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-display text-base font-bold text-foreground">{title}</span>
-                    <span className="mt-0.5 block truncate text-xs text-muted-foreground">{subtitle}</span>
-                  </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-foreground" />
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
       </section>
-
       <HomeHowItWorksCarousel />
 
       <HomeClassesSection

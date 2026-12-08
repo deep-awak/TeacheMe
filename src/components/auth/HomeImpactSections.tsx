@@ -62,8 +62,25 @@ export function HomeImpactSections({
 }) {
   return (
     <>
-      <section id="evenements" className="scroll-mt-8 overflow-hidden bg-background px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
-        <div className="mx-auto max-w-7xl">
+      <section id="evenements" className="relative scroll-mt-8 overflow-hidden bg-background px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 420"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
+        >
+          <path
+            d="M -30 330 C 210 270, 420 120, 690 165 C 940 205, 1140 360, 1470 230"
+            fill="none"
+            stroke="#C43914"
+            strokeOpacity="0.28"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeDasharray="1.5 9"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        <div className="relative z-10 mx-auto max-w-7xl">
           <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
@@ -153,8 +170,25 @@ export function HomeImpactSections({
         </div>
       </section>
 
-      <section id="agir" className="scroll-mt-8 bg-background px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
-        <div className="mx-auto max-w-7xl">
+      <section id="agir" className="relative scroll-mt-8 overflow-hidden bg-background px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 460"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
+        >
+          <path
+            d="M -20 150 C 260 60, 490 360, 810 315 C 1060 280, 1210 95, 1460 190"
+            fill="none"
+            stroke="#2563EB"
+            strokeOpacity="0.28"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeDasharray="1.5 9"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        <div className="relative z-10 mx-auto max-w-7xl">
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Agir avec TeachMe</p>
             <h2 className="mt-3 text-balance font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">

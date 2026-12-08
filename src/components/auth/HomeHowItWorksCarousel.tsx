@@ -1,208 +1,130 @@
-import { useEffect, useState } from 'react';
-import { Award, BookOpen, ChevronLeft, ChevronRight, FolderOpen, UsersRound, Video } from 'lucide-react';
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  type CarouselApi,
-} from '@/components/ui';
+import { Award, FolderOpen, UsersRound, Video } from 'lucide-react';
 import { cn } from 'cn';
-import { publicAsset } from '@/lib/publicAsset';
 
-type StepSlide = {
+type StepCard = {
   number: string;
   title: string;
   text: string;
-  image: string;
-  imageAlt: string;
   icon: typeof UsersRound;
+  blobClass: string;
+  stepOffsetClass: string;
 };
 
-const HOW_IT_WORKS_STEPS: StepSlide[] = [
+const HOW_IT_WORKS_STEPS: StepCard[] = [
   {
     number: '01',
     title: 'Rejoindre la communauté',
     text: 'Créez un compte sécurisé, validez votre profil et rejoignez votre classe ainsi que votre groupe d’entraide.',
-    image: publicAsset('assets/images/steps/step-1-join.webp'),
-    imageAlt: 'Illustration de nouveaux élèves accueillis dans la communauté TeachMe',
     icon: UsersRound,
+    blobClass: 'bg-[#93C5FD]/65',
+    stepOffsetClass: 'lg:mt-28',
   },
   {
     number: '02',
     title: 'Explorer les ressources Drive',
     text: 'Organisez vos cours, exercices, livres et audios dans votre espace Drive privé ou partagez-les avec votre classe.',
-    image: publicAsset('assets/images/steps/step-2-explore.webp'),
-    imageAlt: 'Illustration d’élèves explorant des dossiers, livres et documents pédagogiques',
     icon: FolderOpen,
+    blobClass: 'bg-[#C43914]/75',
+    stepOffsetClass: 'lg:mt-[4.75rem]',
   },
   {
     number: '03',
     title: 'Apprendre ensemble en direct',
     text: 'Participez à des sessions vidéo collaboratives, quiz et concours pour réviser et partager vos connaissances.',
-    image: publicAsset('assets/images/steps/step-3-collaborate.webp'),
-    imageAlt: 'Illustration d’élèves collaborant autour d’une session vidéo en direct',
     icon: Video,
+    blobClass: 'bg-[#F59E0B]/75',
+    stepOffsetClass: 'lg:mt-9',
   },
   {
     number: '04',
     title: 'Suivre vos progrès',
     text: 'Consultez l’évolution de vos moyennes, accédez à vos bulletins sécurisés et obtenez des badges de réussite.',
-    image: publicAsset('assets/images/steps/step-4-progress.webp'),
-    imageAlt: 'Illustration d’élèves célébrant leur progression avec un graphique et une médaille',
     icon: Award,
+    blobClass: 'bg-[#F472B6]/65',
+    stepOffsetClass: 'lg:mt-0',
   },
 ];
 
 export function HomeHowItWorksCarousel() {
-  const [api, setApi] = useState<CarouselApi>();
-  const [selectedIndex, setSelectedIndex] = useState(0);
-
-  useEffect(() => {
-    if (!api) return;
-    const sync = () => {
-      setSelectedIndex(api.selectedScrollSnap());
-    };
-    sync();
-    api.on('select', sync);
-    api.on('reInit', sync);
-    return () => {
-      api.off('select', sync);
-      api.off('reInit', sync);
-    };
-  }, [api]);
-
   return (
-    <section id="fonctionnement" className="scroll-mt-8 overflow-hidden bg-background py-16 lg:py-24">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-            <BookOpen className="h-4 w-4" />
-            <span>Simple et collaboratif</span>
-          </p>
-          <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+    <section
+      id="fonctionnement"
+      className="relative scroll-mt-8 overflow-hidden bg-background py-20 lg:py-28"
+    >
+      {/* Looping dotted trail behind the staggered cards */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 620"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
+      >
+        <path
+          d="M -20 390 C 170 410, 320 550, 620 568 C 885 582, 1085 505, 1110 315 C 1135 140, 1020 58, 915 102 C 830 138, 875 228, 995 208 C 1135 184, 1320 120, 1460 285"
+          fill="none"
+          stroke="#C43914"
+          strokeOpacity="0.42"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeDasharray="1.5 9"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+
+      {/* Subtle vertical dotted connector for mobile/tablet */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 400 800"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 h-full w-full lg:hidden"
+      >
+        <path
+          d="M 360 120 C 390 260, 20 380, 40 520 C 55 640, 360 690, 340 790"
+          fill="none"
+          stroke="#C43914"
+          strokeOpacity="0.32"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeDasharray="1.5 8"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+
+      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div className="max-w-xl text-left">
+          <h2 className="text-balance font-display text-3xl font-bold leading-[1.12] tracking-tight text-[#1E2430] sm:text-4xl lg:text-[2.55rem]">
             Comment fonctionne TeachMe ?
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+          <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
             Un espace pensé pour faciliter les échanges, classer vos ressources et rendre l’apprentissage plus collectif.
           </p>
         </div>
-      </div>
 
-      <div className="relative mx-auto mt-12 max-w-[1400px]">
-        <Carousel
-          setApi={setApi}
-          opts={{ align: 'center', loop: true }}
-          className="w-full"
-        >
-          <CarouselContent className="-ml-4 items-stretch sm:-ml-6">
-            {HOW_IT_WORKS_STEPS.map((step, index) => {
-              const Icon = step.icon;
-              const isActive = index === selectedIndex;
-              return (
-                <CarouselItem
-                  key={step.number}
-                  className="basis-[84%] pl-4 sm:basis-[62%] sm:pl-6 md:basis-[50%] lg:basis-[44%]"
-                >
-                  <button
-                    type="button"
-                    onClick={() => api?.scrollTo(index)}
-                    aria-current={isActive ? 'true' : undefined}
-                    className={cn(
-                      'group flex h-full w-full flex-col overflow-hidden rounded-3xl border text-left transition-all duration-300',
-                      isActive
-                        ? 'scale-100 border-border bg-white opacity-100 shadow-[0_24px_60px_-34px_rgba(30,36,48,0.28)]'
-                        : 'scale-[0.95] cursor-pointer border-border/60 bg-[#EAEEF3] opacity-55 hover:opacity-80',
-                    )}
-                  >
-                    <div
-                      className={cn(
-                        'relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden border-b px-4 py-3 transition-colors duration-300',
-                        isActive ? 'border-border/60 bg-white' : 'border-border/40 bg-[#EAEEF3]',
-                      )}
-                    >
-                      <img
-                        src={step.image}
-                        alt={step.imageAlt}
-                        width={800}
-                        height={597}
-                        referrerPolicy="no-referrer"
-                        loading="lazy"
-                        decoding="async"
-                        className={cn(
-                          'h-full w-full object-contain transition-transform duration-300',
-                          isActive ? 'opacity-100' : 'opacity-75',
-                        )}
-                      />
-                    </div>
+        <div className="mt-10 grid items-start gap-4 sm:grid-cols-2 sm:gap-5 lg:mt-4 lg:grid-cols-4 lg:gap-6">
+          {HOW_IT_WORKS_STEPS.map(({ number, title, text, icon: Icon, blobClass, stepOffsetClass }) => (
+            <article
+              key={number}
+              className={cn(
+                'group flex flex-col rounded-2xl border border-[#ECE7E0]/90 bg-white p-6 shadow-[0_18px_46px_-22px_rgba(30,36,48,0.16)] transition-transform duration-200 hover:-translate-y-1 sm:p-7',
+                stepOffsetClass,
+              )}
+            >
+              <div className="relative inline-flex h-12 w-12 items-center justify-start">
+                <span
+                  aria-hidden="true"
+                  className={cn('absolute top-0 right-0.5 h-7 w-7 rounded-full transition-transform duration-200 group-hover:scale-110', blobClass)}
+                />
+                <Icon className="relative z-10 h-9 w-9 text-[#1D4ED8]" strokeWidth={1.75} />
+              </div>
 
-                    <div className="flex flex-1 flex-col p-6 sm:p-8">
-                      <div className="flex items-center justify-between gap-3">
-                        <span
-                          className={cn(
-                            'inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em]',
-                            isActive ? 'text-primary' : 'text-muted-foreground',
-                          )}
-                        >
-                          <Icon className="h-4 w-4" />
-                          <span>Étape {step.number}</span>
-                        </span>
-                      </div>
-                      <h3 className="mt-3 font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                        {step.title}
-                      </h3>
-                      <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground sm:text-base">
-                        {step.text}
-                      </p>
-                    </div>
-                  </button>
-                </CarouselItem>
-              );
-            })}
-          </CarouselContent>
+              <h3 className="mt-5 font-display text-base font-bold leading-snug text-[#1E2430] sm:text-[1.0625rem]">
+                {title}
+              </h3>
 
-          {/* Circular Prev / Next arrows flanking the centered active slide */}
-          <button
-            type="button"
-            onClick={() => api?.scrollPrev()}
-            aria-label="Étape précédente"
-            className="absolute top-1/2 left-3 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/75 bg-white/95 text-foreground shadow-md backdrop-blur-xs transition-all hover:scale-105 hover:bg-white sm:left-[14%] md:left-[20%] lg:left-[24%]"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => api?.scrollNext()}
-            aria-label="Étape suivante"
-            className="absolute top-1/2 right-3 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/75 bg-white/95 text-foreground shadow-md backdrop-blur-xs transition-all hover:scale-105 hover:bg-white sm:right-[14%] md:right-[20%] lg:right-[24%]"
-          >
-            <ChevronRight className="h-5 w-5" />
-          </button>
-        </Carousel>
-
-        {/* Bottom dot indicators */}
-        <div
-          className="mt-8 flex items-center justify-center gap-2"
-          role="tablist"
-          aria-label="Sélectionner une étape"
-        >
-          {HOW_IT_WORKS_STEPS.map((step, index) => {
-            const active = index === selectedIndex;
-            return (
-              <button
-                key={step.number}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                aria-label={`Étape ${step.number} : ${step.title}`}
-                onClick={() => api?.scrollTo(index)}
-                className={cn(
-                  'h-2.5 rounded-full transition-all',
-                  active ? 'w-8 bg-primary' : 'w-2.5 bg-border hover:bg-primary/40',
-                )}
-              />
-            );
-          })}
+              <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                {text}
+              </p>
+            </article>
+          ))}
         </div>
       </div>
     </section>
