@@ -42,26 +42,28 @@ export function HomeCoursesSection({
   return (
     <section id="cours-publics" className="scroll-mt-8 px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
       <div className="mx-auto max-w-7xl">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Accès libre</p>
-          <h2 className="mt-3 text-balance font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Cours accessibles à tous
-          </h2>
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-            Les cours sélectionnés et publiés par l’équipe TeachMe sont consultables sans compte. Cliquez sur une carte pour ouvrir sa page de cours.
-          </p>
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl text-left">
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Accès libre</p>
+            <h2 className="mt-3 text-balance font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              Cours accessibles à tous
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+              Les cours sélectionnés et publiés par l’équipe TeachMe sont consultables sans compte. Cliquez sur une carte pour ouvrir sa page de cours.
+            </p>
+          </div>
           <Button
             type="button"
             variant="outline"
             onClick={() => onNavigateSection('catalog')}
-            className="mt-5 rounded-full border-[#F3CFC4] text-[#A82E0E] hover:-translate-y-0.5 hover:bg-[#FDF2EE]"
+            className="w-fit shrink-0 rounded-full border-[#F3CFC4] text-[#A82E0E] hover:-translate-y-0.5 hover:bg-[#FDF2EE]"
           >
             Voir tous les cours
             <ArrowRight className="h-4 w-4" />
           </Button>
         </div>
         {selectedClassId && (
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm">
+          <div className="mt-6 flex flex-wrap items-center justify-start gap-3 text-sm">
             <span className="font-semibold text-[#A82E0E]">
               Classe sélectionnée : {selectedClassName ?? 'Classe'}
             </span>
@@ -77,17 +79,17 @@ export function HomeCoursesSection({
           </div>
         )}
         {loading ? (
-          <p className="mt-8 text-center text-sm text-muted-foreground">Chargement des cours...</p>
+          <p className="mt-8 text-left text-sm text-muted-foreground">Chargement des cours...</p>
         ) : error ? (
           <div className="mt-8">
             <ErrorState message={error} onRetry={onRetry} />
           </div>
         ) : courses.length === 0 ? (
-          <p className="mt-8 text-center text-sm text-muted-foreground">
+          <p className="mt-8 text-left text-sm text-muted-foreground">
             Aucun cours public n’est publié pour le moment. Revenez bientôt.
           </p>
         ) : visiblePublicCourses.length === 0 ? (
-          <p className="mt-8 text-center text-sm text-muted-foreground">
+          <p className="mt-8 text-left text-sm text-muted-foreground">
             Aucun cours public n’est encore proposé en {selectedClassName ?? 'cette classe'}.
           </p>
         ) : (

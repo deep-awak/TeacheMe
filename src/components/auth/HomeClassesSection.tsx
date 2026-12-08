@@ -34,7 +34,7 @@ export function HomeClassesSection({
   return (
     <section id="classes" className="scroll-mt-8 bg-card px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
       <div className="mx-auto max-w-7xl">
-        <div className="mx-auto max-w-2xl text-center">
+        <div className="max-w-2xl text-left">
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Du primaire au lycée</p>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
             Les classes TeachMe
@@ -44,13 +44,13 @@ export function HomeClassesSection({
           </p>
         </div>
         {loading ? (
-          <p className="mt-8 text-center text-sm text-muted-foreground">Chargement des classes...</p>
+          <p className="mt-8 text-left text-sm text-muted-foreground">Chargement des classes...</p>
         ) : error ? (
           <div className="mt-8">
             <ErrorState message={error} onRetry={onRetry} />
           </div>
         ) : classes.length === 0 ? (
-          <p className="mt-8 text-center text-sm text-muted-foreground">Aucune classe n’est disponible pour le moment.</p>
+          <p className="mt-8 text-left text-sm text-muted-foreground">Aucune classe n’est disponible pour le moment.</p>
         ) : (
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {classGroups.map(([level, levelClasses], index) => {

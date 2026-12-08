@@ -189,7 +189,7 @@ export function HomeImpactSections({
           />
         </svg>
         <div className="relative z-10 mx-auto max-w-7xl">
-          <div className="mx-auto max-w-3xl text-center">
+          <div className="max-w-2xl text-left">
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Agir avec TeachMe</p>
             <h2 className="mt-3 text-balance font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Vos compétences peuvent ouvrir de nouvelles portes.
