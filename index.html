@@ -62,52 +62,99 @@
     }
   </script>
   <style>
-    @keyframes tm-flag-breathe {
-      0%, 100% {
-        transform: scale(1);
-        opacity: 0.96;
+    @keyframes tm-logo-emerge {
+      0% {
+        transform: scale(0.93);
       }
-      50% {
-        transform: scale(1.03);
-        opacity: 1;
+      100% {
+        transform: scale(1);
+      }
+    }
+    @keyframes tm-logo-reveal {
+      0% {
+        clip-path: inset(100% 0 0 0);
+      }
+      28% {
+        clip-path: inset(66% 0 0 0);
+      }
+      62% {
+        clip-path: inset(28% 0 0 0);
+      }
+      100% {
+        clip-path: inset(0% 0 0 0);
       }
     }
     .tm-boot-screen {
       position: fixed;
       inset: 0;
-      z-index: 50;
+      z-index: 9999;
       display: flex;
       align-items: center;
       justify-content: center;
       background: #B22B13;
       overflow: hidden;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .tm-boot-logo {
+    .tm-boot-screen.tm-boot-leaving {
+      opacity: 0;
+      transform: scale(1.025);
+      pointer-events: none;
+    }
+    .tm-boot-stage {
+      position: relative;
       width: min(74vw, 62vh, 28rem);
       height: min(74vw, 62vh, 28rem);
+      animation: tm-logo-emerge 4.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .tm-boot-logo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       object-fit: contain;
       display: block;
-      animation: tm-flag-breathe 2.4s ease-in-out infinite;
+    }
+    .tm-boot-logo-base {
+      opacity: 0.22;
+    }
+    .tm-boot-logo-reveal {
+      clip-path: inset(100% 0 0 0);
+      animation: tm-logo-reveal 4.3s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
     }
     @media (prefers-reduced-motion: reduce) {
-      .tm-boot-logo { animation: none; }
+      .tm-boot-stage { animation: none; transform: scale(1); }
+      .tm-boot-logo-reveal { animation: none; clip-path: inset(0% 0 0 0); }
     }
   </style>
   <meta name="google-site-verification" content="jbEDFz46CHRe8VRrqQoQE9qhfdPAaBqbd3_oOSbou1w" />
 </head>
 
 <body class="bg-[#FAF9F7] text-[#1E2430] antialiased selection:bg-[#C43914]/15 selection:text-[#C43914]">
-  <div id="root">
-    <div class="tm-boot-screen" role="status" aria-label="Chargement de TeachMe">
+  <div id="root"></div>
+  <div id="tm-boot-splash" class="tm-boot-screen" role="status" aria-label="Chargement de TeachMe">
+    <div class="tm-boot-stage">
       <img
         src="%BASE_URL%assets/images/logo.png"
         alt="TeachMe"
         width="256"
         height="256"
-        class="tm-boot-logo"
+        class="tm-boot-logo tm-boot-logo-base"
+      />
+      <img
+        src="%BASE_URL%assets/images/logo.png"
+        alt=""
+        aria-hidden="true"
+        width="256"
+        height="256"
+        class="tm-boot-logo tm-boot-logo-reveal"
       />
     </div>
   </div>
+  <script>
+    window.__TM_BOOT_START__ = performance.now();
+  </script>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 
