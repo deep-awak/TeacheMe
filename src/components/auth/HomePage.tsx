@@ -1,7 +1,6 @@
 import {
   ArrowDown,
   ArrowRight,
-  BookOpen,
   Calculator,
   FlaskConical,
   Globe,
@@ -18,7 +17,8 @@ import { HomeCoursesSection } from '@/components/auth/HomeCoursesSection';
 import { HomeImpactSections } from '@/components/auth/HomeImpactSections';
 import { publicAsset } from '@/lib/publicAsset';
 
-const storysetHeroImg = publicAsset('assets/images/storyset/storyset_hero_learning_1796713492241.webp');
+const heroStudentsImg = publicAsset('assets/images/hero/hero-students.webp');
+const heroSkyImg = publicAsset('assets/images/hero/hero-sky.webp');
 
 const SKILL_DOMAINS = [
   {
@@ -79,74 +79,74 @@ export function HomePage({
         onNavigateSection={onNavigateSection}
         onOpenAuth={onOpenAuth}
       />
-      <section
-        id="accueil"
-        className="bg-[#FAF9F7] px-5 pt-10 pb-20 sm:px-8 sm:pb-24 lg:px-10 lg:pt-14 lg:pb-28"
-      >
-        <div className="mx-auto max-w-7xl space-y-16 lg:space-y-20">
-          {/* Open split hero: transparent illustration renders directly on the page background */}
-          <div className="grid items-center gap-8 pb-4 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 lg:pb-6">
-            <div className="max-w-xl">
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#C43914]">
-                Plateforme pédagogique TeachMe
-              </p>
-              <h1 className="mt-4 text-balance font-display text-4xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-[3.35rem]">
-                Apprendre aujourd’hui,{' '}
-                <span className="text-[#C43914]">construire l’avenir</span> ensemble.
-              </h1>
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
-                TeachMe rassemble les élèves autour de cours illustrés, de quiz motivants et de séances d’entraide en direct, du primaire au lycée.
-              </p>
+      <section id="accueil" className="bg-[#FAF9F7]">
+        {/* Centered luminous sky hero with clouds behind large transparent student group */}
+        <div className="relative overflow-hidden border-b border-[#EAE3DA] bg-[#D6ECFE] px-5 pt-14 sm:px-8 sm:pt-20 lg:px-10 lg:pt-24">
+          <img
+            src={heroSkyImg}
+            alt=""
+            aria-hidden="true"
+            width={1376}
+            height={650}
+            referrerPolicy="no-referrer"
+            decoding="sync"
+            fetchPriority="high"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center select-none"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/30 via-transparent to-transparent"
+          />
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Button
-                  type="button"
-                  size="lg"
-                  onClick={() => onOpenAuth('register')}
-                  className="rounded-full shadow-sm hover:-translate-y-0.5"
-                >
-                  Rejoindre TeachMe
-                  <UsersRound className="h-4 w-4" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  onClick={() => onNavigateSection('fonctionnement')}
-                  className="rounded-full border-[#E3DBD0] bg-white text-foreground hover:bg-[#FDF2EE] hover:text-[#A82E0E]"
-                >
-                  Découvrir la plateforme
-                  <ArrowDown className="h-4 w-4" />
-                </Button>
-              </div>
+          <div className="relative z-10 mx-auto flex max-w-6xl flex-col items-center text-center">
+            <h1 className="max-w-3xl text-balance font-display text-4xl font-bold leading-[1.06] tracking-tight text-[#1E2430] sm:text-5xl lg:text-[3.75rem]">
+              Apprendre aujourd’hui,{' '}
+              <span className="text-[#C43914]">construire l’avenir</span> ensemble.
+            </h1>
 
-              <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5">
-                  <BookOpen className="h-4 w-4 text-[#C43914]" />
-                  Cours gratuits par classe
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1.5">
-                  <UsersRound className="h-4 w-4 text-[#C43914]" />
-                  Entraide entre pairs
-                </span>
-              </div>
+            <p className="mt-3.5 max-w-2xl text-base leading-relaxed text-[#2C3444] sm:text-lg">
+              TeachMe rassemble les élèves autour de cours illustrés, de quiz motivants et de séances d’entraide en direct, du primaire au lycée.
+            </p>
+
+            <div className="relative z-20 mt-6 flex flex-wrap items-center justify-center gap-3">
+              <Button
+                type="button"
+                size="lg"
+                onClick={() => onOpenAuth('register')}
+                className="rounded-full shadow-sm hover:-translate-y-0.5"
+              >
+                Rejoindre TeachMe
+                <UsersRound className="h-4 w-4" />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={() => onNavigateSection('fonctionnement')}
+                className="rounded-full border-[#E3DBD0] bg-white/95 text-[#1E2430] hover:bg-[#FDF2EE] hover:text-[#A82E0E]"
+              >
+                Découvrir la plateforme
+                <ArrowDown className="h-4 w-4" />
+              </Button>
             </div>
 
-            <div className="flex items-center justify-center">
+            <div className="relative z-10 -mt-1 w-full max-w-[1160px] sm:-mt-3 lg:-mt-6">
               <img
-                src={storysetHeroImg}
-                alt="Illustration d’élèves collaborant avec livres, ordinateur et outils d’apprentissage"
-                width={1200}
-                height={675}
+                src={heroStudentsImg}
+                alt="Groupe d’élèves souriants et enthousiastes apprenant ensemble sur TeachMe"
+                width={1376}
+                height={578}
+                referrerPolicy="no-referrer"
                 decoding="sync"
                 fetchPriority="high"
-                className="w-full max-w-2xl object-contain"
+                className="mx-auto block w-full object-contain object-bottom select-none"
               />
             </div>
           </div>
+        </div>
 
-          {/* Interactive Subject / Skill Strip */}
+        {/* Generous bottom spacing before Explorer par domaine & following sections */}
+        <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-display text-lg font-bold text-foreground sm:text-xl">
