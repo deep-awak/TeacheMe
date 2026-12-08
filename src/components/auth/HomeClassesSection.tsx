@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, BookOpen, Calculator, ChevronDown, GraduationCap } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Calculator, GraduationCap } from 'lucide-react';
+import { motion } from 'motion/react';
 import type { Course, SchoolClass } from '@/shared';
-import { Button, Card, ErrorState } from '@/components/ui';
+import { Button, ErrorState } from '@/components/ui';
+import { publicAsset } from '@/lib/publicAsset';
 
 type Props = {
   classes: SchoolClass[];
@@ -14,6 +15,52 @@ type Props = {
   onSelectClass: (id: string | null) => void;
 };
 
+type LevelVisual = {
+  subtitle: string;
+  cardBgClass: string;
+  imageSrc: string;
+  imageAlt: string;
+  icon: typeof GraduationCap;
+};
+
+const LEVEL_VISUALS: Record<string, LevelVisual> = {
+  lycee: {
+    subtitle: 'Préparation au baccalauréat',
+    cardBgClass: 'bg-[#C5F08A]',
+    imageSrc: publicAsset('assets/images/classes/level-lycee.jpg'),
+    imageAlt: 'Lycéens collaborant avec un ordinateur portable et des cahiers de physique',
+    icon: GraduationCap,
+  },
+  college: {
+    subtitle: 'Approfondissement et méthode',
+    cardBgClass: 'bg-[#FF9E64]',
+    imageSrc: publicAsset('assets/images/classes/level-college.jpg'),
+    imageAlt: 'Collégiens révisant ensemble les mathématiques avec un compas et une tablette',
+    icon: Calculator,
+  },
+  primaire: {
+    subtitle: 'Bases solides et lecture',
+    cardBgClass: 'bg-[#BBD8FA]',
+    imageSrc: publicAsset('assets/images/classes/level-primaire.jpg'),
+    imageAlt: 'Élèves du primaire lisant un livre illustré et comptant avec des cubes colorés',
+    icon: BookOpen,
+  },
+};
+
+const LEVEL_ORDER: Record<string, number> = {
+  lycee: 0,
+  college: 1,
+  primaire: 2,
+};
+
+function normalizeLevel(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase();
+}
+
 export function HomeClassesSection({
   classes,
   publicCourses,
@@ -23,135 +70,203 @@ export function HomeClassesSection({
   selectedClassId,
   onSelectClass,
 }: Props) {
-  const [expandedLevel, setExpandedLevel] = useState<string | null>(null);
-  const classGroups = Array.from(classes.reduce((groups, schoolClass) => {
-    const group = groups.get(schoolClass.niveau) ?? [];
-    group.push(schoolClass);
-    groups.set(schoolClass.niveau, group);
-    return groups;
-  }, new Map<string, SchoolClass[]>()));
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
+
+  const classGroups = Array.from(
+    classes.reduce((groups, schoolClass) => {
+      const group = groups.get(schoolClass.niveau) ?? [];
+      group.push(schoolClass);
+      groups.set(schoolClass.niveau, group);
+      return groups;
+    }, new Map<string, SchoolClass[]>()),
+  ).sort(([levelA], [levelB]) => {
+    const orderA = LEVEL_ORDER[normalizeLevel(levelA)] ?? 99;
+    const orderB = LEVEL_ORDER[normalizeLevel(levelB)] ?? 99;
+    return orderA - orderB;
+  });
+
+  const handleExploreLevel = (levelClasses: SchoolClass[], index: number) => {
+    setActiveIndex(index);
+    const preferredClass =
+      levelClasses.find((schoolClass) =>
+        publicCourses.some((course) => course.classeId === schoolClass.id),
+      ) ?? levelClasses[0];
+
+    onSelectClass(preferredClass?.id ?? null);
+    document.getElementById('cours-publics')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
-    <section id="classes" className="scroll-mt-20 bg-card px-5 py-14 sm:px-8 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-16">
-      <div className="mx-auto w-full max-w-7xl">
-        <div className="max-w-2xl text-left">
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Du primaire au lycée</p>
-          <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+    <section
+      id="classes"
+      className="relative scroll-mt-20 overflow-hidden bg-white px-5 py-14 sm:px-8 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-16"
+    >
+      {/* Subtle looping accent curve on the upper-right canvas */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 620"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
+      >
+        <path
+          d="M 970 -20 C 1080 120, 1280 280, 1200 355 C 1135 415, 1020 315, 1075 245 C 1130 175, 1345 270, 1460 440"
+          fill="none"
+          stroke="#A3E635"
+          strokeOpacity="0.45"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+
+      <div className="relative z-10 mx-auto w-full max-w-7xl">
+        {/* Left-aligned Z-pattern section header */}
+        <div className="max-w-xl text-left">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C43914]">
+            Du primaire au lycée
+          </p>
+          <h2 className="mt-3 text-balance font-display text-3xl font-bold leading-[1.12] tracking-tight text-[#1E2430] sm:text-4xl lg:text-[2.6rem]">
             Les classes TeachMe
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+          <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
             Choisissez votre niveau lors de l’inscription pour rejoindre le bon espace d’apprentissage.
           </p>
         </div>
+
         {loading ? (
           <p className="mt-8 text-left text-sm text-muted-foreground">Chargement des classes...</p>
         ) : error ? (
           <div className="mt-8">
             <ErrorState message={error} onRetry={onRetry} />
           </div>
-        ) : classes.length === 0 ? (
-          <p className="mt-8 text-left text-sm text-muted-foreground">Aucune classe n’est disponible pour le moment.</p>
+        ) : classGroups.length === 0 ? (
+          <p className="mt-8 text-left text-sm text-muted-foreground">
+            Aucune classe n’est disponible pour le moment.
+          </p>
         ) : (
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {classGroups.map(([level, levelClasses], index) => {
-              const LevelIcon = level === 'Primaire'
-                ? BookOpen
-                : level === 'Collège'
-                  ? Calculator
-                  : GraduationCap;
-              const isExpanded = expandedLevel === level;
-              return (
-                <motion.div
-                  key={level}
-                  layout
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.28, delay: index * 0.05 }}
-                >
-                  <Card
-                    className={`gap-0 rounded-3xl py-0 shadow-[0_16px_45px_-36px_rgba(30,36,48,0.4)] transition-colors ${isExpanded ? 'border-primary' : 'hover:border-[#F3CFC4]'
-                      }`}
+          <>
+            <div className="mt-9 grid gap-5 md:grid-cols-3 lg:mt-10 lg:gap-6">
+              {classGroups.map(([level, levelClasses], index) => {
+                const normalized = normalizeLevel(level);
+                const visual = LEVEL_VISUALS[normalized];
+                const LevelIcon = visual?.icon ?? BookOpen;
+                const cardBgClass = visual?.cardBgClass ?? 'bg-[#F5F6F8]';
+                const subtitle = visual?.subtitle ?? 'Parcours scolaire';
+                const isInvertedLayout = index % 3 === 1;
+                const isSelectedLevel =
+                  selectedClassId !== null &&
+                  levelClasses.some((schoolClass) => schoolClass.id === selectedClassId);
+                const firstClassName = levelClasses[0]?.nom;
+                const lastClassName = levelClasses[levelClasses.length - 1]?.nom;
+                const rangeSummary =
+                  levelClasses.length > 1
+                    ? `${levelClasses.length} classes · ${firstClassName} à ${lastClassName}`
+                    : `${levelClasses.length} classe · ${firstClassName}`;
+
+                const imageFailed = Boolean(imageErrors[level]) || !visual?.imageSrc;
+
+                const imageFrame = (
+                  <div className="aspect-[4/3] min-w-0 flex-1 max-w-[215px] overflow-hidden rounded-2xl bg-white/45 shadow-sm">
+                    {imageFailed ? (
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-white/60 p-4 text-center text-[#1E2430]">
+                        <LevelIcon className="h-8 w-8" />
+                        <span className="text-xs font-semibold">{level}</span>
+                      </div>
+                    ) : (
+                      <img
+                        src={visual.imageSrc}
+                        alt={visual.imageAlt}
+                        width={960}
+                        height={720}
+                        referrerPolicy="no-referrer"
+                        onError={() =>
+                          setImageErrors((prev) => ({ ...prev, [level]: true }))
+                        }
+                        className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                      />
+                    )}
+                  </div>
+                );
+
+                const actionButton = (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    aria-label={`Explorer les cours de ${level}`}
+                    onClick={() => handleExploreLevel(levelClasses, index)}
+                    className="border-transparent bg-white text-[#1E2430] shadow-sm hover:bg-[#1E2430] hover:text-white"
                   >
-                    <button
-                      type="button"
-                      aria-expanded={isExpanded}
-                      onClick={() => setExpandedLevel(isExpanded ? null : level)}
-                      className="group flex w-full items-center gap-4 p-6 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
-                    >
-                      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#FDF2EE] text-primary transition-transform duration-300 group-hover:scale-105">
-                        <LevelIcon className="h-7 w-7" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-display text-xl font-semibold text-foreground">{level}</span>
-                        <span className="mt-1 block text-sm text-muted-foreground">
-                          {levelClasses.length} classes · {levelClasses[0]?.nom} à {levelClasses[levelClasses.length - 1]?.nom}
-                        </span>
-                      </span>
-                      <ChevronDown className={`h-5 w-5 shrink-0 text-[#A82E0E] transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
-                    </button>
-                    <AnimatePresence initial={false}>
-                      {isExpanded && (
-                        <motion.div
-                          key="class-list"
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.24 }}
-                          className="overflow-hidden"
-                        >
-                          <div className="border-t border-border px-6 pb-6 pt-4">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                              Choisir une classe
-                            </p>
-                            <div className="mt-3 flex flex-wrap gap-2">
-                              {levelClasses.map((schoolClass) => {
-                                const isSelected = selectedClassId === schoolClass.id;
-                                const courseCount = publicCourses.filter((course) => course.classeId === schoolClass.id).length;
-                                return (
-                                  <Button
-                                    key={schoolClass.id}
-                                    type="button"
-                                    size="sm"
-                                    variant={isSelected ? 'default' : 'outline'}
-                                    aria-pressed={isSelected}
-                                    onClick={() => onSelectClass(isSelected ? null : schoolClass.id)}
-                                    className={`font-semibold ${isSelected
-                                      ? 'shadow-md'
-                                      : 'border-[#F3CFC4] text-[#A82E0E] hover:bg-[#FDF2EE]'
-                                      }`}
-                                  >
-                                    {schoolClass.nom}
-                                    <span className={`ml-1 text-xs ${isSelected ? 'text-white/80' : 'text-muted-foreground'}`}>
-                                      {courseCount ? `${courseCount} cours` : 'bientôt'}
-                                    </span>
-                                  </Button>
-                                );
-                              })}
-                            </div>
-                            <a
-                              href="#cours-publics"
-                              onClick={() => {
-                                if (!selectedClassId || !levelClasses.some((schoolClass) => schoolClass.id === selectedClassId)) {
-                                  onSelectClass(levelClasses[0]?.id ?? null);
-                                }
-                              }}
-                              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#A82E0E] hover:text-[#7E220B]"
-                            >
-                              Explorer les cours
-                              <ArrowRight className="h-4 w-4" />
-                            </a>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </Card>
-                </motion.div>
-              );
-            })}
-          </div>
+                    <span>Explorer</span>
+                    <ArrowUpRight className="h-4 w-4" />
+                  </Button>
+                );
+
+                const levelTextBlock = (
+                  <div className="text-left">
+                    <p className="text-xs font-semibold text-[#1E2430]/75">
+                      {subtitle}
+                    </p>
+                    <h3 className="mt-1 font-display text-2xl font-bold leading-tight text-[#1E2430] sm:text-[1.65rem]">
+                      {level}
+                    </h3>
+                    <p className="mt-1.5 text-sm font-medium leading-snug text-[#1E2430]/80">
+                      {rangeSummary}
+                    </p>
+                  </div>
+                );
+
+                return (
+                  <motion.article
+                    key={level}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.25, delay: index * 0.06 }}
+                    onMouseEnter={() => setActiveIndex(index)}
+                    className={`group flex min-h-[296px] flex-col justify-between gap-5 rounded-3xl p-6 transition-transform duration-200 hover:-translate-y-1 sm:p-7 ${cardBgClass} ${
+                      isSelectedLevel ? 'ring-2 ring-[#1E2430] ring-offset-2' : ''
+                    }`}
+                  >
+                    {isInvertedLayout ? (
+                      <>
+                        {levelTextBlock}
+                        <div className="flex items-end justify-between gap-4">
+                          <div className="shrink-0">{actionButton}</div>
+                          {imageFrame}
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="shrink-0">{actionButton}</div>
+                          {imageFrame}
+                        </div>
+                        {levelTextBlock}
+                      </>
+                    )}
+                  </motion.article>
+                );
+              })}
+            </div>
+
+            {classGroups.length > 1 && (
+              <div
+                aria-hidden="true"
+                className="mt-8 hidden h-1.5 w-full overflow-hidden rounded-full bg-[#EFF1F5] md:block"
+              >
+                <div
+                  className="h-full rounded-full bg-[#1E2430] transition-transform duration-300 ease-out"
+                  style={{
+                    width: `${100 / classGroups.length}%`,
+                    transform: `translateX(${Math.min(activeIndex, classGroups.length - 1) * 100}%)`,
+                  }}
+                />
+              </div>
+            )}
+          </>
         )}
       </div>
     </section>
   );
 }
-
