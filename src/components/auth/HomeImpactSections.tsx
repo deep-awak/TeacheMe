@@ -11,8 +11,12 @@ import {
 } from 'lucide-react';
 import { Button, Card, CardContent, buttonVariants } from '@/components/ui';
 import { cn } from 'cn';
-import { publicAsset } from '@/lib/publicAsset';
 import type { PublicPage } from '@/types/navigation';
+import { publicAsset } from '@/lib/publicAsset';
+
+const storysetCollabImg = publicAsset('assets/images/storyset/storyset_online_collab_1796713492681.webp');
+const storysetContactImg = publicAsset('assets/images/storyset/storyset_contact_mentor_1796713494007.webp');
+const storysetAwardsImg = publicAsset('assets/images/storyset/storyset_news_awards_1796713495397.webp');
 
 const contributionActions = [
   {
@@ -20,6 +24,7 @@ const contributionActions = [
     title: 'Offrir un cours en ligne',
     text: 'Partagez votre savoir à distance et aidez les élèves à progresser dans une matière.',
     action: 'Proposer un cours',
+    tint: 'bg-[#FDF2EE] text-[#C43914]',
     href: 'mailto:razafimanantsoaamarah@gmail.com?subject=Proposer%20un%20cours%20sur%20TeachMe',
   },
   {
@@ -27,6 +32,7 @@ const contributionActions = [
     title: 'Soutenir les parcours',
     text: 'Contribuez avec du matériel, des ressources ou des opportunités pour aider les jeunes à progresser.',
     action: 'Proposer une collaboration',
+    tint: 'bg-[#FEF6E6] text-[#D97706]',
     href: 'mailto:razafimanantsoaamarah@gmail.com?subject=Collaboration%20TeachMe',
   },
   {
@@ -34,6 +40,7 @@ const contributionActions = [
     title: 'Devenir mentor bénévole',
     text: 'Mettez vos compétences au service de cours, d’ateliers ou d’un accompagnement à distance.',
     action: 'Rejoindre les mentors',
+    tint: 'bg-[#EFF6FF] text-[#2563EB]',
     href: 'mailto:razafimanantsoaamarah@gmail.com?subject=Devenir%20mentor%20sur%20TeachMe',
   },
   {
@@ -41,29 +48,10 @@ const contributionActions = [
     title: 'Accompagner un élève',
     text: 'Soutenez la réussite scolaire par l’entraide entre pairs et les séances de révision guidées.',
     action: 'Contacter l’équipe',
+    tint: 'bg-[#ECFDF5] text-[#059669]',
     href: 'mailto:razafimanantsoaamarah@gmail.com?subject=Accompagnement%20scolaire%20TeachMe',
   },
 ];
-
-function OnlineLearningPhoto() {
-  return (
-    <figure className="relative min-h-[320px] overflow-hidden rounded-[2rem] sm:min-h-[420px]">
-      <img
-        src={publicAsset('assets/images/online-collaboration.webp')}
-        alt="Un groupe partage des ressources sur ordinateur"
-        width={1200}
-        height={771}
-        loading="lazy"
-        decoding="async"
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-      <figcaption className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-xl bg-white/95 px-4 py-3 text-sm font-semibold text-foreground shadow-lg sm:bottom-6 sm:left-6">
-        <HeartHandshake className="h-5 w-5 text-primary" />
-        Apprendre ensemble
-      </figcaption>
-    </figure>
-  );
-}
 
 export function HomeImpactSections({
   onNavigateSection,
@@ -76,15 +64,19 @@ export function HomeImpactSections({
     <>
       <section id="evenements" className="scroll-mt-8 overflow-hidden bg-background px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
         <div className="mx-auto max-w-7xl">
-          <div className="grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:items-center">
+          <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Rencontres & découvertes</p>
-              <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+                Rencontres & découvertes
+              </p>
+              <h2 className="mt-3 text-balance font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
                 Le savoir se partage aussi en direct.
               </h2>
               <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-                Salons étudiants, échanges avec des professionnels et ateliers bénévoles : des rencontres en ligne ou en présentiel
-                pour aider chacun à imaginer la suite.
+                Salons étudiants, échanges avec des professionnels et ateliers bénévoles : des rencontres en ligne ou en présentiel pour aider chacun à imaginer la suite.
+              </p>
+              <p className="mt-3 text-xs font-semibold text-[#A82E0E]">
+                Salon étudiant · Découverte métier · Atelier bénévole
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Button type="button" onClick={() => onNavigateSection('evenements')} className="rounded-full">
@@ -97,30 +89,17 @@ export function HomeImpactSections({
                 </Button>
               </div>
             </div>
-            <div className="relative min-h-[310px] overflow-hidden rounded-3xl bg-[#8F280F]">
+
+            <div className="flex items-center justify-center">
               <img
-                src={publicAsset('assets/images/online-collaboration.webp')}
-                alt="Des participants échangent lors d'une rencontre éducative"
+                src={storysetCollabImg}
+                alt="Illustration d’élèves et d’une mentore collaborant lors d’un atelier en ligne"
                 width={1200}
-                height={771}
+                height={675}
                 loading="lazy"
                 decoding="async"
-                className="absolute inset-0 h-full w-full object-cover"
+                className="w-full max-w-2xl object-contain"
               />
-              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#43130D]/90 via-[#6F1C0E]/35 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/75">À découvrir sur TeachMe</p>
-                <p className="mt-2 max-w-lg font-display text-2xl font-semibold leading-snug text-white sm:text-3xl">
-                  Une rencontre peut révéler une vocation.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-white">
-                  {['Salon étudiant', 'Découverte métier', 'Atelier bénévole'].map((format) => (
-                    <span key={format} className="rounded-full border border-white/35 bg-white/10 px-3 py-1.5 backdrop-blur-sm">
-                      {format}
-                    </span>
-                  ))}
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -128,20 +107,29 @@ export function HomeImpactSections({
 
       <section id="about" className="scroll-mt-8 bg-card px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-10 md:grid-cols-2">
-          <OnlineLearningPhoto />
+          <div className="flex items-center justify-center">
+            <img
+              src={storysetAwardsImg}
+              alt="Illustration d’élèves célébrant leurs progrès scolaires ensemble"
+              width={1200}
+              height={900}
+              loading="lazy"
+              decoding="async"
+              className="w-full max-w-xl object-contain"
+            />
+          </div>
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">À propos</p>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            <h2 className="mt-3 text-balance font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Une communauté qui fait grandir le savoir.
             </h2>
             <p className="mt-5 text-base leading-relaxed text-muted-foreground">
               TeachMe est une plateforme indépendante d’entraide scolaire dédiée aux élèves, étudiants et mentors.
             </p>
             <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-              Son objectif : faciliter l’accès aux ressources pédagogiques, encourager le partage
-              entre élèves et créer des occasions d’apprendre ensemble, dans un cadre bienveillant.
+              Son objectif : faciliter l’accès aux ressources pédagogiques, encourager le partage entre élèves et créer des occasions d’apprendre ensemble, dans un cadre bienveillant.
             </p>
-            <div className="mt-5 flex flex-wrap items-center gap-5">
+            <div className="mt-6 flex flex-wrap items-center gap-5">
               <Button
                 type="button"
                 variant="link"
@@ -169,7 +157,7 @@ export function HomeImpactSections({
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Agir avec TeachMe</p>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            <h2 className="mt-3 text-balance font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Vos compétences peuvent ouvrir de nouvelles portes.
             </h2>
             <p className="mt-4 text-base leading-relaxed text-muted-foreground">
@@ -177,10 +165,10 @@ export function HomeImpactSections({
             </p>
           </div>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            {contributionActions.map(({ icon: Icon, title, text, action, href }) => (
-              <Card key={title} className="rounded-3xl shadow-[0_16px_45px_-36px_rgba(30,36,48,0.4)]">
-                <CardContent className="flex flex-1 flex-col">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FDF2EE] text-primary">
+            {contributionActions.map(({ icon: Icon, title, text, action, tint, href }) => (
+              <Card key={title} className="rounded-3xl shadow-[0_16px_45px_-36px_rgba(30,36,48,0.35)] transition-transform duration-200 hover:-translate-y-0.5">
+                <CardContent className="flex flex-1 flex-col p-6">
+                  <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${tint}`}>
                     <Icon className="h-6 w-6" />
                   </span>
                   <h3 className="mt-5 font-display text-lg font-semibold text-foreground">{title}</h3>
@@ -199,37 +187,25 @@ export function HomeImpactSections({
         </div>
       </section>
 
-      <section id="contact" className="scroll-mt-8 px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
-        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[#1E2430] text-white">
-          <img
-            src={publicAsset('assets/images/contact-online.webp')}
-            alt=""
-            aria-hidden="true"
-            width={1200}
-            height={675}
-            loading="lazy"
-            decoding="async"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#621A0E]/90 via-[#1E2430]/80 to-[#1E2430]/55" />
-          <div className="relative grid gap-8 p-7 sm:p-10 md:grid-cols-[1fr_auto] md:items-center lg:p-14">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-white/80">Contact</p>
-              <h2 className="mt-3 max-w-2xl font-display text-3xl font-bold tracking-tight sm:text-4xl">
-                Une idée pour enrichir TeachMe ?
-              </h2>
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/85 sm:text-base">
-                Pour proposer un cours, suggérer un atelier, poser une question technique ou rejoindre le projet, écrivez directement à l’équipe TeachMe.
-              </p>
-              <a
-                href="mailto:razafimanantsoaamarah@gmail.com"
-                className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white underline decoration-white/60 underline-offset-4 hover:decoration-white"
-              >
-                <Mail className="h-4 w-4" />
-                razafimanantsoaamarah@gmail.com
-              </a>
-            </div>
-            <div className="flex flex-col gap-3 sm:flex-row md:flex-col">
+      <section id="contact" className="scroll-mt-8 border-t border-border bg-card px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1.08fr_0.92fr]">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Contact</p>
+            <h2 className="mt-3 max-w-2xl text-balance font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              Une idée pour enrichir TeachMe ?
+            </h2>
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Pour proposer un cours, suggérer un atelier, poser une question technique ou rejoindre le projet, écrivez directement à l’équipe TeachMe.
+            </p>
+            <a
+              href="mailto:razafimanantsoaamarah@gmail.com"
+              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#A82E0E] underline decoration-[#C43914]/40 underline-offset-4 hover:decoration-[#C43914]"
+            >
+              <Mail className="h-4 w-4" />
+              razafimanantsoaamarah@gmail.com
+            </a>
+
+            <div className="mt-7 flex flex-wrap gap-3">
               <a
                 href="mailto:razafimanantsoaamarah@gmail.com?subject=Contact%20TeachMe"
                 className={cn(buttonVariants({ size: 'lg' }), 'rounded-full')}
@@ -242,12 +218,24 @@ export function HomeImpactSections({
                 variant="outline"
                 size="lg"
                 onClick={() => onNavigatePage('actualites')}
-                className="rounded-full border-white/70 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+                className="rounded-full"
               >
                 Lire les actualités
                 <Newspaper className="h-4 w-4" />
               </Button>
             </div>
+          </div>
+
+          <div className="flex items-center justify-center">
+            <img
+              src={storysetContactImg}
+              alt="Illustration d’un élève échangeant par messagerie avec une mentore TeachMe"
+              width={1200}
+              height={675}
+              loading="lazy"
+              decoding="async"
+              className="w-full max-w-xl object-contain"
+            />
           </div>
         </div>
       </section>

@@ -53,12 +53,12 @@ const CONTENT_TILE_ACCENTS = [
 function resolveSubjectIllustration(course: Course): string {
   const haystack = `${course.matiere} ${course.illustration ?? ''}`.toLocaleLowerCase('fr');
   if (/math|kajy|calcul|geometr|algebre|equations|fractions/.test(haystack)) {
-    return publicAsset('assets/images/courses/course-math.jpg');
+    return publicAsset('assets/images/courses/course-math.webp');
   }
   if (/physique|chimie|svt|science|biolog|mouvement/.test(haystack)) {
-    return publicAsset('assets/images/courses/course-science.jpg');
+    return publicAsset('assets/images/courses/course-science.webp');
   }
-  return publicAsset('assets/images/courses/course-languages.jpg');
+  return publicAsset('assets/images/courses/course-languages.webp');
 }
 
 function SubjectIcon({ subject, className }: { subject: string; className?: string }) {
@@ -98,7 +98,9 @@ function CourseCardThumbnail({ course }: { course: Course }) {
               setFailed(true);
             }
           }}
-          className="h-full w-full object-cover"
+          className={`h-full w-full ${
+            imgSrc === editorialSrc ? 'object-contain p-1' : 'object-cover'
+          }`}
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center bg-accent text-primary">

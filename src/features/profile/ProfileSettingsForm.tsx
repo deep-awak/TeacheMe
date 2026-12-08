@@ -92,22 +92,25 @@ export function ProfileSettingsForm(props: Props) {
           </FormField>
 
           <fieldset>
-            <legend className="text-sm font-medium text-foreground">Portrait de profil</legend>
+            <legend className="text-sm font-medium text-foreground">Avatar du profil</legend>
             <p className="mt-1 text-xs text-muted-foreground">
-              Choisissez un portrait illustré, local et adapté à tous les âges. Votre choix sera enregistré avec le profil.
+              Choisissez un personnage 3D parmi les 24 avatars disponibles. Votre choix sera enregistré avec votre profil.
             </p>
-            <div className="mt-3 grid grid-cols-6 gap-2 sm:grid-cols-8 md:grid-cols-12">
+            <div className="mt-3 grid grid-cols-6 gap-2.5 sm:grid-cols-8 md:grid-cols-12">
               {Array.from({ length: 24 }, (_, index) => (
                 <button
                   key={index}
                   type="button"
-                  aria-label={`Choisir le portrait ${index + 1}`}
+                  aria-label={`Choisir l’avatar ${index + 1}`}
                   aria-pressed={avatarId === index}
                   onClick={() => props.onAvatarChange(index)}
-                  className={`flex justify-center rounded-full p-1 transition ${avatarId === index ? 'ring-2 ring-primary ring-offset-2' : 'hover:bg-muted'
-                    }`}
+                  className={`flex justify-center rounded-full p-1 transition ${
+                    avatarId === index
+                      ? 'scale-105 ring-2 ring-primary ring-offset-2'
+                      : 'hover:scale-105 hover:bg-muted'
+                  }`}
                 >
-                  <ProfileAvatar avatarId={index} name={`portrait ${index + 1}`} size="md" />
+                  <ProfileAvatar avatarId={index} name={`avatar ${index + 1}`} size="md" />
                 </button>
               ))}
             </div>

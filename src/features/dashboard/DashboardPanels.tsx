@@ -54,10 +54,10 @@ const LEAGUE_LABELS: Record<LeaderboardLeague, string> = {
 function resolveCourseThumbnail(course: Course): { primary: string; fallback: string } {
   const haystack = `${course.matiere} ${course.illustration ?? ''}`.toLocaleLowerCase('fr');
   const fallback = /math|kajy|calcul|geometr|algebr|equations|fractions/.test(haystack)
-    ? publicAsset('assets/images/courses/course-math.jpg')
+    ? publicAsset('assets/images/courses/course-math.webp')
     : /physique|chimie|svt|science|biolog|mouvement/.test(haystack)
-      ? publicAsset('assets/images/courses/course-science.jpg')
-      : publicAsset('assets/images/courses/course-languages.jpg');
+      ? publicAsset('assets/images/courses/course-science.webp')
+      : publicAsset('assets/images/courses/course-languages.webp');
 
   const videoId = course.videoId && VALID_VIDEO_ID.test(course.videoId) ? course.videoId : null;
   return {
@@ -79,7 +79,7 @@ function RecommendedThumbnail({
   const [src, setSrc] = useState(primary);
 
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-[#1E2430]">
+    <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-[#FFF8F3]">
       <img
         src={src}
         alt=""
@@ -89,9 +89,13 @@ function RecommendedThumbnail({
         onError={() => {
           if (src !== fallback) setSrc(fallback);
         }}
-        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+        className={`h-full w-full transition-transform duration-300 group-hover:scale-[1.03] ${
+          src === fallback ? 'object-contain p-2' : 'object-cover'
+        }`}
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+      {src !== fallback && (
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+      )}
 
       {isPriority && (
         <span className="absolute left-2.5 top-2.5 rounded-md bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground shadow-sm">

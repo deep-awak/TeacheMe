@@ -1,14 +1,17 @@
 import type { PublicationImageKey } from '@/shared';
 import { publicAsset } from '@/lib/publicAsset';
 
+const storysetCollabImg = publicAsset('assets/images/storyset/storyset_online_collab_1796713492681.webp');
+const storysetContactImg = publicAsset('assets/images/storyset/storyset_contact_mentor_1796713494007.webp');
+
 export const publicationImageOptions: Array<{ value: PublicationImageKey; label: string }> = [
   { value: 'COLLABORATION', label: 'Échange et collaboration' },
   { value: 'ORIENTATION', label: 'Orientation et découverte' },
 ];
 
 const imageSources: Record<PublicationImageKey, string> = {
-  COLLABORATION: publicAsset('assets/images/online-collaboration.webp'),
-  ORIENTATION: publicAsset('assets/images/contact-online.webp'),
+  COLLABORATION: storysetCollabImg,
+  ORIENTATION: storysetContactImg,
 };
 
 export function PublicationMedia({
@@ -29,7 +32,7 @@ export function PublicationMedia({
           src={imageSources[imageKey]}
           alt={`Illustration : ${title}`}
           loading="lazy"
-          className="aspect-[16/8] w-full rounded-xl object-cover"
+          className="aspect-[16/9] w-full object-contain"
         />
       )}
       {videoId && (

@@ -2,6 +2,7 @@ import { ArrowRight, Calculator, CircleHelp, FlaskConical, PieChart, Play } from
 import { motion } from 'motion/react';
 import type { Course } from '@/shared';
 import { Button, Card, CardContent, ErrorState } from '@/components/ui';
+import { publicAsset } from '@/lib/publicAsset';
 
 type Props = {
   courses: Course[];
@@ -14,6 +15,17 @@ type Props = {
   onOpenCourse: (id: string) => void;
   onNavigateSection: (section: string) => void;
 };
+
+function resolveCoursePreview(course: Course): string {
+  const haystack = `${course.matiere} ${course.illustration ?? ''}`.toLocaleLowerCase('fr');
+  if (/math|kajy|calcul|geometr|algebre|equations|fractions/.test(haystack)) {
+    return publicAsset('assets/images/courses/course-math.webp');
+  }
+  if (/physique|chimie|svt|science|biolog|mouvement/.test(haystack)) {
+    return publicAsset('assets/images/courses/course-science.webp');
+  }
+  return publicAsset('assets/images/courses/course-languages.webp');
+}
 
 export function HomeCoursesSection({
   courses,
@@ -32,7 +44,7 @@ export function HomeCoursesSection({
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Accès libre</p>
-          <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          <h2 className="mt-3 text-balance font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
             Cours accessibles à tous
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
@@ -50,9 +62,10 @@ export function HomeCoursesSection({
         </div>
         {selectedClassId && (
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm">
-            <span className="rounded-full bg-[#FDF2EE] px-4 py-2 font-semibold text-[#A82E0E]">
+            <span className="font-semibold text-[#A82E0E]">
               Classe sélectionnée : {selectedClassName ?? 'Classe'}
             </span>
+            <span aria-hidden="true" className="text-border">·</span>
             <Button
               type="button"
               variant="link"
@@ -87,6 +100,7 @@ export function HomeCoursesSection({
                   : course.illustration === 'mouvement'
                     ? FlaskConical
                     : CircleHelp;
+              const fallbackImage = resolveCoursePreview(course);
               return (
                 <motion.div
                   key={course.id}
@@ -95,32 +109,32 @@ export function HomeCoursesSection({
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.28, delay: index * 0.05 }}
                 >
-                  <Card className="gap-0 rounded-3xl py-0 shadow-[0_16px_45px_-36px_rgba(30,36,48,0.4)] transition-shadow hover:shadow-[0_24px_55px_-34px_rgba(30,36,48,0.42)]">
+                  <Card className="gap-0 overflow-hidden rounded-3xl py-0 shadow-[0_16px_45px_-36px_rgba(30,36,48,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_24px_55px_-34px_rgba(30,36,48,0.4)]">
                     <button
                       type="button"
                       aria-label={`Ouvrir le cours : ${course.titre}`}
                       onClick={() => onOpenCourse(course.id)}
-                      className="group relative block aspect-video w-full overflow-hidden bg-[#FDF2EE] text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+                      className="group relative block aspect-video w-full overflow-hidden border-b border-border/60 bg-[#FFF8F3] text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
                     >
-                      <CourseIcon className="absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2" aria-hidden="true" />
-                      {course.videoId && (
-                        <img
-                          src={`https://i.ytimg.com/vi/${course.videoId}/hqdefault.jpg`}
-                          alt=""
-                          aria-hidden="true"
-                          loading="lazy"
-                          onError={(event) => {
+                      <CourseIcon className="absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 opacity-20" aria-hidden="true" />
+                      <img
+                        src={course.videoId ? `https://i.ytimg.com/vi/${course.videoId}/hqdefault.jpg` : fallbackImage}
+                        alt=""
+                        aria-hidden="true"
+                        loading="lazy"
+                        onError={(event) => {
+                          if (event.currentTarget.src !== fallbackImage) {
+                            event.currentTarget.src = fallbackImage;
+                          } else {
                             event.currentTarget.hidden = true;
-                          }}
-                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                      )}
-                      <span className="absolute inset-0 bg-gradient-to-t from-[#1E2430]/65 via-transparent to-[#1E2430]/10" />
-                      <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-[#A82E0E]">
-                        {course.classeNom} · {course.matiere}
-                      </span>
+                          }
+                        }}
+                        className={`absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105 ${
+                          course.videoId ? 'object-cover' : 'object-contain p-2'
+                        }`}
+                      />
                       {course.videoId && (
-                        <span className="absolute bottom-4 right-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition duration-200 group-hover:scale-110 group-hover:bg-[#A82E0E]">
+                        <span className="absolute bottom-3.5 right-3.5 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition duration-200 group-hover:scale-110 group-hover:bg-[#A82E0E]">
                           <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
                         </span>
                       )}

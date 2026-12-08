@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
+import { publicAsset } from '@/lib/publicAsset';
 import { queryKeys } from '@/lib/queryKeys';
 import type { PublicUser, StudySession } from '@/shared';
 import {
@@ -25,6 +26,9 @@ import {
   FeedbackAlert,
   ProfileAvatar,
 } from '@/components/ui';
+
+const storysetCollabImg = publicAsset('assets/images/storyset/storyset_online_collab_1796713492681.webp');
+const storysetAwardsImg = publicAsset('assets/images/storyset/storyset_news_awards_1796713495397.webp');
 
 type DashboardData = {
   totalStudents: number;
@@ -73,32 +77,54 @@ function OverviewCard({
   value: string;
   detail: string;
   icon: typeof Users;
-  tone: 'orange' | 'blue' | 'green' | 'violet';
+  tone: 'terracotta' | 'blue' | 'emerald' | 'amber';
   onClick?: () => void;
 }) {
-  const toneStyles = {
-    orange: 'bg-orange-50 text-orange-700 ring-orange-100',
-    blue: 'bg-sky-50 text-sky-700 ring-sky-100',
-    green: 'bg-emerald-50 text-emerald-700 ring-emerald-100',
-    violet: 'bg-violet-50 text-violet-700 ring-violet-100',
+  const styles = {
+    terracotta: {
+      card: 'border-[#F6D5CA] bg-[#FDF2EE] hover:border-[#C43914]/45',
+      icon: 'bg-[#C43914] text-white',
+    },
+    blue: {
+      card: 'border-[#D2E3FC] bg-[#EFF6FF] hover:border-[#2563EB]/45',
+      icon: 'bg-[#2563EB] text-white',
+    },
+    emerald: {
+      card: 'border-[#CBEFE0] bg-[#ECFDF5] hover:border-[#059669]/45',
+      icon: 'bg-[#059669] text-white',
+    },
+    amber: {
+      card: 'border-[#F6E2B3] bg-[#FEF6E6] hover:border-[#D97706]/45',
+      icon: 'bg-[#D97706] text-white',
+    },
   }[tone];
+
   const content = (
-    <Card className="h-full transition-all hover:-translate-y-0.5 hover:shadow-md">
-      <CardContent className="flex items-start justify-between gap-4 p-5">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-muted-foreground">{label}</p>
-          <p className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground">{value}</p>
-          <p className="mt-2 text-xs text-muted-foreground">{detail}</p>
-        </div>
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ring-1 ${toneStyles}`}>
-          <Icon className="h-5 w-5" />
-        </span>
-      </CardContent>
-    </Card>
+    <div
+      className={`group flex h-full items-start justify-between gap-4 rounded-3xl border p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm ${styles.card}`}
+    >
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-foreground/80">{label}</p>
+        <p className="mt-2.5 font-display text-3xl font-bold tracking-tight tabular-nums text-foreground">
+          {value}
+        </p>
+        <p className="mt-1.5 text-xs text-muted-foreground">{detail}</p>
+      </div>
+      <span
+        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-xs transition-transform duration-200 group-hover:scale-105 ${styles.icon}`}
+      >
+        <Icon className="h-5 w-5" />
+      </span>
+    </div>
   );
+
   return onClick ? (
-    <button type="button" className="block h-full w-full text-left" onClick={onClick}>{content}</button>
-  ) : content;
+    <button type="button" className="block h-full w-full text-left" onClick={onClick}>
+      {content}
+    </button>
+  ) : (
+    content
+  );
 }
 
 function StatusChart({
@@ -115,22 +141,27 @@ function StatusChart({
   const pendingPct = total ? (pending / total) * 100 : 0;
   const suspendedPct = total ? (suspended / total) * 100 : 0;
   const ring = total
-    ? `conic-gradient(#159477 0 ${activePct}%, #e99a37 ${activePct}% ${activePct + pendingPct}%, #d96962 ${activePct + pendingPct}% ${activePct + pendingPct + suspendedPct}%, #edf0f3 ${activePct + pendingPct + suspendedPct}% 100%)`
-    : 'conic-gradient(#edf0f3 0 100%)';
+    ? `conic-gradient(#059669 0 ${activePct}%, #D97706 ${activePct}% ${activePct + pendingPct}%, #C43914 ${activePct + pendingPct}% ${activePct + pendingPct + suspendedPct}%, #F3ECE4 ${activePct + pendingPct + suspendedPct}% 100%)`
+    : 'conic-gradient(#F3ECE4 0 100%)';
 
   return (
     <div className="grid items-center gap-6 sm:grid-cols-[170px_1fr]">
-      <div className="relative mx-auto flex h-40 w-40 items-center justify-center rounded-full" style={{ background: ring }}>
+      <div
+        className="relative mx-auto flex h-40 w-40 items-center justify-center rounded-full"
+        style={{ background: ring }}
+      >
         <div className="flex h-28 w-28 flex-col items-center justify-center rounded-full bg-card">
-          <span className="font-display text-3xl font-bold tabular-nums text-foreground">{formatNumber(total)}</span>
+          <span className="font-display text-3xl font-bold tabular-nums text-foreground">
+            {formatNumber(total)}
+          </span>
           <span className="text-xs text-muted-foreground">élèves</span>
         </div>
       </div>
       <div className="space-y-4">
         {[
-          { label: 'Comptes actifs', value: active, color: 'bg-emerald-600' },
-          { label: 'En attente', value: pending, color: 'bg-amber-500' },
-          { label: 'Suspendus', value: suspended, color: 'bg-rose-500' },
+          { label: 'Comptes actifs', value: active, color: 'bg-[#059669]' },
+          { label: 'En attente', value: pending, color: 'bg-[#D97706]' },
+          { label: 'Suspendus', value: suspended, color: 'bg-[#C43914]' },
         ].map((item) => {
           const percent = total ? Math.round((item.value / total) * 100) : 0;
           return (
@@ -141,10 +172,11 @@ function StatusChart({
                   {item.label}
                 </span>
                 <span className="font-semibold tabular-nums text-foreground">
-                  {formatNumber(item.value)} <span className="text-xs font-normal text-muted-foreground">({percent}%)</span>
+                  {formatNumber(item.value)}{' '}
+                  <span className="text-xs font-normal text-muted-foreground">({percent}%)</span>
                 </span>
               </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+              <div className="h-2 overflow-hidden rounded-full bg-[#F3ECE4]">
                 <div className={`h-full rounded-full ${item.color}`} style={{ width: `${percent}%` }} />
               </div>
             </div>
@@ -167,9 +199,9 @@ function SessionsChart({
   total: number;
 }) {
   const rows = [
-    { label: 'À venir', value: open, color: 'bg-sky-600' },
-    { label: 'Live / inscriptions closes', value: live, color: 'bg-emerald-600' },
-    { label: 'Terminées / annulées / suspendues', value: closed, color: 'bg-slate-400' },
+    { label: 'À venir', value: open, color: 'bg-[#2563EB]' },
+    { label: 'Live / inscriptions closes', value: live, color: 'bg-[#059669]' },
+    { label: 'Terminées / annulées / suspendues', value: closed, color: 'bg-[#788296]' },
   ];
   const max = Math.max(1, ...rows.map((row) => row.value));
   return (
@@ -178,9 +210,11 @@ function SessionsChart({
         <div key={row.label}>
           <div className="mb-2 flex items-center justify-between gap-4 text-sm">
             <span className="text-muted-foreground">{row.label}</span>
-            <span className="font-semibold tabular-nums text-foreground">{formatNumber(row.value)}</span>
+            <span className="font-semibold tabular-nums text-foreground">
+              {formatNumber(row.value)}
+            </span>
           </div>
-          <div className="h-2.5 overflow-hidden rounded-full bg-muted">
+          <div className="h-2.5 overflow-hidden rounded-full bg-[#F3ECE4]">
             <div
               className={`h-full rounded-full transition-all duration-500 ${row.color}`}
               style={{ width: `${Math.max(row.value ? 4 : 0, (row.value / max) * 100)}%` }}
@@ -189,7 +223,7 @@ function SessionsChart({
         </div>
       ))}
       <p className="border-t border-border pt-3 text-xs text-muted-foreground">
-        Total dans la plateforme : {formatNumber(total)} sessions.
+        Total sur la plateforme : {formatNumber(total)} sessions.
       </p>
     </div>
   );
@@ -198,6 +232,7 @@ function SessionsChart({
 export function SuperadminDashboard() {
   const { http, user, classes, classesLoading, setActiveTab } = useApp();
   const userId = user?.id ?? '';
+
   const studentQuery = useQuery({
     queryKey: queryKeys.privateData(userId, 'admin-dashboard-students'),
     queryFn: async (): Promise<DashboardData> => {
@@ -220,6 +255,7 @@ export function SuperadminDashboard() {
     enabled: Boolean(userId && user?.role === 'SUPERADMIN'),
     refetchInterval: 60_000,
   });
+
   const courseQuery = useQuery({
     queryKey: queryKeys.privateData(userId, 'admin-dashboard-courses'),
     queryFn: async (): Promise<CourseData> => {
@@ -235,6 +271,7 @@ export function SuperadminDashboard() {
     enabled: Boolean(userId && user?.role === 'SUPERADMIN'),
     refetchInterval: 60_000,
   });
+
   const sessionQuery = useQuery({
     queryKey: queryKeys.privateData(userId, 'admin-dashboard-sessions'),
     queryFn: async (): Promise<SessionData> => {
@@ -255,12 +292,14 @@ export function SuperadminDashboard() {
     enabled: Boolean(userId && user?.role === 'SUPERADMIN'),
     refetchInterval: 30_000,
   });
+
   const proposalsQuery = useQuery({
     queryKey: queryKeys.privateData(userId, 'admin-dashboard-proposals'),
     queryFn: async () => (await http.listEventProposals()).proposals,
     enabled: Boolean(userId && user?.role === 'SUPERADMIN'),
     refetchInterval: 60_000,
   });
+
   const moderationQuery = useQuery({
     queryKey: queryKeys.privateData(userId, 'admin-dashboard-resource-moderation'),
     queryFn: async () => http.listLibrary({ scope: 'moderation', limit: 1 }),
@@ -269,73 +308,93 @@ export function SuperadminDashboard() {
   });
 
   const openSessions = useMemo(
-    () => [...(sessionQuery.data?.open ?? [])]
-      .filter((session) => Date.parse(session.dateHeure) > Date.now())
-      .sort((left, right) => Date.parse(left.dateHeure) - Date.parse(right.dateHeure))
-      .slice(0, 4),
+    () =>
+      [...(sessionQuery.data?.open ?? [])]
+        .filter((session) => Date.parse(session.dateHeure) > Date.now())
+        .sort((left, right) => Date.parse(left.dateHeure) - Date.parse(right.dateHeure))
+        .slice(0, 4),
     [sessionQuery.data?.open],
   );
+
   if (!user || user.role !== 'SUPERADMIN') return null;
 
-  const pendingProposals = proposalsQuery.data?.filter((proposal) => !proposal.publishedPublicationId) ?? [];
+  const pendingProposals =
+    proposalsQuery.data?.filter((proposal) => !proposal.publishedPublicationId) ?? [];
   const loading = studentQuery.isPending || courseQuery.isPending || sessionQuery.isPending;
-  const error = studentQuery.error ?? courseQuery.error ?? sessionQuery.error
-    ?? proposalsQuery.error ?? moderationQuery.error;
+  const error =
+    studentQuery.error ??
+    courseQuery.error ??
+    sessionQuery.error ??
+    proposalsQuery.error ??
+    moderationQuery.error;
   const students = studentQuery.data;
   const courses = courseQuery.data;
   const sessions = sessionQuery.data;
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="space-y-8 pb-10">
       {error && (
         <FeedbackAlert tone="error">
-          {error instanceof HttpApiError ? error.message : 'Certaines statistiques du tableau de bord sont indisponibles.'}
+          {error instanceof HttpApiError
+            ? error.message
+            : 'Certaines statistiques du tableau de bord sont indisponibles.'}
         </FeedbackAlert>
       )}
 
-      <section className="relative isolate overflow-hidden rounded-3xl bg-[#202935] px-6 py-7 text-white shadow-lg sm:px-8 sm:py-9">
-        <div className="absolute -right-20 -top-32 -z-10 h-80 w-80 rounded-full border-[48px] border-white/[0.04]" />
-        <div className="absolute -bottom-36 right-1/4 -z-10 h-72 w-72 rounded-full bg-[#C9471D]/20 blur-3xl" />
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div className="max-w-2xl">
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-orange-300">
+      {/* Open, playful light welcome hero with transparent Storyset illustration */}
+      <section className="rounded-3xl border border-[#F3CFC4]/75 bg-gradient-to-r from-[#FDF2EE] via-[#FAF6F0] to-[#FAF9F7] px-6 py-7 sm:px-9 sm:py-9">
+        <div className="grid items-center gap-8 lg:grid-cols-[1.08fr_0.92fr]">
+          <div>
+            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#C43914]">
               <ShieldCheck className="h-4 w-4" />
-              Espace de pilotage · Coordination ONG
+              Espace de pilotage · Coordination TeachMe
             </p>
-            <h1 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-              Bonjour, {user.nomComplet}
+            <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              Bonjour, <span className="text-[#C43914]">{user.nomComplet}</span> !
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">
-              Suivez l’activité de TeachMe, repérez les demandes prioritaires et accédez rapidement aux opérations de l’ONG.
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Suivez l’activité de TeachMe, validez les demandes en attente et pilotez les cours et sessions en un coup d’œil.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Button
+                type="button"
+                onClick={() => setActiveTab('admin')}
+                className="rounded-full shadow-xs"
+              >
+                <Users className="h-4 w-4" />
+                Comptes & classes
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setActiveTab('sessions')}
+                className="rounded-full bg-white"
+              >
+                <CalendarDays className="h-4 w-4" />
+                Gérer les sessions
+              </Button>
+            </div>
+            <p className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[#A82E0E]">
+              <GraduationCap className="h-4 w-4" />
+              {classesLoading
+                ? 'Chargement des classes…'
+                : `${formatNumber(classes.length)} classes accompagnées`}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2.5">
-            <Button
-              type="button"
-              onClick={() => setActiveTab('admin')}
-              className="bg-[#D34A20] text-white hover:bg-[#B83C17]"
-            >
-              <Users className="h-4 w-4" />
-              Comptes & classes
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setActiveTab('sessions')}
-              className="border-white/25 bg-white/10 text-white hover:bg-white/15 hover:text-white"
-            >
-              <CalendarDays className="h-4 w-4" />
-              Gérer les sessions
-            </Button>
+
+          <div className="flex items-center justify-center">
+            <img
+              src={storysetCollabImg}
+              alt="Illustration de coordination et d’entraide scolaire sur TeachMe"
+              width={1200}
+              height={675}
+              className="w-full max-w-md object-contain"
+            />
           </div>
-        </div>
-        <div className="mt-5 inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs text-slate-300">
-          <GraduationCap className="h-3.5 w-3.5 text-orange-300" />
-          {classesLoading ? 'Chargement des classes…' : `${formatNumber(classes.length)} classes accompagnées`}
         </div>
       </section>
 
-      <section aria-label="Indicateurs clés" className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
+      <section aria-label="Indicateurs clés" className="grid gap-4 pt-1 sm:grid-cols-2 2xl:grid-cols-4">
         <OverviewCard
           label="Élèves inscrits"
           value={loading ? '—' : formatNumber(students?.totalStudents ?? 0)}
@@ -349,7 +408,7 @@ export function SuperadminDashboard() {
           value={loading ? '—' : formatNumber(students?.pendingStudents ?? 0)}
           detail="Demandes en attente de traitement"
           icon={ShieldAlert}
-          tone="orange"
+          tone="terracotta"
           onClick={() => setActiveTab('admin')}
         />
         <OverviewCard
@@ -357,7 +416,7 @@ export function SuperadminDashboard() {
           value={loading ? '—' : formatNumber(courses?.total ?? 0)}
           detail={`${formatNumber(courses?.public ?? 0)} publiés pour la plateforme`}
           icon={BookOpen}
-          tone="green"
+          tone="emerald"
           onClick={() => setActiveTab('courses')}
         />
         <OverviewCard
@@ -365,19 +424,25 @@ export function SuperadminDashboard() {
           value={loading ? '—' : formatNumber(sessions?.openCount ?? 0)}
           detail={`${formatNumber(sessions?.live ?? 0)} live ou inscriptions closes`}
           icon={Video}
-          tone="violet"
+          tone="amber"
           onClick={() => setActiveTab('sessions')}
         />
       </section>
 
       <section className="grid gap-5 xl:grid-cols-2">
-        <Card>
+        <Card className="rounded-3xl">
           <CardContent className="p-5 sm:p-6">
             <div className="mb-6 flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Population</p>
-                <h2 className="mt-1 font-display text-lg font-bold text-foreground">Statut des comptes élèves</h2>
-                <p className="mt-1 text-xs text-muted-foreground">Répartition actualisée automatiquement</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Population
+                </p>
+                <h2 className="mt-1 font-display text-lg font-bold text-foreground">
+                  Statut des comptes élèves
+                </h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Répartition actualisée automatiquement
+                </p>
               </div>
               <button
                 type="button"
@@ -399,24 +464,32 @@ export function SuperadminDashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="rounded-3xl">
           <CardContent className="p-5 sm:p-6">
             <div className="mb-6 flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Activité</p>
-                <h2 className="mt-1 font-display text-lg font-bold text-foreground">Sessions d’entraide</h2>
-                <p className="mt-1 text-xs text-muted-foreground">{formatNumber(sessions?.total ?? 0)} sessions au total</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Activité
+                </p>
+                <h2 className="mt-1 font-display text-lg font-bold text-foreground">
+                  Sessions d’entraide
+                </h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {formatNumber(sessions?.total ?? 0)} sessions au total
+                </p>
               </div>
-              <CalendarDays className="h-5 w-5 text-primary" />
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF2EE] text-[#C43914]">
+                <CalendarDays className="h-5 w-5" />
+              </span>
             </div>
             {sessionQuery.isPending ? (
               <div className="h-40 animate-pulse rounded-2xl bg-muted/60" />
             ) : (
               <SessionsChart
-              open={sessions?.openCount ?? 0}
+                open={sessions?.openCount ?? 0}
                 live={sessions?.live ?? 0}
                 closed={sessions?.closed ?? 0}
-              total={sessions?.total ?? 0}
+                total={sessions?.total ?? 0}
               />
             )}
           </CardContent>
@@ -424,14 +497,24 @@ export function SuperadminDashboard() {
       </section>
 
       <section className="grid gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(300px,0.7fr)]">
-        <Card>
+        <Card className="rounded-3xl">
           <CardContent className="p-5 sm:p-6">
             <div className="mb-5 flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">À surveiller</p>
-                <h2 className="mt-1 font-display text-lg font-bold text-foreground">Prochaines sessions</h2>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  À surveiller
+                </p>
+                <h2 className="mt-1 font-display text-lg font-bold text-foreground">
+                  Prochaines sessions
+                </h2>
               </div>
-              <Button type="button" variant="outline" size="sm" onClick={() => setActiveTab('sessions')}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setActiveTab('sessions')}
+                className="rounded-full"
+              >
                 Toutes les sessions
                 <ArrowRight className="h-3.5 w-3.5" />
               </Button>
@@ -441,27 +524,38 @@ export function SuperadminDashboard() {
             ) : openSessions.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border px-5 py-9 text-center">
                 <CalendarDays className="mx-auto h-7 w-7 text-muted-foreground/60" />
-                <p className="mt-2 text-sm font-medium text-foreground">Aucune session programmée</p>
-                <p className="mt-1 text-xs text-muted-foreground">Les nouvelles sessions apparaîtront ici.</p>
+                <p className="mt-2 text-sm font-medium text-foreground">
+                  Aucune session programmée
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Les nouvelles sessions apparaîtront ici.
+                </p>
               </div>
             ) : (
               <ul className="divide-y divide-border">
                 {openSessions.map((session) => (
-                  <li key={session.id} className="flex flex-col gap-3 py-4 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
+                  <li
+                    key={session.id}
+                    className="flex flex-col gap-3 py-4 first:pt-0 sm:flex-row sm:items-center sm:justify-between"
+                  >
                     <div className="flex min-w-0 items-start gap-3">
-                      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+                      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
                         <Video className="h-4 w-4" />
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-foreground">{session.theme}</p>
+                        <p className="truncate text-sm font-semibold text-foreground">
+                          {session.theme}
+                        </p>
                         <p className="mt-1 text-xs text-muted-foreground">
                           {session.matiere} · {session.classeNom} · {session.animateurNom}
                         </p>
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-3 pl-12 sm:pl-0">
-                      <span className="text-xs tabular-nums text-muted-foreground">{formatDate(session.dateHeure)}</span>
-                      <span className="rounded-full bg-sky-50 px-2.5 py-1 text-[11px] font-semibold text-sky-700">
+                      <span className="text-xs tabular-nums text-muted-foreground">
+                        {formatDate(session.dateHeure)}
+                      </span>
+                      <span className="rounded-full bg-[#EFF6FF] px-2.5 py-1 text-[11px] font-semibold text-[#2563EB] tabular-nums">
                         {session.inscritsCount}/{session.nbPlaces}
                       </span>
                     </div>
@@ -473,14 +567,18 @@ export function SuperadminDashboard() {
         </Card>
 
         <div className="space-y-5">
-          <Card>
+          <Card className="rounded-3xl">
             <CardContent className="p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">File de traitement</p>
-                  <h2 className="mt-1 font-display text-lg font-bold text-foreground">Comptes en attente</h2>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    File de traitement
+                  </p>
+                  <h2 className="mt-1 font-display text-lg font-bold text-foreground">
+                    Comptes en attente
+                  </h2>
                 </div>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-700">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FDF2EE] text-[#C43914]">
                   <Clock3 className="h-4 w-4" />
                 </span>
               </div>
@@ -490,19 +588,26 @@ export function SuperadminDashboard() {
                 <ul className="mt-4 space-y-3">
                   {students.pendingStudentSamples.slice(0, 3).map((pendingUser) => (
                     <li key={pendingUser.id} className="flex items-center gap-3">
-                      <ProfileAvatar avatarId={pendingUser.avatarId} name={pendingUser.nomComplet} />
+                      <ProfileAvatar
+                        avatarId={pendingUser.avatarId}
+                        name={pendingUser.nomComplet}
+                      />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-foreground">{pendingUser.nomComplet}</p>
+                        <p className="truncate text-sm font-semibold text-foreground">
+                          {pendingUser.nomComplet}
+                        </p>
                         <p className="truncate text-xs text-muted-foreground">
                           {pendingUser.classeNom ?? 'Classe non renseignée'}
                         </p>
                       </div>
-                      {pendingUser.hasGoogleLinked && <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />}
+                      {pendingUser.hasGoogleLinked && (
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669]" />
+                      )}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-4 rounded-xl bg-emerald-50 px-3 py-3 text-sm text-emerald-800">
+                <p className="mt-4 rounded-2xl bg-[#ECFDF5] px-3.5 py-3 text-sm font-medium text-[#065F46]">
                   Aucune demande de compte en attente.
                 </p>
               )}
@@ -516,11 +621,15 @@ export function SuperadminDashboard() {
             </CardContent>
           </Card>
 
-          <Card className="border-orange-100 bg-orange-50/50">
-            <CardContent className="flex items-start gap-3 p-5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-orange-700 shadow-sm">
-                <Megaphone className="h-4 w-4" />
-              </span>
+          <Card className="rounded-3xl border-[#F3CFC4] bg-gradient-to-br from-[#FDF2EE] to-[#FFF8F3]">
+            <CardContent className="flex items-center gap-3.5 p-5">
+              <img
+                src={storysetAwardsImg}
+                alt="Illustration des activités et propositions TeachMe"
+                width={120}
+                height={90}
+                className="h-16 w-20 shrink-0 object-contain"
+              />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-foreground">Propositions d’événements</p>
                 <p className="mt-1 text-xs leading-5 text-muted-foreground">
@@ -540,9 +649,10 @@ export function SuperadminDashboard() {
               </div>
             </CardContent>
           </Card>
-          <Card>
+
+          <Card className="rounded-3xl">
             <CardContent className="flex items-start gap-3 p-5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
                 <FolderOpen className="h-4 w-4" />
               </span>
               <div className="min-w-0 flex-1">
@@ -566,45 +676,59 @@ export function SuperadminDashboard() {
       </section>
 
       <section className="grid gap-4 sm:grid-cols-3">
-        <button type="button" onClick={() => setActiveTab('admin')} className="text-left">
-          <Card className="h-full transition-colors hover:border-primary/40">
-            <CardContent className="flex items-center gap-3 p-4">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-700">
+        <button type="button" onClick={() => setActiveTab('admin')} className="group text-left">
+          <Card className="h-full rounded-3xl transition-all hover:-translate-y-0.5 hover:border-[#F3CFC4] hover:shadow-xs">
+            <CardContent className="flex items-center gap-3.5 p-4">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#C43914] text-white transition-transform group-hover:scale-105">
                 <Users className="h-5 w-5" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-foreground">Créer un compte bénéficiaire</span>
-                <span className="mt-0.5 block text-xs text-muted-foreground">Ajouter un élève accompagné</span>
+                <span className="block font-display text-sm font-bold text-foreground">
+                  Créer un compte bénéficiaire
+                </span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">
+                  Ajouter un élève accompagné
+                </span>
               </span>
-              <ArrowRight className="h-4 w-4 text-muted-foreground" />
+              <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
             </CardContent>
           </Card>
         </button>
-        <button type="button" onClick={() => setActiveTab('courses')} className="text-left">
-          <Card className="h-full transition-colors hover:border-primary/40">
-            <CardContent className="flex items-center gap-3 p-4">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+
+        <button type="button" onClick={() => setActiveTab('courses')} className="group text-left">
+          <Card className="h-full rounded-3xl transition-all hover:-translate-y-0.5 hover:border-[#CBEFE0] hover:shadow-xs">
+            <CardContent className="flex items-center gap-3.5 p-4">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#059669] text-white transition-transform group-hover:scale-105">
                 <BookOpen className="h-5 w-5" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-foreground">Gérer le catalogue</span>
-                <span className="mt-0.5 block text-xs text-muted-foreground">Cours et classes de la plateforme</span>
+                <span className="block font-display text-sm font-bold text-foreground">
+                  Gérer le catalogue
+                </span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">
+                  Cours et classes de la plateforme
+                </span>
               </span>
-              <ArrowRight className="h-4 w-4 text-muted-foreground" />
+              <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
             </CardContent>
           </Card>
         </button>
-        <button type="button" onClick={() => setActiveTab('admin')} className="text-left">
-          <Card className="h-full transition-colors hover:border-primary/40">
-            <CardContent className="flex items-center gap-3 p-4">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
+
+        <button type="button" onClick={() => setActiveTab('admin')} className="group text-left">
+          <Card className="h-full rounded-3xl transition-all hover:-translate-y-0.5 hover:border-[#F6E2B3] hover:shadow-xs">
+            <CardContent className="flex items-center gap-3.5 p-4">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#D97706] text-white transition-transform group-hover:scale-105">
                 <Megaphone className="h-5 w-5" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-foreground">Publier une actualité</span>
-                <span className="mt-0.5 block text-xs text-muted-foreground">Informer les élèves de l’ONG</span>
+                <span className="block font-display text-sm font-bold text-foreground">
+                  Publier une actualité
+                </span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">
+                  Informer les élèves sur TeachMe
+                </span>
               </span>
-              <ArrowRight className="h-4 w-4 text-muted-foreground" />
+              <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
             </CardContent>
           </Card>
         </button>
