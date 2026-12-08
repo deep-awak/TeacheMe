@@ -1,5 +1,5 @@
 import { Check, Search, ShieldCheck, UserX } from 'lucide-react';
-import type { AccountStatus, PublicUser } from '@/shared';
+import type { AccountStatus, PublicUser, SchoolClass } from '@/shared';
 import {
   Button,
   Card,
@@ -8,6 +8,7 @@ import {
   CardTitle,
   Input,
   LoadMoreButton,
+  NativeSelect,
   ProfileAvatar,
 } from '@/components/ui';
 
@@ -20,8 +21,11 @@ type Props = {
   search: string;
   hasMoreUsers: boolean;
   hasMorePendingUsers: boolean;
+  classes: SchoolClass[];
+  changingClassUserId: string | null;
   onSearch: (value: string) => void;
   onStatusChange: (userId: string, status: AccountStatus) => void;
+  onClassChange: (userId: string, classeId: string) => void;
   onShowMore: () => void;
   onShowMorePending: () => void;
 };
@@ -35,8 +39,11 @@ export function AdminUsersPanel({
   search,
   hasMoreUsers,
   hasMorePendingUsers,
+  classes,
+  changingClassUserId,
   onSearch,
   onStatusChange,
+  onClassChange,
   onShowMore,
   onShowMorePending,
 }: Props) {
@@ -167,6 +174,27 @@ export function AdminUsersPanel({
                     >
                       Activer
                     </Button>
+                  )}
+                  {user.role !== 'SUPERADMIN' && (
+                    <NativeSelect
+                      aria-label={`Classe de ${user.nomComplet}`}
+                      value={user.classeId ?? ''}
+                      disabled={changingClassUserId === user.id}
+                      onChange={(event) => onClassChange(user.id, event.target.value)}
+                      className="h-8 w-40"
+                    >
+                      <option value="" disabled>Choisir la classe</option>
+                      {user.classeId && !classes.some((schoolClass) => schoolClass.id === user.classeId) && (
+                        <option value={user.classeId} disabled>
+                          {user.classeNom ?? 'Ancienne classe'} — à réaffecter
+                        </option>
+                      )}
+                      {classes.map((schoolClass) => (
+                        <option key={schoolClass.id} value={schoolClass.id}>
+                          {schoolClass.nom}
+                        </option>
+                      ))}
+                    </NativeSelect>
                   )}
                 </div>
               </div>

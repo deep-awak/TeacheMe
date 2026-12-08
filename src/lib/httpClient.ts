@@ -43,6 +43,7 @@ import type {
   SessionListQuery,
   UpdateLibraryFolderInput,
   UpdateLibraryResourceInput,
+  UpdateCourseInput,
   UpdateProfileInput,
   UpdatePasswordInput,
   UpdateResourceVisibilityInput,
@@ -323,6 +324,11 @@ export function createHttpClient(rawBaseUrl = '/api') {
       illustration?: CourseIllustration;
     }) =>
       request<{ course: Course }>('/courses', { method: 'POST', body: JSON.stringify(input) }),
+    updateCourse: (courseId: string, input: UpdateCourseInput) =>
+      request<{ course: Course }>(`/courses/${encodeURIComponent(courseId)}`, {
+        method: 'PUT',
+        body: JSON.stringify(input),
+      }),
     setCourseVisibility: (courseId: string, isPublic: boolean) =>
       request<{ course: Course }>(`/courses/${encodeURIComponent(courseId)}/visibility`, {
         method: 'PATCH',

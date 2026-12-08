@@ -82,6 +82,7 @@ export function ClassProgramView() {
   }, [schoolYear, years]);
 
   const curriculumReferences = curriculumReferencesForClass(user?.classeNom);
+  const needsTerminaleSeries = user?.classeNom?.trim().toLocaleLowerCase('fr') === 'terminale';
   const publishedProgramQuery = useQuery({
     queryKey: queryKeys.privateData(user?.id ?? '', 'published-official-program', user?.classeId ?? ''),
     queryFn: () => http.getPublishedOfficialProgram(user?.classeId ?? ''),
@@ -123,6 +124,13 @@ export function ClassProgramView() {
 
       {publishedProgram?.plan && (
         <OfficialLearningView program={publishedProgram} />
+      )}
+
+      {publishedProgramQuery.isError && (
+        <ErrorState
+          message="Impossible de charger le programme officiel de votre classe."
+          onRetry={() => void publishedProgramQuery.refetch()}
+        />
       )}
 
       {publishedProgram?.storagePath && !publishedProgram?.plan && (
@@ -214,8 +222,10 @@ export function ClassProgramView() {
         <LoadingState label="Chargement du programme…" compact />
       ) : courses.length === 0 ? (
         <EmptyState
-          title={`Aucune ressource pour ${schoolYear}`}
-          message="Les leçons, exercices et examens publiés par l’équipe pédagogique apparaîtront ici."
+          title={needsTerminaleSeries ? 'Choisissez votre série de Terminale' : `Aucune ressource pour ${schoolYear}`}
+          message={needsTerminaleSeries
+            ? 'Les programmes sont séparés par série. L’administrateur doit choisir votre classe exacte dans Comptes & Classes : Terminale A, C, D, L, OSE ou S.'
+            : 'Les leçons, exercices et examens publiés par l’équipe pédagogique apparaîtront ici.'}
         />
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">

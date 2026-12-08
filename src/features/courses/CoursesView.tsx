@@ -10,6 +10,7 @@ import {
   Globe,
   GraduationCap,
   Lock,
+  Pencil,
   Play,
   Plus,
   Search,
@@ -140,7 +141,7 @@ export function CoursesView() {
   const insightsQuery = useQuery({
     queryKey: queryKeys.privateData(user?.id ?? '', 'dashboard-insights'),
     queryFn: async () => (await http.getDashboardInsights()).insights,
-    enabled: Boolean(user?.id),
+    enabled: Boolean(user?.id && user.role !== 'SUPERADMIN'),
   });
   const completedCourseIds = useMemo(
     () => new Set(insightsQuery.data?.completedCourseIds ?? []),
@@ -148,6 +149,7 @@ export function CoursesView() {
   );
 
   const [showForm, setShowForm] = useState(false);
+  const [editingCourseId, setEditingCourseId] = useState<string | null>(null);
   const [titre, setTitre] = useState('');
   const [matiere, setMatiere] = useState('');
   const [classeId, setClasseId] = useState('');
@@ -275,8 +277,39 @@ export function CoursesView() {
     }
   };
 
+  const startEditingCourse = (course: Course) => {
+    setEditingCourseId(course.id);
+    setTitre(course.titre);
+    setMatiere(course.matiere);
+    setClasseId(course.classeId);
+    setDescription(course.description);
+    setSchoolYear(course.anneeScolaire ?? currentSchoolYear());
+    setResourceType(course.typeRessource ?? 'LECON');
+    setChapter(course.chapitre ?? '');
+    setVideoId(course.videoId ?? '');
+    setVideoCredit(course.videoCredit ?? '');
+    setIsPublic(course.isPublic ?? false);
+    setAssetFile(null);
+    setShowForm(true);
+  };
+
   const loading = coursesQuery.isPending;
   const effectiveClassId = classeId || user?.classeId || classes[0]?.id || '';
+
+  const resetCourseForm = () => {
+    setEditingCourseId(null);
+    setTitre('');
+    setMatiere('');
+    setClasseId('');
+    setDescription('');
+    setSchoolYear(currentSchoolYear());
+    setResourceType('LECON');
+    setChapter('');
+    setVideoId('');
+    setVideoCredit('');
+    setIsPublic(true);
+    setAssetFile(null);
+  };
 
   const uploadAsset = async (courseId: string, file: File) => {
     setUploadingCourseId(courseId);
@@ -322,7 +355,7 @@ export function CoursesView() {
     e.preventDefault();
     setSaving(true);
     try {
-      const { course } = await http.createCourse({
+      const input = {
         titre,
         matiere,
         classeId: effectiveClassId,
@@ -330,10 +363,13 @@ export function CoursesView() {
         anneeScolaire: schoolYear,
         typeRessource: resourceType,
         chapitre: chapter.trim() || undefined,
-        isPublic: user?.role === 'SUPERADMIN' && isPublic,
+        isPublic: user?.role === 'SUPERADMIN' ? isPublic : false,
         videoId: videoId.trim() || undefined,
         videoCredit: videoCredit.trim() || undefined,
-      });
+      };
+      const { course } = editingCourseId
+        ? await http.updateCourse(editingCourseId, input)
+        : await http.createCourse(input);
       let uploadFailed = false;
       if (assetFile) {
         try {
@@ -357,8 +393,9 @@ export function CoursesView() {
       setIsPublic(true);
       setAssetFile(null);
       setShowForm(false);
+      setEditingCourseId(null);
       setSelectedCourseId(course.id);
-      if (!uploadFailed) notify('Cours ajouté à la classe.', 'success');
+      if (!uploadFailed) notify(editingCourseId ? 'Cours modifié.' : 'Cours ajouté à la classe.', 'success');
       await queryClient.invalidateQueries({
         queryKey: queryKeys.privateData(user?.id ?? '', 'course-list-v2'),
       });
@@ -383,9 +420,12 @@ export function CoursesView() {
         <div className="rounded-2xl border border-border bg-card p-5">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="font-display text-lg font-semibold text-foreground">
-              Ajouter un nouveau cours
+              {editingCourseId ? 'Modifier le cours' : 'Ajouter un nouveau cours'}
             </h2>
-            <Button type="button" variant="ghost" size="icon" onClick={() => setShowForm(false)} aria-label="Fermer le formulaire">
+            <Button type="button" variant="ghost" size="icon" onClick={() => {
+              setShowForm(false);
+              resetCourseForm();
+            }} aria-label="Fermer le formulaire">
               <X className="h-4 w-4" />
             </Button>
           </div>
@@ -403,6 +443,7 @@ export function CoursesView() {
             isPublic={isPublic}
             assetFile={assetFile}
             isSuperadmin={user?.role === 'SUPERADMIN'}
+            isEditing={Boolean(editingCourseId)}
             saving={saving}
             onClassIdChange={setClasseId}
             onTitleChange={setTitre}
@@ -462,7 +503,15 @@ export function CoursesView() {
                 <Button
                   type="button"
                   size="sm"
-                  onClick={() => setShowForm((open) => !open)}
+                  onClick={() => {
+                    if (showForm) {
+                      setShowForm(false);
+                      resetCourseForm();
+                    } else {
+                      resetCourseForm();
+                      setShowForm(true);
+                    }
+                  }}
                   className="whitespace-nowrap shrink-0"
                 >
                   <Plus className="h-4 w-4" />
@@ -636,10 +685,57 @@ export function CoursesView() {
 
         {/* Right Detail Panel: 16:9 Video Player, Attribution, Course's Content List */}
         <section
-          aria-label="Lecteur et détails du cours"
+          aria-label={user?.role === 'SUPERADMIN' ? 'Gestion du cours sélectionné' : 'Lecteur et détails du cours'}
           className="min-w-0 rounded-2xl border border-border bg-card p-5 sm:p-6"
         >
-          {selectedCourse ? (
+          {user?.role === 'SUPERADMIN' ? (
+            selectedCourse ? (
+              <div className="space-y-5">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                    {selectedCourse.classeNom} · {selectedCourse.matiere} · {selectedCourse.anneeScolaire}
+                  </p>
+                  <h2 className="mt-2 font-display text-2xl font-bold">{selectedCourse.titre}</h2>
+                  {selectedCourse.chapitre && (
+                    <p className="mt-1 text-sm font-medium text-muted-foreground">{selectedCourse.chapitre}</p>
+                  )}
+                  <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
+                    {selectedCourse.description}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 border-y border-border py-4">
+                  <Button type="button" size="sm" onClick={() => startEditingCourse(selectedCourse)}>
+                    <Pencil className="h-4 w-4" />
+                    <span>Modifier le cours</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={togglingVisibilityId === selectedCourse.id}
+                    onClick={() => void toggleCourseVisibility(selectedCourse)}
+                  >
+                    {selectedCourse.isPublic ? <Lock className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                    <span>{selectedCourse.isPublic ? 'Passer en privé' : 'Rendre public'}</span>
+                  </Button>
+                  {selectedCourse.isPublic && (
+                    <CourseAssetUpload
+                      courseId={selectedCourse.id}
+                      disabled={uploadingCourseId === selectedCourse.id}
+                      onUpload={uploadAsset}
+                    />
+                  )}
+                </div>
+                {selectedCourse.assets && selectedCourse.assets.length > 0 && (
+                  <CourseAssets assets={selectedCourse.assets} />
+                )}
+              </div>
+            ) : (
+              <div className="py-16">
+                <EmptyState title="Sélectionnez un cours" message="Choisissez un cours dans la liste pour le modifier." />
+              </div>
+            )
+          ) : selectedCourse ? (
             <div className="space-y-6">
               {/* Video Player Stage */}
               <div className="overflow-hidden rounded-2xl bg-[#111318]">
@@ -790,32 +886,6 @@ export function CoursesView() {
                         <ExternalLink className="h-3.5 w-3.5 text-primary" />
                         <span>Voir sur YouTube</span>
                       </a>
-                    )}
-                    {user?.role === 'SUPERADMIN' && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={togglingVisibilityId === selectedCourse.id}
-                        onClick={() => void toggleCourseVisibility(selectedCourse)}
-                        className="whitespace-nowrap shrink-0"
-                      >
-                        {selectedCourse.isPublic ? <Lock className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                        <span>
-                          {togglingVisibilityId === selectedCourse.id
-                            ? 'Mise à jour...'
-                            : selectedCourse.isPublic
-                              ? 'Passer en privé'
-                              : 'Rendre public'}
-                        </span>
-                      </Button>
-                    )}
-                    {user?.role === 'SUPERADMIN' && selectedCourse.isPublic && (
-                      <CourseAssetUpload
-                        courseId={selectedCourse.id}
-                        disabled={uploadingCourseId === selectedCourse.id}
-                        onUpload={uploadAsset}
-                      />
                     )}
                   </div>
                 </div>

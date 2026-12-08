@@ -32,6 +32,11 @@ export function createAdminApi(request: Request) {
         method: 'PATCH',
         body: JSON.stringify({ statut }),
       }),
+    updateUserClass: (userId: string, classeId: string) =>
+      request<{ user: PublicUser }>(`/admin/users/${encodeURIComponent(userId)}/class`, {
+        method: 'PATCH',
+        body: JSON.stringify({ classeId }),
+      }),
     createClass: (nom: string, niveau: string) =>
       request<{ classe: SchoolClass }>('/admin/classes', {
         method: 'POST',

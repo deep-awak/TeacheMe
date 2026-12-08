@@ -65,7 +65,7 @@ export function AppShell({
     { id: 'dashboard', label: 'Tableau de bord', icon: LayoutDashboard, visible: true },
     { id: 'community', label: 'Actualités de classe', icon: MessageCircle, visible: user.role !== 'SUPERADMIN' },
     { id: 'courses', label: 'Cours & Classes', icon: BookOpen, visible: true },
-    { id: 'leaderboard', label: 'Classement', icon: Trophy, visible: true },
+    { id: 'leaderboard', label: 'Classement', icon: Trophy, visible: user.role !== 'SUPERADMIN' },
     { id: 'library', label: 'Bibliothèque', icon: FolderLock, visible: true },
     { id: 'sessions', label: 'Sessions Meet', icon: Calendar, visible: true },
     {

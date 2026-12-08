@@ -27,6 +27,7 @@ type CourseFormProps = {
   isPublic: boolean;
   assetFile: File | null;
   isSuperadmin: boolean;
+  isEditing: boolean;
   saving: boolean;
   onClassIdChange: (value: string) => void;
   onTitleChange: (value: string) => void;
@@ -56,6 +57,7 @@ export function CourseForm({
   isPublic,
   assetFile,
   isSuperadmin,
+  isEditing,
   saving,
   onClassIdChange,
   onTitleChange,
@@ -73,7 +75,9 @@ export function CourseForm({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-display font-semibold">Nouveau cours pédagogique</CardTitle>
+        <CardTitle className="font-display font-semibold">
+          {isEditing ? 'Modifier le cours pédagogique' : 'Nouveau cours pédagogique'}
+        </CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} className="space-y-4">
@@ -124,6 +128,9 @@ export function CourseForm({
                 value={classId}
                 onChange={(event) => onClassIdChange(event.target.value)}
               >
+                {classId && !classes.some((schoolClass) => schoolClass.id === classId) && (
+                  <option value={classId} disabled>Ancienne classe — à réaffecter</option>
+                )}
                 {classes.map((schoolClass) => (
                   <option key={schoolClass.id} value={schoolClass.id}>
                     {schoolClass.nom}
@@ -211,7 +218,7 @@ export function CourseForm({
 
           <div className="flex justify-end">
             <Button type="submit" disabled={saving}>
-              {saving ? 'Enregistrement...' : 'Publier le cours'}
+              {saving ? 'Enregistrement...' : isEditing ? 'Enregistrer les modifications' : 'Publier le cours'}
             </Button>
           </div>
         </form>

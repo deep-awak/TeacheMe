@@ -39,7 +39,9 @@ export function ProfileSettingsForm(props: Props) {
         <CardTitle className="font-display text-lg font-semibold">
           Informations personnelles
         </CardTitle>
-        <CardDescription>Modifiez votre nom, votre classe ou votre présentation.</CardDescription>
+        <CardDescription>
+          Modifiez votre nom, votre classe ou votre présentation. Après affectation à un groupe, demandez à l’administrateur de changer votre classe.
+        </CardDescription>
       </CardHeader>
 
       <CardContent>
@@ -72,6 +74,11 @@ export function ProfileSettingsForm(props: Props) {
                 value={classId}
                 onChange={(event) => props.onClassChange(event.target.value)}
               >
+                {user.classeId && !classes.some((schoolClass) => schoolClass.id === user.classeId) && (
+                  <option value={user.classeId} disabled>
+                    {user.classeNom ?? 'Ancienne classe'} — à réaffecter
+                  </option>
+                )}
                 {classes.map((schoolClass) => (
                   <option key={schoolClass.id} value={schoolClass.id}>
                     {schoolClass.nom} ({schoolClass.niveau})

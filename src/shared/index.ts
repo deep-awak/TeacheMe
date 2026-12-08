@@ -66,6 +66,20 @@ export interface Course {
   createdAt?: string;
 }
 
+export interface UpdateCourseInput {
+  titre: string;
+  matiere: string;
+  classeId: string;
+  description: string;
+  anneeScolaire?: string;
+  typeRessource?: CourseResourceType;
+  chapitre?: string;
+  isPublic: boolean;
+  videoId?: string;
+  videoCredit?: string;
+  illustration?: CourseIllustration;
+}
+
 export interface CursorPage<T> {
   items: T[];
   nextCursor: string | null;

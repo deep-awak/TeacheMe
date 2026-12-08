@@ -73,8 +73,11 @@ export function AdminView() {
             search={userSearch}
             hasMoreUsers={data.usersHasMore}
             hasMorePendingUsers={data.pendingUsersHasMore}
+            classes={classes}
+            changingClassUserId={actions.changingClassUserId}
             onSearch={setUserSearch}
             onStatusChange={(id, status) => void actions.handleStatusChange(id, status)}
+            onClassChange={(id, classeId) => void actions.handleClassChange(id, classeId)}
             onShowMore={() => void data.loadMoreUsers()}
             onShowMorePending={() => void data.loadMorePendingUsers()}
           />

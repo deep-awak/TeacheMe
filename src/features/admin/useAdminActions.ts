@@ -17,6 +17,7 @@ export function useAdminActions(data: AdminData) {
   const [beneficiaryPassword, setBeneficiaryPassword] = useState('');
   const [beneficiaryPasswordConfirmation, setBeneficiaryPasswordConfirmation] = useState('');
   const [beneficiaryClassId, setBeneficiaryClassId] = useState('');
+  const [changingClassUserId, setChangingClassUserId] = useState<string | null>(null);
   const [beneficiaryConsent, setBeneficiaryConsent] = useState(false);
   const [publicationType, setPublicationType] = useState<AdminPublicationType>('ANNONCE');
   const [publicationClassId, setPublicationClassId] = useState('');
@@ -39,6 +40,18 @@ export function useAdminActions(data: AdminData) {
       await data.loadUsers();
     } catch (error) {
       notify(error instanceof HttpApiError ? error.message : 'Action refusée.', 'error');
+    }
+  };
+  const handleClassChange = async (userId: string, classeId: string) => {
+    setChangingClassUserId(userId);
+    try {
+      await http.updateUserClass(userId, classeId);
+      await data.loadUsers();
+      notify('Classe de l’élève mise à jour.', 'success');
+    } catch (error) {
+      notify(error instanceof HttpApiError ? error.message : 'Modification de la classe impossible.', 'error');
+    } finally {
+      setChangingClassUserId(null);
     }
   };
   const handleCreateClass = async (event: FormEvent<HTMLFormElement>) => {
@@ -152,7 +165,7 @@ export function useAdminActions(data: AdminData) {
     quizOptions, setQuizOptions, quizCorrectIndex, setQuizCorrectIndex,
     eventStartsAt, setEventStartsAt, eventFormat, setEventFormat, eventLieu, setEventLieu,
     publicationBusy, publishingProposalId, pendingUsers, studentUsers, matchingUsers,
-    visibleUsers: matchingUsers, handleStatusChange,
+    visibleUsers: matchingUsers, changingClassUserId, handleStatusChange, handleClassChange,
     handleCreateClass, handleCreateBeneficiary, handleCreatePublication,
     handlePublishProposal,
   };
