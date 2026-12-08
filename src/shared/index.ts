@@ -601,6 +601,15 @@ export interface OfficialProgramSection {
   youtubeSearchUrl: string;
 }
 
+export interface OfficialProgramPastPaper {
+  title: string;
+  subject: string;
+  year: number | null;
+  kind: 'SUJET' | 'CORRIGE';
+  series: string[];
+  url: string;
+}
+
 export interface OfficialProgram {
   id: string;
   classeId: string;
@@ -608,6 +617,7 @@ export interface OfficialProgram {
   niveau: string;
   status: 'EN_ATTENTE' | 'TELECHARGE' | 'INDEXE';
   publicationStatus: 'NON_ANALYSE' | 'BROUILLON' | 'VALIDEE' | 'PUBLIEE';
+  sourceUrl?: string | null;
   storagePath: string;
   driveFileId?: string;
   driveOwnerId?: string;
@@ -616,6 +626,7 @@ export interface OfficialProgram {
   plan?: {
     title: string;
     sections: OfficialProgramSection[];
+    annales?: OfficialProgramPastPaper[];
   };
 }
 

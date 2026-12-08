@@ -157,7 +157,7 @@ export function CoursesView() {
   const [chapter, setChapter] = useState('');
   const [videoId, setVideoId] = useState('');
   const [videoCredit, setVideoCredit] = useState('');
-  const [isPublic, setIsPublic] = useState(false);
+  const [isPublic, setIsPublic] = useState(true);
   const [saving, setSaving] = useState(false);
   const [assetFile, setAssetFile] = useState<File | null>(null);
   const [uploadingCourseId, setUploadingCourseId] = useState<string | null>(null);
@@ -354,7 +354,7 @@ export function CoursesView() {
       setChapter('');
       setVideoId('');
       setVideoCredit('');
-      setIsPublic(false);
+      setIsPublic(true);
       setAssetFile(null);
       setShowForm(false);
       setSelectedCourseId(course.id);

@@ -34,6 +34,15 @@ export function OfficialLearningView({ program }: { program: OfficialProgram }) 
     const section = sections.find((item) => item.id === chapterId) ?? sections[0];
     const chapterProgress = progress?.chapters.find((chapter) => chapter.chapterId === section?.id);
     const matchingCourse = courses.find((course) => course.officialProgramSectionId === section?.id);
+    const sectionSubject = section?.matiere.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+    const annales = program.plan?.annales?.filter((paper) => {
+        const paperSubject = paper.subject.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+        return sectionSubject && (
+            paperSubject === sectionSubject
+            || (paperSubject === 'HISTOIRE-GEOGRAPHIE' && ['HISTOIRE', 'GEOGRAPHIE'].includes(sectionSubject))
+            || (paperSubject === 'SCIENCES PHYSIQUES' && ['PHYSIQUE', 'CHIMIE'].includes(sectionSubject))
+        );
+    }) ?? [];
 
     useEffect(() => {
         if (!section) return;
@@ -148,12 +157,24 @@ export function OfficialLearningView({ program }: { program: OfficialProgram }) 
                             <div>
                                 <p className="text-xs font-semibold uppercase tracking-wide text-primary">{section.matiere}</p>
                                 <h2 className="mt-1 font-display text-2xl font-bold">{section.chapitre}</h2>
+                                <p className="mt-1 text-xs text-muted-foreground">
+                                    Réussissez le quiz avec au moins 60 % pour gagner au minimum 20 XP et débloquer la suite.
+                                </p>
                             </div>
                             <div className="text-right text-sm">
                                 <strong className="text-primary">{progress?.xp ?? 0} XP</strong>
                                 <p className="text-xs text-muted-foreground">Ligue {progress?.league ?? 'BRONZE'}</p>
                             </div>
                         </div>
+                        {(program.sourceUrl || program.storagePath) && (
+                            <a
+                                href={http.getOfficialProgramDownloadUrl(program.id)}
+                                className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary underline"
+                            >
+                                <ExternalLink className="h-4 w-4" />
+                                Télécharger le programme officiel du ministère
+                            </a>
+                        )}
 
                         <div className="mt-5 overflow-hidden rounded-lg bg-[#111318] text-white">
                             {(matchingCourse?.videoId ?? section.videoId) ? (
@@ -166,8 +187,8 @@ export function OfficialLearningView({ program }: { program: OfficialProgram }) 
                             ) : (
                                 <a href={section.youtubeSearchUrl} target="_blank" rel="noreferrer" className="flex aspect-video flex-col items-center justify-center px-6 text-center">
                                     <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary"><Play className="ml-1 h-6 w-6 fill-current" /></span>
-                                    <span className="mt-3 font-semibold">Ouvrir une vidéo explicative YouTube</span>
-                                    <span className="mt-1 text-xs text-white/70">Recherche adaptée à ce chapitre</span>
+                                    <span className="mt-3 font-semibold">Rechercher une vidéo explicative YouTube</span>
+                                    <span className="mt-1 text-xs text-white/70">Résultats ciblés pour ce chapitre</span>
                                 </a>
                             )}
                         </div>
@@ -181,6 +202,37 @@ export function OfficialLearningView({ program }: { program: OfficialProgram }) 
                                         <li key={objectif} className="flex gap-2 text-sm"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>{objectif}</span></li>
                                     ))}
                                 </ul>
+
+                                {annales.length > 0 && (
+                                    <Card className="mt-6">
+                                        <CardContent className="space-y-3 py-5">
+                                            <h3 className="font-semibold">Annales et corrigés Educmad — {section.matiere}</h3>
+                                            <ul className="space-y-2">
+                                                {annales.map((paper) => (
+                                                    <li key={paper.url}>
+                                                        <a href={paper.url} target="_blank" rel="noreferrer" className="text-sm font-medium text-primary underline">
+                                                            {paper.year ? `${paper.year} — ` : ''}{paper.kind === 'SUJET' ? 'Sujet' : 'Corrigé'} : {paper.title}
+                                                        </a>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                            <p className="text-xs text-muted-foreground">PDF hébergé par Educmad; TeachMe ne copie pas le document.</p>
+                                        </CardContent>
+                                    </Card>
+                                )}
+                                {annales.length === 0 && (
+                                    <p className="mt-6 text-sm text-muted-foreground">
+                                        Aucune annale Educmad explicitement associée à cette matière et cette série.{' '}
+                                        <a
+                                            href="http://mediatheque.accesmad.org/educmad/course/view.php?id=1353&section=0"
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="font-semibold text-primary underline"
+                                        >
+                                            Parcourir la médiathèque
+                                        </a>
+                                    </p>
+                                )}
 
                                 <Card className="mt-6">
                                     <CardContent className="space-y-4 py-5">

@@ -283,7 +283,7 @@ export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[]
                                                     <BookOpen className="h-3.5 w-3.5" /> Voir le cours
                                                 </Button>
                                             )}
-                                            {program.storagePath && (
+                                            {(program.sourceUrl || program.storagePath) && (
                                                 <a className="inline-flex items-center gap-1 font-medium text-primary" href={http.getOfficialProgramDownloadUrl(program.id)}>
                                                     <Download className="h-4 w-4" /> PDF
                                                 </a>
@@ -327,9 +327,11 @@ export function AdminOfficialProgramsPanel({ classes }: { classes: SchoolClass[]
                                 <h3 className="mt-1 font-display text-lg font-semibold">{previewProgram.plan?.title}</h3>
                             </div>
                             <div className="flex items-center gap-2">
+                                {(previewProgram.sourceUrl || previewProgram.storagePath) && (
                                 <a className="inline-flex items-center gap-1 text-sm font-medium text-primary" href={http.getOfficialProgramDownloadUrl(previewProgram.id)}>
                                     <Download className="h-4 w-4" /> PDF officiel
                                 </a>
+                                )}
                                 <Button type="button" size="icon" variant="ghost" aria-label="Fermer l’aperçu" onClick={() => setPreviewProgramId(null)}>
                                     <X className="h-4 w-4" />
                                 </Button>
