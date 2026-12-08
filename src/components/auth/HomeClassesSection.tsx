@@ -27,21 +27,21 @@ type LevelVisual = {
 const LEVEL_VISUALS: Record<string, LevelVisual> = {
   lycee: {
     subtitle: 'Préparation au baccalauréat',
-    cardBgClass: 'bg-[#C5F08A]',
+    cardBgClass: 'bg-[#D4F5DD]',
     imageSrc: publicAsset('assets/images/classes/level-lycee.jpg'),
     imageAlt: 'Lycéens collaborant avec un ordinateur portable et des cahiers de physique',
     icon: GraduationCap,
   },
   college: {
     subtitle: 'Approfondissement et méthode',
-    cardBgClass: 'bg-[#FF9E64]',
+    cardBgClass: 'bg-[#FFB88C]',
     imageSrc: publicAsset('assets/images/classes/level-college.jpg'),
     imageAlt: 'Collégiens révisant ensemble les mathématiques avec un compas et une tablette',
     icon: Calculator,
   },
   primaire: {
     subtitle: 'Bases solides et lecture',
-    cardBgClass: 'bg-[#BBD8FA]',
+    cardBgClass: 'bg-[#CFE4FF]',
     imageSrc: publicAsset('assets/images/classes/level-primaire.jpg'),
     imageAlt: 'Élèves du primaire lisant un livre illustré et comptant avec des cubes colorés',
     icon: BookOpen,

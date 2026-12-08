@@ -17,7 +17,7 @@ const HOW_IT_WORKS_STEPS: StepCard[] = [
     title: 'Rejoindre la communauté',
     text: 'Créez un compte sécurisé, validez votre profil et rejoignez votre classe ainsi que votre groupe d’entraide.',
     icon: UsersRound,
-    blobClass: 'bg-[#93C5FD]/65',
+    blobClass: 'bg-[#93C5FD]/75',
     stepOffsetClass: 'lg:mt-28',
   },
   {
@@ -25,7 +25,7 @@ const HOW_IT_WORKS_STEPS: StepCard[] = [
     title: 'Explorer les ressources Drive',
     text: 'Organisez vos cours, exercices, livres et audios dans votre espace Drive privé ou partagez-les avec votre classe.',
     icon: FolderOpen,
-    blobClass: 'bg-[#C43914]/75',
+    blobClass: 'bg-[#FDBA74]/85',
     stepOffsetClass: 'lg:mt-[4.75rem]',
   },
   {
@@ -33,7 +33,7 @@ const HOW_IT_WORKS_STEPS: StepCard[] = [
     title: 'Apprendre ensemble en direct',
     text: 'Participez à des sessions vidéo collaboratives, quiz et concours pour réviser et partager vos connaissances.',
     icon: Video,
-    blobClass: 'bg-[#F59E0B]/75',
+    blobClass: 'bg-[#FDE047]/80',
     stepOffsetClass: 'lg:mt-9',
   },
   {
@@ -41,7 +41,7 @@ const HOW_IT_WORKS_STEPS: StepCard[] = [
     title: 'Suivre vos progrès',
     text: 'Consultez l’évolution de vos moyennes, accédez à vos bulletins sécurisés et obtenez des badges de réussite.',
     icon: Award,
-    blobClass: 'bg-[#F472B6]/65',
+    blobClass: 'bg-[#86EFAC]/80',
     stepOffsetClass: 'lg:mt-0',
   },
 ];
@@ -50,7 +50,7 @@ export function HomeHowItWorksCarousel() {
   return (
     <section
       id="fonctionnement"
-      className="relative scroll-mt-20 overflow-hidden bg-background py-14 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:py-16"
+      className="relative scroll-mt-20 overflow-hidden bg-[#FFFDF9] py-14 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:py-16"
     >
       {/* Continuous dotted road arriving from Hero (x=1220) and descending toward Classes (x=220) */}
       <SectionRoadPath
@@ -64,7 +64,10 @@ export function HomeHowItWorksCarousel() {
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="max-w-xl text-left">
-          <h2 className="text-balance font-display text-3xl font-bold leading-[1.12] tracking-tight text-[#1E2430] sm:text-4xl lg:text-[2.55rem]">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C43914]">
+            Parcours guidé
+          </p>
+          <h2 className="mt-3 text-balance font-display text-3xl font-bold leading-[1.12] tracking-tight text-[#1E2430] sm:text-4xl lg:text-[2.55rem]">
             Comment fonctionne TeachMe ?
           </h2>
           <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
@@ -77,7 +80,7 @@ export function HomeHowItWorksCarousel() {
             <article
               key={number}
               className={cn(
-                'group flex flex-col rounded-2xl border border-[#ECE7E0]/90 bg-white p-6 shadow-[0_18px_46px_-22px_rgba(30,36,48,0.16)] transition-transform duration-200 hover:-translate-y-1 sm:p-7',
+                'group flex flex-col rounded-3xl border border-[#ECE7E0]/90 bg-white p-6 shadow-[0_18px_46px_-22px_rgba(30,36,48,0.16)] transition-transform duration-200 hover:-translate-y-1 sm:p-7',
                 stepOffsetClass,
               )}
             >

@@ -44,7 +44,7 @@ export function HomeCoursesSection({
   return (
     <section
       id="cours-publics"
-      className="relative scroll-mt-20 overflow-hidden bg-white px-5 py-14 sm:px-8 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-16"
+      className="relative scroll-mt-20 overflow-hidden bg-[#F4F8FF] px-5 py-14 sm:px-8 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-16"
     >
       <SectionRoadPath
         desktopViewBox="0 0 1440 620"
@@ -97,7 +97,7 @@ export function HomeCoursesSection({
             </div>
           </div>
 
-          {/* Right column: 2x2 grid with featured first card and clean neutral surface cards */}
+          {/* Right column: 2x2 colorful motivating grid matching TeachMe palette */}
           <div>
             {loading ? (
               <p className="text-left text-sm text-muted-foreground">Chargement des cours...</p>
@@ -116,6 +116,38 @@ export function HomeCoursesSection({
                 {visiblePublicCourses.map((course, index) => {
                   const CourseIcon = resolveCourseIcon(course);
                   const isFeatured = index === 0;
+                  const cardThemes = [
+                    {
+                      card: 'bg-[#C43914] text-white shadow-[0_22px_45px_-26px_rgba(196,57,20,0.55)] hover:bg-[#B33210]',
+                      badge: 'bg-white text-[#C43914]',
+                      meta: 'text-white/85',
+                      title: 'text-white',
+                      desc: 'text-white/85',
+                    },
+                    {
+                      card: 'border border-[#DCE6F7] bg-white text-[#1E2430] shadow-[0_18px_40px_-28px_rgba(29,78,216,0.2)] hover:border-[#93C5FD]',
+                      badge: 'bg-[#1D4ED8] text-white',
+                      meta: 'text-[#1D4ED8]',
+                      title: 'text-[#1E2430]',
+                      desc: 'text-[#475569]',
+                    },
+                    {
+                      card: 'border border-[#FDE68A] bg-[#FEF6DC] text-[#1E2430] hover:border-[#F59E0B]/60 hover:bg-[#FEF0C3]',
+                      badge: 'bg-[#D97706] text-white',
+                      meta: 'text-[#9A4E04]',
+                      title: 'text-[#1E2430]',
+                      desc: 'text-[#524632]',
+                    },
+                    {
+                      card: 'border border-[#BBF7D0] bg-[#E7F9EC] text-[#1E2430] hover:border-[#22C55E]/60 hover:bg-[#D9F5E1]',
+                      badge: 'bg-[#15803D] text-white',
+                      meta: 'text-[#166534]',
+                      title: 'text-[#1E2430]',
+                      desc: 'text-[#33513F]',
+                    },
+                  ];
+                  const theme = cardThemes[index % cardThemes.length];
+
                   return (
                     <motion.div
                       key={course.id}
@@ -127,26 +159,16 @@ export function HomeCoursesSection({
                       <button
                         type="button"
                         onClick={() => onOpenCourse(course.id)}
-                        className={`group flex h-full min-h-[210px] w-full flex-col justify-between rounded-2xl p-6 text-left transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:p-7 ${
-                          isFeatured
-                            ? 'bg-[#C43914] text-white shadow-[0_22px_45px_-26px_rgba(196,57,20,0.55)] hover:bg-[#B33210]'
-                            : 'border border-transparent bg-[#F5F6F8] text-[#1E2430] hover:border-[#E2E6ED] hover:bg-[#EFF1F5]'
-                        }`}
+                        className={`group flex h-full min-h-[214px] w-full flex-col justify-between rounded-3xl p-6 text-left transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:p-7 ${theme.card}`}
                       >
                         <div className="flex w-full items-start justify-between gap-3">
                           <span
-                            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-105 ${
-                              isFeatured
-                                ? 'bg-white text-[#C43914]'
-                                : 'bg-[#C43914] text-white'
-                            }`}
+                            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-105 ${theme.badge}`}
                           >
                             <CourseIcon className="h-5 w-5" />
                           </span>
                           <span
-                            className={`inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide ${
-                              isFeatured ? 'text-white/80' : 'text-muted-foreground'
-                            }`}
+                            className={`inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide ${theme.meta}`}
                           >
                             {course.videoId && <Play className="h-3 w-3 fill-current" aria-hidden="true" />}
                             <span>{course.matiere} · {course.classeNom}</span>
@@ -156,15 +178,13 @@ export function HomeCoursesSection({
                         <div className="mt-7">
                           <h3
                             className={`font-display text-lg font-bold leading-snug sm:text-[1.15rem] ${
-                              isFeatured ? 'text-white' : 'text-[#1E2430]'
+                              isFeatured ? 'text-white' : theme.title
                             }`}
                           >
                             {course.titre}
                           </h3>
                           <p
-                            className={`mt-2 line-clamp-2 text-sm leading-relaxed ${
-                              isFeatured ? 'text-white/85' : 'text-muted-foreground'
-                            }`}
+                            className={`mt-2 line-clamp-2 text-sm leading-relaxed ${theme.desc}`}
                           >
                             {course.description}
                           </p>
