@@ -40,6 +40,17 @@ export default defineConfig(() => {
           }
         },
       },
+      {
+        name: 'dev-api-fallback',
+        configureServer(server) {
+          if (process.env.VITE_API_PROXY_TARGET) return;
+          server.middlewares.use('/api', (_req, res) => {
+            res.statusCode = 404;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({ code: 'API_NOT_CONFIGURED', message: 'Backend API non configuré en mode aperçu.' }));
+          });
+        },
+      },
     ],
     resolve: {
       alias: {
@@ -50,9 +61,13 @@ export default defineConfig(() => {
       host: '0.0.0.0',
       ...(https ? { https } : {}),
       allowedHosts: true as const,
-      proxy: {
-        '/api': 'http://localhost:3000',
-      },
+      ...(process.env.VITE_API_PROXY_TARGET
+        ? {
+            proxy: {
+              '/api': process.env.VITE_API_PROXY_TARGET,
+            },
+          }
+        : {}),
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

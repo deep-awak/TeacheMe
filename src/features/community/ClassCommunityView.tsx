@@ -66,7 +66,7 @@ export function ClassCommunityView() {
   const isCurrentDelegate = Boolean(currentGroup?.delegate?.id && currentGroup.delegate.id === user?.id);
 
   if (loading) {
-    return <LoadingState label="Chargement des actualités de la classe…" />;
+    return <LoadingState label="Chargement des actualités de la classe…" compact />;
   }
   if (error && !community) {
     return <ErrorState message={error} onRetry={() => void refresh(true)} />;

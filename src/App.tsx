@@ -1,5 +1,6 @@
-import { lazy, Suspense, useMemo } from 'react';
+import { Suspense, useMemo } from 'react';
 import { AppShell } from '@/components/layout/AppShell';
+import { AuthScreen } from '@/components/auth/AuthScreen';
 import { AppProvider, useApp } from '@/context/AppContext';
 import { createHttpClient, normalizeApiBaseUrl } from '@/lib/httpClient';
 import { authenticatedViewRegistry } from '@/router/viewRegistry';
@@ -7,11 +8,6 @@ import { PageLoader } from '@/components/ui';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { queryClient } from '@/lib/queryClient';
 import { queryPersister } from '@/lib/queryPersister';
-
-const AuthScreen = lazy(async () => {
-  const module = await import('@/components/auth/AuthScreen');
-  return { default: module.AuthScreen };
-});
 
 function TeachMeRouter() {
   const { user, loadingAuth, activeTab } = useApp();
@@ -21,11 +17,7 @@ function TeachMeRouter() {
   }
 
   if (!user) {
-    return (
-      <Suspense fallback={<PageLoader />}>
-        <AuthScreen />
-      </Suspense>
-    );
+    return <AuthScreen />;
   }
 
   return (

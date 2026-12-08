@@ -9,6 +9,26 @@ export type { NavTab, ToastMessage } from '@/context/appContextTypes';
 
 const AppContext = createContext<AppContextValue | null>(null);
 
+const SESSION_HINT_KEY = 'teachme-session-active';
+
+function hasSessionHint(): boolean {
+  try {
+    return typeof window !== 'undefined' && window.localStorage.getItem(SESSION_HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function setSessionHint(active: boolean): void {
+  try {
+    if (typeof window === 'undefined') return;
+    if (active) window.localStorage.setItem(SESSION_HINT_KEY, '1');
+    else window.localStorage.removeItem(SESSION_HINT_KEY);
+  } catch {
+    // Ignore storage quota / privacy mode errors.
+  }
+}
+
 export function AppProvider({
   http,
   children,
@@ -18,7 +38,7 @@ export function AppProvider({
 }) {
   const [user, setUser] = useState<PublicUser | null>(null);
   const authenticatedUserId = useRef<string | null>(null);
-  const [loadingAuth, setLoadingAuth] = useState(true);
+  const [loadingAuth, setLoadingAuth] = useState(() => hasSessionHint());
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
   const [pendingCourseSelection, setPendingCourseSelection] = useState<{ courseId: string; search?: string } | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -70,18 +90,22 @@ export function AppProvider({
       });
     }
     authenticatedUserId.current = nextUser?.id ?? null;
+    setSessionHint(Boolean(nextUser));
     setUser(nextUser);
   }, []);
 
   const refreshSession = useCallback(async () => {
-    setLoadingAuth(true);
+    const hadSession = hasSessionHint();
+    if (hadSession) {
+      setLoadingAuth(true);
+    }
     let settled = false;
     const safetyTimer = window.setTimeout(() => {
       if (!settled) {
         settled = true;
         setLoadingAuth(false);
       }
-    }, 4500);
+    }, 1500);
     try {
       const res = await http.me();
       setAuthenticatedUser(res.user);

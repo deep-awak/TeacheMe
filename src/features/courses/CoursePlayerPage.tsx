@@ -61,7 +61,7 @@ export function CoursePlayerPage(props: Props) {
         <main className="min-w-0 px-4 py-6 sm:px-7 sm:py-8 lg:px-10 lg:py-10">
           <div className="mx-auto max-w-6xl">
             {isLoading && !course ? (
-              <LoadingState label="Chargement du cours..." />
+              <LoadingState label="Chargement du cours..." compact />
             ) : playerError && !course ? (
               <ErrorState message={playerError} onRetry={retry} />
             ) : !course ? (

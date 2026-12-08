@@ -175,67 +175,23 @@
   --sidebar-ring: #E0532E;
 }
 
-@keyframes teachme-progress {
-  0% {
-    transform: scaleX(0.06);
-  }
-  92%, 100% {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes teachme-walk-across {
-  0% {
-    transform: translateX(0);
-  }
-  92%, 100% {
-    transform: translateX(calc(100% - 42px));
-  }
-}
-
-@keyframes teachme-child-bob {
+@keyframes teachme-flag-breathe {
   0%, 100% {
-    transform: translateY(0);
+    transform: scale(1);
+    opacity: 0.96;
   }
   50% {
-    transform: translateY(-2.5px);
+    transform: scale(1.03);
+    opacity: 1;
   }
 }
 
-@keyframes teachme-stride-front {
-  0%, 100% {
-    transform: rotate(-16deg);
+.teachme-flag-breathe {
+  animation: teachme-flag-breathe 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teachme-flag-breathe {
+    animation: none;
   }
-  50% {
-    transform: rotate(18deg);
-  }
-}
-
-@keyframes teachme-stride-back {
-  0%, 100% {
-    transform: rotate(18deg);
-  }
-  50% {
-    transform: rotate(-16deg);
-  }
-}
-
-.teachme-progress-fill {
-  animation: teachme-progress 4.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-.teachme-walk-across {
-  animation: teachme-walk-across 4.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-.teachme-child-bob {
-  animation: teachme-child-bob 0.42s ease-in-out infinite;
-}
-
-.teachme-stride-front {
-  animation: teachme-stride-front 0.42s ease-in-out infinite;
-}
-
-.teachme-stride-back {
-  animation: teachme-stride-back 0.42s ease-in-out infinite;
 }
