@@ -213,7 +213,7 @@ export function AuthDialog(props: Props) {
                   size="lg"
                   disabled={submitting}
                   onClick={() => props.onGoogleAuth('register')}
-                  className="w-full gap-2.5 rounded-xl border-border bg-background font-semibold hover:bg-muted/60"
+                  className="w-full gap-2.5 border-border bg-background font-semibold hover:bg-muted/60"
                 >
                   <GoogleMark />
                   <span>{submitting ? 'Connexion Google en cours...' : 'Utiliser un autre compte Google'}</span>
@@ -227,7 +227,7 @@ export function AuthDialog(props: Props) {
                   size="lg"
                   disabled={submitting}
                   onClick={() => props.onGoogleAuth('register')}
-                  className="w-full gap-2.5 rounded-xl border-border bg-background font-semibold hover:bg-muted/60"
+                  className="w-full gap-2.5 border-border bg-background font-semibold hover:bg-muted/60"
                 >
                   <GoogleMark />
                   <span>{submitting ? 'Connexion Google en cours...' : 'Continuer avec Google'}</span>
@@ -259,7 +259,7 @@ export function AuthDialog(props: Props) {
                   size="lg"
                   disabled={submitting}
                   onClick={() => props.onGoogleAuth('login')}
-                  className="w-full gap-2.5 rounded-xl border-border bg-background font-semibold hover:bg-muted/60"
+                  className="w-full gap-2.5 border-border bg-background font-semibold hover:bg-muted/60"
                 >
                   <GoogleMark />
                   <span>{submitting ? 'Connexion Google en cours...' : 'Continuer avec Google'}</span>

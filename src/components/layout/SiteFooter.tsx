@@ -10,8 +10,10 @@ import {
   Scale,
   ShieldCheck,
 } from 'lucide-react';
+import { Button, buttonVariants } from '@/components/ui';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { NewsletterSignup } from '@/components/layout/NewsletterSignup';
+import { cn } from 'cn';
 import type { PublicPage } from '@/types/navigation';
 
 type SiteFooterProps = {
@@ -58,19 +60,23 @@ export function SiteFooter({ onNavigatePage, onNavigateSection }: SiteFooterProp
           <div className="mt-6 flex flex-wrap gap-3">
             <a
               href="mailto:razafimanantsoaamarah@gmail.com?subject=Contact%20TeachMe"
-              className="inline-flex items-center gap-2 rounded-md bg-[#C43914] px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-white transition hover:bg-[#A82E0E]"
+              className={cn(
+                buttonVariants({ size: 'default' }),
+                'bg-[#C43914] text-xs font-semibold uppercase tracking-wide text-white hover:bg-[#A82E0E]',
+              )}
             >
               Nous contacter
               <Mail className="h-4 w-4" />
             </a>
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={() => onNavigatePage('actualites')}
-              className="inline-flex items-center gap-2 rounded-md border border-white/25 px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-white transition hover:border-white/60 hover:bg-white/5"
+              className="border-white/25 bg-transparent text-xs font-semibold uppercase tracking-wide text-white hover:border-white/60 hover:bg-white/5 hover:text-white"
             >
               Actualités
               <Newspaper className="h-4 w-4" />
-            </button>
+            </Button>
           </div>
         </section>
 
@@ -153,14 +159,15 @@ export function SiteFooter({ onNavigatePage, onNavigateSection }: SiteFooterProp
             </button>
           </nav>
           <div className="flex items-center gap-2">
-            <button
+            <Button
               type="button"
+              size="icon"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               aria-label="Retour en haut de page"
-              className="flex h-9 w-9 items-center justify-center rounded-md bg-[#C43914] text-white transition hover:bg-[#A82E0E]"
+              className="bg-[#C43914] text-white hover:bg-[#A82E0E]"
             >
               <ArrowUp className="h-4 w-4" />
-            </button>
+            </Button>
           </div>
         </div>
       </div>

@@ -79,14 +79,14 @@ export function EventHero({ onNavigateHome }: { onNavigateHome: () => void }) {
             <div className="mt-7 flex flex-wrap gap-3">
               <a
                 href="#formats"
-                className={cn(buttonVariants({ size: 'lg' }), 'rounded-full')}
+                className={cn(buttonVariants({ size: 'lg' }))}
               >
                 Découvrir les rencontres
                 <ArrowDown className="h-4 w-4" />
               </a>
               <a
                 href="#proposer"
-                className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'rounded-full')}
+                className={cn(buttonVariants({ variant: 'outline', size: 'lg' }))}
               >
                 Proposer un événement
                 <ArrowRight className="h-4 w-4" />

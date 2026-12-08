@@ -359,7 +359,7 @@ export function SuperadminDashboard() {
               <Button
                 type="button"
                 onClick={() => setActiveTab('admin')}
-                className="rounded-full shadow-xs"
+                className="shadow-xs"
               >
                 <Users className="h-4 w-4" />
                 Comptes & classes
@@ -368,7 +368,7 @@ export function SuperadminDashboard() {
                 type="button"
                 variant="outline"
                 onClick={() => setActiveTab('sessions')}
-                className="rounded-full bg-white"
+                className="bg-white"
               >
                 <CalendarDays className="h-4 w-4" />
                 Gérer les sessions
@@ -513,7 +513,6 @@ export function SuperadminDashboard() {
                 variant="outline"
                 size="sm"
                 onClick={() => setActiveTab('sessions')}
-                className="rounded-full"
               >
                 Toutes les sessions
                 <ArrowRight className="h-3.5 w-3.5" />

@@ -191,11 +191,11 @@ export function LeaderboardView() {
 
         <div className="flex flex-wrap items-center gap-2.5">
           {user.role !== 'SUPERADMIN' && user.classeId && (
-            <div className="inline-flex rounded-xl border border-border bg-background p-1">
+            <div className="inline-flex border border-border bg-background p-1">
               <button
                 type="button"
                 onClick={() => setScope('classe')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${scope === 'classe'
+                className={`px-3 py-1.5 text-xs font-semibold transition-colors ${scope === 'classe'
                   ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
                   }`}
@@ -205,7 +205,7 @@ export function LeaderboardView() {
               <button
                 type="button"
                 onClick={() => setScope('global')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${scope === 'global'
+                className={`px-3 py-1.5 text-xs font-semibold transition-colors ${scope === 'global'
                   ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
                   }`}

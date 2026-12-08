@@ -39,7 +39,7 @@ export function NewsletterSignup() {
           placeholder="Votre email"
           className="h-11 rounded-md border-white/15 bg-white text-sm text-[#1E2430] placeholder:text-[#788296] focus-visible:border-[#E45A38] focus-visible:ring-[#E45A38]/20"
         />
-        <Button type="submit" size="lg" className="w-full rounded-md font-semibold uppercase tracking-wide">
+        <Button type="submit" size="lg" className="w-full font-semibold uppercase tracking-wide">
           S’abonner
         </Button>
       </form>

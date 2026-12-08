@@ -37,8 +37,8 @@ export function HomePage({
         onOpenAuth={onOpenAuth}
       />
       <section id="accueil" className="bg-[#FAF9F7]">
-        {/* Centered luminous sky hero with clouds behind large transparent student group */}
-        <div className="relative overflow-hidden border-b border-[#EAE3DA] bg-[#D6ECFE] px-5 pt-14 sm:px-8 sm:pt-20 lg:px-10 lg:pt-24">
+        {/* Centered luminous sky hero sized to exact remaining viewport (100svh - header) */}
+        <div className="relative flex h-[calc(100svh-76px)] min-h-[540px] flex-col justify-end overflow-hidden border-b border-[#EAE3DA] bg-[#D6ECFE] px-5 pt-6 sm:px-8 sm:pt-10 lg:px-10 lg:pt-12">
           <img
             src={heroSkyImg}
             alt=""
@@ -91,39 +91,41 @@ export function HomePage({
             />
           </svg>
 
-          <div className="relative z-10 mx-auto flex max-w-6xl flex-col items-center text-center">
-            <h1 className="max-w-3xl text-balance font-display text-4xl font-bold leading-[1.06] tracking-tight text-[#1E2430] sm:text-5xl lg:text-[3.75rem]">
-              Apprendre aujourd’hui,{' '}
-              <span className="text-[#C43914]">construire l’avenir</span> ensemble.
-            </h1>
+          <div className="relative z-10 mx-auto flex h-full w-full max-w-6xl flex-col items-center justify-end text-center">
+            <div className="flex shrink-0 flex-col items-center pt-4 sm:pt-8 lg:pt-12">
+              <h1 className="max-w-3xl text-balance font-display text-3xl font-bold leading-[1.06] tracking-tight text-[#1E2430] sm:text-5xl lg:text-[3.5rem]">
+                Apprendre aujourd’hui,{' '}
+                <span className="text-[#C43914]">construire l’avenir</span> ensemble.
+              </h1>
 
-            <p className="mt-3.5 max-w-2xl text-base leading-relaxed text-[#2C3444] sm:text-lg">
-              TeachMe rassemble les élèves autour de cours illustrés, de quiz motivants et de séances d’entraide en direct, du primaire au lycée.
-            </p>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#2C3444] sm:text-base lg:text-lg">
+                TeachMe rassemble les élèves autour de cours illustrés, de quiz motivants et de séances d’entraide en direct, du primaire au lycée.
+              </p>
 
-            <div className="relative z-20 mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Button
-                type="button"
-                size="lg"
-                onClick={() => onOpenAuth('register')}
-                className="rounded-full shadow-sm hover:-translate-y-0.5"
-              >
-                Rejoindre TeachMe
-                <UsersRound className="h-4 w-4" />
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                onClick={() => onNavigateSection('fonctionnement')}
-                className="rounded-full border-[#E3DBD0] bg-white/95 text-[#1E2430] hover:bg-[#FDF2EE] hover:text-[#A82E0E]"
-              >
-                Découvrir la plateforme
-                <ArrowDown className="h-4 w-4" />
-              </Button>
+              <div className="relative z-20 mt-5 flex flex-wrap items-center justify-center gap-3">
+                <Button
+                  type="button"
+                  size="lg"
+                  onClick={() => onOpenAuth('register')}
+                  className="shadow-sm hover:-translate-y-0.5"
+                >
+                  Rejoindre TeachMe
+                  <UsersRound className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  onClick={() => onNavigateSection('fonctionnement')}
+                  className="border-[#E3DBD0] bg-white/95 text-[#1E2430] hover:bg-[#FDF2EE] hover:text-[#A82E0E]"
+                >
+                  Découvrir la plateforme
+                  <ArrowDown className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
 
-            <div className="relative z-10 -mt-1 w-full max-w-[1160px] sm:-mt-3 lg:-mt-6">
+            <div className="relative z-10 -mt-1 flex min-h-0 w-full max-w-[1120px] flex-1 items-end justify-center sm:-mt-2 lg:-mt-4">
               <img
                 src={heroStudentsImg}
                 alt="Groupe d’élèves souriants et enthousiastes apprenant ensemble sur TeachMe"
@@ -132,7 +134,7 @@ export function HomePage({
                 referrerPolicy="no-referrer"
                 decoding="sync"
                 fetchPriority="high"
-                className="mx-auto block w-full object-contain object-bottom select-none"
+                className="mx-auto block h-full max-h-[38svh] w-auto max-w-full object-contain object-bottom select-none sm:max-h-[43svh] lg:max-h-[47svh]"
               />
             </div>
           </div>

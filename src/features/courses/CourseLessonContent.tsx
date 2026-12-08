@@ -174,7 +174,6 @@ export function CourseLessonContent({
             <Button
               type="button"
               onClick={() => onOpenCourse(courses[courseIndex + 1].id)}
-              className="rounded-full"
             >
               Cours suivant
               <ChevronRight className="h-4 w-4" />

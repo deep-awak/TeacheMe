@@ -62,7 +62,7 @@ export function HomeImpactSections({
 }) {
   return (
     <>
-      <section id="evenements" className="relative scroll-mt-8 overflow-hidden bg-background px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
+      <section id="evenements" className="relative scroll-mt-20 overflow-hidden bg-background px-5 py-14 sm:px-8 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-16">
         <svg
           aria-hidden="true"
           viewBox="0 0 1440 420"
@@ -96,11 +96,11 @@ export function HomeImpactSections({
                 Salon étudiant · Découverte métier · Atelier bénévole
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Button type="button" onClick={() => onNavigateSection('evenements')} className="rounded-full">
+                <Button type="button" onClick={() => onNavigateSection('evenements')}>
                   Voir tous les événements
                   <ArrowRight className="h-4 w-4" />
                 </Button>
-                <Button type="button" variant="outline" onClick={() => onNavigateSection('evenements')} className="rounded-full">
+                <Button type="button" variant="outline" onClick={() => onNavigateSection('evenements')}>
                   Proposer une rencontre
                   <CalendarDays className="h-4 w-4" />
                 </Button>
@@ -115,15 +115,15 @@ export function HomeImpactSections({
                 height={675}
                 loading="lazy"
                 decoding="async"
-                className="w-full max-w-2xl object-contain"
+                className="max-h-[56svh] w-auto max-w-full object-contain"
               />
             </div>
           </div>
         </div>
       </section>
 
-      <section id="about" className="scroll-mt-8 bg-card px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 md:grid-cols-2">
+      <section id="about" className="scroll-mt-20 bg-card px-5 py-14 sm:px-8 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-16">
+        <div className="mx-auto grid w-full max-w-7xl items-center gap-10 md:grid-cols-2">
           <div className="flex items-center justify-center">
             <img
               src={storysetAwardsImg}
@@ -132,7 +132,7 @@ export function HomeImpactSections({
               height={900}
               loading="lazy"
               decoding="async"
-              className="w-full max-w-xl object-contain"
+              className="max-h-[56svh] w-auto max-w-full object-contain"
             />
           </div>
           <div>
@@ -170,7 +170,7 @@ export function HomeImpactSections({
         </div>
       </section>
 
-      <section id="agir" className="relative scroll-mt-8 overflow-hidden bg-background px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
+      <section id="agir" className="relative scroll-mt-20 overflow-hidden bg-background px-5 py-14 sm:px-8 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-16">
         <svg
           aria-hidden="true"
           viewBox="0 0 1440 460"
@@ -221,8 +221,8 @@ export function HomeImpactSections({
         </div>
       </section>
 
-      <section id="contact" className="scroll-mt-8 border-t border-border bg-card px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1.08fr_0.92fr]">
+      <section id="contact" className="scroll-mt-20 border-t border-border bg-card px-5 py-14 sm:px-8 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-16">
+        <div className="mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-[1.08fr_0.92fr]">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Contact</p>
             <h2 className="mt-3 max-w-2xl text-balance font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
@@ -242,7 +242,7 @@ export function HomeImpactSections({
             <div className="mt-7 flex flex-wrap gap-3">
               <a
                 href="mailto:razafimanantsoaamarah@gmail.com?subject=Contact%20TeachMe"
-                className={cn(buttonVariants({ size: 'lg' }), 'rounded-full')}
+                className={cn(buttonVariants({ size: 'lg' }))}
               >
                 Écrire à TeachMe
                 <Mail className="h-4 w-4" />
@@ -252,7 +252,6 @@ export function HomeImpactSections({
                 variant="outline"
                 size="lg"
                 onClick={() => onNavigatePage('actualites')}
-                className="rounded-full"
               >
                 Lire les actualités
                 <Newspaper className="h-4 w-4" />
@@ -268,7 +267,7 @@ export function HomeImpactSections({
               height={675}
               loading="lazy"
               decoding="async"
-              className="w-full max-w-xl object-contain"
+              className="max-h-[56svh] w-auto max-w-full object-contain"
             />
           </div>
         </div>

@@ -33,6 +33,7 @@ import {
   ProgressLabel,
   ProgressValue,
   Tabs,
+  buttonVariants,
   TabsList,
   TabsTrigger,
   Textarea,
@@ -938,7 +939,7 @@ export function ExplorerPreviewDialog({
             <a
               href={downloadUrl}
               download={resource.fileName}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              className={buttonVariants({ variant: 'default', size: 'default' })}
             >
               <Download className="h-4 w-4" />
               <span>Télécharger</span>

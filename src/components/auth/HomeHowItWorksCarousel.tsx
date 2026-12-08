@@ -49,7 +49,7 @@ export function HomeHowItWorksCarousel() {
   return (
     <section
       id="fonctionnement"
-      className="relative scroll-mt-8 overflow-hidden bg-background py-20 lg:py-28"
+      className="relative scroll-mt-20 overflow-hidden bg-background py-14 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:py-16"
     >
       {/* Looping dotted trail behind the staggered cards */}
       <svg

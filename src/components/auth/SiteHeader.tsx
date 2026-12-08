@@ -66,7 +66,7 @@ export function SiteHeader({ onNavigatePage, onNavigateSection, onOpenAuth }: Si
           type="button"
           onClick={navigateHome}
           aria-label="Retour à l’accueil TeachMe"
-          className="shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <BrandMark />
         </button>
@@ -103,10 +103,10 @@ export function SiteHeader({ onNavigatePage, onNavigateSection, onOpenAuth }: Si
           </Button>
         </nav>
         <div className="ml-auto hidden shrink-0 items-center gap-2 border-l border-border pl-3 sm:gap-3 sm:pl-5 lg:flex">
-          <Button type="button" variant="ghost" onClick={() => openAuth('login')} className="rounded-full text-foreground">
+          <Button type="button" variant="ghost" onClick={() => openAuth('login')} className="text-foreground">
             Se connecter
           </Button>
-          <Button type="button" onClick={() => openAuth('register')} className="rounded-full shadow-sm">
+          <Button type="button" onClick={() => openAuth('register')} className="shadow-sm">
             Créer un compte
           </Button>
         </div>
@@ -185,10 +185,10 @@ export function SiteHeader({ onNavigatePage, onNavigateSection, onOpenAuth }: Si
             </Button>
             <Separator className="my-3" />
             <div className="grid grid-cols-1 gap-2">
-              <Button type="button" variant="outline" onClick={() => openAuth('login')} className="rounded-full">
+              <Button type="button" variant="outline" onClick={() => openAuth('login')}>
                 Se connecter
               </Button>
-              <Button type="button" onClick={() => openAuth('register')} className="rounded-full">
+              <Button type="button" onClick={() => openAuth('register')}>
                 Créer un compte
               </Button>
             </div>

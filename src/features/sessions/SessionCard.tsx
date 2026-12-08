@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle2, MessageSquare, Ban, UserPlus, Video, NotebookPen } from 'lucide-react';
 import type { PublicUser, StudySession } from '@/shared';
-import { Button, Card, CardContent, Separator } from '@/components/ui';
+import { Button, Card, CardContent, Separator, buttonVariants } from '@/components/ui';
 import { SessionNotesPanel } from '@/features/sessions/SessionNotesPanel';
 
 type Props = {
@@ -97,7 +97,7 @@ export function SessionCard({ session, user, onRegister, onOpenFeedback, onInvit
                 href={session.meetUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                className={buttonVariants({ size: 'default' })}
               >
                 <Video className="h-3.5 w-3.5" />
                 <span>Rejoindre Google Meet</span>

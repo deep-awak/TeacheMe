@@ -1,8 +1,7 @@
-import { ArrowRight, Calculator, CircleHelp, FlaskConical, PieChart, Play } from 'lucide-react';
+import { ArrowRight, BookOpen, Calculator, CircleHelp, FlaskConical, PieChart, Play } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { Course } from '@/shared';
-import { Button, Card, CardContent, ErrorState } from '@/components/ui';
-import { publicAsset } from '@/lib/publicAsset';
+import { Button, ErrorState } from '@/components/ui';
 
 type Props = {
   courses: Course[];
@@ -16,15 +15,13 @@ type Props = {
   onNavigateSection: (section: string) => void;
 };
 
-function resolveCoursePreview(course: Course): string {
+function resolveCourseIcon(course: Course) {
   const haystack = `${course.matiere} ${course.illustration ?? ''}`.toLocaleLowerCase('fr');
-  if (/math|kajy|calcul|geometr|algebre|equations|fractions/.test(haystack)) {
-    return publicAsset('assets/images/courses/course-math.webp');
-  }
-  if (/physique|chimie|svt|science|biolog|mouvement/.test(haystack)) {
-    return publicAsset('assets/images/courses/course-science.webp');
-  }
-  return publicAsset('assets/images/courses/course-languages.webp');
+  if (course.illustration === 'fractions') return PieChart;
+  if (/math|kajy|calcul|geometr|algebre|equations/.test(haystack)) return Calculator;
+  if (/physique|chimie|svt|science|biolog|mouvement/.test(haystack)) return FlaskConical;
+  if (/francais|anglais|langue|lecture|histoire/.test(haystack)) return BookOpen;
+  return CircleHelp;
 }
 
 export function HomeCoursesSection({
@@ -38,136 +35,139 @@ export function HomeCoursesSection({
   onOpenCourse,
   onNavigateSection,
 }: Props) {
-  const visiblePublicCourses = selectedClassId ? courses.filter((course) => course.classeId === selectedClassId) : courses;
+  const filteredCourses = selectedClassId
+    ? courses.filter((course) => course.classeId === selectedClassId)
+    : courses;
+  const visiblePublicCourses = filteredCourses.slice(0, 4);
+
   return (
-    <section id="cours-publics" className="scroll-mt-8 px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
-      <div className="mx-auto max-w-7xl">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-2xl text-left">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Accès libre</p>
-            <h2 className="mt-3 text-balance font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+    <section
+      id="cours-publics"
+      className="scroll-mt-20 bg-white px-5 py-14 sm:px-8 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-16"
+    >
+      <div className="mx-auto w-full max-w-7xl">
+        <div className="grid gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:items-center lg:gap-14">
+          {/* Left column: left-aligned eyebrow, headline, description, filter state, and primary CTA button */}
+          <div className="flex flex-col items-start text-left">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C43914]">
+              Accès libre
+            </p>
+            <h2 className="mt-3 max-w-md text-balance font-display text-3xl font-bold leading-[1.12] tracking-tight text-[#1E2430] sm:text-4xl lg:text-[2.55rem]">
               Cours accessibles à tous
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
               Les cours sélectionnés et publiés par l’équipe TeachMe sont consultables sans compte. Cliquez sur une carte pour ouvrir sa page de cours.
             </p>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onNavigateSection('catalog')}
-            className="w-fit shrink-0 rounded-full border-[#F3CFC4] text-[#A82E0E] hover:-translate-y-0.5 hover:bg-[#FDF2EE]"
-          >
-            Voir tous les cours
-            <ArrowRight className="h-4 w-4" />
-          </Button>
-        </div>
-        {selectedClassId && (
-          <div className="mt-6 flex flex-wrap items-center justify-start gap-3 text-sm">
-            <span className="font-semibold text-[#A82E0E]">
-              Classe sélectionnée : {selectedClassName ?? 'Classe'}
-            </span>
-            <span aria-hidden="true" className="text-border">·</span>
-            <Button
-              type="button"
-              variant="link"
-              onClick={() => onSelectClass(null)}
-              className="px-0 text-muted-foreground hover:text-[#A82E0E]"
-            >
-              Afficher toutes les classes
-            </Button>
-          </div>
-        )}
-        {loading ? (
-          <p className="mt-8 text-left text-sm text-muted-foreground">Chargement des cours...</p>
-        ) : error ? (
-          <div className="mt-8">
-            <ErrorState message={error} onRetry={onRetry} />
-          </div>
-        ) : courses.length === 0 ? (
-          <p className="mt-8 text-left text-sm text-muted-foreground">
-            Aucun cours public n’est publié pour le moment. Revenez bientôt.
-          </p>
-        ) : visiblePublicCourses.length === 0 ? (
-          <p className="mt-8 text-left text-sm text-muted-foreground">
-            Aucun cours public n’est encore proposé en {selectedClassName ?? 'cette classe'}.
-          </p>
-        ) : (
-          <div className="mt-10 grid items-start gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {visiblePublicCourses.map((course, index) => {
-              const CourseIcon = course.illustration === 'fractions'
-                ? PieChart
-                : course.illustration === 'equations'
-                  ? Calculator
-                  : course.illustration === 'mouvement'
-                    ? FlaskConical
-                    : CircleHelp;
-              const fallbackImage = resolveCoursePreview(course);
-              return (
-                <motion.div
-                  key={course.id}
-                  layout
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.28, delay: index * 0.05 }}
+
+            {selectedClassId && (
+              <div className="mt-5 flex flex-wrap items-center gap-2.5 text-sm">
+                <span className="font-semibold text-[#A82E0E]">
+                  Classe : {selectedClassName ?? 'Classe'}
+                </span>
+                <span aria-hidden="true" className="text-border">·</span>
+                <Button
+                  type="button"
+                  variant="link"
+                  onClick={() => onSelectClass(null)}
+                  className="h-auto px-0 text-muted-foreground hover:text-[#A82E0E]"
                 >
-                  <Card className="gap-0 overflow-hidden rounded-3xl py-0 shadow-[0_16px_45px_-36px_rgba(30,36,48,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_24px_55px_-34px_rgba(30,36,48,0.4)]">
-                    <button
-                      type="button"
-                      aria-label={`Ouvrir le cours : ${course.titre}`}
-                      onClick={() => onOpenCourse(course.id)}
-                      className="group relative block aspect-video w-full overflow-hidden border-b border-border/60 bg-[#FFF8F3] text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
-                    >
-                      <CourseIcon className="absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 opacity-20" aria-hidden="true" />
-                      <img
-                        src={course.videoId ? `https://i.ytimg.com/vi/${course.videoId}/hqdefault.jpg` : fallbackImage}
-                        alt=""
-                        aria-hidden="true"
-                        loading="lazy"
-                        onError={(event) => {
-                          if (event.currentTarget.src !== fallbackImage) {
-                            event.currentTarget.src = fallbackImage;
-                          } else {
-                            event.currentTarget.hidden = true;
-                          }
-                        }}
-                        className={`absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105 ${
-                          course.videoId ? 'object-cover' : 'object-contain p-2'
-                        }`}
-                      />
-                      {course.videoId && (
-                        <span className="absolute bottom-3.5 right-3.5 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition duration-200 group-hover:scale-110 group-hover:bg-[#A82E0E]">
-                          <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
-                        </span>
-                      )}
-                    </button>
-                    <CardContent className="p-5">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-[#A82E0E]">
-                        {course.matiere} · {course.classeNom}
-                      </p>
-                      <h3 className="mt-2 font-display text-lg font-semibold leading-snug text-foreground">
-                        {course.titre}
-                      </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{course.description}</p>
-                      {course.videoCredit && (
-                        <p className="mt-3 text-xs text-muted-foreground">Vidéo proposée par {course.videoCredit}</p>
-                      )}
-                      <Button
-                        type="button"
-                        variant="link"
-                        onClick={() => onOpenCourse(course.id)}
-                        className="mt-4 h-auto px-0 font-semibold text-[#A82E0E]"
-                      >
-                        Voir le cours
-                        <ArrowRight className="h-4 w-4" />
-                      </Button>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              );
-            })}
+                  Toutes les classes
+                </Button>
+              </div>
+            )}
+
+            <div className="mt-8 lg:mt-10">
+              <Button
+                type="button"
+                size="lg"
+                onClick={() => onNavigateSection('catalog')}
+              >
+                Voir tous les cours
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
-        )}
+
+          {/* Right column: 2x2 grid with featured first card and clean neutral surface cards */}
+          <div>
+            {loading ? (
+              <p className="text-left text-sm text-muted-foreground">Chargement des cours...</p>
+            ) : error ? (
+              <ErrorState message={error} onRetry={onRetry} />
+            ) : courses.length === 0 ? (
+              <p className="text-left text-sm text-muted-foreground">
+                Aucun cours public n’est publié pour le moment. Revenez bientôt.
+              </p>
+            ) : visiblePublicCourses.length === 0 ? (
+              <p className="text-left text-sm text-muted-foreground">
+                Aucun cours public n’est encore proposé en {selectedClassName ?? 'cette classe'}.
+              </p>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
+                {visiblePublicCourses.map((course, index) => {
+                  const CourseIcon = resolveCourseIcon(course);
+                  const isFeatured = index === 0;
+                  return (
+                    <motion.div
+                      key={course.id}
+                      layout
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.25, delay: index * 0.05 }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onOpenCourse(course.id)}
+                        className={`group flex h-full min-h-[210px] w-full flex-col justify-between rounded-2xl p-6 text-left transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:p-7 ${
+                          isFeatured
+                            ? 'bg-[#C43914] text-white shadow-[0_22px_45px_-26px_rgba(196,57,20,0.55)] hover:bg-[#B33210]'
+                            : 'border border-transparent bg-[#F5F6F8] text-[#1E2430] hover:border-[#E2E6ED] hover:bg-[#EFF1F5]'
+                        }`}
+                      >
+                        <div className="flex w-full items-start justify-between gap-3">
+                          <span
+                            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-105 ${
+                              isFeatured
+                                ? 'bg-white text-[#C43914]'
+                                : 'bg-[#C43914] text-white'
+                            }`}
+                          >
+                            <CourseIcon className="h-5 w-5" />
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide ${
+                              isFeatured ? 'text-white/80' : 'text-muted-foreground'
+                            }`}
+                          >
+                            {course.videoId && <Play className="h-3 w-3 fill-current" aria-hidden="true" />}
+                            <span>{course.matiere} · {course.classeNom}</span>
+                          </span>
+                        </div>
+
+                        <div className="mt-7">
+                          <h3
+                            className={`font-display text-lg font-bold leading-snug sm:text-[1.15rem] ${
+                              isFeatured ? 'text-white' : 'text-[#1E2430]'
+                            }`}
+                          >
+                            {course.titre}
+                          </h3>
+                          <p
+                            className={`mt-2 line-clamp-2 text-sm leading-relaxed ${
+                              isFeatured ? 'text-white/85' : 'text-muted-foreground'
+                            }`}
+                          >
+                            {course.description}
+                          </p>
+                        </div>
+                      </button>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </section>
   );

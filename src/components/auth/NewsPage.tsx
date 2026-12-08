@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Mail } from 'lucide-react';
-import { Button, Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui';
+import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, buttonVariants } from '@/components/ui';
+import { cn } from 'cn';
 import type { PublicPage } from '@/types/navigation';
 import { publicAsset } from '@/lib/publicAsset';
 
@@ -306,11 +307,11 @@ export function NewsPage({
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
-            <Button type="button" size="sm" onClick={() => onNavigatePage('catalog')} className="rounded-md">
+            <Button type="button" size="sm" onClick={() => onNavigatePage('catalog')}>
               <BookOpen className="h-4 w-4" />
               Cours publics
             </Button>
-            <Button type="button" variant="outline" size="sm" onClick={() => onNavigatePage('events')} className="rounded-md">
+            <Button type="button" variant="outline" size="sm" onClick={() => onNavigatePage('events')}>
               <CalendarDays className="h-4 w-4" />
               Événements
             </Button>
@@ -534,7 +535,7 @@ export function NewsPage({
           <div className="flex flex-wrap gap-3">
             <a
               href="mailto:razafimanantsoaamarah@gmail.com?subject=Actualit%C3%A9%20ou%20activit%C3%A9%20TeachMe"
-              className="inline-flex items-center gap-2 rounded-md bg-[#C43914] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#A82E0E]"
+              className={cn(buttonVariants({ size: 'default' }), 'bg-[#C43914] font-semibold text-white hover:bg-[#A82E0E]')}
             >
               <Mail className="h-4 w-4" />
               razafimanantsoaamarah@gmail.com
@@ -543,7 +544,6 @@ export function NewsPage({
               type="button"
               variant="outline"
               onClick={() => onNavigateSection('classes')}
-              className="rounded-md"
             >
               Voir les classes
             </Button>
@@ -588,7 +588,6 @@ export function NewsPage({
                       setSelectedArticle(null);
                       onNavigatePage(target);
                     }}
-                    className="rounded-md"
                   >
                     {selectedArticle.actionLabel}
                     <ArrowRight className="h-4 w-4" />

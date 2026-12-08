@@ -43,12 +43,12 @@ export function CoursePlayerPage(props: Props) {
       <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-4 border-b border-border bg-card px-4 py-3 sm:px-6 lg:px-8">
         <BrandMark />
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <Button type="button" variant="outline" size="sm" onClick={onBackToCourses} className="rounded-full">
+          <Button type="button" variant="outline" size="sm" onClick={onBackToCourses}>
             <ArrowLeft className="h-4 w-4" />
             <span className="hidden sm:inline">Tous les cours</span>
             <span className="sm:hidden">Retour</span>
           </Button>
-          <Button type="button" size="sm" onClick={onLogin} className="hidden rounded-full sm:inline-flex">
+          <Button type="button" size="sm" onClick={onLogin} className="hidden sm:inline-flex">
             Se connecter
           </Button>
         </div>

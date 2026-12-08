@@ -32,8 +32,8 @@ export function HomeClassesSection({
   }, new Map<string, SchoolClass[]>()));
 
   return (
-    <section id="classes" className="scroll-mt-8 bg-card px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
-      <div className="mx-auto max-w-7xl">
+    <section id="classes" className="scroll-mt-20 bg-card px-5 py-14 sm:px-8 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-16">
+      <div className="mx-auto w-full max-w-7xl">
         <div className="max-w-2xl text-left">
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Du primaire au lycée</p>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
@@ -115,7 +115,7 @@ export function HomeClassesSection({
                                     variant={isSelected ? 'default' : 'outline'}
                                     aria-pressed={isSelected}
                                     onClick={() => onSelectClass(isSelected ? null : schoolClass.id)}
-                                    className={`rounded-full font-semibold ${isSelected
+                                    className={`font-semibold ${isSelected
                                       ? 'shadow-md'
                                       : 'border-[#F3CFC4] text-[#A82E0E] hover:bg-[#FDF2EE]'
                                       }`}

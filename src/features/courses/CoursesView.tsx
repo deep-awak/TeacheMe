@@ -29,6 +29,7 @@ import {
   Input,
   LoadMoreButton,
   NativeSelect,
+  buttonVariants,
 } from '@/components/ui';
 import { publicAsset } from '@/lib/publicAsset';
 
@@ -536,7 +537,7 @@ export function CoursesView() {
                 <button
                   type="button"
                   onClick={() => setSelectedSubject('')}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${selectedSubject === ''
+                  className={`inline-flex shrink-0 items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${selectedSubject === ''
                     ? 'bg-accent text-primary font-semibold'
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                     }`}
@@ -551,7 +552,7 @@ export function CoursesView() {
                       key={subject}
                       type="button"
                       onClick={() => setSelectedSubject(active ? '' : subject)}
-                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${active
+                      className={`inline-flex shrink-0 items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${active
                         ? 'bg-accent text-primary font-semibold'
                         : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                         }`}
@@ -702,7 +703,7 @@ export function CoursesView() {
                           href={selectedCourse.youtubeSearchUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-[#A82E0E]"
+                          className={buttonVariants({ size: 'sm' })}
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
                           <span>Ouvrir sur YouTube</span>

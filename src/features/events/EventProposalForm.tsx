@@ -222,7 +222,7 @@ export function EventProposalForm({ form, error, submitted, submitting, onUpdate
                   <span>J’accepte que TeachMe utilise mes coordonnées pour étudier cette proposition et me recontacter.</span>
                 </label>
               </div>
-              <Button type="submit" size="lg" disabled={submitting} className="w-full rounded-full sm:w-auto">
+              <Button type="submit" size="lg" disabled={submitting} className="w-full sm:w-auto">
                 {submitting ? 'Envoi en cours…' : 'Envoyer ma proposition'}
                 <ArrowRight className="h-4 w-4" />
               </Button>
