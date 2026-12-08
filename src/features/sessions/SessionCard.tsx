@@ -20,6 +20,7 @@ export function SessionCard({ session, user, onRegister, onOpenFeedback, onInvit
   const isAdmin = user.role === 'SUPERADMIN';
   const isTargeted = Boolean(user.classeId && session.classeIds.includes(user.classeId));
   const canJoinLive =
+    !isAdmin &&
     session.statut === 'EN_COURS' &&
     Date.now() >= Date.parse(session.dateHeure) &&
     Date.now() < Date.parse(session.dateFin) &&
@@ -43,6 +44,9 @@ export function SessionCard({ session, user, onRegister, onOpenFeedback, onInvit
               <span className="tabular-nums">{session.dureeMinutes} min</span>
               {session.statut === 'ANNULEE' && (
                 <span className="rounded-full bg-red-50 px-2 py-0.5 font-semibold text-red-700">Annulée</span>
+              )}
+              {session.statut === 'SUSPENDUE' && (
+                <span className="rounded-full bg-amber-50 px-2 py-0.5 font-semibold text-amber-800">Suspendue par l’administration</span>
               )}
             </div>
             <h3 className="font-display text-lg font-semibold text-foreground">{session.theme}</h3>
@@ -99,13 +103,13 @@ export function SessionCard({ session, user, onRegister, onOpenFeedback, onInvit
                 <span>Rejoindre Google Meet</span>
               </a>
             )}
-            {session.statut === 'TERMINEE' && (
+            {session.statut === 'TERMINEE' && !isAdmin && (
               <Button type="button" size="sm" variant="outline" onClick={() => onOpenFeedback(session)}>
                 <MessageSquare className="h-3.5 w-3.5" />
                 <span>Avis & Note</span>
               </Button>
             )}
-            {(isHost || isAdmin || session.isInscrit) && (
+            {(isHost || session.isInscrit) && !isAdmin && (
               <Button type="button" size="sm" variant="outline" onClick={() => setShowNotes((visible) => !visible)}>
                 <NotebookPen className="h-3.5 w-3.5" />
                 <span>{showNotes ? 'Fermer les notes' : 'Mes notes'}</span>
@@ -123,6 +127,13 @@ export function SessionCard({ session, user, onRegister, onOpenFeedback, onInvit
                 </Button>
               </>
             )}
+            {isAdmin && session.statut !== 'TERMINEE' &&
+              session.statut !== 'ANNULEE' && session.statut !== 'SUSPENDUE' && (
+              <Button type="button" size="sm" variant="outline" onClick={() => onCancel(session)}>
+                <Ban className="h-3.5 w-3.5" />
+                <span>Suspendre la session</span>
+              </Button>
+            )}
             {session.invitedIds.includes(user.id) && !session.isInscrit && session.invitationStatus !== 'REFUSEE' && (
               <>
                 <Button type="button" size="sm" onClick={() => onRespondInvitation(session.id, 'ACCEPTEE')}>
@@ -137,7 +148,7 @@ export function SessionCard({ session, user, onRegister, onOpenFeedback, onInvit
         </div>
 
         <Separator />
-        {session.meetingError && (isHost || isAdmin) && (
+        {session.meetingError && isHost && (
           <p role="status" className="text-sm text-destructive">{session.meetingError}</p>
         )}
         {showNotes && <SessionNotesPanel sessionId={session.id} />}
@@ -159,7 +170,9 @@ export function SessionCard({ session, user, onRegister, onOpenFeedback, onInvit
             )
           ) : (
             <span>
-              Les inscrits seront visibles 5 minutes avant le début · {session.inscritsCount} inscrit(s).
+              {isAdmin
+                ? `Détail des participants réservé aux élèves concernés et à l’animateur · ${session.inscritsCount} inscrit(s).`
+                : `Les inscrits seront visibles 5 minutes avant le début · ${session.inscritsCount} inscrit(s).`}
             </span>
           )}
         </div>

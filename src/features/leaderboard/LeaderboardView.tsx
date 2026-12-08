@@ -165,21 +165,28 @@ export function LeaderboardView() {
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
             <Trophy className="h-4 w-4" />
-            <span>Classement hebdomadaire · {data?.classeNom ?? 'Toutes les classes'}</span>
+            <span>
+              {user.role === 'SUPERADMIN' ? 'Classement des élèves' : 'Classement hebdomadaire'} ·{' '}
+              {data?.classeNom ?? 'Toutes les classes'}
+            </span>
           </div>
           <h2 className="font-display text-2xl font-bold text-foreground">
-            Ligue {LEAGUES[activeLeagueIndex]?.label ?? 'Bronze'}
+            {user.role === 'SUPERADMIN'
+              ? 'Progression des élèves'
+              : `Ligue ${LEAGUES[activeLeagueIndex]?.label ?? 'Bronze'}`}
           </h2>
-          <p className="text-xs text-muted-foreground">
-            {data?.nextLeague ? (
-              <>
-                Encore <strong className="text-foreground tabular-nums">{data.nextLeague.xpRemaining} XP</strong> pour atteindre la{' '}
-                <strong className="text-primary">Ligue {LEAGUES.find((l) => l.id === data.nextLeague?.name)?.label}</strong>.
-              </>
-            ) : (
-              'Vous avez atteint la plus haute ligue de TeachMe.'
-            )}
-          </p>
+          {user.role !== 'SUPERADMIN' && (
+            <p className="text-xs text-muted-foreground">
+              {data?.nextLeague ? (
+                <>
+                  Encore <strong className="text-foreground tabular-nums">{data.nextLeague.xpRemaining} XP</strong> pour atteindre la{' '}
+                  <strong className="text-primary">Ligue {LEAGUES.find((l) => l.id === data.nextLeague?.name)?.label}</strong>.
+                </>
+              ) : (
+                'Vous avez atteint la plus haute ligue de TeachMe.'
+              )}
+            </p>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -227,10 +234,12 @@ export function LeaderboardView() {
             </NativeSelect>
           )}
 
-          <Button type="button" onClick={() => setActiveTab('courses')} className="whitespace-nowrap shrink-0">
-            <BookOpen className="h-4 w-4" />
-            <span>Gagner des XP</span>
-          </Button>
+          {user.role !== 'SUPERADMIN' && (
+            <Button type="button" onClick={() => setActiveTab('courses')} className="whitespace-nowrap shrink-0">
+              <BookOpen className="h-4 w-4" />
+              <span>Gagner des XP</span>
+            </Button>
+          )}
         </div>
       </section>
 
@@ -242,6 +251,7 @@ export function LeaderboardView() {
         </FeedbackAlert>
       )}
 
+      {user.role !== 'SUPERADMIN' && (
       <section aria-label="Ligues de progression" className="rounded-2xl border border-border bg-card p-4 sm:p-5">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           {LEAGUES.map((league, idx) => {
@@ -275,6 +285,7 @@ export function LeaderboardView() {
           })}
         </div>
       </section>
+      )}
 
       {!leaderboardQuery.isPending && entries.length >= 2 && (
         <section className="grid gap-4 md:grid-cols-3 md:items-end">

@@ -99,7 +99,7 @@ export interface CourseCompletionResult {
   totalXp?: number;
 }
 
-export type StudySessionStatus = 'OUVERTE' | 'EN_COURS' | 'TERMINEE' | 'ANNULEE';
+export type StudySessionStatus = 'OUVERTE' | 'EN_COURS' | 'TERMINEE' | 'ANNULEE' | 'SUSPENDUE';
 
 export interface StudySession {
   id: string;

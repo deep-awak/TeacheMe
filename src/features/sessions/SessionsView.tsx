@@ -113,10 +113,13 @@ export function SessionsView() {
   };
 
   const handleCancel = async (session: StudySession) => {
-    if (!window.confirm(`Annuler le créneau « ${session.theme} » ? Cette action restera dans l’historique.`)) return;
+    const isAdmin = user?.role === 'SUPERADMIN';
+    const status = isAdmin ? 'SUSPENDUE' : 'ANNULEE';
+    const action = isAdmin ? 'Suspendre' : 'Annuler';
+    if (!window.confirm(`${action} la session « ${session.theme} » ? Cette action restera dans l’historique.`)) return;
     try {
-      await http.updateSessionStatus(session.id, 'ANNULEE');
-      notify('Créneau annulé.', 'success');
+      await http.updateSessionStatus(session.id, status);
+      notify(isAdmin ? 'Session suspendue.' : 'Session annulée.', 'success');
       await refreshSessions();
     } catch (error) {
       notify(error instanceof HttpApiError ? error.message : 'Annulation impossible.', 'error');
@@ -249,7 +252,9 @@ export function SessionsView() {
       ) : sessions.length === 0 ? (
         <EmptyState
           title="Aucune session dans cette catégorie"
-          message="Proposez une nouvelle session pour aider vos camarades."
+          message={user.role === 'SUPERADMIN'
+            ? 'Aucune session à afficher pour cette catégorie.'
+            : 'Proposez une nouvelle session pour aider vos camarades.'}
         />
       ) : (
         <div className="space-y-4">

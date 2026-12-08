@@ -451,7 +451,7 @@ export function createHttpClient(rawBaseUrl = '/api') {
         method: 'POST',
         body: JSON.stringify(input),
       }),
-    updateSessionStatus: (sessionId: string, statut: 'ANNULEE') =>
+    updateSessionStatus: (sessionId: string, statut: 'ANNULEE' | 'SUSPENDUE') =>
       request<{ session: StudySession }>(`/sessions/${sessionId}/status`, {
         method: 'PATCH',
         body: JSON.stringify({ statut }),
