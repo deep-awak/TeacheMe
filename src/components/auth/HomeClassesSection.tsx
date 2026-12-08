@@ -3,6 +3,7 @@ import { ArrowUpRight, BookOpen, Calculator, GraduationCap } from 'lucide-react'
 import { motion } from 'motion/react';
 import type { Course, SchoolClass } from '@/shared';
 import { Button, ErrorState } from '@/components/ui';
+import { SectionRoadPath } from '@/components/auth/SectionRoadPath';
 import { publicAsset } from '@/lib/publicAsset';
 
 type Props = {
@@ -102,23 +103,15 @@ export function HomeClassesSection({
       id="classes"
       className="relative scroll-mt-20 overflow-hidden bg-white px-5 py-14 sm:px-8 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-16"
     >
-      {/* Subtle looping accent curve on the upper-right canvas */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1440 620"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
-      >
-        <path
-          d="M 970 -20 C 1080 120, 1280 280, 1200 355 C 1135 415, 1020 315, 1075 245 C 1130 175, 1345 270, 1460 440"
-          fill="none"
-          stroke="#A3E635"
-          strokeOpacity="0.45"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
+      {/* Continuous dotted road continuing from Comment fonctionne (x=220) toward Cours publics (x=1280) */}
+      <SectionRoadPath
+        desktopViewBox="0 0 1440 620"
+        desktopPath="M 220 0 C 260 65, 620 28, 1020 75 C 1185 95, 1265 185, 1200 245 C 1140 298, 1055 225, 1115 168 C 1180 108, 1365 185, 1365 390 C 1365 505, 1315 565, 1280 620"
+        mobileViewBox="0 0 400 900"
+        mobilePath="M 70 0 C 110 120, 360 175, 360 440 C 360 680, 345 790, 330 900"
+        exitPercentDesktop={88.89}
+        strokeOpacity={0.38}
+      />
 
       <div className="relative z-10 mx-auto w-full max-w-7xl">
         {/* Left-aligned Z-pattern section header */}

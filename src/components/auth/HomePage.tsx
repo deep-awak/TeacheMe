@@ -7,6 +7,7 @@ import { HomeHowItWorksCarousel } from '@/components/auth/HomeHowItWorksCarousel
 import { HomeClassesSection } from '@/components/auth/HomeClassesSection';
 import { HomeCoursesSection } from '@/components/auth/HomeCoursesSection';
 import { HomeImpactSections } from '@/components/auth/HomeImpactSections';
+import { SectionRoadPath } from '@/components/auth/SectionRoadPath';
 import { publicAsset } from '@/lib/publicAsset';
 
 const heroStudentsImg = publicAsset('assets/images/hero/hero-students.webp');
@@ -55,41 +56,16 @@ export function HomePage({
             className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/30 via-transparent to-transparent"
           />
 
-          {/* Sweeping sky dotted line with left loop and ascending right arc */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 1440 760"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
-          >
-            <path
-              d="M -20 90 C 115 70, 225 140, 192 225 C 160 308, 52 282, 88 194 C 122 110, 290 225, 455 340 C 685 500, 965 465, 1185 315 C 1300 236, 1370 112, 1465 82"
-              fill="none"
-              stroke="#1D4ED8"
-              strokeOpacity="0.32"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeDasharray="1.5 9"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 400 560"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 h-full w-full lg:hidden"
-          >
-            <path
-              d="M -10 55 C 55 45, 85 110, 48 145 C 12 178, -5 105, 42 115 C 95 128, 175 265, 305 245 C 360 236, 392 175, 412 135"
-              fill="none"
-              stroke="#1D4ED8"
-              strokeOpacity="0.28"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeDasharray="1.5 8"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
+          {/* Continuous dotted road starting from top-left sky and leading down to the next section */}
+          <SectionRoadPath
+            desktopViewBox="0 0 1440 760"
+            desktopPath="M -20 110 C 110 85, 225 145, 192 225 C 160 305, 55 278, 92 194 C 125 118, 285 205, 420 275 C 640 385, 1020 140, 1260 280 C 1365 342, 1260 560, 1220 760"
+            mobileViewBox="0 0 400 560"
+            mobilePath="M -10 55 C 55 45, 85 110, 48 145 C 12 178, -5 105, 42 115 C 95 128, 220 220, 320 295 C 375 338, 345 455, 330 560"
+            exitPercentDesktop={84.72}
+            strokeColor="#1D4ED8"
+            strokeOpacity={0.34}
+          />
 
           <div className="relative z-10 mx-auto flex h-full w-full max-w-6xl flex-col items-center justify-end text-center">
             <div className="flex shrink-0 flex-col items-center pt-4 sm:pt-8 lg:pt-12">

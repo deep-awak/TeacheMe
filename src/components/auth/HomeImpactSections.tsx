@@ -12,6 +12,7 @@ import {
 import { Button, Card, CardContent, buttonVariants } from '@/components/ui';
 import { cn } from 'cn';
 import type { PublicPage } from '@/types/navigation';
+import { SectionRoadPath } from '@/components/auth/SectionRoadPath';
 import { publicAsset } from '@/lib/publicAsset';
 
 const storysetCollabImg = publicAsset('assets/images/storyset/storyset_online_collab_1796713492681.webp');
@@ -63,23 +64,14 @@ export function HomeImpactSections({
   return (
     <>
       <section id="evenements" className="relative scroll-mt-20 overflow-hidden bg-background px-5 py-14 sm:px-8 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-16">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1440 420"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
-        >
-          <path
-            d="M -30 330 C 210 270, 420 120, 690 165 C 940 205, 1140 360, 1470 230"
-            fill="none"
-            stroke="#C43914"
-            strokeOpacity="0.28"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeDasharray="1.5 9"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
+        <SectionRoadPath
+          desktopViewBox="0 0 1440 620"
+          desktopPath="M 220 0 C 275 130, 520 105, 740 225 C 960 345, 1170 430, 1220 620"
+          mobileViewBox="0 0 400 700"
+          mobilePath="M 70 0 C 110 180, 345 340, 330 700"
+          exitPercentDesktop={84.72}
+          strokeOpacity={0.34}
+        />
         <div className="relative z-10 mx-auto max-w-7xl">
           <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
             <div>
@@ -122,8 +114,16 @@ export function HomeImpactSections({
         </div>
       </section>
 
-      <section id="about" className="scroll-mt-20 bg-card px-5 py-14 sm:px-8 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-16">
-        <div className="mx-auto grid w-full max-w-7xl items-center gap-10 md:grid-cols-2">
+      <section id="about" className="relative scroll-mt-20 overflow-hidden bg-card px-5 py-14 sm:px-8 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-16">
+        <SectionRoadPath
+          desktopViewBox="0 0 1440 620"
+          desktopPath="M 1220 0 C 1140 165, 860 190, 675 315 C 485 445, 305 495, 240 620"
+          mobileViewBox="0 0 400 700"
+          mobilePath="M 330 0 C 285 210, 95 420, 80 700"
+          exitPercentDesktop={16.67}
+          strokeOpacity={0.32}
+        />
+        <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-10 md:grid-cols-2">
           <div className="flex items-center justify-center">
             <img
               src={storysetAwardsImg}
@@ -171,23 +171,14 @@ export function HomeImpactSections({
       </section>
 
       <section id="agir" className="relative scroll-mt-20 overflow-hidden bg-background px-5 py-14 sm:px-8 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-16">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1440 460"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
-        >
-          <path
-            d="M -20 150 C 260 60, 490 360, 810 315 C 1060 280, 1210 95, 1460 190"
-            fill="none"
-            stroke="#2563EB"
-            strokeOpacity="0.28"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeDasharray="1.5 9"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
+        <SectionRoadPath
+          desktopViewBox="0 0 1440 620"
+          desktopPath="M 240 0 C 440 115, 860 40, 1110 120 C 1270 172, 1345 390, 1200 620"
+          mobileViewBox="0 0 400 800"
+          mobilePath="M 80 0 C 120 220, 355 430, 320 800"
+          exitPercentDesktop={83.33}
+          strokeOpacity={0.34}
+        />
         <div className="relative z-10 mx-auto max-w-7xl">
           <div className="max-w-2xl text-left">
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Agir avec TeachMe</p>
@@ -221,8 +212,15 @@ export function HomeImpactSections({
         </div>
       </section>
 
-      <section id="contact" className="scroll-mt-20 border-t border-border bg-card px-5 py-14 sm:px-8 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-16">
-        <div className="mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-[1.08fr_0.92fr]">
+      <section id="contact" className="relative scroll-mt-20 overflow-hidden border-t border-border bg-card px-5 py-14 sm:px-8 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-16">
+        <SectionRoadPath
+          desktopViewBox="0 0 1440 620"
+          desktopPath="M 1200 0 C 1105 180, 910 330, 710 420 C 540 496, 400 545, 340 620"
+          mobileViewBox="0 0 400 700"
+          mobilePath="M 320 0 C 260 220, 120 440, 95 700"
+          strokeOpacity={0.32}
+        />
+        <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-[1.08fr_0.92fr]">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Contact</p>
             <h2 className="mt-3 max-w-2xl text-balance font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">

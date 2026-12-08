@@ -1,5 +1,6 @@
 import { Award, FolderOpen, UsersRound, Video } from 'lucide-react';
 import { cn } from 'cn';
+import { SectionRoadPath } from '@/components/auth/SectionRoadPath';
 
 type StepCard = {
   number: string;
@@ -51,43 +52,15 @@ export function HomeHowItWorksCarousel() {
       id="fonctionnement"
       className="relative scroll-mt-20 overflow-hidden bg-background py-14 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:py-16"
     >
-      {/* Looping dotted trail behind the staggered cards */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1440 620"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
-      >
-        <path
-          d="M -20 390 C 170 410, 320 550, 620 568 C 885 582, 1085 505, 1110 315 C 1135 140, 1020 58, 915 102 C 830 138, 875 228, 995 208 C 1135 184, 1320 120, 1460 285"
-          fill="none"
-          stroke="#C43914"
-          strokeOpacity="0.42"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeDasharray="1.5 9"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
-
-      {/* Subtle vertical dotted connector for mobile/tablet */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 400 800"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-0 h-full w-full lg:hidden"
-      >
-        <path
-          d="M 360 120 C 390 260, 20 380, 40 520 C 55 640, 360 690, 340 790"
-          fill="none"
-          stroke="#C43914"
-          strokeOpacity="0.32"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeDasharray="1.5 8"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
+      {/* Continuous dotted road arriving from Hero (x=1220) and descending toward Classes (x=220) */}
+      <SectionRoadPath
+        desktopViewBox="0 0 1440 620"
+        desktopPath="M 1220 0 C 1175 130, 1035 160, 925 120 C 825 84, 865 212, 995 196 C 1155 178, 1275 335, 1110 475 C 920 605, 460 585, 250 480 C 190 450, 200 540, 220 620"
+        mobileViewBox="0 0 400 800"
+        mobilePath="M 330 0 C 315 120, 385 250, 210 380 C 45 500, 35 645, 70 800"
+        exitPercentDesktop={15.28}
+        strokeOpacity={0.4}
+      />
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <div className="max-w-xl text-left">

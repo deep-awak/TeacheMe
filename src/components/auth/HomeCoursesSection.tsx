@@ -2,6 +2,7 @@ import { ArrowRight, BookOpen, Calculator, CircleHelp, FlaskConical, PieChart, P
 import { motion } from 'motion/react';
 import type { Course } from '@/shared';
 import { Button, ErrorState } from '@/components/ui';
+import { SectionRoadPath } from '@/components/auth/SectionRoadPath';
 
 type Props = {
   courses: Course[];
@@ -43,9 +44,17 @@ export function HomeCoursesSection({
   return (
     <section
       id="cours-publics"
-      className="scroll-mt-20 bg-white px-5 py-14 sm:px-8 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-16"
+      className="relative scroll-mt-20 overflow-hidden bg-white px-5 py-14 sm:px-8 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-16"
     >
-      <div className="mx-auto w-full max-w-7xl">
+      <SectionRoadPath
+        desktopViewBox="0 0 1440 620"
+        desktopPath="M 1280 0 C 1220 125, 1010 95, 820 145 C 625 198, 560 355, 455 470 C 375 558, 265 565, 220 620"
+        mobileViewBox="0 0 400 800"
+        mobilePath="M 330 0 C 295 160, 85 320, 55 520 C 38 640, 55 725, 70 800"
+        exitPercentDesktop={15.28}
+        strokeOpacity={0.34}
+      />
+      <div className="relative z-10 mx-auto w-full max-w-7xl">
         <div className="grid gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:items-center lg:gap-14">
           {/* Left column: left-aligned eyebrow, headline, description, filter state, and primary CTA button */}
           <div className="flex flex-col items-start text-left">
