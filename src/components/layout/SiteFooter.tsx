@@ -30,7 +30,7 @@ const navigationLinks = [
 ];
 
 const platformLinks: Array<{ label: string; page: PublicPage; icon: typeof Newspaper }> = [
-  { label: 'Actualités TeachMe', page: 'actualites', icon: Newspaper },
+  { label: 'Actualités Hiboss', page: 'actualites', icon: Newspaper },
   { label: 'Politique de confidentialité', page: 'confidentialite', icon: ShieldCheck },
   { label: 'Conditions d’utilisation', page: 'conditions', icon: FileText },
   { label: 'Mentions légales', page: 'mentions-legales', icon: Scale },
@@ -44,11 +44,11 @@ export function SiteFooter({ onNavigatePage, onNavigateSection }: SiteFooterProp
           <div className="flex items-center gap-3">
             <BrandMark compact />
             <div>
-              <p className="font-display text-lg font-bold leading-tight text-white">TeachMe</p>
+              <p className="font-display text-lg font-bold leading-tight text-white">Hiboss</p>
             </div>
           </div>
           <p className="mt-5 text-sm leading-relaxed text-white/75">
-            Plateforme indépendante d’entraide scolaire en ligne : cours ouverts, révisions collaboratives et partage de ressources.
+            Du malagasy « boss » (allons à l’école) : l’école est notre plus bel héritage et la source de savoir incontestable.
           </p>
           <a
             href="mailto:razafimanantsoaamarah@gmail.com"
@@ -59,7 +59,7 @@ export function SiteFooter({ onNavigatePage, onNavigateSection }: SiteFooterProp
           </a>
           <div className="mt-6 flex flex-wrap gap-3">
             <a
-              href="mailto:razafimanantsoaamarah@gmail.com?subject=Contact%20TeachMe"
+              href="mailto:razafimanantsoaamarah@gmail.com?subject=Contact%20Hiboss"
               className={cn(
                 buttonVariants({ size: 'default' }),
                 'bg-[#C43914] text-xs font-semibold uppercase tracking-wide text-white hover:bg-[#A82E0E]',
@@ -80,9 +80,9 @@ export function SiteFooter({ onNavigatePage, onNavigateSection }: SiteFooterProp
           </div>
         </section>
 
-        <nav aria-label="Navigation TeachMe">
+        <nav aria-label="Navigation Hiboss">
           <h2 className="font-display text-sm font-semibold uppercase tracking-[0.12em] text-white">
-            Explorer TeachMe
+            Explorer Hiboss
           </h2>
           <ul className="mt-5 space-y-3">
             {navigationLinks.map(({ label, section, icon: Icon }) => (
@@ -100,9 +100,9 @@ export function SiteFooter({ onNavigatePage, onNavigateSection }: SiteFooterProp
           </ul>
         </nav>
 
-        <nav aria-label="Informations et pages TeachMe">
+        <nav aria-label="Informations et pages Hiboss">
           <h2 className="font-display text-sm font-semibold uppercase tracking-[0.12em] text-white">
-            TeachMe & Informations
+            Hiboss & Informations
           </h2>
           <ul className="mt-5 space-y-3">
             {platformLinks.map(({ label, page, icon: Icon }) => (
@@ -126,9 +126,9 @@ export function SiteFooter({ onNavigatePage, onNavigateSection }: SiteFooterProp
       <div className="border-t border-white/10 bg-[#2D2D2D] px-5 py-5 sm:px-8 lg:px-10">
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
           <p className="text-xs text-white/55">
-            © {new Date().getFullYear()} TeachMe. Tous droits réservés.
+            © {new Date().getFullYear()} Hiboss. Tous droits réservés.
           </p>
-          <nav aria-label="Liens juridiques TeachMe" className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+          <nav aria-label="Liens juridiques Hiboss" className="flex flex-wrap justify-center gap-x-5 gap-y-2">
             <button
               type="button"
               onClick={() => onNavigatePage('confidentialite')}

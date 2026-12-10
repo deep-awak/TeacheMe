@@ -52,7 +52,7 @@ export function EventProposalForm({ form, error, submitted, submitting, onUpdate
             Une idée de rencontre ? Construisons-la ensemble.
           </h2>
           <p className="mt-5 text-base leading-relaxed text-muted-foreground">
-            Proposez un salon, une découverte métier ou un atelier. L’équipe TeachMe étudiera votre demande et vous recontactera
+            Proposez un salon, une découverte métier ou un atelier. L’équipe Hiboss étudiera votre demande et vous recontactera
             pour en préparer le format et les prochaines étapes.
           </p>
           <div className="mt-7 space-y-4">
@@ -84,7 +84,7 @@ export function EventProposalForm({ form, error, submitted, submitting, onUpdate
               {error && <FeedbackAlert tone="error">{error}</FeedbackAlert>}
               {submitted && (
                 <FeedbackAlert tone="success">
-                  Merci ! Votre proposition a bien été transmise à l’équipe TeachMe.
+                  Merci ! Votre proposition a bien été transmise à l’équipe Hiboss.
                 </FeedbackAlert>
               )}
               <div className="grid gap-4 sm:grid-cols-2">
@@ -219,7 +219,7 @@ export function EventProposalForm({ form, error, submitted, submitting, onUpdate
                     onCheckedChange={(checked) => onUpdateField('consentementCoordonnees', Boolean(checked))}
                     className="mt-0.5"
                   />
-                  <span>J’accepte que TeachMe utilise mes coordonnées pour étudier cette proposition et me recontacter.</span>
+                  <span>J’accepte que Hiboss utilise mes coordonnées pour étudier cette proposition et me recontacter.</span>
                 </label>
               </div>
               <Button type="submit" size="lg" disabled={submitting} className="w-full sm:w-auto">

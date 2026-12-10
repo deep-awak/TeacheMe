@@ -46,17 +46,17 @@ const LEGAL_PAGES: Record<
   conditions: {
     title: 'Conditions d’utilisation',
     intro:
-      'Ces conditions précisent le cadre d’utilisation de la plateforme éducative TeachMe et les engagements attendus de chaque utilisateur.',
+      'Ces conditions précisent le cadre d’utilisation de la plateforme éducative Hiboss et les engagements attendus de chaque utilisateur.',
     notice:
-      'Pour toute question relative aux présentes conditions d’utilisation, contactez l’équipe TeachMe à l’adresse razafimanantsoaamarah@gmail.com.',
+      'Pour toute question relative aux présentes conditions d’utilisation, contactez l’équipe Hiboss à l’adresse razafimanantsoaamarah@gmail.com.',
     sections: [
       {
         title: '1. Compte et accès',
-        text: 'Chaque utilisateur accède à TeachMe avec un compte personnel. Les apprenants, mentors et étudiants peuvent s’inscrire et se connecter via Google ou avec leurs identifiants personnels. Vous êtes responsable de la confidentialité de vos accès.',
+        text: 'Chaque utilisateur accède à Hiboss avec un compte personnel. Les apprenants, mentors et étudiants peuvent s’inscrire et se connecter via Google ou avec leurs identifiants personnels. Vous êtes responsable de la confidentialité de vos accès.',
       },
       {
         title: '2. Usage pédagogique',
-        text: 'TeachMe est un espace dédié à l’apprentissage collaboratif, au partage de supports de cours et aux séances de révision entre pairs. Tout usage commercial non autorisé, automatisé ou contraire à la finalité éducative est interdit.',
+        text: 'Hiboss est un espace dédié à l’apprentissage collaboratif, au partage de supports de cours et aux séances de révision entre pairs. Tout usage commercial non autorisé, automatisé ou contraire à la finalité éducative est interdit.',
       },
       {
         title: '3. Ressources et contenus',
@@ -64,24 +64,24 @@ const LEGAL_PAGES: Record<
       },
       {
         title: '4. Données et confidentialité',
-        text: 'Les données saisies lors de l’inscription et de l’utilisation du service sont traitées uniquement pour fournir les fonctionnalités éducatives de TeachMe, conformément à notre politique de confidentialité.',
+        text: 'Les données saisies lors de l’inscription et de l’utilisation du service sont traitées uniquement pour fournir les fonctionnalités éducatives de Hiboss, conformément à notre politique de confidentialité.',
       },
       {
         title: '5. Disponibilité et modération',
-        text: 'L’administration de TeachMe peut suspendre un accès en cas de non-respect des règles ou d’usage abusif. La plateforme peut évoluer ou faire l’objet d’opérations de maintenance technique.',
+        text: 'L’administration de Hiboss peut suspendre un accès en cas de non-respect des règles ou d’usage abusif. La plateforme peut évoluer ou faire l’objet d’opérations de maintenance technique.',
       },
     ],
   },
   confidentialite: {
     title: 'Politique de confidentialité',
     intro:
-      'TeachMe accorde une importance particulière à la protection de vos données personnelles et à la transparence sur les informations utilisées lors de la connexion Google.',
+      'Hiboss accorde une importance particulière à la protection de vos données personnelles et à la transparence sur les informations utilisées lors de la connexion Google.',
     notice:
       'Responsable du traitement et contact confidentialité : razafimanantsoaamarah@gmail.com.',
     sections: [
       {
         title: '1. Données collectées',
-        text: 'Lors de votre inscription ou connexion avec Google, TeachMe reçoit uniquement les informations nécessaires à la création et à l’identification de votre profil : votre nom complet, votre adresse email et votre niveau scolaire (classe sélectionnée).',
+        text: 'Lors de votre inscription ou connexion avec Google, Hiboss reçoit uniquement les informations nécessaires à la création et à l’identification de votre profil : votre nom complet, votre adresse email et votre niveau scolaire (classe sélectionnée).',
       },
       {
         title: '2. Utilisation des données Google et Google Drive',
@@ -89,11 +89,11 @@ const LEGAL_PAGES: Record<
       },
       {
         title: '3. Partage et sécurité des informations',
-        text: 'TeachMe ne vend, ne loue et ne cède aucune donnée personnelle à des tiers à des fins publicitaires ou commerciales. Les sessions utilisent des cookies sécurisés et les échanges sont protégés par chiffrement HTTPS.',
+        text: 'Hiboss ne vend, ne loue et ne cède aucune donnée personnelle à des tiers à des fins publicitaires ou commerciales. Les sessions utilisent des cookies sécurisés et les échanges sont protégés par chiffrement HTTPS.',
       },
       {
         title: '4. Conservation et suppression',
-        text: 'Vos données sont conservées tant que votre compte reste actif sur TeachMe. Vous pouvez demander l’accès, la rectification ou la suppression complète de votre compte et des données associées à tout moment.',
+        text: 'Vos données sont conservées tant que votre compte reste actif sur Hiboss. Vous pouvez demander l’accès, la rectification ou la suppression complète de votre compte et des données associées à tout moment.',
       },
       {
         title: '5. Exercer vos droits',
@@ -104,21 +104,21 @@ const LEGAL_PAGES: Record<
   'mentions-legales': {
     title: 'Mentions légales',
     intro:
-      'Informations légales relatives à l’édition, à l’hébergement et au fonctionnement de la plateforme numérique indépendante TeachMe.',
+      'Informations légales relatives à l’édition, à l’hébergement et au fonctionnement de la plateforme numérique indépendante Hiboss.',
     notice:
-      'Contact officiel de l’éditeur TeachMe : razafimanantsoaamarah@gmail.com.',
+      'Contact officiel de l’éditeur Hiboss : razafimanantsoaamarah@gmail.com.',
     sections: [
       {
         title: '1. Éditeur de la plateforme',
-        text: 'TeachMe est une plateforme éducative collaborative indépendante dédiée à l’entraide scolaire et au partage de ressources pédagogiques en ligne. Responsable de la publication : Amarah Razafimanantsoa (contact : razafimanantsoaamarah@gmail.com).',
+        text: 'Hiboss est une plateforme éducative collaborative indépendante dédiée à l’entraide scolaire et au partage de ressources pédagogiques en ligne. Responsable de la publication : Amarah Razafimanantsoa (contact : razafimanantsoaamarah@gmail.com).',
       },
       {
         title: '2. Hébergement',
-        text: 'L’interface web publique de TeachMe est hébergée via GitHub Pages (GitHub, Inc.) et les services applicatifs API sont hébergés sur une infrastructure cloud sécurisée.',
+        text: 'L’interface web publique de Hiboss est hébergée via GitHub Pages (GitHub, Inc.) et les services applicatifs API sont hébergés sur une infrastructure cloud sécurisée.',
       },
       {
         title: '3. Propriété intellectuelle',
-        text: 'Les marques, logos, interfaces, textes et visuels propres à TeachMe sont protégés. Les cours et documents partagés par les contributeurs restent sous la responsabilité de leurs auteurs respectifs.',
+        text: 'Les marques, logos, interfaces, textes et visuels propres à Hiboss sont protégés. Les cours et documents partagés par les contributeurs restent sous la responsabilité de leurs auteurs respectifs.',
       },
       {
         title: '4. Signalement et contact',
@@ -129,7 +129,7 @@ const LEGAL_PAGES: Record<
   regles: {
     title: 'Règles de la communauté',
     intro:
-      'Ces règles favorisent un espace d’apprentissage respectueux, bienveillant et constructif pour l’ensemble des utilisateurs de TeachMe.',
+      'Ces règles favorisent un espace d’apprentissage respectueux, bienveillant et constructif pour l’ensemble des utilisateurs de Hiboss.',
     notice:
       'Pour signaler un comportement ou demander de l’aide, écrivez directement à razafimanantsoaamarah@gmail.com.',
     sections: [
@@ -151,7 +151,7 @@ const LEGAL_PAGES: Record<
       },
       {
         title: 'Signaler un problème',
-        text: 'Si un contenu ou un comportement vous préoccupe, informez rapidement l’équipe TeachMe à l’adresse razafimanantsoaamarah@gmail.com afin qu’elle puisse intervenir.',
+        text: 'Si un contenu ou un comportement vous préoccupe, informez rapidement l’équipe Hiboss à l’adresse razafimanantsoaamarah@gmail.com afin qu’elle puisse intervenir.',
       },
     ],
   },
@@ -167,7 +167,7 @@ function PolicyPage({ page, onNavigatePage }: { page: LegalPageKey; onNavigatePa
           Retour à l’accueil
         </Button>
         <p className="mt-8 text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-          TeachMe
+          Hiboss
         </p>
         <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
           {content.title}

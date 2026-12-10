@@ -30,7 +30,7 @@ const contributionActions = [
     cardClass: 'bg-[#FFE6DC] text-[#1E2430]',
     iconClass: 'bg-[#C43914] text-white',
     kickerClass: 'text-[#A82E0E]',
-    href: 'mailto:razafimanantsoaamarah@gmail.com?subject=Proposer%20un%20cours%20sur%20TeachMe',
+    href: 'mailto:razafimanantsoaamarah@gmail.com?subject=Proposer%20un%20cours%20sur%20Hiboss',
   },
   {
     icon: Award,
@@ -41,7 +41,7 @@ const contributionActions = [
     cardClass: 'bg-[#FEF1C7] text-[#1E2430]',
     iconClass: 'bg-[#D97706] text-white',
     kickerClass: 'text-[#9A4E04]',
-    href: 'mailto:razafimanantsoaamarah@gmail.com?subject=Collaboration%20TeachMe',
+    href: 'mailto:razafimanantsoaamarah@gmail.com?subject=Collaboration%20Hiboss',
   },
   {
     icon: GraduationCap,
@@ -52,7 +52,7 @@ const contributionActions = [
     cardClass: 'bg-[#DBEAFE] text-[#1E2430]',
     iconClass: 'bg-[#1D4ED8] text-white',
     kickerClass: 'text-[#1E40AF]',
-    href: 'mailto:razafimanantsoaamarah@gmail.com?subject=Devenir%20mentor%20sur%20TeachMe',
+    href: 'mailto:razafimanantsoaamarah@gmail.com?subject=Devenir%20mentor%20sur%20Hiboss',
   },
   {
     icon: HeartHandshake,
@@ -63,7 +63,7 @@ const contributionActions = [
     cardClass: 'bg-[#D8F5DF] text-[#1E2430]',
     iconClass: 'bg-[#15803D] text-white',
     kickerClass: 'text-[#166534]',
-    href: 'mailto:razafimanantsoaamarah@gmail.com?subject=Accompagnement%20scolaire%20TeachMe',
+    href: 'mailto:razafimanantsoaamarah@gmail.com?subject=Accompagnement%20scolaire%20Hiboss',
   },
 ];
 
@@ -162,10 +162,10 @@ export function HomeImpactSections({
               Une communauté qui fait grandir le savoir.
             </h2>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
-              TeachMe est une plateforme indépendante d’entraide scolaire dédiée aux élèves du CP à la Terminale, aux étudiants et aux mentors.
+              Hiboss est une plateforme indépendante d’entraide scolaire inspirée du mot malagasy « boss » (allons à l’école), pour les élèves du CP à la Terminale, les étudiants et les mentors.
             </p>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
-              Son objectif : faciliter l’accès aux ressources pédagogiques, encourager la persévérance et célébrer chaque réussite dans un cadre coloré et bienveillant.
+              Parce que l’école est notre plus bel héritage et la source de savoir incontestable, notre mission est de rendre les ressources pédagogiques accessibles et motivantes pour tous.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-4">
               <Button
@@ -182,7 +182,7 @@ export function HomeImpactSections({
                 size="lg"
                 onClick={() => onNavigatePage('actualites')}
               >
-                Actualités TeachMe
+                Actualités Hiboss
                 <Newspaper className="h-4 w-4" />
               </Button>
             </div>
@@ -208,13 +208,13 @@ export function HomeImpactSections({
             <div className="flex flex-col justify-between gap-6 text-left">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C43914]">
-                  Agir avec TeachMe
+                  Agir avec Hiboss
                 </p>
                 <h2 className="mt-3 text-balance font-display text-3xl font-bold leading-[1.12] tracking-tight text-[#1E2430] sm:text-4xl lg:text-[2.55rem]">
                   Vos compétences peuvent ouvrir de nouvelles portes.
                 </h2>
                 <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">
-                  Partagez du temps, des cours ou des ressources pédagogiques pour motiver les élèves du CP à la Terminale sur TeachMe.
+                  Partagez du temps, des cours ou des ressources pédagogiques pour motiver les élèves du CP à la Terminale sur Hiboss.
                 </p>
               </div>
 
@@ -232,7 +232,7 @@ export function HomeImpactSections({
                 </div>
                 <div>
                   <a
-                    href="mailto:razafimanantsoaamarah@gmail.com?subject=Agir%20avec%20TeachMe"
+                    href="mailto:razafimanantsoaamarah@gmail.com?subject=Agir%20avec%20Hiboss"
                     className={cn(
                       buttonVariants({ variant: 'outline', size: 'lg' }),
                       'border-transparent bg-white text-[#1D4ED8] hover:bg-[#FDE68A] hover:text-[#1E2430]',
@@ -313,10 +313,10 @@ export function HomeImpactSections({
               Contact
             </p>
             <h2 className="mt-3 max-w-2xl text-balance font-display text-3xl font-bold leading-[1.12] tracking-tight text-[#1E2430] sm:text-4xl lg:text-[2.55rem]">
-              Une idée pour enrichir TeachMe ?
+              Une idée pour enrichir Hiboss ?
             </h2>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Pour proposer un cours, suggérer un atelier, poser une question technique ou rejoindre le projet, écrivez directement à l’équipe TeachMe.
+              Pour proposer un cours, suggérer un atelier, poser une question technique ou rejoindre le projet, écrivez directement à l’équipe Hiboss.
             </p>
             <a
               href="mailto:razafimanantsoaamarah@gmail.com"
@@ -328,10 +328,10 @@ export function HomeImpactSections({
 
             <div className="mt-7 flex flex-wrap gap-3">
               <a
-                href="mailto:razafimanantsoaamarah@gmail.com?subject=Contact%20TeachMe"
+                href="mailto:razafimanantsoaamarah@gmail.com?subject=Contact%20Hiboss"
                 className={cn(buttonVariants({ size: 'lg' }))}
               >
-                Écrire à TeachMe
+                Écrire à Hiboss
                 <Mail className="h-4 w-4" />
               </a>
               <Button
@@ -349,7 +349,7 @@ export function HomeImpactSections({
           <div className="flex items-end justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-[#FFE6DC]/70 via-[#EBF3FF]/80 to-[#D8F5DF]/65 px-6 pt-6 pb-0 sm:px-8 sm:pt-8 sm:pb-0">
             <img
               src={storysetContactImg}
-              alt="Illustration d’un élève échangeant par messagerie avec une mentore TeachMe"
+              alt="Illustration d’un élève échangeant par messagerie avec une mentore Hiboss"
               width={1000}
               height={747}
               loading="lazy"

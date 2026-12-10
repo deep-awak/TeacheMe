@@ -9,11 +9,11 @@ export function NewsletterSignup() {
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const cleanedEmail = email.trim();
-    const subject = encodeURIComponent('Demande d’inscription aux actualités TeachMe');
+    const subject = encodeURIComponent('Demande d’inscription aux actualités Hiboss');
     const body = encodeURIComponent(
       cleanedEmail
-        ? `Bonjour,\n\nJe souhaite recevoir les actualités de TeachMe à l’adresse : ${cleanedEmail}\n`
-        : 'Bonjour,\n\nJe souhaite recevoir les actualités de TeachMe.\n',
+        ? `Bonjour,\n\nJe souhaite recevoir les actualités de Hiboss à l’adresse : ${cleanedEmail}\n`
+        : 'Bonjour,\n\nJe souhaite recevoir les actualités de Hiboss.\n',
     );
     window.location.href = `mailto:razafimanantsoaamarah@gmail.com?subject=${subject}&body=${body}`;
     setMessage('Votre messagerie va s’ouvrir pour finaliser votre inscription.');
@@ -25,7 +25,7 @@ export function NewsletterSignup() {
         Restez informé
       </h2>
       <p className="mt-5 text-sm leading-relaxed text-white/70">
-        Recevez les dernières actualités et nouveautés pédagogiques de TeachMe.
+        Recevez les dernières actualités et nouveautés pédagogiques de Hiboss.
       </p>
       <form onSubmit={handleSubmit} className="mt-4 space-y-3">
         <label htmlFor="footer-newsletter-email" className="sr-only">

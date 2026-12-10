@@ -65,7 +65,7 @@ export function SiteHeader({ onNavigatePage, onNavigateSection, onOpenAuth }: Si
         <button
           type="button"
           onClick={navigateHome}
-          aria-label="Retour à l’accueil TeachMe"
+          aria-label="Retour à l’accueil Hiboss"
           className="shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <BrandMark />

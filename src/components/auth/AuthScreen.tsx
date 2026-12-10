@@ -37,55 +37,55 @@ export function AuthScreen() {
   useDocumentSeo(
     page === 'catalog'
       ? {
-        title: 'Cours publics et ressources scolaires — TeachMe',
-        description: 'Explorez les cours publics et ressources pédagogiques TeachMe classés par niveau scolaire et matière pour réviser gratuitement.',
+        title: 'Cours publics et ressources scolaires — Hiboss',
+        description: 'Explorez les cours publics et ressources pédagogiques Hiboss classés par niveau scolaire et matière pour réviser gratuitement.',
         canonicalPath: '/cours',
       }
       : page === 'events'
         ? {
-          title: 'Événements et ateliers éducatifs — TeachMe',
-          description: 'Découvrez les rencontres en direct, concours et ateliers d’orientation organisés avec la communauté éducative TeachMe.',
+          title: 'Événements et ateliers éducatifs — Hiboss',
+          description: 'Découvrez les rencontres en direct, concours et ateliers d’orientation organisés avec la communauté éducative Hiboss.',
           canonicalPath: '/evenements',
         }
         : page === 'actualites'
           ? {
-            title: 'Actualités et nouveautés — TeachMe',
-            description: 'Suivez les dernières actualités, nouveautés produit et événements éducatifs de la plateforme collaborative TeachMe.',
+            title: 'Actualités et nouveautés — Hiboss',
+            description: 'Suivez les dernières actualités, nouveautés produit et événements éducatifs de la plateforme collaborative Hiboss.',
             canonicalPath: '/actualites',
           }
           : page === 'confidentialite'
             ? {
-              title: 'Politique de confidentialité — TeachMe',
-              description: 'Découvrez comment TeachMe protège vos données personnelles et gère les informations de connexion Google en toute transparence.',
+              title: 'Politique de confidentialité — Hiboss',
+              description: 'Découvrez comment Hiboss protège vos données personnelles et gère les informations de connexion Google en toute transparence.',
               canonicalPath: '/confidentialite',
             }
             : page === 'mentions-legales'
               ? {
-                title: 'Mentions légales — TeachMe',
-                description: 'Consultez les mentions légales, informations d’édition et coordonnées de contact de la plateforme éducative TeachMe.',
+                title: 'Mentions légales — Hiboss',
+                description: 'Consultez les mentions légales, informations d’édition et coordonnées de contact de la plateforme éducative Hiboss.',
                 canonicalPath: '/mentions-legales',
               }
               : page === 'conditions'
                 ? {
-                  title: 'Conditions d’utilisation — TeachMe',
-                  description: 'Consultez les conditions d’utilisation et les engagements de la plateforme collaborative d’entraide scolaire TeachMe.',
+                  title: 'Conditions d’utilisation — Hiboss',
+                  description: 'Consultez les conditions d’utilisation et les engagements de la plateforme collaborative d’entraide scolaire Hiboss.',
                   canonicalPath: '/conditions',
                 }
                 : page === 'regles'
                   ? {
-                    title: 'Règles de la communauté — TeachMe',
-                    description: 'Découvrez les règles d’entraide, de bienveillance et de sécurité partagées par les élèves et mentors sur TeachMe.',
+                    title: 'Règles de la communauté — Hiboss',
+                    description: 'Découvrez les règles d’entraide, de bienveillance et de sécurité partagées par les élèves et mentors sur Hiboss.',
                     canonicalPath: '/regles',
                   }
                   : page === 'course'
                     ? {
-                      title: 'Cours pédagogique en ligne — TeachMe',
-                      description: 'Suivez un cours pédagogique public en ligne avec supports et vidéos éducatives sur la plateforme TeachMe.',
+                      title: 'Cours pédagogique en ligne — Hiboss',
+                      description: 'Suivez un cours pédagogique public en ligne avec supports et vidéos éducatives sur la plateforme Hiboss.',
                       canonicalPath: courseId ? `/cours/${courseId}` : '/cours',
                     }
                     : {
-                      title: 'TeachMe – Entraide scolaire et cours collaboratifs',
-                      description: 'Rejoignez TeachMe, la plateforme collaborative d’entraide scolaire : cours gratuits, révisions en direct, bibliothèque partagée et suivi pédagogique.',
+                      title: 'Hiboss – L’école, notre plus bel héritage',
+                      description: 'Sur Hiboss — du malagasy « boss », allons à l’école — accédez à la source de savoir incontestable : cours gratuits du CP à la Terminale, révisions en direct et entraide scolaire.',
                       canonicalPath: '/',
                     },
   );
@@ -132,7 +132,7 @@ export function AuthScreen() {
   };
   const submitEventProposal = async (input: CreateEventProposalInput) => {
     await http.createEventProposal(input);
-    notify('Votre proposition a bien été transmise à l’équipe TeachMe.', 'success');
+    notify('Votre proposition a bien été transmise à l’équipe Hiboss.', 'success');
   };
   const openAuth = (nextMode: AuthMode) => {
     setErrorMsg(null);

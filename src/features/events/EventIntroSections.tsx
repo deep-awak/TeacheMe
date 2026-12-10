@@ -109,7 +109,7 @@ export function EventHero({ onNavigateHome }: { onNavigateHome: () => void }) {
           <div className="flex items-center justify-center">
             <img
               src={storysetCollabImg}
-              alt="Illustration de rencontres éducatives en ligne sur TeachMe"
+              alt="Illustration de rencontres éducatives en ligne sur Hiboss"
               width={1200}
               height={675}
               decoding="sync"
@@ -145,7 +145,7 @@ export function EventFormatCards() {
           </a>
         </div>
         <FeedbackAlert tone="info" className="mt-8 border-[#F3CFC4] bg-[#FDF2EE] text-[#8F280F]">
-          Les cartes présentent des formats possibles, pas des dates déjà confirmées. Les rendez-vous et leurs inscriptions seront annoncés par l’équipe TeachMe après validation des propositions.
+          Les cartes présentent des formats possibles, pas des dates déjà confirmées. Les rendez-vous et leurs inscriptions seront annoncés par l’équipe Hiboss après validation des propositions.
         </FeedbackAlert>
         <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {eventFormats.map(({ title, category, description, image, imageAlt, icon: Icon, formats, tint }, index) => (

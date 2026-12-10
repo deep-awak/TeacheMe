@@ -347,13 +347,13 @@ export function SuperadminDashboard() {
           <div>
             <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#C43914]">
               <ShieldCheck className="h-4 w-4" />
-              Espace de pilotage · Coordination TeachMe
+              Espace de pilotage · Coordination Hiboss
             </p>
             <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Bonjour, <span className="text-[#C43914]">{user.nomComplet}</span> !
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Suivez l’activité de TeachMe, validez les demandes en attente et pilotez les cours et sessions en un coup d’œil.
+              Suivez l’activité de Hiboss, validez les demandes en attente et pilotez les cours et sessions en un coup d’œil.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Button
@@ -385,7 +385,7 @@ export function SuperadminDashboard() {
           <div className="flex items-center justify-center">
             <img
               src={storysetCollabImg}
-              alt="Illustration de coordination et d’entraide scolaire sur TeachMe"
+              alt="Illustration de coordination et d’entraide scolaire sur Hiboss"
               width={1200}
               height={675}
               className="w-full max-w-md object-contain"
@@ -624,7 +624,7 @@ export function SuperadminDashboard() {
             <CardContent className="flex items-center gap-3.5 p-5">
               <img
                 src={storysetAwardsImg}
-                alt="Illustration des activités et propositions TeachMe"
+                alt="Illustration des activités et propositions Hiboss"
                 width={120}
                 height={90}
                 className="h-16 w-20 shrink-0 object-contain"
@@ -724,7 +724,7 @@ export function SuperadminDashboard() {
                   Publier une actualité
                 </span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">
-                  Informer les élèves sur TeachMe
+                  Informer les élèves sur Hiboss
                 </span>
               </span>
               <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />

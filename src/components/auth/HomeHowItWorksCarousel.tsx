@@ -68,7 +68,7 @@ export function HomeHowItWorksCarousel() {
             Parcours guidé
           </p>
           <h2 className="mt-3 text-balance font-display text-3xl font-bold leading-[1.12] tracking-tight text-[#1E2430] sm:text-4xl lg:text-[2.55rem]">
-            Comment fonctionne TeachMe ?
+            Comment fonctionne Hiboss ?
           </h2>
           <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
             Un espace pensé pour faciliter les échanges, classer vos ressources et rendre l’apprentissage plus collectif.

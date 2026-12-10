@@ -120,7 +120,7 @@ export function HomeClassesSection({
             Du primaire au lycée
           </p>
           <h2 className="mt-3 text-balance font-display text-3xl font-bold leading-[1.12] tracking-tight text-[#1E2430] sm:text-4xl lg:text-[2.6rem]">
-            Les classes TeachMe
+            Les classes Hiboss
           </h2>
           <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
             Choisissez votre niveau lors de l’inscription pour rejoindre le bon espace d’apprentissage.

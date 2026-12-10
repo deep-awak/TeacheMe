@@ -28,7 +28,7 @@ export function CourseCatalogHeader({
       <section className="border-b border-border/60 bg-background px-5 py-10 pb-16 sm:px-8 lg:px-10 lg:py-14 lg:pb-20">
         <div className="mx-auto grid max-w-7xl items-center gap-8 lg:grid-cols-[1.08fr_0.92fr]">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C43914]">Bibliothèque TeachMe</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C43914]">Bibliothèque Hiboss</p>
             <h1 className="mt-3 text-balance font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
               Tous les cours
             </h1>

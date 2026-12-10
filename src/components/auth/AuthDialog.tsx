@@ -90,7 +90,7 @@ export function AuthDialog(props: Props) {
     <Dialog open={open} onOpenChange={(nextOpen) => { if (!nextOpen) props.onClose(); }}>
       <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl p-5 sm:max-w-lg sm:p-8">
         <DialogHeader>
-          <p className="text-sm font-semibold text-primary">Bienvenue sur TeachMe</p>
+          <p className="text-sm font-semibold text-primary">Bienvenue sur Hiboss</p>
           <DialogTitle className="font-display text-2xl font-bold text-foreground">
             {title}
           </DialogTitle>
@@ -106,7 +106,7 @@ export function AuthDialog(props: Props) {
               <p className="text-xs text-muted-foreground">{googleProfile?.email}</p>
             </div>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Google a vérifié votre adresse et vous avez autorisé TeachMe à créer votre espace de bibliothèque dans Drive. Complétez ces informations pour activer votre compte.
+              Google a vérifié votre adresse et vous avez autorisé Hiboss à créer votre espace de bibliothèque dans Drive. Complétez ces informations pour activer votre compte.
             </p>
 
             <FormField label="Nom complet" htmlFor="auth-setup-name">
@@ -169,7 +169,7 @@ export function AuthDialog(props: Props) {
                 className="mt-0.5"
               />
               <span>
-                Je confirme avoir l’accord de mon représentant légal ou être majeur, et j’accepte la politique de confidentialité ainsi que le traitement de mes données pédagogiques sur la plateforme TeachMe.
+                Je confirme avoir l’accord de mon représentant légal ou être majeur, et j’accepte la politique de confidentialité ainsi que le traitement de mes données pédagogiques sur la plateforme Hiboss.
               </span>
             </label>
 
@@ -267,7 +267,7 @@ export function AuthDialog(props: Props) {
                 <div className="relative flex items-center py-1">
                   <div className="flex-grow border-t border-border" />
                   <span className="mx-3 shrink text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                    ou avec votre mot de passe TeachMe
+                    ou avec votre mot de passe Hiboss
                   </span>
                   <div className="flex-grow border-t border-border" />
                 </div>

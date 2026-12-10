@@ -70,7 +70,7 @@ const VISIBILITY_CHOICES: ReadonlyArray<{
     {
       value: 'PRIVATE',
       label: 'Privé (moi uniquement)',
-      description: 'Accessible uniquement depuis votre compte TeachMe.',
+      description: 'Accessible uniquement depuis votre compte Hiboss.',
       Icon: Lock,
     },
     {
@@ -305,7 +305,7 @@ export function ExplorerUploadDialog({
               </NativeSelect>
             </FormField>
 
-            <FormField label="Visibilité sur TeachMe" htmlFor="explorer-upload-visibility">
+            <FormField label="Visibilité sur Hiboss" htmlFor="explorer-upload-visibility">
               <NativeSelect
                 id="explorer-upload-visibility"
                 value={visibility}
@@ -671,7 +671,7 @@ export function ExplorerVisibilityDialog({
             Visibilité & partage
           </DialogTitle>
           <DialogDescription>
-            Définissez qui peut consulter « {resource?.titre} » sur TeachMe. Aucun lien Drive externe n’est jamais généré.
+            Définissez qui peut consulter « {resource?.titre} » sur Hiboss. Aucun lien Drive externe n’est jamais généré.
           </DialogDescription>
         </DialogHeader>
 

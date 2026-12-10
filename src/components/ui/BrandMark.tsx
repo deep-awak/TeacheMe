@@ -10,7 +10,7 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
         {!imgError ? (
           <img
             src={publicAsset('assets/images/logo.png')}
-            alt="Logo TeachMe"
+            alt="Logo Hiboss"
             width={40}
             height={40}
             decoding="sync"
@@ -19,13 +19,13 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
             className="h-full w-full object-cover"
           />
         ) : (
-          <span className="font-display font-bold text-white text-sm tracking-tight">TM</span>
+          <span className="font-display font-bold text-white text-sm tracking-tight">HB</span>
         )}
       </div>
       {!compact && (
         <div className="min-w-0">
           <span className="block font-display font-bold text-lg leading-tight text-[#1E2430] whitespace-nowrap">
-            TeachMe
+            Hiboss
           </span>
         </div>
       )}

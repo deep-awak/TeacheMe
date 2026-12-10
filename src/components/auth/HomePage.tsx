@@ -70,12 +70,12 @@ export function HomePage({
           <div className="relative z-10 mx-auto flex h-full w-full max-w-6xl flex-col items-center justify-end text-center">
             <div className="flex shrink-0 flex-col items-center pt-4 sm:pt-8 lg:pt-12">
               <h1 className="max-w-3xl text-balance font-display text-3xl font-bold leading-[1.06] tracking-tight text-[#1E2430] sm:text-5xl lg:text-[3.5rem]">
-                Apprendre aujourd’hui,{' '}
-                <span className="text-[#C43914]">construire l’avenir</span> ensemble.
+                L’école, notre{' '}
+                <span className="text-[#C43914]">plus bel héritage</span>.
               </h1>
 
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#2C3444] sm:text-base lg:text-lg">
-                TeachMe rassemble les élèves autour de cours illustrés, de quiz motivants et de séances d’entraide en direct, du primaire au lycée.
+                Sur Hiboss — du malagasy « boss », allons à l’école — accédez à la source de savoir incontestable : cours illustrés, quiz motivants et entraide en direct, du CP à la Terminale.
               </p>
 
               <div className="relative z-20 mt-5 flex flex-wrap items-center justify-center gap-3">
@@ -85,7 +85,7 @@ export function HomePage({
                   onClick={() => onOpenAuth('register')}
                   className="shadow-sm hover:-translate-y-0.5"
                 >
-                  Rejoindre TeachMe
+                  Rejoindre Hiboss
                   <UsersRound className="h-4 w-4" />
                 </Button>
                 <Button
@@ -104,7 +104,7 @@ export function HomePage({
             <div className="relative z-10 -mt-1 flex min-h-0 w-full max-w-[1120px] flex-1 items-end justify-center sm:-mt-2 lg:-mt-4">
               <img
                 src={heroStudentsImg}
-                alt="Groupe d’élèves souriants et enthousiastes apprenant ensemble sur TeachMe"
+                alt="Groupe d’élèves souriants et enthousiastes apprenant ensemble sur Hiboss"
                 width={1376}
                 height={578}
                 referrerPolicy="no-referrer"

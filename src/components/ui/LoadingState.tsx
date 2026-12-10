@@ -22,7 +22,7 @@ export function LoadingState({ label = 'Chargement...', compact = false }: Loadi
         <div className="teachme-logo-emerge relative h-32 w-32 sm:h-40 sm:w-40">
           <img
             src={publicAsset('assets/images/logo.png')}
-            alt="TeachMe"
+            alt="Hiboss"
             width={256}
             height={256}
             decoding="sync"
@@ -43,7 +43,7 @@ export function LoadingState({ label = 'Chargement...', compact = false }: Loadi
         </div>
       ) : (
         <span className="font-display text-3xl font-bold tracking-tight text-white">
-          TeachMe
+          Hiboss
         </span>
       )}
     </div>

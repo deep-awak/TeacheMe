@@ -234,7 +234,7 @@ export function ExplorerSidebarTree({
         >
           <span className="flex min-w-0 items-center gap-2.5">
             <Globe className="h-4 w-4 shrink-0 text-emerald-600" />
-            <span className="truncate">Publics TeachMe</span>
+            <span className="truncate">Publics Hiboss</span>
           </span>
           <span className="font-mono text-xs tabular-nums text-muted-foreground">
             {counts.publicPlatform}

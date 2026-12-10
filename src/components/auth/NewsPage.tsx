@@ -30,13 +30,13 @@ type NewsArticle = {
 const HERO_LEAD: NewsArticle = {
   id: 'saison-revisions-collaboratives',
   category: 'Plateforme',
-  author: 'Par Équipe TeachMe',
+  author: 'Par Équipe Hiboss',
   date: '3 décembre 2026',
-  title: 'TeachMe lance sa nouvelle saison de révisions collaboratives du primaire au lycée.',
+  title: 'Hiboss lance sa nouvelle saison de révisions collaboratives du primaire au lycée.',
   excerpt:
     'Des groupes de travail par niveau, des cours vidéo en libre accès et des séances d’entraide hebdomadaires pour progresser ensemble.',
   body: [
-    'La nouvelle version publique de TeachMe rassemble en un seul espace les cours accessibles sans compte, les fiches par classe et les sessions d’entraide en direct entre élèves et mentors.',
+    'La nouvelle version publique de Hiboss rassemble en un seul espace les cours accessibles sans compte, les fiches par classe et les sessions d’entraide en direct entre élèves et mentors.',
     'Chaque classe dispose désormais d’un parcours structuré pour préparer les devoirs et examens en équipe, partager ses résumés de cours et suivre sa progression semaine après semaine.',
   ],
   image: storysetHeroImg,
@@ -48,7 +48,7 @@ const HERO_LEAD: NewsArticle = {
 const HERO_SIDE: NewsArticle = {
   id: 'ateliers-sciences-pratiques',
   category: 'Activité scolaire',
-  author: 'Par Mentors TeachMe',
+  author: 'Par Mentors Hiboss',
   date: '1 décembre 2026',
   title: 'Ateliers pratiques de physique et chimie : les nouvelles fiches d’expériences sont en ligne.',
   excerpt:
@@ -67,13 +67,13 @@ const STRIP_ARTICLES: NewsArticle[] = [
   {
     id: 'concours-mathematiques',
     category: 'Concours',
-    author: 'Par TeachMe',
+    author: 'Par Hiboss',
     date: '3 décembre 2026',
     title: 'Défi inter-classes de géométrie et résolution de problèmes en binôme.',
     excerpt:
       'Les élèves s’entraînent ensemble au tableau et en ligne sur des exercices progressifs de géométrie et d’algèbre.',
     body: [
-      'Tout au long du mois, TeachMe propose des séries d’exercices collaboratifs en mathématiques afin d’encourager la recherche en équipe et l’explication entre pairs.',
+      'Tout au long du mois, Hiboss propose des séries d’exercices collaboratifs en mathématiques afin d’encourager la recherche en équipe et l’explication entre pairs.',
       'Les participants peuvent comparer leurs méthodes de résolution et retrouver les corrigés commentés dans le catalogue public.',
     ],
     image: storysetMathImg,
@@ -84,13 +84,13 @@ const STRIP_ARTICLES: NewsArticle[] = [
   {
     id: 'bibliotheque-partagee',
     category: 'Bibliothèque',
-    author: 'Par TeachMe',
+    author: 'Par Hiboss',
     date: '28 novembre 2026',
     title: 'Plus de 120 supports de révision classés par niveau et matière.',
     excerpt:
       'Fiches de synthèse, annales, lectures et ressources audio organisées dans une bibliothèque claire et rapide.',
     body: [
-      'La bibliothèque TeachMe permet aux élèves inscrits de ranger leurs documents par dossiers thématiques et de retrouver instantanément leurs cours de mathématiques, français, langues ou sciences.',
+      'La bibliothèque Hiboss permet aux élèves inscrits de ranger leurs documents par dossiers thématiques et de retrouver instantanément leurs cours de mathématiques, français, langues ou sciences.',
       'La synchronisation optionnelle avec Google Drive personnel facilite également la sauvegarde et le partage contrôlé entre camarades de classe.',
     ],
     image: publicAsset('assets/images/steps/step-2-explore.webp'),
@@ -101,7 +101,7 @@ const STRIP_ARTICLES: NewsArticle[] = [
   {
     id: 'mentorat-en-direct',
     category: 'En direct',
-    author: 'Par TeachMe',
+    author: 'Par Hiboss',
     date: '21 novembre 2026',
     title: 'Séances vidéo hebdomadaires : révisez en direct avec des mentors bénévoles.',
     excerpt:
@@ -121,24 +121,24 @@ const TOP_STORIES: NewsArticle[] = [
   {
     id: 'top-google-auth',
     category: 'Plateforme',
-    author: 'Par Équipe TeachMe',
+    author: 'Par Équipe Hiboss',
     date: '2 décembre 2026',
     relativeTime: 'Il y a 1 jour',
     title: 'Inscription simplifiée avec Google et protection renforcée des données scolaires.',
     excerpt: 'Rejoignez votre classe en quelques secondes tout en gardant la maîtrise de votre profil.',
     body: [
-      'TeachMe simplifie la création de compte grâce à la connexion Google sécurisée. Seuls le nom, l’adresse email et la classe sélectionnée sont utilisés pour personnaliser votre espace.',
+      'Hiboss simplifie la création de compte grâce à la connexion Google sécurisée. Seuls le nom, l’adresse email et la classe sélectionnée sont utilisés pour personnaliser votre espace.',
       'Vous pouvez consulter à tout moment le détail de nos engagements dans la page Politique de confidentialité.',
     ],
     image: publicAsset('assets/images/steps/step-1-join.webp'),
-    imageAlt: 'Illustration de nouveaux élèves accueillis dans la communauté TeachMe',
+    imageAlt: 'Illustration de nouveaux élèves accueillis dans la communauté Hiboss',
     actionLabel: 'Lire la politique de confidentialité',
     targetPage: 'confidentialite',
   },
   {
     id: 'top-classements-ligues',
     category: 'Progression',
-    author: 'Par Équipe TeachMe',
+    author: 'Par Équipe Hiboss',
     date: '26 novembre 2026',
     relativeTime: 'Il y a 1 semaine',
     title: 'Nouveaux classements par classe pour valoriser la régularité des révisions.',
@@ -155,13 +155,13 @@ const TOP_STORIES: NewsArticle[] = [
   {
     id: 'top-programmes-trimestre',
     category: 'Programme',
-    author: 'Par Équipe TeachMe',
+    author: 'Par Équipe Hiboss',
     date: '18 novembre 2026',
     relativeTime: 'Il y a 2 semaines',
     title: 'Accès libre aux cours du trimestre pour préparer sereinement les évaluations.',
     excerpt: 'Tous les chapitres clés sont consultables gratuitement depuis la page des cours publics.',
     body: [
-      'Du CP à la Terminale, les cours publics mis en ligne par TeachMe offrent des explications claires, des vidéos pédagogiques et des exercices d’application.',
+      'Du CP à la Terminale, les cours publics mis en ligne par Hiboss offrent des explications claires, des vidéos pédagogiques et des exercices d’application.',
       'Aucun compte n’est requis pour consulter les ressources ouvertes à tous.',
     ],
     image: storysetMathImg,
@@ -175,13 +175,13 @@ const SPOTLIGHT_ARTICLES: NewsArticle[] = [
   {
     id: 'spotlight-certificats',
     category: 'Activité',
-    author: 'Par TeachMe',
+    author: 'Par Hiboss',
     date: '30 novembre 2026',
     title: 'Remise des certificats d’entraide aux élèves et mentors les plus impliqués.',
     excerpt: 'Coup de projecteur sur les binômes qui animent les révisions et partagent leurs fiches chaque semaine.',
     body: [
       'Cette fin de mois met à l’honneur les élèves et tuteurs qui ont aidé leurs camarades à surmonter des notions difficiles en sciences, langues et mathématiques.',
-      'Vous souhaitez animer un atelier ou partager un cours ? Contactez directement l’équipe TeachMe.',
+      'Vous souhaitez animer un atelier ou partager un cours ? Contactez directement l’équipe Hiboss.',
     ],
     image: storysetAwardsImg,
     imageAlt: 'Illustration d’élèves célébrant la remise des certificats de réussite',
@@ -191,12 +191,12 @@ const SPOTLIGHT_ARTICLES: NewsArticle[] = [
   {
     id: 'spotlight-orientation',
     category: 'Orientation',
-    author: 'Par TeachMe',
+    author: 'Par Hiboss',
     date: '22 novembre 2026',
     title: 'Atelier d’orientation : découvrir les parcours numériques et scientifiques.',
     excerpt: 'Des échanges concrets avec des étudiants et professionnels pour poser vos questions sur les études supérieures.',
     body: [
-      'Les ateliers d’orientation TeachMe donnent la parole à des professionnels et étudiants venus partager leur quotidien, leurs études et leurs conseils pratiques.',
+      'Les ateliers d’orientation Hiboss donnent la parole à des professionnels et étudiants venus partager leur quotidien, leurs études et leurs conseils pratiques.',
       'Proposez un thème de rencontre directement depuis la page Événements.',
     ],
     image: publicAsset('assets/images/courses/course-languages.webp'),
@@ -207,13 +207,13 @@ const SPOTLIGHT_ARTICLES: NewsArticle[] = [
   {
     id: 'spotlight-methodes',
     category: 'Méthode',
-    author: 'Par TeachMe',
+    author: 'Par Hiboss',
     date: '15 novembre 2026',
-    title: 'Comment organiser ses révisions en 20 minutes par jour avec TeachMe.',
+    title: 'Comment organiser ses révisions en 20 minutes par jour avec Hiboss.',
     excerpt: 'Des repères simples pour planifier ses chapitres, rédiger ses fiches et progresser sans stress.',
     body: [
       'Alterner lecture active, exercices courts et explication à un camarade améliore durablement la mémorisation.',
-      'Retrouvez nos conseils et cours de méthodologie dans le catalogue public TeachMe.',
+      'Retrouvez nos conseils et cours de méthodologie dans le catalogue public Hiboss.',
     ],
     image: storysetContactImg,
     imageAlt: 'Illustration d’une étudiante préparant ses révisions avec sa mentore',
@@ -226,9 +226,9 @@ const FEATURED_ITEMS: NewsArticle[] = [
   {
     id: 'featured-remise-prix',
     category: 'Activité scolaire',
-    author: 'Par Équipe TeachMe',
+    author: 'Par Équipe Hiboss',
     date: '3 décembre 2026',
-    title: 'Retour en images sur la journée d’entraide et les défis collaboratifs TeachMe.',
+    title: 'Retour en images sur la journée d’entraide et les défis collaboratifs Hiboss.',
     excerpt:
       'Plusieurs classes ont participé à nos ateliers pratiques de mathématiques, sciences et lecture partagée tout au long de la semaine.',
     body: [
@@ -243,7 +243,7 @@ const FEATURED_ITEMS: NewsArticle[] = [
   {
     id: 'featured-atelier-sciences',
     category: 'Dossier du mois',
-    author: 'Par Équipe TeachMe',
+    author: 'Par Équipe Hiboss',
     date: '25 novembre 2026',
     title: 'Apprendre les sciences par l’expérimentation et le travail en équipe.',
     excerpt:
@@ -300,7 +300,7 @@ export function NewsPage({
               Retour à l’accueil
             </Button>
             <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#1E2430] sm:text-4xl">
-              Actualités & activités TeachMe
+              Actualités & activités Hiboss
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#525C6E]">
               Nouvelles de la plateforme, activités scolaires, concours et temps forts pédagogiques.
@@ -400,7 +400,7 @@ export function NewsPage({
 
         {/* ROW 3: 3-Column Lower Magazine Grid (Top Stories / Spotlight / Featured) */}
         <section
-          aria-label="Sélection éditoriale TeachMe"
+          aria-label="Sélection éditoriale Hiboss"
           className="mt-10 grid grid-cols-1 gap-8 border-t border-border pt-9 lg:grid-cols-3"
         >
           {/* Column 1: À LA UNE (Ranked Numbered List) */}
@@ -526,7 +526,7 @@ export function NewsPage({
         <section className="mt-12 flex flex-col gap-4 border-t border-border pt-8 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-display text-lg font-bold text-[#1E2430]">
-              Partager une activité scolaire ou une actualité sur TeachMe
+              Partager une activité scolaire ou une actualité sur Hiboss
             </p>
             <p className="mt-1 text-sm text-[#525C6E]">
               Envoyez vos informations ou propositions d’ateliers directement à l’équipe du projet.
@@ -534,7 +534,7 @@ export function NewsPage({
           </div>
           <div className="flex flex-wrap gap-3">
             <a
-              href="mailto:razafimanantsoaamarah@gmail.com?subject=Actualit%C3%A9%20ou%20activit%C3%A9%20TeachMe"
+              href="mailto:razafimanantsoaamarah@gmail.com?subject=Actualit%C3%A9%20ou%20activit%C3%A9%20Hiboss"
               className={cn(buttonVariants({ size: 'default' }), 'bg-[#C43914] font-semibold text-white hover:bg-[#A82E0E]')}
             >
               <Mail className="h-4 w-4" />

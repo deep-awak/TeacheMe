@@ -83,7 +83,7 @@ export function ExplorerToolbar({
             )}
             {scope === 'public' && (
               <span className="font-medium text-foreground whitespace-nowrap">
-                Ressources publiques TeachMe
+                Ressources publiques Hiboss
               </span>
             )}
             {scope === 'moderation' && (

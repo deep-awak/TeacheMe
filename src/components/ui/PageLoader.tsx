@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { publicAsset } from '@/lib/publicAsset';
 
-export function PageLoader({ label = 'Chargement de TeachMe' }: { label?: string }) {
+export function PageLoader({ label = 'Chargement de Hiboss' }: { label?: string }) {
   const [imgError, setImgError] = useState(false);
 
   return (
@@ -17,7 +17,7 @@ export function PageLoader({ label = 'Chargement de TeachMe' }: { label?: string
         <div className="teachme-logo-emerge relative h-[min(74vw,62vh,28rem)] w-[min(74vw,62vh,28rem)]">
           <img
             src={publicAsset('assets/images/logo.png')}
-            alt="TeachMe"
+            alt="Hiboss"
             width={256}
             height={256}
             decoding="sync"
@@ -40,7 +40,7 @@ export function PageLoader({ label = 'Chargement de TeachMe' }: { label?: string
         </div>
       ) : (
         <span className="font-display text-6xl font-bold tracking-tight text-white sm:text-8xl">
-          TeachMe
+          Hiboss
         </span>
       )}
     </div>

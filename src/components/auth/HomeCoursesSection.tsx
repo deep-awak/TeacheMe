@@ -65,7 +65,7 @@ export function HomeCoursesSection({
               Cours accessibles à tous
             </h2>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Les cours sélectionnés et publiés par l’équipe TeachMe sont consultables sans compte. Cliquez sur une carte pour ouvrir sa page de cours.
+              Les cours sélectionnés et publiés par l’équipe Hiboss sont consultables sans compte. Cliquez sur une carte pour ouvrir sa page de cours.
             </p>
 
             {selectedClassId && (

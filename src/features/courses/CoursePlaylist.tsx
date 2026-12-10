@@ -15,7 +15,7 @@ export function CoursePlaylist({
   return (
     <aside className="flex max-h-[45vh] flex-col overflow-hidden bg-[#1E2430] text-white lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:max-h-none">
       <div className="border-b border-white/10 px-5 py-5 sm:px-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/55">TeachMe Learning</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/55">Hiboss Learning</p>
         <div className="mt-2 flex items-center justify-between gap-3"><h2 className="font-display text-xl font-semibold">Contenu des cours</h2><span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-white/75">{courses.length}</span></div>
         <p className="mt-1 text-xs text-white/60">Choisissez une leçon pour continuer.</p>
       </div>

@@ -197,7 +197,7 @@ export function AppShell({
         <div className={cn('flex min-w-0 flex-1 flex-col', fullBleed && 'min-h-0 overflow-hidden')}>
           <header className="hidden h-16 shrink-0 items-center justify-between gap-8 border-b border-border bg-card px-8 lg:flex">
             <div className="flex items-center gap-2 text-sm">
-              <span className="text-muted-foreground">TeachMe</span>
+              <span className="text-muted-foreground">Hiboss</span>
               <span className="text-muted-foreground/70">/</span>
               <h1 className="font-display font-semibold text-foreground">
                 {pageTitle ?? TAB_TITLES[activeTab]}

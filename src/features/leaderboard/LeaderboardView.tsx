@@ -183,7 +183,7 @@ export function LeaderboardView() {
                   <strong className="text-primary">Ligue {LEAGUES.find((l) => l.id === data.nextLeague?.name)?.label}</strong>.
                 </>
               ) : (
-                'Vous avez atteint la plus haute ligue de TeachMe.'
+                'Vous avez atteint la plus haute ligue de Hiboss.'
               )}
             </p>
           )}

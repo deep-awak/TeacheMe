@@ -21,7 +21,7 @@ export function DesktopProgramMenu({
     >
       <div className="mx-auto grid max-w-[1600px] gap-7 md:grid-cols-[0.75fr_2.25fr] md:gap-12 xl:gap-20">
         <div className="flex flex-col justify-center border-b border-border pb-6 md:border-b-0 md:border-r md:pb-0 md:pr-10 xl:pr-16">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Apprendre avec TeachMe</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Apprendre avec Hiboss</p>
           <h2 className="mt-3 font-display text-2xl font-bold text-foreground">Nos programmes</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             Des parcours pour accompagner les élèves et ouvrir de nouvelles perspectives.
