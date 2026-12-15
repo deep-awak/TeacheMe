@@ -15,7 +15,7 @@ export function NewsletterSignup() {
         ? `Bonjour,\n\nJe souhaite recevoir les actualités de Hiboss à l’adresse : ${cleanedEmail}\n`
         : 'Bonjour,\n\nJe souhaite recevoir les actualités de Hiboss.\n',
     );
-    window.location.href = `mailto:razafimanantsoaamarah@gmail.com?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:contact@hiboss.mg?subject=${subject}&body=${body}`;
     setMessage('Votre messagerie va s’ouvrir pour finaliser votre inscription.');
   };
 

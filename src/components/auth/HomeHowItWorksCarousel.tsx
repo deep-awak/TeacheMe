@@ -60,9 +60,9 @@ export function HomeHowItWorksCarousel() {
               <span className="mt-1 block text-[#0284C7]">Hiboss ?</span>
             </h2>
 
-            <div className="mt-8 w-full max-w-[320px] sm:mt-10 sm:max-w-[380px] lg:mt-12 lg:max-w-[400px]">
+            <div className="mt-8 w-full max-w-[360px] sm:mt-10 sm:max-w-[420px] lg:mt-10 lg:max-w-[460px]">
               {illustrationError ? (
-                <div className="flex aspect-square w-full flex-col items-center justify-center gap-3 rounded-3xl border border-[#DCE8F5] bg-[#F7FBFF] p-8 text-center">
+                <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 rounded-3xl border border-[#DCE8F5] bg-[#F7FBFF] p-8 text-center">
                   <BookOpen className="h-10 w-10 text-[#0284C7]" />
                   <p className="font-display text-lg font-semibold text-[#0F172A]">
                     Méthode en 4 étapes
@@ -72,8 +72,8 @@ export function HomeHowItWorksCarousel() {
                 <img
                   src={howItWorksStudentImg}
                   alt="Illustration éditoriale d’un élève avec casque audio étudiant sur son ordinateur portable"
-                  width={1024}
-                  height={1024}
+                  width={862}
+                  height={664}
                   referrerPolicy="no-referrer"
                   decoding="async"
                   onError={() => setIllustrationError(true)}

@@ -50,16 +50,9 @@ export function SiteFooter({ onNavigatePage, onNavigateSection }: SiteFooterProp
           <p className="mt-5 text-sm leading-relaxed text-white/75">
             Du malagasy « boss » (allons à l’école) : l’école est notre plus bel héritage et la source de savoir incontestable.
           </p>
-          <a
-            href="mailto:razafimanantsoaamarah@gmail.com"
-            className="mt-4 flex items-center gap-2 break-all text-sm text-white/80 transition hover:text-white"
-          >
-            <Mail className="h-4 w-4 shrink-0 text-[#38BDF8]" />
-            razafimanantsoaamarah@gmail.com
-          </a>
           <div className="mt-6 flex flex-wrap gap-3">
             <a
-              href="mailto:razafimanantsoaamarah@gmail.com?subject=Contact%20Hiboss"
+              href="mailto:contact@hiboss.mg?subject=Contact%20Hiboss"
               className={cn(
                 buttonVariants({ size: 'default' }),
                 'rounded-xl bg-[#0284C7] text-xs font-semibold uppercase tracking-wide text-white hover:bg-[#0369A1]',

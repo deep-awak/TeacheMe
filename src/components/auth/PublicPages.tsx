@@ -48,7 +48,7 @@ const LEGAL_PAGES: Record<
     intro:
       'Ces conditions précisent le cadre d’utilisation de la plateforme éducative Hiboss et les engagements attendus de chaque utilisateur.',
     notice:
-      'Pour toute question relative aux présentes conditions d’utilisation, contactez l’équipe Hiboss à l’adresse razafimanantsoaamarah@gmail.com.',
+      'Pour toute question relative aux présentes conditions d’utilisation, contactez l’équipe Hiboss à l’adresse contact@hiboss.mg.',
     sections: [
       {
         title: '1. Compte et accès',
@@ -77,7 +77,7 @@ const LEGAL_PAGES: Record<
     intro:
       'Hiboss accorde une importance particulière à la protection de vos données personnelles et à la transparence sur les informations utilisées lors de la connexion Google.',
     notice:
-      'Responsable du traitement et contact confidentialité : razafimanantsoaamarah@gmail.com.',
+      'Responsable du traitement et contact confidentialité : contact@hiboss.mg.',
     sections: [
       {
         title: '1. Données collectées',
@@ -97,7 +97,7 @@ const LEGAL_PAGES: Record<
       },
       {
         title: '5. Exercer vos droits',
-        text: 'Pour toute demande liée à vos données personnelles ou au retrait de votre consentement, écrivez à razafimanantsoaamarah@gmail.com.',
+        text: 'Pour toute demande liée à vos données personnelles ou au retrait de votre consentement, écrivez à contact@hiboss.mg.',
       },
     ],
   },
@@ -106,11 +106,11 @@ const LEGAL_PAGES: Record<
     intro:
       'Informations légales relatives à l’édition, à l’hébergement et au fonctionnement de la plateforme numérique indépendante Hiboss.',
     notice:
-      'Contact officiel de l’éditeur Hiboss : razafimanantsoaamarah@gmail.com.',
+      'Contact officiel de l’éditeur Hiboss : contact@hiboss.mg.',
     sections: [
       {
         title: '1. Éditeur de la plateforme',
-        text: 'Hiboss est une plateforme éducative collaborative indépendante dédiée à l’entraide scolaire et au partage de ressources pédagogiques en ligne. Responsable de la publication : Amarah Razafimanantsoa (contact : razafimanantsoaamarah@gmail.com).',
+        text: 'Hiboss est une plateforme éducative collaborative indépendante dédiée à l’entraide scolaire et au partage de ressources pédagogiques en ligne. Responsable de la publication : Amarah Razafimanantsoa (contact : contact@hiboss.mg).',
       },
       {
         title: '2. Hébergement',
@@ -122,7 +122,7 @@ const LEGAL_PAGES: Record<
       },
       {
         title: '4. Signalement et contact',
-        text: 'Pour signaler un contenu, poser une question technique ou contacter l’administration de la plateforme, adressez un message à razafimanantsoaamarah@gmail.com.',
+        text: 'Pour signaler un contenu, poser une question technique ou contacter l’administration de la plateforme, adressez un message à contact@hiboss.mg.',
       },
     ],
   },
@@ -131,7 +131,7 @@ const LEGAL_PAGES: Record<
     intro:
       'Ces règles favorisent un espace d’apprentissage respectueux, bienveillant et constructif pour l’ensemble des utilisateurs de Hiboss.',
     notice:
-      'Pour signaler un comportement ou demander de l’aide, écrivez directement à razafimanantsoaamarah@gmail.com.',
+      'Pour signaler un comportement ou demander de l’aide, écrivez directement à contact@hiboss.mg.',
     sections: [
       {
         title: 'Respecter chaque membre',
@@ -151,7 +151,7 @@ const LEGAL_PAGES: Record<
       },
       {
         title: 'Signaler un problème',
-        text: 'Si un contenu ou un comportement vous préoccupe, informez rapidement l’équipe Hiboss à l’adresse razafimanantsoaamarah@gmail.com afin qu’elle puisse intervenir.',
+        text: 'Si un contenu ou un comportement vous préoccupe, informez rapidement l’équipe Hiboss à l’adresse contact@hiboss.mg afin qu’elle puisse intervenir.',
       },
     ],
   },

@@ -534,11 +534,11 @@ export function NewsPage({
           </div>
           <div className="flex flex-wrap gap-3">
             <a
-              href="mailto:razafimanantsoaamarah@gmail.com?subject=Actualit%C3%A9%20ou%20activit%C3%A9%20Hiboss"
+              href="mailto:contact@hiboss.mg?subject=Actualit%C3%A9%20ou%20activit%C3%A9%20Hiboss"
               className={cn(buttonVariants({ size: 'default' }), 'rounded-xl bg-[#0284C7] font-semibold text-white hover:bg-[#0369A1]')}
             >
               <Mail className="h-4 w-4" />
-              razafimanantsoaamarah@gmail.com
+              Écrire à l’équipe
             </a>
             <Button
               type="button"

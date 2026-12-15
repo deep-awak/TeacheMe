@@ -6,17 +6,32 @@ import {
   Award,
   BookOpen,
   CalendarDays,
-  ChevronDown,
   GraduationCap,
   HeartHandshake,
-  Mail,
+  HelpCircle,
+  MessageSquarePlus,
+  Minus,
   Newspaper,
-  UsersRound,
+  Plus,
+  Send,
 } from 'lucide-react';
 import featureLiveCollabImg from '@/assets/images/feature_live_collab_1797327543538.jpg';
 import featureCommunityAwardsImg from '@/assets/images/feature_community_awards_1797327544449.jpg';
-import featureMentorContactImg from '@/assets/images/feature_mentor_contact_1797327544043.jpg';
-import { Button, buttonVariants } from '@/components/ui';
+import faqRelaxedStudentImg from '@/assets/images/faq_relaxed_student_chair_1797334648669.jpg';
+import avatarHiboss1Img from '@/assets/images/avatar_hiboss_1_1797335686851.jpg';
+import avatarHiboss2Img from '@/assets/images/avatar_hiboss_2_1797335687295.jpg';
+import avatarHiboss3Img from '@/assets/images/avatar_hiboss_3_1797335688578.jpg';
+import avatarHiboss4Img from '@/assets/images/avatar_hiboss_4_1797335687326.jpg';
+import avatarHiboss5Img from '@/assets/images/avatar_hiboss_5_1797335687974.jpg';
+import avatarHiboss6Img from '@/assets/images/avatar_hiboss_6_1797335689580.jpg';
+import {
+  Button,
+  FeedbackAlert,
+  Input,
+  Label,
+  Textarea,
+  buttonVariants,
+} from '@/components/ui';
 import { cn } from 'cn';
 import type { AuthMode, PublicPage } from '@/types/navigation';
 import { SectionRoadPath } from '@/components/auth/SectionRoadPath';
@@ -31,7 +46,7 @@ const CONTRIBUTION_ACTIONS = [
     cardClass: 'bg-[#E0F2FE]/80 border border-[#BAE6FD] text-[#0F172A]',
     iconClass: 'bg-[#0284C7] text-white',
     kickerClass: 'text-[#0369A1]',
-    href: 'mailto:razafimanantsoaamarah@gmail.com?subject=Proposer%20un%20cours%20sur%20Hiboss',
+    href: 'mailto:contact@hiboss.mg?subject=Proposer%20un%20cours%20sur%20Hiboss',
   },
   {
     icon: Award,
@@ -42,7 +57,7 @@ const CONTRIBUTION_ACTIONS = [
     cardClass: 'bg-[#FEF3C7] border border-[#FDE68A] text-[#0F172A]',
     iconClass: 'bg-[#F59E0B] text-[#0F172A]',
     kickerClass: 'text-[#92400E]',
-    href: 'mailto:razafimanantsoaamarah@gmail.com?subject=Collaboration%20Hiboss',
+    href: 'mailto:contact@hiboss.mg?subject=Collaboration%20Hiboss',
   },
   {
     icon: GraduationCap,
@@ -53,7 +68,7 @@ const CONTRIBUTION_ACTIONS = [
     cardClass: 'bg-white border border-[#DCE8F5] text-[#0F172A]',
     iconClass: 'bg-[#0F172A] text-[#38BDF8]',
     kickerClass: 'text-[#0F172A]',
-    href: 'mailto:razafimanantsoaamarah@gmail.com?subject=Devenir%20mentor%20sur%20Hiboss',
+    href: 'mailto:contact@hiboss.mg?subject=Devenir%20mentor%20sur%20Hiboss',
   },
   {
     icon: HeartHandshake,
@@ -64,7 +79,7 @@ const CONTRIBUTION_ACTIONS = [
     cardClass: 'bg-[#CCFBF1]/70 border border-[#99F6E4] text-[#0F172A]',
     iconClass: 'bg-[#0D9488] text-white',
     kickerClass: 'text-[#0F766E]',
-    href: 'mailto:razafimanantsoaamarah@gmail.com?subject=Accompagnement%20scolaire%20Hiboss',
+    href: 'mailto:contact@hiboss.mg?subject=Accompagnement%20scolaire%20Hiboss',
   },
 ];
 
@@ -145,6 +160,49 @@ export function HomeImpactSections({
   onOpenAuth: (mode: AuthMode) => void;
 }) {
   const [openFaqIndex, setOpenFaqIndex] = useState<number>(0);
+  const [faqImgError, setFaqImgError] = useState(false);
+  const [askFormOpen, setAskFormOpen] = useState(false);
+  const [askerName, setAskerName] = useState('');
+  const [askerEmail, setAskerEmail] = useState('');
+  const [questionText, setQuestionText] = useState('');
+  const [questionError, setQuestionError] = useState<string | null>(null);
+  const [questionSentHref, setQuestionSentHref] = useState<string | null>(null);
+
+  const handleSubmitQuestion = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const cleanedQuestion = questionText.trim();
+    const cleanedName = askerName.trim();
+    const cleanedEmail = askerEmail.trim();
+
+    if (cleanedQuestion.length < 8) {
+      setQuestionError('Précise ta question en quelques mots (au moins 8 caractères).');
+      return;
+    }
+    if (cleanedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanedEmail)) {
+      setQuestionError('Vérifie le format de ton adresse e-mail.');
+      return;
+    }
+
+    setQuestionError(null);
+    const subject = encodeURIComponent(
+      cleanedName ? `Question Hiboss de ${cleanedName}` : 'Question pour l’équipe Hiboss',
+    );
+    const bodyLines = [
+      'Bonjour l’équipe Hiboss,',
+      '',
+      'Voici ma question :',
+      cleanedQuestion,
+      '',
+      cleanedName ? `Nom / Classe : ${cleanedName}` : '',
+      cleanedEmail ? `Email de réponse : ${cleanedEmail}` : '',
+    ].filter(Boolean);
+    const href = `mailto:contact@hiboss.mg?subject=${subject}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
+    setQuestionSentHref(href);
+    window.location.href = href;
+    setQuestionText('');
+    setAskerName('');
+    setAskerEmail('');
+  };
 
   return (
     <>
@@ -315,7 +373,7 @@ export function HomeImpactSections({
                 </div>
                 <div>
                   <a
-                    href="mailto:razafimanantsoaamarah@gmail.com?subject=Agir%20avec%20Hiboss"
+                    href="mailto:contact@hiboss.mg?subject=Agir%20avec%20Hiboss"
                     className={cn(
                       buttonVariants({ variant: 'outline', size: 'lg' }),
                       'min-h-11 w-full rounded-xl border-transparent bg-[#FACC15] font-semibold text-[#0F172A] hover:bg-white hover:text-[#0F172A] sm:w-auto',
@@ -379,126 +437,307 @@ export function HomeImpactSections({
       </section>
 
       {/* 4. Questions fréquentes */}
-      <section aria-label="Questions fréquentes" className="bg-white px-4 py-14 sm:px-8 sm:py-16 lg:px-10 lg:py-20">
-        <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.78fr_1.22fr] lg:items-start lg:gap-12">
-          <div className="text-left">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D97706]">
-              Questions fréquentes
+      <section aria-label="Questions fréquentes" className="bg-white px-4 pt-16 pb-12 sm:px-8 sm:pt-20 sm:pb-14 lg:px-10 lg:pt-24 lg:pb-16">
+        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-12 lg:items-start lg:gap-14">
+          <div className="text-left lg:col-span-5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0284C7]">
+              Encore des questions ?
             </p>
-            <h2 className="mt-2.5 text-balance font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-[#0F172A] sm:text-4xl">
-              Tout savoir sur{' '}
-              <span className="text-[#0284C7]">Hiboss</span>
+            <h2 className="mt-3 text-balance font-display text-3xl font-bold leading-[1.18] tracking-tight text-[#0F172A] sm:text-4xl lg:text-[2.4rem]">
+              Reste serein, on est toujours là pour toi.
             </h2>
-            <p className="mt-3.5 text-sm leading-relaxed text-[#475569] sm:text-base">
-              Des réponses rapides pour les collégiens, lycéens, parents et mentors bénévoles.
-            </p>
-            <div className="mt-6">
-              <Button
-                type="button"
-                onClick={() => onOpenAuth('register')}
-                className="min-h-11 w-full rounded-xl bg-[#0284C7] font-semibold text-white hover:bg-[#0369A1] sm:w-auto"
-              >
-                Créer mon compte gratuit
-                <UsersRound className="h-4 w-4" />
-              </Button>
+
+            <div className="mt-6 w-full max-w-[380px] sm:mt-8 sm:max-w-[440px] lg:max-w-[480px]">
+              {faqImgError ? (
+                <div className="flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-3xl border border-[#DCE8F5] bg-[#F7FBFF] p-6 text-center">
+                  <HelpCircle className="h-9 w-9 text-[#0284C7]" />
+                  <p className="font-display text-sm font-semibold text-[#0F172A]">
+                    Tout savoir sur Hiboss
+                  </p>
+                </div>
+              ) : (
+                <img
+                  src={faqRelaxedStudentImg}
+                  alt="Illustration éditoriale minimaliste d’un élève détendu dans un fauteuil"
+                  width={653}
+                  height={644}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={() => setFaqImgError(true)}
+                  className="block h-auto w-full object-contain mix-blend-multiply select-none"
+                />
+              )}
             </div>
           </div>
 
-          <div className="space-y-3">
-            {FAQ_ITEMS.map((item, idx) => {
-              const isOpen = openFaqIndex === idx;
-              return (
-                <div
-                  key={item.question}
-                  className={cn(
-                    'rounded-2xl border transition-colors',
-                    isOpen ? 'border-[#7DD3FC] bg-[#F0F9FF]' : 'border-[#DCE8F5] bg-white',
-                  )}
-                >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
-                    className="flex min-h-14 w-full items-center justify-between gap-4 px-5 py-4 text-left font-display text-sm font-bold text-[#0F172A] sm:text-base"
-                  >
-                    <span>{item.question}</span>
-                    <span
-                      className={cn(
-                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors',
-                        isOpen ? 'bg-[#0284C7] text-white' : 'bg-[#FEF3C7] text-[#B45309]',
-                      )}
+          <div className="lg:col-span-7">
+            <div className="divide-y divide-[#E2ECF5] border-b border-[#E2ECF5]">
+              {FAQ_ITEMS.map((item, idx) => {
+                const isOpen = openFaqIndex === idx;
+                return (
+                  <div key={item.question}>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
+                      className="flex w-full cursor-pointer items-center justify-between gap-6 py-5 text-left transition-colors hover:text-[#0284C7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9] sm:py-6"
                     >
-                      <ChevronDown className={cn('h-4 w-4 transition-transform', isOpen ? 'rotate-180' : '')} />
-                    </span>
-                  </button>
-                  {isOpen && (
-                    <p className="px-5 pb-5 text-sm leading-relaxed text-[#475569]">
-                      {item.answer}
-                    </p>
-                  )}
+                      <span
+                        className={cn(
+                          'font-display text-[15px] font-semibold leading-snug sm:text-base',
+                          isOpen ? 'text-[#0284C7]' : 'text-[#0F172A]',
+                        )}
+                      >
+                        {item.question}
+                      </span>
+                      <span className="shrink-0" aria-hidden="true">
+                        {isOpen ? (
+                          <Minus className="h-4 w-4 text-[#0284C7]" />
+                        ) : (
+                          <Plus className="h-4 w-4 text-[#475569]" />
+                        )}
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <p className="pb-6 pr-8 text-sm leading-[1.75] text-[#475569]">
+                        {item.answer}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-[#475569]">
+                Tu n’as pas trouvé ta réponse ? Pose ta question directement à l’équipe Hiboss.
+              </p>
+              <Button
+                type="button"
+                variant={askFormOpen ? 'outline' : 'default'}
+                onClick={() => {
+                  setAskFormOpen((prev) => !prev);
+                  setQuestionError(null);
+                }}
+                aria-expanded={askFormOpen}
+                className={cn(
+                  'shrink-0 whitespace-nowrap rounded-xl font-semibold',
+                  askFormOpen
+                    ? 'border-[#BAE6FD] bg-white text-[#0F172A] hover:border-[#0284C7] hover:bg-[#F0F9FF]'
+                    : 'bg-[#0284C7] text-white hover:bg-[#0369A1]',
+                )}
+              >
+                <MessageSquarePlus className="h-4 w-4" />
+                <span>{askFormOpen ? 'Fermer le formulaire' : 'Poser une question'}</span>
+              </Button>
+            </div>
+
+            {askFormOpen && (
+              <form
+                onSubmit={handleSubmitQuestion}
+                className="mt-5 space-y-4 rounded-2xl border border-[#DCE8F5] bg-[#F7FBFF] p-5 sm:p-6"
+              >
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="faq-asker-name" className="text-xs font-semibold text-[#0F172A]">
+                      Prénom ou classe (optionnel)
+                    </Label>
+                    <Input
+                      id="faq-asker-name"
+                      type="text"
+                      value={askerName}
+                      onChange={(event) => setAskerName(event.target.value)}
+                      placeholder="Ex : Ravo · 2nde C"
+                      className="rounded-xl border-[#DCE8F5] bg-white"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="faq-asker-email" className="text-xs font-semibold text-[#0F172A]">
+                      Ton e-mail (optionnel)
+                    </Label>
+                    <Input
+                      id="faq-asker-email"
+                      type="email"
+                      value={askerEmail}
+                      onChange={(event) => setAskerEmail(event.target.value)}
+                      placeholder="exemple@email.com"
+                      className="rounded-xl border-[#DCE8F5] bg-white"
+                    />
+                  </div>
                 </div>
-              );
-            })}
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="faq-question-text" className="text-xs font-semibold text-[#0F172A]">
+                    Ta question
+                  </Label>
+                  <Textarea
+                    id="faq-question-text"
+                    rows={3}
+                    required
+                    value={questionText}
+                    onChange={(event) => setQuestionText(event.target.value)}
+                    placeholder="Écris ta question sur les cours, l’inscription ou le mentorat..."
+                    className="rounded-xl border-[#DCE8F5] bg-white"
+                  />
+                </div>
+
+                {questionError && (
+                  <FeedbackAlert tone="error">{questionError}</FeedbackAlert>
+                )}
+
+                {questionSentHref && (
+                  <FeedbackAlert tone="success">
+                    Ta messagerie va s’ouvrir pour envoyer ta question à l’équipe Hiboss.{' '}
+                    <a
+                      href={questionSentHref}
+                      className="font-semibold underline underline-offset-2"
+                    >
+                      Cliquer ici si rien ne s’ouvre
+                    </a>
+                    .
+                  </FeedbackAlert>
+                )}
+
+                <div className="flex flex-wrap items-center justify-end gap-3">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setAskFormOpen(false);
+                      setQuestionError(null);
+                    }}
+                    className="rounded-xl border-[#CBD5E1] bg-white text-[#0F172A]"
+                  >
+                    Annuler
+                  </Button>
+                  <Button
+                    type="submit"
+                    className="rounded-xl bg-[#0284C7] font-semibold text-white hover:bg-[#0369A1]"
+                  >
+                    <Send className="h-4 w-4" />
+                    <span>Envoyer ma question</span>
+                  </Button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       </section>
 
-      {/* 5. Contact & Final Community Banner */}
+      {/* 5. Contact & Final Community CTA Banner */}
       <section
         id="contact"
-        className="relative scroll-mt-20 overflow-hidden bg-[#F7FBFF] px-4 py-14 sm:px-8 sm:py-16 lg:px-10 lg:py-20"
+        className="relative scroll-mt-20 bg-white px-4 pt-6 pb-16 sm:px-8 sm:pb-20 lg:px-10 lg:pb-24"
       >
-        <div className="mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-[#DCE8F5] bg-white p-6 shadow-[0_28px_65px_-30px_rgba(14,165,233,0.2)] sm:p-10 lg:p-12">
-          <div className="grid items-center gap-8 lg:grid-cols-[1.06fr_0.94fr] lg:gap-12">
-            <div className="text-left">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0369A1]">
-                Contact &amp; suggestions
-              </p>
-              <h2 className="mt-2.5 text-balance font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-[#0F172A] sm:text-4xl lg:text-[2.55rem]">
-                Une idée pour enrichir{' '}
-                <span className="text-[#0284C7]">Hiboss</span> ?
-              </h2>
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#475569] sm:text-base">
-                Pour proposer un cours, organiser un défi entre classes ou rejoindre l’équipe de mentors, écris-nous directement.
-              </p>
-              <a
-                href="mailto:razafimanantsoaamarah@gmail.com"
-                className="mt-4 inline-flex items-center gap-2 break-all text-sm font-semibold text-[#0284C7] underline decoration-[#0EA5E9]/40 underline-offset-4 hover:decoration-[#0284C7]"
-              >
-                <Mail className="h-4 w-4 shrink-0" />
-                razafimanantsoaamarah@gmail.com
-              </a>
+        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-[#E2ECF5] bg-[#F4F8FC] px-6 py-14 sm:px-12 sm:py-16 lg:py-20">
+          {/* Desktop floating portrait avatars around the centered CTA */}
+          <div aria-hidden="true" className="pointer-events-none hidden md:block">
+            <img
+              src={avatarHiboss1Img}
+              alt=""
+              width={256}
+              height={256}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="absolute top-10 left-[4%] h-12 w-12 rounded-full object-cover ring-2 ring-white shadow-sm lg:left-[5%] lg:h-14 lg:w-14"
+            />
+            <img
+              src={avatarHiboss2Img}
+              alt=""
+              width={256}
+              height={256}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="absolute top-5 left-[15%] h-14 w-14 rounded-full object-cover ring-2 ring-white shadow-sm lg:left-[18%] lg:h-16 lg:w-16"
+            />
+            <img
+              src={avatarHiboss3Img}
+              alt=""
+              width={256}
+              height={256}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="absolute bottom-8 left-[9%] h-12 w-12 rounded-full object-cover ring-2 ring-white shadow-sm lg:left-[12%] lg:h-14 lg:w-14"
+            />
 
-              <div className="mt-7 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
-                <a
-                  href="mailto:razafimanantsoaamarah@gmail.com?subject=Contact%20Hiboss"
-                  className={cn(
-                    buttonVariants({ size: 'lg' }),
-                    'min-h-12 w-full rounded-xl bg-[#0284C7] font-semibold text-white hover:bg-[#0369A1] sm:w-auto',
-                  )}
-                >
-                  Écrire à Hiboss
-                  <Mail className="h-4 w-4" />
-                </a>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  onClick={() => onNavigatePage('actualites')}
-                  className="min-h-12 w-full rounded-xl border-[#BAE6FD] bg-white font-semibold text-[#0F172A] hover:border-[#F59E0B] hover:bg-[#FFFBEB] sm:w-auto"
-                >
-                  Lire les actualités
-                  <Newspaper className="h-4 w-4 text-[#D97706]" />
-                </Button>
-              </div>
+            <img
+              src={avatarHiboss4Img}
+              alt=""
+              width={256}
+              height={256}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="absolute top-5 right-[15%] h-14 w-14 rounded-full object-cover ring-2 ring-white shadow-sm lg:right-[18%] lg:h-16 lg:w-16"
+            />
+            <img
+              src={avatarHiboss5Img}
+              alt=""
+              width={256}
+              height={256}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="absolute top-1/2 right-[4%] h-11 w-11 -translate-y-1/2 rounded-full object-cover ring-2 ring-white shadow-sm lg:right-[5%] lg:h-12 lg:w-12"
+            />
+            <img
+              src={avatarHiboss6Img}
+              alt=""
+              width={256}
+              height={256}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="absolute right-[11%] bottom-8 h-12 w-12 rounded-full object-cover ring-2 ring-white shadow-sm lg:right-[14%] lg:h-14 lg:w-14"
+            />
+          </div>
+
+          <div className="relative z-10 mx-auto max-w-md text-center lg:max-w-lg">
+            {/* Mobile compact avatar strip */}
+            <div className="mb-6 flex items-center justify-center -space-x-2.5 md:hidden" aria-hidden="true">
+              {[
+                avatarHiboss1Img,
+                avatarHiboss2Img,
+                avatarHiboss3Img,
+                avatarHiboss4Img,
+                avatarHiboss5Img,
+                avatarHiboss6Img,
+              ].map((src, index) => (
+                <img
+                  key={index}
+                  src={src}
+                  alt=""
+                  width={128}
+                  height={128}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="h-10 w-10 rounded-full object-cover ring-2 ring-white shadow-xs"
+                />
+              ))}
             </div>
 
-            <ShowcaseImage
-              src={featureMentorContactImg}
-              alt="Un mentor et un lycéen échangeant autour d'une tablette avec des bulles de discussion colorées"
-              gradientClass="bg-gradient-to-br from-[#E0F2FE] via-[#FEF3C7] to-[#CCFBF1]"
-              fallbackTitle="Équipe & Mentors Hiboss"
-            />
+            <h2 className="text-balance font-display text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl lg:text-[2.35rem]">
+              Prêt à commencer ?
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-[#475569] sm:text-base">
+              Rejoins gratuitement des élèves et mentors de la 6ème à la Terminale pour réviser tes cours, partager tes fiches et progresser ensemble.
+            </p>
+            <div className="mt-7 flex justify-center">
+              <Button
+                type="button"
+                size="lg"
+                onClick={() => onOpenAuth('register')}
+                className="min-h-11 rounded-xl bg-[#0F172A] px-7 text-sm font-semibold text-white hover:bg-[#0284C7]"
+              >
+                <span>Rejoindre Hiboss</span>
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         </div>
       </section>
