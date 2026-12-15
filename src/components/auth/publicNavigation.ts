@@ -21,6 +21,7 @@ export const courseIdFromPath = (pathname: string): string | null =>
 
 export const pageFromPath = (pathname: string): PublicPage => {
   const path = stripBasePath(pathname).replace(/\/+$/, '') || '/';
+  if (path === '/' || path === '/index.html') return 'home';
   if (path === '/cours') return 'catalog';
   if (path === '/evenements') return 'events';
   if (path === '/actualites') return 'actualites';
@@ -29,7 +30,7 @@ export const pageFromPath = (pathname: string): PublicPage => {
   if (path === '/confidentialite' || path === '/politique-de-confidentialite') return 'confidentialite';
   if (path === '/mentions-legales') return 'mentions-legales';
   if (path === '/regles') return 'regles';
-  return 'home';
+  return 'not-found';
 };
 
 export const pathForPage = (page: PublicPage) => {
@@ -40,5 +41,6 @@ export const pathForPage = (page: PublicPage) => {
   if (page === 'actualites') return '/actualites';
   if (page === 'catalog') return '/cours';
   if (page === 'events') return '/evenements';
+  if (page === 'not-found') return '/404';
   return '/';
 };

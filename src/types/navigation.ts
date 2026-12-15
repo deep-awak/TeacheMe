@@ -20,6 +20,7 @@ export type PublicPage =
   | 'actualites'
   | 'catalog'
   | 'course'
-  | 'events';
+  | 'events'
+  | 'not-found';
 
 export type AuthMode = 'login' | 'register' | 'google-setup' | 'first-login';

@@ -15,8 +15,8 @@ import {
   Plus,
   Send,
 } from 'lucide-react';
-import featureLiveCollabImg from '@/assets/images/feature_live_collab_1797327543538.jpg';
-import featureCommunityAwardsImg from '@/assets/images/feature_community_awards_1797327544449.jpg';
+import editorialEventsCollabImg from '@/assets/images/editorial_events_collab_1797336284234.jpg';
+import editorialMissionGrowthImg from '@/assets/images/editorial_mission_growth_1797336284945.jpg';
 import faqRelaxedStudentImg from '@/assets/images/faq_relaxed_student_chair_1797334648669.jpg';
 import avatarHiboss1Img from '@/assets/images/avatar_hiboss_1_1797335686851.jpg';
 import avatarHiboss2Img from '@/assets/images/avatar_hiboss_2_1797335687295.jpg';
@@ -34,7 +34,6 @@ import {
 } from '@/components/ui';
 import { cn } from 'cn';
 import type { AuthMode, PublicPage } from '@/types/navigation';
-import { SectionRoadPath } from '@/components/auth/SectionRoadPath';
 
 const CONTRIBUTION_ACTIONS = [
   {
@@ -43,7 +42,7 @@ const CONTRIBUTION_ACTIONS = [
     title: 'Offrir un cours en ligne',
     text: 'Publie une leçon ou une fiche claire pour aider les collégiens et lycéens.',
     action: 'Proposer un cours',
-    cardClass: 'bg-[#E0F2FE]/80 border border-[#BAE6FD] text-[#0F172A]',
+    cardClass: 'bg-[#F0F9FF] text-[#0F172A]',
     iconClass: 'bg-[#0284C7] text-white',
     kickerClass: 'text-[#0369A1]',
     href: 'mailto:contact@hiboss.mg?subject=Proposer%20un%20cours%20sur%20Hiboss',
@@ -54,7 +53,7 @@ const CONTRIBUTION_ACTIONS = [
     title: 'Soutenir les parcours',
     text: 'Contribue avec des annales, du matériel ou des défis pour motiver chaque progrès.',
     action: 'Collaborer',
-    cardClass: 'bg-[#FEF3C7] border border-[#FDE68A] text-[#0F172A]',
+    cardClass: 'bg-[#FEF9E7] text-[#0F172A]',
     iconClass: 'bg-[#F59E0B] text-[#0F172A]',
     kickerClass: 'text-[#92400E]',
     href: 'mailto:contact@hiboss.mg?subject=Collaboration%20Hiboss',
@@ -65,9 +64,9 @@ const CONTRIBUTION_ACTIONS = [
     title: 'Devenir mentor bénévole',
     text: 'Anime un atelier hebdomadaire ou aide un élève à préparer ses examens en direct.',
     action: 'Rejoindre',
-    cardClass: 'bg-white border border-[#DCE8F5] text-[#0F172A]',
-    iconClass: 'bg-[#0F172A] text-[#38BDF8]',
-    kickerClass: 'text-[#0F172A]',
+    cardClass: 'bg-[#F4F8FC] text-[#0F172A]',
+    iconClass: 'bg-[#0EA5E9] text-white',
+    kickerClass: 'text-[#0284C7]',
     href: 'mailto:contact@hiboss.mg?subject=Devenir%20mentor%20sur%20Hiboss',
   },
   {
@@ -76,7 +75,7 @@ const CONTRIBUTION_ACTIONS = [
     title: 'Accompagner un élève',
     text: 'Redonne confiance par des séances de révision guidées de la 6ème à la Terminale.',
     action: 'Contacter',
-    cardClass: 'bg-[#CCFBF1]/70 border border-[#99F6E4] text-[#0F172A]',
+    cardClass: 'bg-[#EFFCF8] text-[#0F172A]',
     iconClass: 'bg-[#0D9488] text-white',
     kickerClass: 'text-[#0F766E]',
     href: 'mailto:contact@hiboss.mg?subject=Accompagnement%20scolaire%20Hiboss',
@@ -106,47 +105,47 @@ const FAQ_ITEMS = [
   },
 ];
 
-function ShowcaseImage({
+function EditorialIllustration({
   src,
   alt,
-  gradientClass,
+  width,
+  height,
   fallbackTitle,
+  maxWidthClass = 'max-w-[520px]',
 }: {
   src: string;
   alt: string;
-  gradientClass: string;
+  width: number;
+  height: number;
   fallbackTitle: string;
+  maxWidthClass?: string;
 }) {
   const [failed, setFailed] = useState(false);
 
+  if (failed) {
+    return (
+      <div className="mx-auto flex aspect-[4/3] w-full max-w-md flex-col items-center justify-center gap-2 rounded-3xl bg-[#F0F8FF] p-6 text-center">
+        <GraduationCap className="h-10 w-10 text-[#0284C7]" />
+        <p className="font-display text-base font-bold text-[#0F172A]">{fallbackTitle}</p>
+      </div>
+    );
+  }
+
   return (
-    <div
+    <img
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      loading="lazy"
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
       className={cn(
-        'flex items-center justify-center overflow-hidden rounded-3xl p-4 sm:p-7',
-        gradientClass,
+        'mx-auto block h-auto w-full object-contain mix-blend-multiply select-none',
+        maxWidthClass,
       )}
-    >
-      {failed ? (
-        <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-2xl bg-white/85 p-6 text-center">
-          <GraduationCap className="h-10 w-10 text-[#0284C7]" />
-          <p className="font-display text-base font-bold text-[#0F172A]">{fallbackTitle}</p>
-        </div>
-      ) : (
-        <div className="w-full overflow-hidden rounded-2xl bg-white p-2 shadow-sm sm:p-3">
-          <img
-            src={src}
-            alt={alt}
-            width={1200}
-            height={900}
-            loading="lazy"
-            decoding="async"
-            referrerPolicy="no-referrer"
-            onError={() => setFailed(true)}
-            className="mx-auto block h-auto max-h-[44svh] w-full object-contain"
-          />
-        </div>
-      )}
-    </div>
+    />
   );
 }
 
@@ -209,22 +208,15 @@ export function HomeImpactSections({
       {/* 1. Événements & Rencontres en direct */}
       <section
         id="evenements"
-        className="relative scroll-mt-20 overflow-hidden bg-[#F7FBFF] px-4 py-14 sm:px-8 sm:py-16 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-20"
+        className="relative scroll-mt-20 bg-white px-4 py-16 sm:px-8 sm:py-20 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-24"
       >
-        <SectionRoadPath
-          desktopViewBox="0 0 1440 620"
-          desktopPath="M 220 0 C 275 130, 520 105, 740 225 C 960 345, 1170 430, 1220 620"
-          exitPercentDesktop={84.72}
-          strokeColor="#0EA5E9"
-          strokeOpacity={0.24}
-        />
-        <div className="relative z-10 mx-auto w-full max-w-7xl">
-          <div className="grid items-center gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
+        <div className="mx-auto w-full max-w-7xl">
+          <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
             <div className="text-left">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0369A1]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0284C7]">
                 Rencontres &amp; défis en direct
               </p>
-              <h2 className="mt-2.5 text-balance font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-[#0F172A] sm:text-4xl lg:text-[2.6rem]">
+              <h2 className="mt-3 text-balance font-display text-3xl font-bold leading-[1.16] tracking-tight text-[#0F172A] sm:text-4xl lg:text-[2.6rem]">
                 Le savoir se vit{' '}
                 <span className="text-[#0284C7]">en équipe</span>
               </h2>
@@ -249,19 +241,21 @@ export function HomeImpactSections({
                   variant="outline"
                   size="lg"
                   onClick={() => onNavigateSection('evenements')}
-                  className="min-h-12 w-full rounded-xl border-[#BAE6FD] bg-white font-semibold text-[#0F172A] hover:border-[#0EA5E9] hover:bg-[#F0F9FF] hover:text-[#0369A1] sm:w-auto"
+                  className="min-h-12 w-full rounded-xl border-[#CBD5E1] bg-white font-semibold text-[#0F172A] hover:border-[#0284C7] hover:bg-[#F0F9FF] hover:text-[#0284C7] sm:w-auto"
                 >
                   Proposer une rencontre
-                  <CalendarDays className="h-4 w-4 text-[#0EA5E9]" />
+                  <CalendarDays className="h-4 w-4 text-[#0284C7]" />
                 </Button>
               </div>
             </div>
 
-            <ShowcaseImage
-              src={featureLiveCollabImg}
-              alt="Collégiens et lycéens collaborant joyeusement autour d'un ordinateur portable, de graphiques et d'expériences de chimie"
-              gradientClass="bg-gradient-to-br from-[#BAE6FD] via-[#E0F2FE] to-[#FEF3C7]"
+            <EditorialIllustration
+              src={editorialEventsCollabImg}
+              alt="Illustration éditoriale d’élèves et d’un mentor collaborant autour d’un tableau de bord et d’un ordinateur"
+              width={1063}
+              height={738}
               fallbackTitle="Collaboration et ateliers en direct"
+              maxWidthClass="max-w-[560px]"
             />
           </div>
         </div>
@@ -270,30 +264,25 @@ export function HomeImpactSections({
       {/* 2. À propos & Culture Hiboss */}
       <section
         id="about"
-        className="relative scroll-mt-20 overflow-hidden bg-white px-4 py-14 sm:px-8 sm:py-16 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-20"
+        className="relative scroll-mt-20 bg-[#F7FBFF] px-4 py-16 sm:px-8 sm:py-20 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-24"
       >
-        <SectionRoadPath
-          desktopViewBox="0 0 1440 620"
-          desktopPath="M 1220 0 C 1140 165, 860 190, 675 315 C 485 445, 305 495, 240 620"
-          exitPercentDesktop={16.67}
-          strokeColor="#0EA5E9"
-          strokeOpacity={0.24}
-        />
-        <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-8 lg:grid-cols-2 lg:gap-12">
+        <div className="mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-2 lg:gap-14">
           <div className="order-2 lg:order-1">
-            <ShowcaseImage
-              src={featureCommunityAwardsImg}
-              alt="Lycéens célébrant leurs réussites scolaires avec un trophée doré et des livres"
-              gradientClass="bg-gradient-to-br from-[#FEF3C7] via-[#E0F2FE] to-[#CCFBF1]"
+            <EditorialIllustration
+              src={editorialMissionGrowthImg}
+              alt="Illustration éditoriale de deux lycéens célébrant leur progression avec des livres, un trophée et des flèches de réussite"
+              width={1040}
+              height={812}
               fallbackTitle="Réussite scolaire collective"
+              maxWidthClass="max-w-[540px]"
             />
           </div>
 
           <div className="order-1 text-left lg:order-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D97706]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D97706]">
               Notre mission
             </p>
-            <h2 className="mt-2.5 text-balance font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-[#0F172A] sm:text-4xl lg:text-[2.6rem]">
+            <h2 className="mt-3 text-balance font-display text-3xl font-bold leading-[1.16] tracking-tight text-[#0F172A] sm:text-4xl lg:text-[2.6rem]">
               Une communauté qui rend la révision{' '}
               <span className="text-[#0284C7]">motivante</span>
             </h2>
@@ -311,7 +300,7 @@ export function HomeImpactSections({
                 type="button"
                 size="lg"
                 onClick={() => onNavigateSection('fonctionnement')}
-                className="min-h-12 w-full rounded-xl bg-[#0F172A] font-semibold text-white hover:bg-[#0284C7] sm:w-auto"
+                className="min-h-12 w-full rounded-xl bg-[#0284C7] font-semibold text-white hover:bg-[#0369A1] sm:w-auto"
               >
                 Voir comment ça marche
                 <ArrowDown className="h-4 w-4" />
@@ -321,123 +310,94 @@ export function HomeImpactSections({
                 variant="outline"
                 size="lg"
                 onClick={() => onNavigatePage('actualites')}
-                className="min-h-12 w-full rounded-xl border-[#BAE6FD] bg-white font-semibold text-[#0F172A] hover:border-[#0EA5E9] hover:bg-[#F0F9FF] hover:text-[#0369A1] sm:w-auto"
+                className="min-h-12 w-full rounded-xl border-[#CBD5E1] bg-white font-semibold text-[#0F172A] hover:border-[#0284C7] hover:bg-[#F0F9FF] hover:text-[#0284C7] sm:w-auto"
               >
                 Actualités Hiboss
-                <Newspaper className="h-4 w-4 text-[#0EA5E9]" />
+                <Newspaper className="h-4 w-4 text-[#D97706]" />
               </Button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3. Agir avec Hiboss (Bento Actions) */}
+      {/* 3. Agir avec Hiboss */}
       <section
         id="agir"
-        className="relative scroll-mt-20 overflow-hidden bg-[#F7FBFF] px-4 py-14 sm:px-8 sm:py-16 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-20"
+        className="relative scroll-mt-20 bg-white px-4 py-16 sm:px-8 sm:py-20 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-24"
       >
-        <SectionRoadPath
-          desktopViewBox="0 0 1440 620"
-          desktopPath="M 240 0 C 440 115, 860 40, 1110 120 C 1270 172, 1345 390, 1200 620"
-          exitPercentDesktop={83.33}
-          strokeColor="#0EA5E9"
-          strokeOpacity={0.24}
-        />
-        <div className="relative z-10 mx-auto w-full max-w-7xl">
-          <div className="grid gap-8 lg:grid-cols-[0.86fr_1.14fr] lg:items-stretch lg:gap-10">
-            <div className="flex flex-col justify-between gap-6 text-left">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0369A1]">
-                  Agir avec Hiboss
-                </p>
-                <h2 className="mt-2.5 text-balance font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-[#0F172A] sm:text-4xl lg:text-[2.55rem]">
-                  Tes connaissances peuvent{' '}
-                  <span className="text-[#0284C7]">inspirer une classe</span>
-                </h2>
-                <p className="mt-3.5 max-w-lg text-sm leading-relaxed text-[#475569] sm:text-base">
-                  Enseignants, étudiants, anciens lycéens ou partenaires : partagez des cours, des conseils d’orientation ou du mentorat pour soutenir les jeunes de la 6ème à la Terminale.
-                </p>
-              </div>
+        <div className="mx-auto w-full max-w-7xl">
+          <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0284C7]">
+              Agir avec Hiboss
+            </p>
+            <h2 className="mt-3 text-balance font-display text-3xl font-bold leading-[1.16] tracking-tight text-[#0F172A] sm:text-4xl lg:text-[2.6rem]">
+              Tes connaissances peuvent{' '}
+              <span className="text-[#0284C7]">inspirer une classe</span>
+            </h2>
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#475569] sm:text-base">
+              Enseignants, étudiants, anciens lycéens ou partenaires : partagez des cours, des conseils d’orientation ou du mentorat pour soutenir les jeunes de la 6ème à la Terminale.
+            </p>
 
-              <div className="flex flex-col justify-between gap-6 rounded-3xl bg-gradient-to-br from-[#0284C7] via-[#0EA5E9] to-[#0369A1] p-6 text-white shadow-[0_24px_48px_-24px_rgba(14,165,233,0.52)] sm:p-7">
-                <div>
-                  <p className="text-xs font-semibold text-[#FEF08A]">
-                    Communauté bénévole
-                  </p>
-                  <h3 className="mt-2 font-display text-xl font-bold leading-snug sm:text-2xl">
-                    Chaque coup de pouce donne de l’élan aux élèves.
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-white/95">
-                    Un résumé d’histoire, un corrigé de mathématiques ou une heure d’atelier en ligne aide un jeune à reprendre confiance avant les examens.
-                  </p>
-                </div>
-                <div>
-                  <a
-                    href="mailto:contact@hiboss.mg?subject=Agir%20avec%20Hiboss"
+            <div className="mt-7 flex w-full justify-center">
+              <a
+                href="mailto:contact@hiboss.mg?subject=Agir%20avec%20Hiboss"
+                className={cn(
+                  buttonVariants({ size: 'lg' }),
+                  'min-h-12 w-full rounded-xl bg-[#0284C7] font-semibold text-white hover:bg-[#0369A1] sm:w-auto',
+                )}
+              >
+                Participer maintenant
+                <ArrowRight className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
+
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+            {CONTRIBUTION_ACTIONS.map(({ icon: Icon, kicker, title, text, action, cardClass, iconClass, kickerClass, href }) => (
+              <article
+                key={title}
+                className={cn(
+                  'group flex flex-col items-center justify-between gap-6 rounded-3xl p-6 text-center transition-transform duration-200 hover:-translate-y-1 sm:p-7',
+                  cardClass,
+                )}
+              >
+                <div className="flex flex-col items-center">
+                  <span
                     className={cn(
-                      buttonVariants({ variant: 'outline', size: 'lg' }),
-                      'min-h-11 w-full rounded-xl border-transparent bg-[#FACC15] font-semibold text-[#0F172A] hover:bg-white hover:text-[#0F172A] sm:w-auto',
+                      'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-transform duration-200 group-hover:scale-105',
+                      iconClass,
                     )}
                   >
-                    Participer maintenant
-                    <ArrowRight className="h-4 w-4" />
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className={cn('mt-4 text-xs font-semibold', kickerClass)}>
+                    {kicker}
+                  </span>
+                  <h3 className="mt-2 font-display text-lg font-bold leading-snug text-[#0F172A] sm:text-xl">
+                    {title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#334155]">
+                    {text}
+                  </p>
+                </div>
+
+                <div className="flex justify-center">
+                  <a
+                    href={href}
+                    className="inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-[#0284C7] transition-colors hover:text-[#0369A1]"
+                  >
+                    <span>{action}</span>
+                    <ArrowUpRight className="h-4 w-4" />
                   </a>
                 </div>
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
-              {CONTRIBUTION_ACTIONS.map(({ icon: Icon, kicker, title, text, action, cardClass, iconClass, kickerClass, href }) => (
-                <article
-                  key={title}
-                  className={cn(
-                    'group flex flex-col justify-between gap-5 rounded-3xl p-5 transition-transform duration-200 hover:-translate-y-1 sm:p-6',
-                    cardClass,
-                  )}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-3">
-                      <span
-                        className={cn(
-                          'flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-transform duration-200 group-hover:scale-105',
-                          iconClass,
-                        )}
-                      >
-                        <Icon className="h-5 w-5" />
-                      </span>
-                      <span className={cn('text-xs font-semibold', kickerClass)}>
-                        {kicker}
-                      </span>
-                    </div>
-                    <h3 className="mt-5 font-display text-lg font-bold leading-snug text-[#0F172A] sm:text-xl">
-                      {title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#334155]">
-                      {text}
-                    </p>
-                  </div>
-
-                  <div>
-                    <a
-                      href={href}
-                      className={cn(
-                        buttonVariants({ variant: 'outline', size: 'sm' }),
-                        'min-h-10 rounded-xl border-[#CBD5E1] bg-white font-semibold text-[#0F172A] shadow-xs hover:border-[#0284C7] hover:bg-[#0284C7] hover:text-white',
-                      )}
-                    >
-                      <span>{action}</span>
-                      <ArrowUpRight className="h-4 w-4" />
-                    </a>
-                  </div>
-                </article>
-              ))}
-            </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
       {/* 4. Questions fréquentes */}
-      <section aria-label="Questions fréquentes" className="bg-white px-4 pt-16 pb-12 sm:px-8 sm:pt-20 sm:pb-14 lg:px-10 lg:pt-24 lg:pb-16">
+      <section aria-label="Questions fréquentes" className="bg-[#F7FBFF] px-4 pt-16 pb-14 sm:px-8 sm:pt-20 sm:pb-16 lg:px-10 lg:pt-24 lg:pb-20">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-12 lg:items-start lg:gap-14">
           <div className="text-left lg:col-span-5">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0284C7]">
@@ -449,7 +409,7 @@ export function HomeImpactSections({
 
             <div className="mt-6 w-full max-w-[380px] sm:mt-8 sm:max-w-[440px] lg:max-w-[480px]">
               {faqImgError ? (
-                <div className="flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-3xl border border-[#DCE8F5] bg-[#F7FBFF] p-6 text-center">
+                <div className="flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-3xl bg-white p-6 text-center">
                   <HelpCircle className="h-9 w-9 text-[#0284C7]" />
                   <p className="font-display text-sm font-semibold text-[#0F172A]">
                     Tout savoir sur Hiboss
@@ -472,7 +432,7 @@ export function HomeImpactSections({
           </div>
 
           <div className="lg:col-span-7">
-            <div className="divide-y divide-[#E2ECF5] border-b border-[#E2ECF5]">
+            <div className="divide-y divide-[#DCE8F5]">
               {FAQ_ITEMS.map((item, idx) => {
                 const isOpen = openFaqIndex === idx;
                 return (
@@ -524,7 +484,7 @@ export function HomeImpactSections({
                 className={cn(
                   'shrink-0 whitespace-nowrap rounded-xl font-semibold',
                   askFormOpen
-                    ? 'border-[#BAE6FD] bg-white text-[#0F172A] hover:border-[#0284C7] hover:bg-[#F0F9FF]'
+                    ? 'border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#0284C7] hover:bg-[#F0F9FF]'
                     : 'bg-[#0284C7] text-white hover:bg-[#0369A1]',
                 )}
               >
@@ -536,7 +496,7 @@ export function HomeImpactSections({
             {askFormOpen && (
               <form
                 onSubmit={handleSubmitQuestion}
-                className="mt-5 space-y-4 rounded-2xl border border-[#DCE8F5] bg-[#F7FBFF] p-5 sm:p-6"
+                className="mt-5 space-y-4 rounded-2xl bg-white p-5 shadow-[0_18px_40px_-24px_rgba(14,165,233,0.2)] sm:p-6"
               >
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
@@ -549,7 +509,7 @@ export function HomeImpactSections({
                       value={askerName}
                       onChange={(event) => setAskerName(event.target.value)}
                       placeholder="Ex : Ravo · 2nde C"
-                      className="rounded-xl border-[#DCE8F5] bg-white"
+                      className="rounded-xl border-[#DCE8F5] bg-[#F7FBFF]"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -562,7 +522,7 @@ export function HomeImpactSections({
                       value={askerEmail}
                       onChange={(event) => setAskerEmail(event.target.value)}
                       placeholder="exemple@email.com"
-                      className="rounded-xl border-[#DCE8F5] bg-white"
+                      className="rounded-xl border-[#DCE8F5] bg-[#F7FBFF]"
                     />
                   </div>
                 </div>
@@ -578,7 +538,7 @@ export function HomeImpactSections({
                     value={questionText}
                     onChange={(event) => setQuestionText(event.target.value)}
                     placeholder="Écris ta question sur les cours, l’inscription ou le mentorat..."
-                    className="rounded-xl border-[#DCE8F5] bg-white"
+                    className="rounded-xl border-[#DCE8F5] bg-[#F7FBFF]"
                   />
                 </div>
 
@@ -628,9 +588,9 @@ export function HomeImpactSections({
       {/* 5. Contact & Final Community CTA Banner */}
       <section
         id="contact"
-        className="relative scroll-mt-20 bg-white px-4 pt-6 pb-16 sm:px-8 sm:pb-20 lg:px-10 lg:pb-24"
+        className="relative scroll-mt-20 bg-white px-4 py-14 sm:px-8 sm:py-16 lg:px-10 lg:py-20"
       >
-        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-[#E2ECF5] bg-[#F4F8FC] px-6 py-14 sm:px-12 sm:py-16 lg:py-20">
+        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[#F0F7FF] px-6 py-14 sm:px-12 sm:py-16 lg:py-20">
           {/* Desktop floating portrait avatars around the centered CTA */}
           <div aria-hidden="true" className="pointer-events-none hidden md:block">
             <img

@@ -3,6 +3,7 @@ import { Button, Card, CardContent, FeedbackAlert } from '@/components/ui';
 import { SiteHeader } from '@/components/auth/SiteHeader';
 import { HomePage } from '@/components/auth/HomePage';
 import { NewsPage } from '@/components/auth/NewsPage';
+import { NotFoundPage } from '@/components/auth/NotFoundPage';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { CourseCatalogPage } from '@/features/courses/CourseCatalogPage';
 import { CoursePlayerPage } from '@/features/courses/CoursePlayerPage';
@@ -236,6 +237,20 @@ export function PublicPages(props: PublicPagesProps) {
         </>
       ) : page === 'home' ? (
         <HomePage {...props} />
+      ) : page === 'not-found' ? (
+        <>
+          <SiteHeader {...props} />
+          <NotFoundPage
+            onBack={() => {
+              if (window.history.length > 1) {
+                window.history.back();
+              } else {
+                onNavigatePage('home');
+              }
+            }}
+            onGoHome={() => onNavigatePage('home')}
+          />
+        </>
       ) : (
         <>
           <SiteHeader {...props} />

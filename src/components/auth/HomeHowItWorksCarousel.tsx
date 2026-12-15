@@ -49,7 +49,7 @@ export function HomeHowItWorksCarousel() {
   return (
     <section
       id="fonctionnement"
-      className="relative scroll-mt-20 overflow-hidden border-b border-[#E2ECF5] bg-white py-16 sm:py-20 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:py-24"
+      className="relative scroll-mt-20 overflow-hidden bg-white py-16 sm:py-20 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:py-24"
     >
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-8 lg:px-10">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-6">

@@ -83,11 +83,17 @@ export function AuthScreen() {
                       description: 'Suivez un cours pédagogique public en ligne avec supports et vidéos éducatives sur la plateforme Hiboss.',
                       canonicalPath: courseId ? `/cours/${courseId}` : '/cours',
                     }
-                    : {
-                      title: 'Hiboss – L’école, notre plus bel héritage',
-                      description: 'Sur Hiboss, du malagasy « boss » (allons à l’école), accédez à la source de savoir incontestable : cours gratuits du CP à la Terminale, révisions en direct et entraide scolaire.',
-                      canonicalPath: '/',
-                    },
+                    : page === 'not-found'
+                      ? {
+                        title: 'Page introuvable (404) — Hiboss',
+                        description: 'La page demandée est introuvable sur Hiboss. Reviens à l’accueil pour explorer les cours et révisions.',
+                        canonicalPath: '/',
+                      }
+                      : {
+                        title: 'Hiboss – L’école, notre plus bel héritage',
+                        description: 'Sur Hiboss, du malagasy « boss » (allons à l’école), accédez à la source de savoir incontestable : cours gratuits du CP à la Terminale, révisions en direct et entraide scolaire.',
+                        canonicalPath: '/',
+                      },
   );
 
   useEffect(() => {

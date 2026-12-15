@@ -543,7 +543,7 @@ export function NewsPage({
             <Button
               type="button"
               variant="outline"
-              onClick={() => onNavigateSection('classes')}
+              onClick={() => onNavigateSection('cours-publics')}
             >
               Voir les classes
             </Button>

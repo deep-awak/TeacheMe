@@ -13,7 +13,7 @@ export const publicProgramLinks = [
       eyebrow: 'Du primaire au lycée',
       title: 'Enseignement général',
       text: 'Retrouvez les niveaux scolaires et les ressources adaptées à chaque classe.',
-      section: 'classes',
+      section: 'cours-publics',
     },
   {
       icon: BriefcaseBusiness,

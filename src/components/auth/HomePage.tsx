@@ -5,10 +5,8 @@ import { Button } from '@/components/ui';
 import type { PublicPagesProps } from '@/components/auth/PublicPages';
 import { SiteHeader } from '@/components/auth/SiteHeader';
 import { HomeHowItWorksCarousel } from '@/components/auth/HomeHowItWorksCarousel';
-import { HomeClassesSection } from '@/components/auth/HomeClassesSection';
 import { HomeCoursesSection } from '@/components/auth/HomeCoursesSection';
 import { HomeImpactSections } from '@/components/auth/HomeImpactSections';
-import { SectionRoadPath } from '@/components/auth/SectionRoadPath';
 
 export function HomePage({
   onNavigatePage,
@@ -16,9 +14,6 @@ export function HomePage({
   onOpenCourse,
   onOpenAuth,
   classes,
-  classesLoading,
-  classesError,
-  onRefreshClasses,
   publicCourses,
   publicCoursesLoading,
   publicCoursesError,
@@ -58,18 +53,10 @@ export function HomePage({
         id="accueil"
         className="relative overflow-hidden bg-white"
       >
-        {/* Subtle luminous sky-blue ambient wash matching the reference composition */}
+        {/* Subtle luminous sky-blue ambient wash */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(14,165,233,0.10),rgba(224,242,254,0.38)_36%,transparent_70%)]"
-        />
-
-        <SectionRoadPath
-          desktopViewBox="0 0 1440 760"
-          desktopPath="M 1180 620 C 1270 675, 1250 725, 1220 760"
-          exitPercentDesktop={84.72}
-          strokeColor="#0EA5E9"
-          strokeOpacity={0.24}
         />
 
         <div className="relative z-10 flex flex-col justify-between lg:min-h-[calc(100svh-76px)]">
@@ -115,7 +102,7 @@ export function HomePage({
             {/* Right Hero Editorial Vector Illustration */}
             <div className="relative flex items-center justify-center">
               {heroImgError ? (
-                <div className="relative flex aspect-[4/3] w-full max-w-lg flex-col items-center justify-center gap-3 rounded-3xl border border-[#DCE8F5] bg-gradient-to-br from-[#E0F2FE] via-white to-[#FEF3C7] p-8 text-center">
+                <div className="relative flex aspect-[4/3] w-full max-w-lg flex-col items-center justify-center gap-3 rounded-3xl bg-[#F0F8FF] p-8 text-center">
                   <Sparkles className="h-12 w-12 text-[#0EA5E9]" />
                   <p className="font-display text-xl font-bold text-[#0F172A]">Andao hiboss ee!</p>
                   <p className="text-sm text-[#475569]">Cours, quiz et entraide scolaire de la 6ème à la Terminale</p>
@@ -136,8 +123,8 @@ export function HomePage({
             </div>
           </div>
 
-          {/* Full-Width Tinted Bottom Highlight Bar */}
-          <div className="border-y border-[#E0F2FE] bg-[#F0F8FF]">
+          {/* Full-Width Borderless Tinted Bottom Highlight Bar */}
+          <div className="bg-[#F0F8FF]">
             <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-6 px-4 py-7 text-center sm:px-8 sm:py-8 md:grid-cols-4 md:gap-8 lg:px-10">
               {heroHighlights.map((item) => (
                 <div key={item.label} className="flex flex-col items-center justify-center">
@@ -156,17 +143,8 @@ export function HomePage({
 
       <HomeHowItWorksCarousel />
 
-      <HomeClassesSection
-        classes={classes}
-        publicCourses={publicCourses}
-        loading={classesLoading}
-        error={classesError}
-        onRetry={onRefreshClasses}
-        selectedClassId={selectedClassId}
-        onSelectClass={setSelectedClassId}
-      />
-
       <HomeCoursesSection
+        classes={classes}
         courses={publicCourses}
         loading={publicCoursesLoading}
         error={publicCoursesError}

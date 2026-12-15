@@ -24,7 +24,7 @@ type SiteFooterProps = {
 const navigationLinks = [
   { label: 'Accueil', section: 'accueil', icon: House },
   { label: 'Tous les cours', section: 'catalog', icon: BookOpen },
-  { label: 'Classes', section: 'classes', icon: GraduationCap },
+  { label: 'Classes & Cours', section: 'cours-publics', icon: GraduationCap },
   { label: 'Événements', section: 'evenements', icon: CalendarDays },
   { label: 'Contact', section: 'contact', icon: Mail },
 ];
