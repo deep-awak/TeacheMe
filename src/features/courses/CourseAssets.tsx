@@ -23,7 +23,7 @@ export function CourseAssets({ assets }: { assets: CourseAsset[] }) {
               <figcaption className="mt-1 text-xs text-[#788296]">{asset.fileName}</figcaption>
             </figure>
           ) : (
-            <a href={url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#A82E0E] underline">
+            <a href={url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#0369A1] underline">
               Ouvrir le PDF : {asset.fileName}
             </a>
           )}

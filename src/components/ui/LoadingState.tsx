@@ -12,7 +12,7 @@ export function LoadingState({ label = 'Chargement...', compact = false }: Loadi
 
   return (
     <div
-      className="teachme-flag-fade-in flex min-h-40 w-full items-center justify-center overflow-hidden rounded-2xl bg-[#B22B13] px-6 py-8 select-none"
+      className="teachme-flag-fade-in flex min-h-40 w-full items-center justify-center overflow-hidden rounded-2xl bg-[#0EA5E9] px-6 py-8 select-none"
       role="status"
       aria-live="polite"
       aria-label={label}

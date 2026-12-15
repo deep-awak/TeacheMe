@@ -17,10 +17,10 @@ const badgeMedals: Record<ProfileBadgeCategory, { x: number; y: number }> = {
 export function GradeTrendChart({ bulletins }: { bulletins: ProfileLearningData['bulletins'] }) {
   if (bulletins.length === 0) {
     return (
-      <div className="flex min-h-56 flex-col items-center justify-center rounded-xl bg-[#FAF9F7] px-5 text-center">
-        <BookOpenCheck className="h-8 w-8 text-[#C43914]" />
-        <p className="mt-3 text-sm font-semibold text-[#1E2430]">Aucune note à afficher pour le moment</p>
-        <p className="mt-1 max-w-md text-xs leading-relaxed text-[#788296]">La progression apparaîtra ici après le dépôt d’un bulletin et votre accord pour afficher son résumé dans le profil.</p>
+      <div className="flex min-h-56 flex-col items-center justify-center rounded-xl bg-[#F7FBFF] px-5 text-center">
+        <BookOpenCheck className="h-8 w-8 text-[#0284C7]" />
+        <p className="mt-3 text-sm font-semibold text-[#0F172A]">Aucune note à afficher pour le moment</p>
+        <p className="mt-1 max-w-md text-xs leading-relaxed text-[#64748B]">La progression apparaîtra ici après le dépôt d’un bulletin et votre accord pour afficher son résumé dans le profil.</p>
       </div>
     );
   }
@@ -44,17 +44,17 @@ export function GradeTrendChart({ bulletins }: { bulletins: ProfileLearningData[
   return (
     <div className="overflow-x-auto">
       <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Évolution des moyennes générales des bulletins, sur 20" className="min-w-[520px] w-full">
-        <defs><linearGradient id="grade-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#C43914" stopOpacity="0.22" /><stop offset="100%" stopColor="#C43914" stopOpacity="0.01" /></linearGradient></defs>
+        <defs><linearGradient id="grade-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#0EA5E9" stopOpacity="0.25" /><stop offset="100%" stopColor="#0EA5E9" stopOpacity="0.01" /></linearGradient></defs>
         {[0, 5, 10, 15, 20].map((score) => {
           const y = top + ((20 - score) / 20) * plotHeight;
-          return <g key={score}><line x1={left} x2={width - right} y1={y} y2={y} stroke="#E7E3DD" strokeDasharray={score === 0 ? undefined : '4 5'} /><text x={left - 10} y={y + 4} textAnchor="end" fill="#788296" fontSize="11">{score}</text></g>;
+          return <g key={score}><line x1={left} x2={width - right} y1={y} y2={y} stroke="#DCE8F5" strokeDasharray={score === 0 ? undefined : '4 5'} /><text x={left - 10} y={y + 4} textAnchor="end" fill="#64748B" fontSize="11">{score}</text></g>;
         })}
         <path d={area} fill="url(#grade-area)" />
-        <path d={line} fill="none" stroke="#C43914" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" />
+        <path d={line} fill="none" stroke="#0284C7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" />
         {points.map(({ x, y, bulletin }) => (
           <g key={bulletin.id}>
-            <circle cx={x} cy={y} r="5" fill="white" stroke="#C43914" strokeWidth="3"><title>{`${bulletin.period} : ${bulletin.average.toFixed(1)} / 20`}</title></circle>
-            <text x={x} y={height - 16} textAnchor="middle" fill="#525C6E" fontSize="10">{bulletin.period.length > 16 ? `${bulletin.period.slice(0, 14)}…` : bulletin.period}</text>
+            <circle cx={x} cy={y} r="5" fill="white" stroke="#0284C7" strokeWidth="3"><title>{`${bulletin.period} : ${bulletin.average.toFixed(1)} / 20`}</title></circle>
+            <text x={x} y={height - 16} textAnchor="middle" fill="#475569" fontSize="10">{bulletin.period.length > 16 ? `${bulletin.period.slice(0, 14)}…` : bulletin.period}</text>
           </g>
         ))}
       </svg>

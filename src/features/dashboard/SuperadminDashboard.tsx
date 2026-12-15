@@ -82,8 +82,8 @@ function OverviewCard({
 }) {
   const styles = {
     terracotta: {
-      card: 'border-[#F6D5CA] bg-[#FDF2EE] hover:border-[#C43914]/45',
-      icon: 'bg-[#C43914] text-white',
+      card: 'border-[#BAE6FD] bg-[#E0F2FE]/75 hover:border-[#0EA5E9]/60',
+      icon: 'bg-[#0284C7] text-white',
     },
     blue: {
       card: 'border-[#D2E3FC] bg-[#EFF6FF] hover:border-[#2563EB]/45',
@@ -141,8 +141,8 @@ function StatusChart({
   const pendingPct = total ? (pending / total) * 100 : 0;
   const suspendedPct = total ? (suspended / total) * 100 : 0;
   const ring = total
-    ? `conic-gradient(#059669 0 ${activePct}%, #D97706 ${activePct}% ${activePct + pendingPct}%, #C43914 ${activePct + pendingPct}% ${activePct + pendingPct + suspendedPct}%, #F3ECE4 ${activePct + pendingPct + suspendedPct}% 100%)`
-    : 'conic-gradient(#F3ECE4 0 100%)';
+    ? `conic-gradient(#059669 0 ${activePct}%, #D97706 ${activePct}% ${activePct + pendingPct}%, #EA580C ${activePct + pendingPct}% ${activePct + pendingPct + suspendedPct}%, #E2ECF5 ${activePct + pendingPct + suspendedPct}% 100%)`
+    : 'conic-gradient(#E2ECF5 0 100%)';
 
   return (
     <div className="grid items-center gap-6 sm:grid-cols-[170px_1fr]">
@@ -161,7 +161,7 @@ function StatusChart({
         {[
           { label: 'Comptes actifs', value: active, color: 'bg-[#059669]' },
           { label: 'En attente', value: pending, color: 'bg-[#D97706]' },
-          { label: 'Suspendus', value: suspended, color: 'bg-[#C43914]' },
+          { label: 'Suspendus', value: suspended, color: 'bg-[#EA580C]' },
         ].map((item) => {
           const percent = total ? Math.round((item.value / total) * 100) : 0;
           return (
@@ -342,15 +342,15 @@ export function SuperadminDashboard() {
       )}
 
       {/* Open, playful light welcome hero with transparent Storyset illustration */}
-      <section className="rounded-3xl border border-[#F3CFC4]/75 bg-gradient-to-r from-[#FDF2EE] via-[#FAF6F0] to-[#FAF9F7] px-6 py-7 sm:px-9 sm:py-9">
+      <section className="rounded-3xl border border-[#BAE6FD]/80 bg-gradient-to-r from-[#E0F2FE] via-[#F0F9FF] to-[#F7FBFF] px-6 py-7 sm:px-9 sm:py-9">
         <div className="grid items-center gap-8 lg:grid-cols-[1.08fr_0.92fr]">
           <div>
-            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#C43914]">
+            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#0284C7]">
               <ShieldCheck className="h-4 w-4" />
               Espace de pilotage · Coordination Hiboss
             </p>
             <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Bonjour, <span className="text-[#C43914]">{user.nomComplet}</span> !
+              Bonjour, <span className="text-[#0284C7]">{user.nomComplet}</span> !
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
               Suivez l’activité de Hiboss, validez les demandes en attente et pilotez les cours et sessions en un coup d’œil.
@@ -374,7 +374,7 @@ export function SuperadminDashboard() {
                 Gérer les sessions
               </Button>
             </div>
-            <p className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[#A82E0E]">
+            <p className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[#0369A1]">
               <GraduationCap className="h-4 w-4" />
               {classesLoading
                 ? 'Chargement des classes…'
@@ -478,7 +478,7 @@ export function SuperadminDashboard() {
                   {formatNumber(sessions?.total ?? 0)} sessions au total
                 </p>
               </div>
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF2EE] text-[#C43914]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E0F2FE] text-[#0284C7]">
                 <CalendarDays className="h-5 w-5" />
               </span>
             </div>
@@ -577,7 +577,7 @@ export function SuperadminDashboard() {
                     Comptes en attente
                   </h2>
                 </div>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FDF2EE] text-[#C43914]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E0F2FE] text-[#0284C7]">
                   <Clock3 className="h-4 w-4" />
                 </span>
               </div>
@@ -620,7 +620,7 @@ export function SuperadminDashboard() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-3xl border-[#F3CFC4] bg-gradient-to-br from-[#FDF2EE] to-[#FFF8F3]">
+          <Card className="rounded-3xl border-[#BAE6FD] bg-gradient-to-br from-[#E0F2FE] to-[#F0F9FF]">
             <CardContent className="flex items-center gap-3.5 p-5">
               <img
                 src={storysetAwardsImg}
@@ -676,9 +676,9 @@ export function SuperadminDashboard() {
 
       <section className="grid gap-4 sm:grid-cols-3">
         <button type="button" onClick={() => setActiveTab('admin')} className="group text-left">
-          <Card className="h-full rounded-3xl transition-all hover:-translate-y-0.5 hover:border-[#F3CFC4] hover:shadow-xs">
+          <Card className="h-full rounded-3xl transition-all hover:-translate-y-0.5 hover:border-[#7DD3FC] hover:shadow-xs">
             <CardContent className="flex items-center gap-3.5 p-4">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#C43914] text-white transition-transform group-hover:scale-105">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0284C7] text-white transition-transform group-hover:scale-105">
                 <Users className="h-5 w-5" />
               </span>
               <span className="min-w-0 flex-1">

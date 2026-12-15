@@ -40,8 +40,8 @@ export function CourseLessonContent({
   return (
     <>
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A82E0E]">
-          {course.matiere} <span className="px-1 text-[#F3CFC4]">/</span> {course.classeNom}
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0369A1]">
+          {course.matiere} <span className="px-1 text-[#BAE6FD]">/</span> {course.classeNom}
         </p>
         <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{course.titre}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -76,7 +76,7 @@ export function CourseLessonContent({
             />
             <span className="absolute inset-0 bg-gradient-to-t from-[#1E2430]/75 via-[#1E2430]/10 to-[#1E2430]/15" />
             <span className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl transition duration-200 group-hover:scale-110 group-hover:bg-[#A82E0E]">
+              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl transition duration-200 group-hover:scale-110 group-hover:bg-[#0369A1]">
                 <Play className="ml-1 h-7 w-7 fill-current" />
               </span>
               <span className="text-sm font-semibold">Lancer la vidéo</span>
@@ -84,7 +84,7 @@ export function CourseLessonContent({
           </button>
         ) : (
           <div className="flex aspect-video flex-col items-center justify-center px-6 text-center text-white">
-            <Play className="h-12 w-12 text-[#F3CFC4]" />
+            <Play className="h-12 w-12 text-[#7DD3FC]" />
             <p className="mt-4 font-semibold">La vidéo de ce cours sera bientôt disponible.</p>
           </div>
         )}
@@ -97,15 +97,15 @@ export function CourseLessonContent({
       >
         <div className="border-b border-border">
           <TabsList variant="line" aria-label="Informations du cours" className="h-auto gap-6 overflow-x-auto p-0">
-            <TabsTrigger value="overview" className="px-1 pb-3 pt-1 font-semibold data-active:text-[#A82E0E]">
+            <TabsTrigger value="overview" className="px-1 pb-3 pt-1 font-semibold data-active:text-[#0369A1]">
               <FileText className="h-4 w-4" />
               Aperçu
             </TabsTrigger>
-            <TabsTrigger value="notes" className="px-1 pb-3 pt-1 font-semibold data-active:text-[#A82E0E]">
+            <TabsTrigger value="notes" className="px-1 pb-3 pt-1 font-semibold data-active:text-[#0369A1]">
               <NotebookPen className="h-4 w-4" />
               Mes notes
             </TabsTrigger>
-            <TabsTrigger value="resources" className="px-1 pb-3 pt-1 font-semibold data-active:text-[#A82E0E]">
+            <TabsTrigger value="resources" className="px-1 pb-3 pt-1 font-semibold data-active:text-[#0369A1]">
               <BookOpen className="h-4 w-4" />
               Ressources
             </TabsTrigger>
@@ -116,7 +116,7 @@ export function CourseLessonContent({
           <div className="max-w-3xl">
             <h2 className="font-display text-lg font-semibold text-foreground">À propos de ce cours</h2>
             <p className="mt-3 text-sm leading-7 text-muted-foreground">{course.description}</p>
-            <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-[#A82E0E]">
+            <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-[#0369A1]">
               {course.classeNom} · {course.matiere}
             </p>
           </div>
@@ -154,7 +154,7 @@ export function CourseLessonContent({
                 rel="noopener noreferrer"
                 className={cn(
                   buttonVariants({ variant: 'outline' }),
-                  'mt-4 text-[#A82E0E] hover:border-[#F3CFC4] hover:bg-[#FDF2EE]',
+                  'mt-4 text-[#0369A1] hover:border-[#BAE6FD] hover:bg-[#E0F2FE]',
                 )}
               >
                 <ExternalLink className="h-4 w-4" />

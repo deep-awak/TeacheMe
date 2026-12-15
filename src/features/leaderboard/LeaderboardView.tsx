@@ -330,7 +330,7 @@ export function LeaderboardView() {
                   <div key={entry.userId}>
                     <div
                       className={`flex items-center justify-between gap-4 px-5 py-3.5 transition-colors ${entry.isCurrentUser
-                        ? 'border-l-4 border-l-primary bg-[#FDF2EE]'
+                        ? 'border-l-4 border-l-primary bg-[#E0F2FE]/80'
                         : 'hover:bg-muted/35'
                         }`}
                     >

@@ -77,7 +77,7 @@ export function ClassCommunityView() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#8F280F] to-[#C43914] p-6 text-white sm:p-8">
+      <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#0369A1] to-[#0EA5E9] p-6 text-white sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/75">
           Communauté de classe
         </p>

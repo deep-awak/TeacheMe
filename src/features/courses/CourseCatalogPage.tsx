@@ -104,7 +104,7 @@ export function CourseCatalogPage(props: Props) {
                 type="button"
                 variant="link"
                 onClick={() => { setQuery(''); setSelectedClassId(''); setSelectedSubject(''); }}
-                className="px-0 text-[#A82E0E]"
+                className="px-0 text-[#0369A1]"
               >
                 Effacer les filtres
               </Button>

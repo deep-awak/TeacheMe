@@ -68,7 +68,7 @@ export function CourseCatalogResults({
                   type="button"
                   onClick={() => onOpenCourse(course.id)}
                   aria-label={`Ouvrir le cours : ${course.titre}`}
-                  className="group relative block aspect-video w-full overflow-hidden bg-[#FDF2EE] text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+                  className="group relative block aspect-video w-full overflow-hidden bg-[#E0F2FE] text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
                 >
                   <CourseIcon className="absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2" aria-hidden="true" />
                   {videoId && (
@@ -82,17 +82,17 @@ export function CourseCatalogResults({
                     />
                   )}
                   <span className="absolute inset-0 bg-gradient-to-t from-[#1E2430]/65 via-transparent to-[#1E2430]/10" />
-                  <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-[#A82E0E]">
+                  <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-[#0369A1]">
                     {course.classeNom} · {course.matiere}
                   </span>
                   {videoId && (
-                    <span className="absolute bottom-4 right-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition duration-200 group-hover:scale-110 group-hover:bg-[#A82E0E]">
+                    <span className="absolute bottom-4 right-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition duration-200 group-hover:scale-110 group-hover:bg-[#0369A1]">
                       <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
                     </span>
                   )}
                 </button>
                 <CardContent className="p-5">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#A82E0E]">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#0369A1]">
                     {course.matiere} · {course.classeNom}
                   </p>
                   <h3 className="mt-2 font-display text-lg font-semibold leading-snug text-foreground">
@@ -106,7 +106,7 @@ export function CourseCatalogResults({
                     type="button"
                     variant="link"
                     onClick={() => onOpenCourse(course.id)}
-                    className="mt-4 h-auto px-0 font-semibold text-[#A82E0E]"
+                    className="mt-4 h-auto px-0 font-semibold text-[#0369A1]"
                   >
                     Voir le cours
                     <ArrowRight className="h-4 w-4" />

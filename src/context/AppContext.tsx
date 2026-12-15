@@ -204,8 +204,8 @@ export function AppProvider({
               t.tone === 'error'
                 ? 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
                 : t.tone === 'success'
-                  ? 'bg-[#FDF2EE] border-[#F3CFC4] text-[#A82E0E]'
-                  : 'bg-white border-[#E7E3DD] text-[#1E2430]';
+                  ? 'bg-[#E0F2FE] border-[#BAE6FD] text-[#0369A1]'
+                  : 'bg-white border-[#DCE8F5] text-[#0F172A]';
             return (
               <div
                 key={t.id}

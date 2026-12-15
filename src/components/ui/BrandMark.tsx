@@ -6,7 +6,7 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
 
   return (
     <div className="flex items-center gap-3 min-w-0">
-      <div className="h-10 w-10 rounded-lg overflow-hidden bg-[#B82510] shrink-0 flex items-center justify-center border border-[#9E1F0D]">
+      <div className="h-10 w-10 rounded-xl overflow-hidden bg-[#0EA5E9] shrink-0 flex items-center justify-center border border-[#0284C7]">
         {!imgError ? (
           <img
             src={publicAsset('assets/images/logo.png')}
@@ -24,7 +24,7 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
       </div>
       {!compact && (
         <div className="min-w-0">
-          <span className="block font-display font-bold text-lg leading-tight text-[#1E2430] whitespace-nowrap">
+          <span className="block font-display font-bold text-lg leading-tight text-[#0F172A] whitespace-nowrap">
             Hiboss
           </span>
         </div>

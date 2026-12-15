@@ -43,10 +43,10 @@ function resolveFolderPalette(folder: Pick<LibraryFolder, 'isRoot' | 'defaultKey
       };
     case 'livres':
       return {
-        back: '#9A2B0E',
-        frontTop: '#E45C36',
-        frontBottom: '#C43914',
-        glyph: '#FDF2EE',
+        back: '#C2410C',
+        frontTop: '#FB923C',
+        frontBottom: '#EA580C',
+        glyph: '#FFEDD5',
       };
     case 'audio':
       return {

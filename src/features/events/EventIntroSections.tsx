@@ -26,7 +26,7 @@ const eventFormats = [
     imageAlt: 'Illustration de jeunes échangeant autour de leurs études',
     icon: GraduationCap,
     formats: 'En ligne ou en direct',
-    tint: 'bg-[#FDF2EE] text-[#C43914]',
+    tint: 'bg-[#E0F2FE] text-[#0284C7]',
   },
   {
     title: 'À la découverte des métiers',
@@ -58,7 +58,7 @@ export function EventHero({ onNavigateHome }: { onNavigateHome: () => void }) {
           type="button"
           variant="ghost"
           onClick={onNavigateHome}
-          className="-ml-2 text-muted-foreground hover:bg-[#FDF2EE] hover:text-[#A82E0E]"
+          className="-ml-2 text-muted-foreground hover:bg-[#E0F2FE] hover:text-[#0369A1]"
         >
           <ArrowLeft className="h-4 w-4" />
           Retour à l’accueil
@@ -66,7 +66,7 @@ export function EventHero({ onNavigateHome }: { onNavigateHome: () => void }) {
 
         <div className="mt-6 grid items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
           <div>
-            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#C43914]">
+            <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#0284C7]">
               <CalendarDays className="h-4 w-4" />
               Salon · Métiers · Orientation
             </p>
@@ -99,7 +99,7 @@ export function EventHero({ onNavigateHome }: { onNavigateHome: () => void }) {
                 { icon: UsersRound, label: 'Des rencontres humaines' },
               ].map(({ icon: Icon, label }) => (
                 <span key={label} className="inline-flex items-center gap-2">
-                  <Icon className="h-4 w-4 shrink-0 text-[#C43914]" />
+                  <Icon className="h-4 w-4 shrink-0 text-[#0284C7]" />
                   {label}
                 </span>
               ))}
@@ -138,13 +138,13 @@ export function EventFormatCards() {
           </div>
           <a
             href="#proposer"
-            className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-[#A82E0E] hover:text-[#7E220B]"
+            className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-[#0369A1] hover:text-[#0C4A6E]"
           >
             Imaginer une rencontre
             <ArrowRight className="h-4 w-4" />
           </a>
         </div>
-        <FeedbackAlert tone="info" className="mt-8 border-[#F3CFC4] bg-[#FDF2EE] text-[#8F280F]">
+        <FeedbackAlert tone="info" className="mt-8 border-[#BAE6FD] bg-[#E0F2FE] text-[#0369A1]">
           Les cartes présentent des formats possibles, pas des dates déjà confirmées. Les rendez-vous et leurs inscriptions seront annoncés par l’équipe Hiboss après validation des propositions.
         </FeedbackAlert>
         <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -177,7 +177,7 @@ export function EventFormatCards() {
                   <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">{description}</p>
                   <a
                     href="#proposer"
-                    className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#A82E0E] hover:text-[#7E220B]"
+                    className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#0369A1] hover:text-[#0C4A6E]"
                   >
                     Proposer ce format
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />

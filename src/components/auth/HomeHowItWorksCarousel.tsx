@@ -1,106 +1,159 @@
-import { Award, FolderOpen, UsersRound, Video } from 'lucide-react';
+import { useState } from 'react';
+import { BookOpen } from 'lucide-react';
 import { cn } from 'cn';
-import { SectionRoadPath } from '@/components/auth/SectionRoadPath';
+import howItWorksStudentImg from '@/assets/images/how_it_works_student_laptop_1797332322643.jpg';
 
-type StepCard = {
-  number: string;
+type StepItem = {
+  code: string;
   title: string;
   text: string;
-  icon: typeof UsersRound;
-  blobClass: string;
-  stepOffsetClass: string;
+  circleLeftClass: string;
+  contentPaddingClass: string;
 };
 
-const HOW_IT_WORKS_STEPS: StepCard[] = [
+const HOW_IT_WORKS_STEPS: StepItem[] = [
   {
-    number: '01',
-    title: 'Rejoindre la communauté',
-    text: 'Créez un compte sécurisé, validez votre profil et rejoignez votre classe ainsi que votre groupe d’entraide.',
-    icon: UsersRound,
-    blobClass: 'bg-[#93C5FD]/75',
-    stepOffsetClass: 'lg:mt-28',
+    code: '01',
+    title: 'Choisis ta classe (6ème à Terminale)',
+    text: 'Crée ton compte gratuitement et accède immédiatement aux programmes, camarades et ressources de ton niveau.',
+    circleLeftClass: 'lg:left-[5.714%]',
+    contentPaddingClass: 'lg:pl-[calc(5.714%+54px)]',
   },
   {
-    number: '02',
-    title: 'Explorer les ressources Drive',
-    text: 'Organisez vos cours, exercices, livres et audios dans votre espace Drive privé ou partagez-les avec votre classe.',
-    icon: FolderOpen,
-    blobClass: 'bg-[#FDBA74]/85',
-    stepOffsetClass: 'lg:mt-[4.75rem]',
+    code: '02',
+    title: 'Explore tes cours & Drive organisé',
+    text: 'Classe tes fiches de révision, PDF, exercices et audios dans Drive, ou consulte les cours publics sans limite.',
+    circleLeftClass: 'lg:left-[10.794%]',
+    contentPaddingClass: 'lg:pl-[calc(10.794%+54px)]',
   },
   {
-    number: '03',
-    title: 'Apprendre ensemble en direct',
-    text: 'Participez à des sessions vidéo collaboratives, quiz et concours pour réviser et partager vos connaissances.',
-    icon: Video,
-    blobClass: 'bg-[#FDE047]/80',
-    stepOffsetClass: 'lg:mt-9',
+    code: '03',
+    title: 'Révise en direct avec des mentors',
+    text: 'Participe aux séances vidéo et aux ateliers d’entraide pour poser tes questions en temps réel avant chaque examen.',
+    circleLeftClass: 'lg:left-[10.794%]',
+    contentPaddingClass: 'lg:pl-[calc(10.794%+54px)]',
   },
   {
-    number: '04',
-    title: 'Suivre vos progrès',
-    text: 'Consultez l’évolution de vos moyennes, accédez à vos bulletins sécurisés et obtenez des badges de réussite.',
-    icon: Award,
-    blobClass: 'bg-[#86EFAC]/80',
-    stepOffsetClass: 'lg:mt-0',
+    code: '04',
+    title: 'Débloque des quiz et monte en ligue',
+    text: 'Valide tes chapitres, gagne des XP chaque jour et suis tes progrès avec des bulletins clairs et motivants.',
+    circleLeftClass: 'lg:left-[5.714%]',
+    contentPaddingClass: 'lg:pl-[calc(5.714%+54px)]',
   },
 ];
 
 export function HomeHowItWorksCarousel() {
+  const [activeStepIndex, setActiveStepIndex] = useState(0);
+  const [illustrationError, setIllustrationError] = useState(false);
+
   return (
     <section
       id="fonctionnement"
-      className="relative scroll-mt-20 overflow-hidden bg-[#FFFDF9] py-14 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:py-16"
+      className="relative scroll-mt-20 overflow-hidden border-b border-[#E2ECF5] bg-white py-16 sm:py-20 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:py-24"
     >
-      {/* Continuous dotted road arriving from Hero (x=1220) and descending toward Classes (x=220) */}
-      <SectionRoadPath
-        desktopViewBox="0 0 1440 620"
-        desktopPath="M 1220 0 C 1175 130, 1035 160, 925 120 C 825 84, 865 212, 995 196 C 1155 178, 1275 335, 1110 475 C 920 605, 460 585, 250 480 C 190 450, 200 540, 220 620"
-        mobileViewBox="0 0 400 800"
-        mobilePath="M 330 0 C 315 120, 385 250, 210 380 C 45 500, 35 645, 70 800"
-        exitPercentDesktop={15.28}
-        strokeOpacity={0.4}
-      />
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-8 lg:px-10">
+        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-6">
+          {/* Left column: Editorial headline + minimalist student illustration */}
+          <div className="flex flex-col items-start text-left lg:col-span-5">
+            <h2 className="text-balance font-display text-3xl font-bold leading-[1.16] tracking-tight text-[#0F172A] sm:text-4xl lg:text-[2.75rem]">
+              Comment fonctionne
+              <span className="mt-1 block text-[#0284C7]">Hiboss ?</span>
+            </h2>
 
-      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-        <div className="max-w-xl text-left">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C43914]">
-            Parcours guidé
-          </p>
-          <h2 className="mt-3 text-balance font-display text-3xl font-bold leading-[1.12] tracking-tight text-[#1E2430] sm:text-4xl lg:text-[2.55rem]">
-            Comment fonctionne Hiboss ?
-          </h2>
-          <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
-            Un espace pensé pour faciliter les échanges, classer vos ressources et rendre l’apprentissage plus collectif.
-          </p>
-        </div>
-
-        <div className="mt-10 grid items-start gap-4 sm:grid-cols-2 sm:gap-5 lg:mt-4 lg:grid-cols-4 lg:gap-6">
-          {HOW_IT_WORKS_STEPS.map(({ number, title, text, icon: Icon, blobClass, stepOffsetClass }) => (
-            <article
-              key={number}
-              className={cn(
-                'group flex flex-col rounded-3xl border border-[#ECE7E0]/90 bg-white p-6 shadow-[0_18px_46px_-22px_rgba(30,36,48,0.16)] transition-transform duration-200 hover:-translate-y-1 sm:p-7',
-                stepOffsetClass,
-              )}
-            >
-              <div className="relative inline-flex h-12 w-12 items-center justify-start">
-                <span
-                  aria-hidden="true"
-                  className={cn('absolute top-0 right-0.5 h-7 w-7 rounded-full transition-transform duration-200 group-hover:scale-110', blobClass)}
+            <div className="mt-8 w-full max-w-[320px] sm:mt-10 sm:max-w-[380px] lg:mt-12 lg:max-w-[400px]">
+              {illustrationError ? (
+                <div className="flex aspect-square w-full flex-col items-center justify-center gap-3 rounded-3xl border border-[#DCE8F5] bg-[#F7FBFF] p-8 text-center">
+                  <BookOpen className="h-10 w-10 text-[#0284C7]" />
+                  <p className="font-display text-lg font-semibold text-[#0F172A]">
+                    Méthode en 4 étapes
+                  </p>
+                </div>
+              ) : (
+                <img
+                  src={howItWorksStudentImg}
+                  alt="Illustration éditoriale d’un élève avec casque audio étudiant sur son ordinateur portable"
+                  width={1024}
+                  height={1024}
+                  referrerPolicy="no-referrer"
+                  decoding="async"
+                  onError={() => setIllustrationError(true)}
+                  className="block h-auto w-full object-contain mix-blend-multiply select-none"
                 />
-                <Icon className="relative z-10 h-9 w-9 text-[#1D4ED8]" strokeWidth={1.75} />
-              </div>
+              )}
+            </div>
+          </div>
 
-              <h3 className="mt-5 font-display text-base font-bold leading-snug text-[#1E2430] sm:text-[1.0625rem]">
-                {title}
-              </h3>
+          {/* Right column: Sweeping curved arc with 01–04 nodes and editorial steps */}
+          <div className="relative lg:col-span-7">
+            <div className="relative lg:grid lg:grid-rows-4">
+              {/* Mobile vertical connecting line */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-6 bottom-6 left-6 w-px bg-[#BAE6FD] lg:hidden"
+              />
 
-              <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-                {text}
-              </p>
-            </article>
-          ))}
+              {/* Desktop full-height sweeping arc extending past top & bottom section edges */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 700 600"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute inset-0 hidden h-full w-full overflow-visible lg:block"
+              >
+                <path
+                  d="M -80 -150 Q 240 300 -80 750"
+                  fill="none"
+                  stroke="#38BDF8"
+                  strokeOpacity={0.7}
+                  strokeWidth="1.5"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
+
+              {HOW_IT_WORKS_STEPS.map((item, idx) => {
+                const isActive = idx === activeStepIndex;
+                return (
+                  <button
+                    key={item.code}
+                    type="button"
+                    onClick={() => setActiveStepIndex(idx)}
+                    aria-pressed={isActive}
+                    className={cn(
+                      'group relative flex w-full cursor-pointer items-start gap-5 rounded-2xl py-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0EA5E9] lg:min-h-[132px] lg:items-center lg:py-4',
+                      item.contentPaddingClass,
+                    )}
+                  >
+                    {/* Numbered circular node anchored directly on the curved arc */}
+                    <span
+                      className={cn(
+                        'relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border font-display text-base font-medium tabular-nums transition-all duration-200 lg:absolute lg:top-1/2 lg:h-14 lg:w-14 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:text-lg',
+                        item.circleLeftClass,
+                        isActive
+                          ? 'border-[#0284C7] bg-[#0284C7] text-white shadow-[0_10px_24px_-8px_rgba(2,132,199,0.55)]'
+                          : 'border-[#7DD3FC] bg-white text-[#0F172A] group-hover:border-[#0284C7] group-hover:text-[#0284C7]',
+                      )}
+                    >
+                      {item.code}
+                    </span>
+
+                    {/* Editorial step copy */}
+                    <span className="min-w-0 flex-1">
+                      <span
+                        className={cn(
+                          'block font-display text-lg font-semibold leading-snug transition-colors sm:text-xl',
+                          isActive ? 'text-[#0284C7]' : 'text-[#0F172A] group-hover:text-[#0284C7]',
+                        )}
+                      >
+                        {item.title}
+                      </span>
+                      <span className="mt-1.5 block max-w-md text-sm leading-relaxed text-[#475569]">
+                        {item.text}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </section>

@@ -13,7 +13,7 @@ export function CoursePlaylist({
   onRetry: () => void;
 }) {
   return (
-    <aside className="flex max-h-[45vh] flex-col overflow-hidden bg-[#1E2430] text-white lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:max-h-none">
+    <aside className="flex max-h-[45vh] flex-col overflow-hidden bg-[#0F172A] text-white lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:max-h-none">
       <div className="border-b border-white/10 px-5 py-5 sm:px-6">
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/55">Hiboss Learning</p>
         <div className="mt-2 flex items-center justify-between gap-3"><h2 className="font-display text-xl font-semibold">Contenu des cours</h2><span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-white/75">{courses.length}</span></div>
@@ -27,9 +27,9 @@ export function CoursePlaylist({
                 const isActive = course.id === courseId;
                 return (
                   <button key={course.id} type="button" aria-current={isActive ? 'page' : undefined} onClick={() => onOpenCourse(course.id)} className={`group flex w-full items-start gap-3 rounded-xl border p-3 text-left transition duration-200 ${isActive ? 'border-white/15 bg-white/10 shadow-sm' : 'border-transparent hover:bg-white/5'}`}>
-                    <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${isActive ? 'bg-[#C43914] text-white' : 'bg-white/10 text-white/70'}`}>{index + 1}</span>
+                    <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${isActive ? 'bg-[#0EA5E9] text-white' : 'bg-white/10 text-white/70'}`}>{index + 1}</span>
                     <span className="min-w-0 flex-1"><span className={`block text-sm font-semibold leading-snug ${isActive ? 'text-white' : 'text-white/85'}`}>{course.titre}</span><span className="mt-1 block text-xs text-white/55">{course.classeNom} · {course.matiere}</span></span>
-                    {isActive && <Play className="mt-1 h-4 w-4 shrink-0 fill-current text-[#F3CFC4]" />}
+                    {isActive && <Play className="mt-1 h-4 w-4 shrink-0 fill-current text-[#7DD3FC]" />}
                   </button>
                 );
               })}

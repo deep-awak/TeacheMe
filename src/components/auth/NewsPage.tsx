@@ -262,11 +262,11 @@ const FEATURED_ITEMS: NewsArticle[] = [
 function SectionRibbon({ label }: { label: string }) {
   return (
     <div className="mb-5">
-      <div className="relative inline-block bg-[#1E2430] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-white">
+      <div className="relative inline-block rounded-lg bg-[#0F172A] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-white">
         {label}
         <span
           aria-hidden="true"
-          className="absolute -bottom-1.5 left-3 h-0 w-0 border-x-[6px] border-t-[6px] border-x-transparent border-t-[#1E2430]"
+          className="absolute -bottom-1.5 left-3 h-0 w-0 border-x-[6px] border-t-[6px] border-x-transparent border-t-[#0F172A]"
         />
       </div>
     </div>
@@ -285,24 +285,24 @@ export function NewsPage({
   const activeFeatured = FEATURED_ITEMS[featuredIndex] ?? FEATURED_ITEMS[0];
 
   return (
-    <main className="min-h-[75vh] bg-white text-[#1E2430]">
+    <main className="min-h-[75vh] bg-white text-[#0F172A]">
       {/* Masthead strip */}
-      <div className="border-b border-border bg-[#FAF9F7] px-5 py-6 sm:px-8 lg:px-10">
+      <div className="border-b border-border bg-[#F7FBFF] px-5 py-6 sm:px-8 lg:px-10">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <Button
               type="button"
               variant="link"
               onClick={() => onNavigatePage('home')}
-              className="h-auto px-0 text-sm font-semibold text-[#A82E0E]"
+              className="h-auto px-0 text-sm font-semibold text-[#0369A1]"
             >
               <ArrowLeft className="h-4 w-4" />
               Retour à l’accueil
             </Button>
-            <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#1E2430] sm:text-4xl">
+            <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl">
               Actualités & activités Hiboss
             </h1>
-            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#525C6E]">
+            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#475569]">
               Nouvelles de la plateforme, activités scolaires, concours et temps forts pédagogiques.
             </p>
           </div>
@@ -327,9 +327,9 @@ export function NewsPage({
               key={article.id}
               type="button"
               onClick={() => setSelectedArticle(article)}
-              className="group flex w-full flex-col overflow-hidden rounded-3xl border border-border bg-white text-left transition-all hover:-translate-y-0.5 hover:border-[#F3CFC4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="group flex w-full flex-col overflow-hidden rounded-3xl border border-border bg-white text-left transition-all hover:-translate-y-0.5 hover:border-[#7DD3FC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <div className="aspect-[16/10] w-full overflow-hidden border-b border-border/50 bg-[#FAF9F7]">
+              <div className="aspect-[16/10] w-full overflow-hidden border-b border-border/50 bg-[#F7FBFF]">
                 <img
                   src={article.image}
                   alt={article.imageAlt}
@@ -342,11 +342,11 @@ export function NewsPage({
               </div>
               <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#C43914]">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#0284C7]">
                     {article.category}
                   </span>
                   <h2
-                    className={`mt-2 font-display font-bold leading-snug text-[#1E2430] transition-colors group-hover:text-[#C43914] ${
+                    className={`mt-2 font-display font-bold leading-snug text-[#0F172A] transition-colors group-hover:text-[#0284C7] ${
                       idx === 0 ? 'text-xl sm:text-2xl' : 'text-lg sm:text-xl'
                     }`}
                   >
@@ -368,9 +368,9 @@ export function NewsPage({
               <button
                 type="button"
                 onClick={() => setSelectedArticle(article)}
-                className="flex flex-1 flex-col overflow-hidden rounded-3xl border border-border bg-white text-left transition-all hover:-translate-y-0.5 hover:border-[#F3CFC4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="flex flex-1 flex-col overflow-hidden rounded-3xl border border-border bg-white text-left transition-all hover:-translate-y-0.5 hover:border-[#7DD3FC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <div className="aspect-[16/10] w-full overflow-hidden border-b border-border/50 bg-[#FAF9F7]">
+                <div className="aspect-[16/10] w-full overflow-hidden border-b border-border/50 bg-[#F7FBFF]">
                   <img
                     src={article.image}
                     alt={article.imageAlt}
@@ -382,13 +382,13 @@ export function NewsPage({
                   />
                 </div>
                 <div className="flex flex-1 flex-col p-5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#C43914]">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#0284C7]">
                     {article.category}
                   </span>
-                  <h3 className="mt-2 font-display text-lg font-bold leading-snug text-[#1E2430] transition-colors group-hover:text-[#C43914]">
+                  <h3 className="mt-2 font-display text-lg font-bold leading-snug text-[#0F172A] transition-colors group-hover:text-[#0284C7]">
                     {article.title}
                   </h3>
-                  <div className="mt-auto flex items-center justify-between pt-4 text-xs font-medium text-[#525C6E]">
+                  <div className="mt-auto flex items-center justify-between pt-4 text-xs font-medium text-[#475569]">
                     <span>{article.author}</span>
                     <span>{article.date}</span>
                   </div>
@@ -414,14 +414,14 @@ export function NewsPage({
                     onClick={() => setSelectedArticle(story)}
                     className="group flex w-full items-start gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
-                    <span className="font-display text-3xl font-bold leading-none text-[#788296]/70 tabular-nums transition-colors group-hover:text-[#C43914]">
+                    <span className="font-display text-3xl font-bold leading-none text-[#64748B]/70 tabular-nums transition-colors group-hover:text-[#0284C7]">
                       {idx + 1}.
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#788296]">
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                         {story.relativeTime ?? story.date}
                       </span>
-                      <span className="mt-1 block font-display text-sm font-bold leading-snug text-[#1E2430] transition-colors group-hover:text-[#C43914]">
+                      <span className="mt-1 block font-display text-sm font-bold leading-snug text-[#0F172A] transition-colors group-hover:text-[#0284C7]">
                         {story.title}
                       </span>
                     </span>
@@ -452,10 +452,10 @@ export function NewsPage({
                     className="h-20 w-24 shrink-0 object-contain transition-transform duration-300 group-hover:scale-105"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#788296]">
-                      <span className="text-[#C43914]">{item.category}</span> · {item.author} · {item.date}
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+                      <span className="text-[#0284C7]">{item.category}</span> · {item.author} · {item.date}
                     </p>
-                    <h3 className="mt-1 font-display text-sm font-bold leading-snug text-[#1E2430] transition-colors group-hover:text-[#C43914]">
+                    <h3 className="mt-1 font-display text-sm font-bold leading-snug text-[#0F172A] transition-colors group-hover:text-[#0284C7]">
                       {item.title}
                     </h3>
                   </div>
@@ -467,7 +467,7 @@ export function NewsPage({
           {/* Column 3: EN VEDETTE (Clean Featured Card with blended Storyset illustration) */}
           <div>
             <SectionRibbon label="En vedette" />
-            <div className="overflow-hidden rounded-3xl border border-border bg-[#FAF9F7] text-[#1E2430] shadow-xs">
+            <div className="overflow-hidden rounded-3xl border border-border bg-[#F7FBFF] text-[#0F172A] shadow-xs">
               <button
                 type="button"
                 onClick={() => setSelectedArticle(activeFeatured)}
@@ -485,10 +485,10 @@ export function NewsPage({
                   />
                 </div>
                 <div className="p-6 pt-2">
-                  <h3 className="font-display text-lg font-bold leading-snug text-[#1E2430]">
+                  <h3 className="font-display text-lg font-bold leading-snug text-[#0F172A]">
                     {activeFeatured.title}
                   </h3>
-                  <p className="mt-2.5 text-xs leading-relaxed text-[#525C6E]">
+                  <p className="mt-2.5 text-xs leading-relaxed text-[#475569]">
                     {activeFeatured.excerpt}
                   </p>
                 </div>
@@ -504,7 +504,7 @@ export function NewsPage({
                       aria-label={`Article en vedette ${idx + 1}`}
                       onClick={() => setFeaturedIndex(idx)}
                       className={`h-2 w-2 rounded-full transition-colors ${
-                        idx === featuredIndex ? 'bg-[#C43914]' : 'bg-[#1E2430]/20 hover:bg-[#1E2430]/45'
+                        idx === featuredIndex ? 'bg-[#0284C7]' : 'bg-[#0F172A]/20 hover:bg-[#0F172A]/45'
                       }`}
                     />
                   ))}
@@ -512,7 +512,7 @@ export function NewsPage({
                 <button
                   type="button"
                   onClick={() => setSelectedArticle(activeFeatured)}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#A82E0E] transition hover:text-[#1E2430]"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0369A1] transition hover:text-[#0F172A]"
                 >
                   Lire la suite
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -525,17 +525,17 @@ export function NewsPage({
         {/* Bottom editorial contact strip */}
         <section className="mt-12 flex flex-col gap-4 border-t border-border pt-8 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="font-display text-lg font-bold text-[#1E2430]">
+            <p className="font-display text-lg font-bold text-[#0F172A]">
               Partager une activité scolaire ou une actualité sur Hiboss
             </p>
-            <p className="mt-1 text-sm text-[#525C6E]">
+            <p className="mt-1 text-sm text-[#475569]">
               Envoyez vos informations ou propositions d’ateliers directement à l’équipe du projet.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
             <a
               href="mailto:razafimanantsoaamarah@gmail.com?subject=Actualit%C3%A9%20ou%20activit%C3%A9%20Hiboss"
-              className={cn(buttonVariants({ size: 'default' }), 'bg-[#C43914] font-semibold text-white hover:bg-[#A82E0E]')}
+              className={cn(buttonVariants({ size: 'default' }), 'rounded-xl bg-[#0284C7] font-semibold text-white hover:bg-[#0369A1]')}
             >
               <Mail className="h-4 w-4" />
               razafimanantsoaamarah@gmail.com
@@ -556,7 +556,7 @@ export function NewsPage({
         <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl p-0 sm:max-w-2xl">
           {selectedArticle && (
             <>
-              <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-border/60 bg-[#FAF9F7]">
+              <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-border/60 bg-[#F7FBFF]">
                 <img
                   src={selectedArticle.image}
                   alt={selectedArticle.imageAlt}
@@ -565,14 +565,14 @@ export function NewsPage({
               </div>
               <div className="p-6 sm:p-8">
                 <DialogHeader>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#788296]">
-                    <span className="text-[#C43914]">{selectedArticle.category}</span> · {selectedArticle.author} · {selectedArticle.date}
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                    <span className="text-[#0284C7]">{selectedArticle.category}</span> · {selectedArticle.author} · {selectedArticle.date}
                   </p>
-                  <DialogTitle className="mt-2 font-display text-2xl font-bold leading-snug text-[#1E2430]">
+                  <DialogTitle className="mt-2 font-display text-2xl font-bold leading-snug text-[#0F172A]">
                     {selectedArticle.title}
                   </DialogTitle>
                 </DialogHeader>
-                <p className="mt-4 text-base font-medium leading-relaxed text-[#1E2430]">
+                <p className="mt-4 text-base font-medium leading-relaxed text-[#0F172A]">
                   {selectedArticle.excerpt}
                 </p>
                 <div className="mt-4 space-y-3 text-sm leading-relaxed text-[#525C6E]">

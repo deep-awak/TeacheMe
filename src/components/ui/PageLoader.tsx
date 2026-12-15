@@ -6,7 +6,7 @@ export function PageLoader({ label = 'Chargement de Hiboss' }: { label?: string 
 
   return (
     <div
-      className="teachme-flag-fade-in fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#B22B13] select-none"
+      className="teachme-flag-fade-in fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#0EA5E9] select-none"
       role="status"
       aria-live="polite"
       aria-label={label}

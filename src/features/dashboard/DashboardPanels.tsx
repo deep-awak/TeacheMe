@@ -219,7 +219,7 @@ export function DashboardPanels({
       </section>
 
       {activeLive && (
-        <Card className="border-primary/30 bg-[#FDF2EE]">
+        <Card className="border-primary/30 bg-[#E0F2FE]/70">
           <CardContent className="flex flex-col justify-between gap-4 py-4 md:flex-row md:items-center">
             <div className="space-y-1">
               <p className="text-xs font-semibold text-primary">

@@ -9,28 +9,28 @@
   --font-sans: "Plus Jakarta Sans", "Poppins", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Extracted Logo Color: Les Enfants du Soleil Madagascar */
-  --color-brand: #C43914;
-  --color-brand-hover: #A82E0E;
-  --color-brand-soft: #FDF2EE;
-  --color-brand-border: #F3CFC4;
+  /* Luminous Sky-Blue Chromatic Palette: Hiboss */
+  --color-brand: #0284C7;
+  --color-brand-hover: #0369A1;
+  --color-brand-soft: #E0F2FE;
+  --color-brand-border: #BAE6FD;
 
-  /* Humanist & Educational Complementary Palette */
-  --color-canvas: #FAF9F7;
+  /* Crisp Luminous Canvas & Midnight Navy Ink */
+  --color-canvas: #F7FBFF;
   --color-surface: #FFFFFF;
-  --color-surface-muted: #F3F1ED;
-  --color-border-hairline: #E7E3DD;
-  --color-ink: #1E2430;
-  --color-ink-muted: #525C6E;
-  --color-ink-subtle: #788296;
+  --color-surface-muted: #EFF6FF;
+  --color-border-hairline: #DCE8F5;
+  --color-ink: #0F172A;
+  --color-ink-muted: #475569;
+  --color-ink-subtle: #64748B;
 
-  /* Unified red accents */
-  --color-accent-brand: #C43914;
-  --color-accent-hover: #A82E0E;
-  --color-accent-soft: #FDF2EE;
-  --color-accent-border: #F3CFC4;
-  --color-crimson: #C43914;
-  --color-crimson-soft: #FDF2EE;
+  /* Sky Blue & Chromatic Companion Accents */
+  --color-accent-brand: #0EA5E9;
+  --color-accent-hover: #0284C7;
+  --color-accent-soft: #E0F2FE;
+  --color-accent-border: #BAE6FD;
+  --color-crimson: #0284C7;
+  --color-crimson-soft: #E0F2FE;
 }
 
 @layer base {
@@ -106,72 +106,72 @@
 }
 
 :root {
-  --background: #FAF9F7;
-  --foreground: #1E2430;
+  --background: #F7FBFF;
+  --foreground: #0F172A;
   --card: #FFFFFF;
-  --card-foreground: #1E2430;
+  --card-foreground: #0F172A;
   --popover: #FFFFFF;
-  --popover-foreground: #1E2430;
-  --primary: #C43914;
+  --popover-foreground: #0F172A;
+  --primary: #0284C7;
   --primary-foreground: #FFFFFF;
-  --secondary: #F3F1ED;
-  --secondary-foreground: #1E2430;
-  --muted: #F3F1ED;
-  --muted-foreground: #525C6E;
-  --accent: #FDF2EE;
-  --accent-foreground: #A82E0E;
+  --secondary: #EFF6FF;
+  --secondary-foreground: #0F172A;
+  --muted: #EFF6FF;
+  --muted-foreground: #475569;
+  --accent: #E0F2FE;
+  --accent-foreground: #0369A1;
   --destructive: #DC2626;
-  --border: #E7E3DD;
-  --input: #E7E3DD;
-  --ring: #C43914;
-  --chart-1: #C43914;
-  --chart-2: #0284C7;
-  --chart-3: #059669;
-  --chart-4: #D97706;
-  --chart-5: #525C6E;
+  --border: #DCE8F5;
+  --input: #DCE8F5;
+  --ring: #0EA5E9;
+  --chart-1: #0284C7;
+  --chart-2: #F59E0B;
+  --chart-3: #10B981;
+  --chart-4: #F97316;
+  --chart-5: #475569;
   --radius: 0.75rem;
   --sidebar: #FFFFFF;
-  --sidebar-foreground: #1E2430;
-  --sidebar-primary: #C43914;
+  --sidebar-foreground: #0F172A;
+  --sidebar-primary: #0284C7;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #FDF2EE;
-  --sidebar-accent-foreground: #C43914;
-  --sidebar-border: #E7E3DD;
-  --sidebar-ring: #C43914;
+  --sidebar-accent: #E0F2FE;
+  --sidebar-accent-foreground: #0369A1;
+  --sidebar-border: #DCE8F5;
+  --sidebar-ring: #0EA5E9;
 }
 
 .dark {
-  --background: #141820;
+  --background: #0B1324;
   --foreground: #F8FAFC;
-  --card: #1E2430;
+  --card: #111C33;
   --card-foreground: #F8FAFC;
-  --popover: #1E2430;
+  --popover: #111C33;
   --popover-foreground: #F8FAFC;
-  --primary: #E0532E;
-  --primary-foreground: #FFFFFF;
-  --secondary: #283040;
+  --primary: #38BDF8;
+  --primary-foreground: #082F49;
+  --secondary: #1E293B;
   --secondary-foreground: #F8FAFC;
-  --muted: #283040;
+  --muted: #1E293B;
   --muted-foreground: #94A3B8;
-  --accent: #38221D;
-  --accent-foreground: #FDBEA8;
+  --accent: #0C4A6E;
+  --accent-foreground: #E0F2FE;
   --destructive: #EF4444;
   --border: rgba(255, 255, 255, 0.12);
   --input: rgba(255, 255, 255, 0.15);
-  --ring: #E0532E;
-  --chart-1: #E0532E;
-  --chart-2: #38BDF8;
+  --ring: #38BDF8;
+  --chart-1: #38BDF8;
+  --chart-2: #FACC15;
   --chart-3: #34D399;
-  --chart-4: #FBBF24;
+  --chart-4: #FB923C;
   --chart-5: #94A3B8;
-  --sidebar: #1E2430;
+  --sidebar: #111C33;
   --sidebar-foreground: #F8FAFC;
-  --sidebar-primary: #E0532E;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #38221D;
-  --sidebar-accent-foreground: #FDBEA8;
+  --sidebar-primary: #38BDF8;
+  --sidebar-primary-foreground: #082F49;
+  --sidebar-accent: #0C4A6E;
+  --sidebar-accent-foreground: #E0F2FE;
   --sidebar-border: rgba(255, 255, 255, 0.12);
-  --sidebar-ring: #E0532E;
+  --sidebar-ring: #38BDF8;
 }
 
 @keyframes teachme-flag-fade-in {

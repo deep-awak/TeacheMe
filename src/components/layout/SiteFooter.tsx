@@ -38,7 +38,7 @@ const platformLinks: Array<{ label: string; page: PublicPage; icon: typeof Newsp
 
 export function SiteFooter({ onNavigatePage, onNavigateSection }: SiteFooterProps) {
   return (
-    <footer className="bg-[#262626] text-white">
+    <footer className="bg-[#0F172A] text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.2fr_0.85fr_1fr_1.15fr] lg:gap-12 lg:px-10 lg:py-14">
         <section>
           <div className="flex items-center gap-3">
@@ -54,7 +54,7 @@ export function SiteFooter({ onNavigatePage, onNavigateSection }: SiteFooterProp
             href="mailto:razafimanantsoaamarah@gmail.com"
             className="mt-4 flex items-center gap-2 break-all text-sm text-white/80 transition hover:text-white"
           >
-            <Mail className="h-4 w-4 shrink-0 text-[#E45A38]" />
+            <Mail className="h-4 w-4 shrink-0 text-[#38BDF8]" />
             razafimanantsoaamarah@gmail.com
           </a>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -62,7 +62,7 @@ export function SiteFooter({ onNavigatePage, onNavigateSection }: SiteFooterProp
               href="mailto:razafimanantsoaamarah@gmail.com?subject=Contact%20Hiboss"
               className={cn(
                 buttonVariants({ size: 'default' }),
-                'bg-[#C43914] text-xs font-semibold uppercase tracking-wide text-white hover:bg-[#A82E0E]',
+                'rounded-xl bg-[#0284C7] text-xs font-semibold uppercase tracking-wide text-white hover:bg-[#0369A1]',
               )}
             >
               Nous contacter
@@ -72,10 +72,10 @@ export function SiteFooter({ onNavigatePage, onNavigateSection }: SiteFooterProp
               type="button"
               variant="outline"
               onClick={() => onNavigatePage('actualites')}
-              className="border-white/25 bg-transparent text-xs font-semibold uppercase tracking-wide text-white hover:border-white/60 hover:bg-white/5 hover:text-white"
+              className="rounded-xl border-white/25 bg-transparent text-xs font-semibold uppercase tracking-wide text-white hover:border-[#38BDF8] hover:bg-white/10 hover:text-white"
             >
               Actualités
-              <Newspaper className="h-4 w-4" />
+              <Newspaper className="h-4 w-4 text-[#38BDF8]" />
             </Button>
           </div>
         </section>
@@ -90,9 +90,9 @@ export function SiteFooter({ onNavigatePage, onNavigateSection }: SiteFooterProp
                 <button
                   type="button"
                   onClick={() => onNavigateSection(section)}
-                  className="group inline-flex items-center gap-2 text-left text-sm text-white/70 transition hover:text-white"
+                  className="group inline-flex items-center gap-2 text-left text-sm text-white/75 transition hover:text-white"
                 >
-                  <Icon className="h-4 w-4 text-[#E45A38] transition group-hover:text-[#F07B60]" />
+                  <Icon className="h-4 w-4 text-[#38BDF8] transition group-hover:text-[#7DD3FC]" />
                   {label}
                 </button>
               </li>
@@ -110,9 +110,9 @@ export function SiteFooter({ onNavigatePage, onNavigateSection }: SiteFooterProp
                 <button
                   type="button"
                   onClick={() => onNavigatePage(page)}
-                  className="group inline-flex items-center gap-2 text-left text-sm text-white/70 transition hover:text-white"
+                  className="group inline-flex items-center gap-2 text-left text-sm text-white/75 transition hover:text-white"
                 >
-                  <Icon className="h-4 w-4 shrink-0 text-[#E45A38] transition group-hover:text-[#F07B60]" />
+                  <Icon className="h-4 w-4 shrink-0 text-[#38BDF8] transition group-hover:text-[#7DD3FC]" />
                   {label}
                 </button>
               </li>
@@ -123,37 +123,37 @@ export function SiteFooter({ onNavigatePage, onNavigateSection }: SiteFooterProp
         <NewsletterSignup />
       </div>
 
-      <div className="border-t border-white/10 bg-[#2D2D2D] px-5 py-5 sm:px-8 lg:px-10">
+      <div className="border-t border-white/10 bg-[#1E293B] px-5 py-5 sm:px-8 lg:px-10">
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
-          <p className="text-xs text-white/55">
+          <p className="text-xs text-white/60">
             © {new Date().getFullYear()} Hiboss. Tous droits réservés.
           </p>
           <nav aria-label="Liens juridiques Hiboss" className="flex flex-wrap justify-center gap-x-5 gap-y-2">
             <button
               type="button"
               onClick={() => onNavigatePage('confidentialite')}
-              className="text-xs text-white/65 transition hover:text-white"
+              className="text-xs text-white/70 transition hover:text-[#7DD3FC]"
             >
               Confidentialité
             </button>
             <button
               type="button"
               onClick={() => onNavigatePage('conditions')}
-              className="text-xs text-white/65 transition hover:text-white"
+              className="text-xs text-white/70 transition hover:text-[#7DD3FC]"
             >
               Conditions d’utilisation
             </button>
             <button
               type="button"
               onClick={() => onNavigatePage('mentions-legales')}
-              className="text-xs text-white/65 transition hover:text-white"
+              className="text-xs text-white/70 transition hover:text-[#7DD3FC]"
             >
               Mentions légales
             </button>
             <button
               type="button"
               onClick={() => onNavigatePage('regles')}
-              className="text-xs text-white/65 transition hover:text-white"
+              className="text-xs text-white/70 transition hover:text-[#7DD3FC]"
             >
               Règles de la communauté
             </button>
@@ -164,7 +164,7 @@ export function SiteFooter({ onNavigatePage, onNavigateSection }: SiteFooterProp
               size="icon"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               aria-label="Retour en haut de page"
-              className="bg-[#C43914] text-white hover:bg-[#A82E0E]"
+              className="rounded-xl bg-[#0EA5E9] text-white hover:bg-[#0284C7]"
             >
               <ArrowUp className="h-4 w-4" />
             </Button>

@@ -85,7 +85,7 @@ export function AuthScreen() {
                     }
                     : {
                       title: 'Hiboss – L’école, notre plus bel héritage',
-                      description: 'Sur Hiboss — du malagasy « boss », allons à l’école — accédez à la source de savoir incontestable : cours gratuits du CP à la Terminale, révisions en direct et entraide scolaire.',
+                      description: 'Sur Hiboss, du malagasy « boss » (allons à l’école), accédez à la source de savoir incontestable : cours gratuits du CP à la Terminale, révisions en direct et entraide scolaire.',
                       canonicalPath: '/',
                     },
   );

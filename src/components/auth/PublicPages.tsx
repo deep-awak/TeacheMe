@@ -185,7 +185,7 @@ function PolicyPage({ page, onNavigatePage }: { page: LegalPageKey; onNavigatePa
             </Card>
           ))}
         </div>
-        <FeedbackAlert tone="info" className="mt-8 border-[#F3CFC4] bg-[#FDF2EE] text-[#A82E0E]">
+        <FeedbackAlert tone="info" className="mt-8 border-[#BAE6FD] bg-[#E0F2FE] text-[#0369A1]">
           {content.notice}
         </FeedbackAlert>
       </div>
@@ -196,7 +196,7 @@ function PolicyPage({ page, onNavigatePage }: { page: LegalPageKey; onNavigatePa
 export function PublicPages(props: PublicPagesProps) {
   const { page, courseId, onNavigatePage, onNavigateSection, onOpenAuth, http } = props;
   return (
-    <div className="min-h-screen bg-[#FAF9F7] text-[#1E2430]">
+    <div className="min-h-screen bg-[#F7FBFF] text-[#0F172A]">
       {page === 'course' ? (
         <CoursePlayerPage
           http={http}

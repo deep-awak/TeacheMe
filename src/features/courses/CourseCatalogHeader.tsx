@@ -28,14 +28,14 @@ export function CourseCatalogHeader({
       <section className="border-b border-border/60 bg-background px-5 py-10 pb-16 sm:px-8 lg:px-10 lg:py-14 lg:pb-20">
         <div className="mx-auto grid max-w-7xl items-center gap-8 lg:grid-cols-[1.08fr_0.92fr]">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C43914]">Bibliothèque Hiboss</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0284C7]">Bibliothèque Hiboss</p>
             <h1 className="mt-3 text-balance font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
               Tous les cours
             </h1>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
               Explorez les cours publics par classe ou matière, puis ouvrez une leçon pour apprendre à votre rythme.
             </p>
-            <p className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#A82E0E]">
+            <p className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#0369A1]">
               <BookOpen className="h-4 w-4" />
               {courseCount} {courseCount > 1 ? 'cours disponibles' : 'cours disponible'}
             </p>

@@ -30,7 +30,7 @@ export function DesktopProgramMenu({
             type="button"
             variant="link"
             onClick={() => onNavigateSection('fonctionnement')}
-            className="mt-3 h-auto w-fit px-0 font-semibold text-[#A82E0E] underline decoration-[#F3CFC4] underline-offset-4"
+            className="mt-3 h-auto w-fit px-0 font-semibold text-[#0369A1] underline decoration-[#BAE6FD] underline-offset-4"
           >
             Comment fonctionne la plateforme
             <ArrowUpRight className="h-4 w-4" />
@@ -44,11 +44,11 @@ export function DesktopProgramMenu({
               onClick={() => onNavigateSection(section)}
               className="group rounded-2xl p-4 text-left transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary xl:p-6"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF2EE] text-primary">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E0F2FE] text-[#0284C7]">
                 <Icon className="h-5 w-5" />
               </span>
               <span className="mt-3 block text-xs font-medium text-muted-foreground">{eyebrow}</span>
-              <span className="mt-1 block font-display text-base font-semibold text-foreground group-hover:text-[#A82E0E]">
+              <span className="mt-1 block font-display text-base font-semibold text-foreground group-hover:text-[#0369A1]">
                 {title}
               </span>
               <span className="mt-2 block text-xs leading-relaxed text-muted-foreground">{text}</span>
