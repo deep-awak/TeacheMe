@@ -257,10 +257,12 @@ export function PublicPages(props: PublicPagesProps) {
           <PolicyPage page={page} onNavigatePage={onNavigatePage} />
         </>
       )}
-      <SiteFooter
-        onNavigatePage={onNavigatePage}
-        onNavigateSection={onNavigateSection}
-      />
+      <div className={page === 'home' ? 'hidden lg:block' : undefined}>
+        <SiteFooter
+          onNavigatePage={onNavigatePage}
+          onNavigateSection={onNavigateSection}
+        />
+      </div>
     </div>
   );
 }

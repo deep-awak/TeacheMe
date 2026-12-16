@@ -4,6 +4,7 @@ import heroIllustrationHdImg from '@/assets/images/hero_illustration_hd_17973311
 import { Button } from '@/components/ui';
 import type { PublicPagesProps } from '@/components/auth/PublicPages';
 import { SiteHeader } from '@/components/auth/SiteHeader';
+import { MobileHomeExperience } from '@/components/auth/MobileHomeExperience';
 import { HomeHowItWorksCarousel } from '@/components/auth/HomeHowItWorksCarousel';
 import { HomeCoursesSection } from '@/components/auth/HomeCoursesSection';
 import { HomeImpactSections } from '@/components/auth/HomeImpactSections';
@@ -44,15 +45,27 @@ export function HomePage({
 
   return (
     <>
-      <SiteHeader
+      <MobileHomeExperience
+        classes={classes}
+        courses={publicCourses}
+        selectedClassId={selectedClassId}
+        onSelectClass={setSelectedClassId}
+        onOpenCourse={onOpenCourse}
         onNavigatePage={onNavigatePage}
         onNavigateSection={onNavigateSection}
         onOpenAuth={onOpenAuth}
       />
-      <section
-        id="accueil"
-        className="relative overflow-hidden bg-white"
-      >
+
+      <div className="hidden lg:block">
+        <SiteHeader
+          onNavigatePage={onNavigatePage}
+          onNavigateSection={onNavigateSection}
+          onOpenAuth={onOpenAuth}
+        />
+        <section
+          id="accueil"
+          className="relative overflow-hidden bg-white"
+        >
         {/* Subtle luminous sky-blue ambient wash */}
         <div
           aria-hidden="true"
@@ -156,11 +169,12 @@ export function HomePage({
         onNavigateSection={onNavigateSection}
       />
 
-      <HomeImpactSections
-        onNavigateSection={onNavigateSection}
-        onNavigatePage={onNavigatePage}
-        onOpenAuth={onOpenAuth}
-      />
+        <HomeImpactSections
+          onNavigateSection={onNavigateSection}
+          onNavigatePage={onNavigatePage}
+          onOpenAuth={onOpenAuth}
+        />
+      </div>
     </>
   );
 }
