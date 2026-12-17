@@ -62,7 +62,7 @@ export function EventsPage({ onNavigateHome, onSubmitProposal }: EventsPageProps
   };
 
   return (
-    <main>
+    <main className="overflow-x-clip">
       <EventHero onNavigateHome={onNavigateHome} />
       <EventFormatCards />
       <EventProposalForm

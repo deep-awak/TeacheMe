@@ -161,8 +161,8 @@ const LEGAL_PAGES: Record<
 function PolicyPage({ page, onNavigatePage }: { page: LegalPageKey; onNavigatePage: (page: PublicPage) => void }) {
   const content = LEGAL_PAGES[page];
   return (
-    <main className="min-h-[65vh] px-5 py-12 sm:px-8 lg:px-10 lg:py-16">
-      <div className="mx-auto max-w-4xl">
+    <main className="min-h-[65vh] px-[clamp(1rem,4vw,3.5rem)] py-12 lg:py-16">
+      <div className="mx-auto w-full max-w-4xl">
         <Button type="button" variant="link" onClick={() => onNavigatePage('home')} className="h-auto px-0 font-semibold">
           <ArrowLeft className="h-4 w-4" />
           Retour à l’accueil
@@ -170,17 +170,17 @@ function PolicyPage({ page, onNavigatePage }: { page: LegalPageKey; onNavigatePa
         <p className="mt-8 text-sm font-semibold uppercase tracking-[0.16em] text-primary">
           Hiboss
         </p>
-        <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+        <h1 className="mt-3 font-display text-[clamp(1.75rem,4.5vw,3rem)] leading-tight font-bold tracking-tight text-foreground">
           {content.title}
         </h1>
-        <p className="mt-5 max-w-3xl text-base leading-relaxed text-muted-foreground">
+        <p className="mt-5 max-w-3xl text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-muted-foreground">
           {content.intro}
         </p>
         <div className="mt-9 space-y-6">
           {content.sections.map((section) => (
             <Card key={section.title} className="rounded-3xl">
               <CardContent>
-                <h2 className="font-display text-xl font-semibold text-foreground">{section.title}</h2>
+                <h2 className="font-display text-[clamp(1.35rem,3.2vw,2.25rem)] leading-snug font-bold text-foreground">{section.title}</h2>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{section.text}</p>
               </CardContent>
             </Card>
@@ -197,7 +197,7 @@ function PolicyPage({ page, onNavigatePage }: { page: LegalPageKey; onNavigatePa
 export function PublicPages(props: PublicPagesProps) {
   const { page, courseId, onNavigatePage, onNavigateSection, onOpenAuth, http } = props;
   return (
-    <div className="min-h-screen bg-[#F7FBFF] text-[#0F172A]">
+    <div className="min-h-screen overflow-x-clip bg-[#F7FBFF] text-[#0F172A]">
       {page === 'course' ? (
         <CoursePlayerPage
           http={http}

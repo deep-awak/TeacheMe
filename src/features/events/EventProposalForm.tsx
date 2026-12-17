@@ -44,14 +44,14 @@ const formatLabels: Record<EventFormat, string> = {
 
 export function EventProposalForm({ form, error, submitted, submitting, onUpdateField, onSubmit }: Props) {
   return (
-    <section id="proposer" className="scroll-mt-20 bg-card px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
-      <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
+    <section id="proposer" className="scroll-mt-20 bg-card px-[clamp(1rem,4vw,3.5rem)] py-16 lg:py-24">
+      <div className="mx-auto grid w-full max-w-7xl gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
         <div className="lg:sticky lg:top-28">
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Bénévoles & partenaires</p>
-          <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          <h2 className="mt-3 font-display text-[clamp(1.35rem,3.2vw,2.25rem)] leading-snug font-bold tracking-tight text-foreground">
             Une idée de rencontre ? Construisons-la ensemble.
           </h2>
-          <p className="mt-5 text-base leading-relaxed text-muted-foreground">
+          <p className="mt-5 text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-muted-foreground">
             Proposez un salon, une découverte métier ou un atelier. L’équipe Hiboss étudiera votre demande et vous recontactera
             pour en préparer le format et les prochaines étapes.
           </p>
@@ -74,7 +74,7 @@ export function EventProposalForm({ form, error, submitted, submitting, onUpdate
 
         <Card className="rounded-3xl bg-background/70 shadow-[0_25px_70px_-52px_rgba(30,36,48,0.45)]">
           <CardHeader>
-            <CardTitle className="font-display text-xl font-semibold text-foreground">
+            <CardTitle className="font-display text-[clamp(1.1rem,2vw,1.35rem)] font-semibold text-foreground">
               Demande de création d’événement
             </CardTitle>
             <CardDescription>Présentez votre idée et vos disponibilités.</CardDescription>
@@ -222,7 +222,12 @@ export function EventProposalForm({ form, error, submitted, submitting, onUpdate
                   <span>J’accepte que Hiboss utilise mes coordonnées pour étudier cette proposition et me recontacter.</span>
                 </label>
               </div>
-              <Button type="submit" size="lg" disabled={submitting} className="w-full sm:w-auto">
+              <Button
+                type="submit"
+                size="lg"
+                disabled={submitting}
+                className="flex w-full max-w-[360px] mx-auto sm:w-auto sm:min-w-[180px] min-h-12 rounded-xl px-6 py-3"
+              >
                 {submitting ? 'Envoi en cours…' : 'Envoyer ma proposition'}
                 <ArrowRight className="h-4 w-4" />
               </Button>

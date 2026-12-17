@@ -60,6 +60,9 @@
   }
   body {
     @apply bg-background text-foreground font-sans;
+    /* Règle fluid design : zéro scroll horizontal parasite
+       (clip au lieu de hidden pour ne pas casser position: sticky) */
+    overflow-x: clip;
   }
 }
 
@@ -250,21 +253,22 @@
 
 /* Zone de contenu : 35 % inférieurs */
 .tm-story-content {
-  gap: 0.75rem;
+  gap: clamp(0.5rem, 2vw, 0.85rem);
 }
 
+/* Typographie fluide (règle 2 : clamp()) */
 .tm-story-title {
-  font-size: 1.6rem;
+  font-size: clamp(1.3rem, 5.4vw, 1.75rem);
   line-height: 1.18;
 }
 
 .tm-story-text {
-  font-size: 0.875rem;
+  font-size: clamp(0.8rem, 3.5vw, 0.95rem);
   line-height: 1.6;
 }
 
 .tm-story-cta {
-  height: 3rem;
+  height: clamp(2.75rem, 8vw, 3.1rem);
 }
 
 /* Écrans peu hauts (ex. iPhone SE) : tout tient sans scroll vertical */
@@ -278,22 +282,15 @@
   }
 
   .tm-story-title {
-    font-size: 1.3rem;
+    font-size: clamp(1.2rem, 4.6vw, 1.35rem);
   }
 
   .tm-story-text {
-    font-size: 0.78rem;
-    line-height: 1.5;
+    font-size: clamp(0.75rem, 3.2vw, 0.85rem);
   }
 
   .tm-story-cta {
     height: 2.75rem;
-  }
-}
-
-@media (min-height: 860px) {
-  .tm-story-title {
-    font-size: 1.75rem;
   }
 }
 

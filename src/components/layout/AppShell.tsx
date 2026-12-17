@@ -45,7 +45,7 @@ export function AppShell({
 
   if (user.mustChangePassword) {
     return (
-      <main className="min-h-screen bg-background px-5 py-10 sm:px-8">
+      <main className="min-h-screen bg-background px-[clamp(1rem,4vw,3.5rem)] py-10">
         <div className="mx-auto max-w-xl space-y-6">
           <BrandMark />
           <PasswordSettingsForm required />
@@ -153,7 +153,7 @@ export function AppShell({
 
   return (
     <div className={cn(
-      'flex flex-col lg:flex-row',
+      'flex flex-col overflow-x-clip lg:flex-row',
       fullBleed
         ? 'h-dvh min-h-0 overflow-hidden bg-white p-0'
         : 'min-h-screen bg-background',
@@ -165,7 +165,7 @@ export function AppShell({
           : 'bg-background',
       )}>
         {/* Mobile Header + Sheet Drawer */}
-        <div className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-border bg-card px-4 lg:hidden">
+        <div className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-border bg-card px-[clamp(1rem,4vw,3.5rem)] lg:hidden">
           <BrandMark />
           <Button
             type="button"
@@ -195,7 +195,7 @@ export function AppShell({
 
         {/* Main Content Area */}
         <div className={cn('flex min-w-0 flex-1 flex-col', fullBleed && 'min-h-0 overflow-hidden')}>
-          <header className="hidden h-16 shrink-0 items-center justify-between gap-8 border-b border-border bg-card px-8 lg:flex">
+          <header className="hidden h-16 shrink-0 items-center justify-between gap-8 border-b border-border bg-card px-[clamp(1rem,4vw,3.5rem)] lg:flex">
             <div className="flex items-center gap-2 text-sm">
               <span className="text-muted-foreground">Hiboss</span>
               <span className="text-muted-foreground/70">/</span>
@@ -218,9 +218,7 @@ export function AppShell({
           <main className={cn(
             fullBleed
               ? 'flex min-h-0 w-full max-w-none flex-1 flex-col overflow-hidden p-0'
-              : activeTab === 'courses'
-                ? 'mx-auto w-full max-w-[1380px] flex-1 p-4 sm:p-6'
-                : 'mx-auto w-full max-w-6xl flex-1 p-5 sm:p-8',
+              : 'mx-auto w-full max-w-7xl flex-1 px-[clamp(1rem,4vw,3.5rem)] py-5 sm:py-8',
           )}>
             {isPending || isSuspended ? (
               <Card className="mx-auto mt-10 max-w-xl">
@@ -228,10 +226,10 @@ export function AppShell({
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-primary">
                     <Lock className="h-5 w-5" />
                   </div>
-                  <h2 className="font-display text-xl font-bold text-foreground">
+                  <h2 className="font-display text-[clamp(1.35rem,3.2vw,2.25rem)] leading-snug font-bold text-foreground">
                     {isPending ? 'Compte en attente de validation' : 'Compte suspendu'}
                   </h2>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
+                  <p className="text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-muted-foreground">
                     {isPending
                       ? `Bonjour ${user.nomComplet}. Votre compte bénéficiaire (${user.identifiant}) a bien été enregistré pour la classe ${user.classeNom ?? ''}. Par sécurité (règle RG-03), un administrateur doit valider votre inscription avant d’ouvrir l’accès aux cours, sessions Live et bibliothèque.`
                       : 'Votre accès a été temporairement suspendu par la responsable de l’ONG. Contactez votre foyer ou l’équipe pédagogique.'}

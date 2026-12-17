@@ -52,8 +52,8 @@ const eventFormats = [
 
 export function EventHero({ onNavigateHome }: { onNavigateHome: () => void }) {
   return (
-    <section className="bg-background px-5 pt-8 pb-20 sm:px-8 sm:pb-24 lg:px-10 lg:pt-12 lg:pb-24">
-      <div className="mx-auto max-w-7xl">
+    <section className="bg-background px-[clamp(1rem,4vw,3.5rem)] pt-8 pb-20 sm:pb-24 lg:pt-12 lg:pb-24">
+      <div className="mx-auto w-full max-w-7xl">
         <Button
           type="button"
           variant="ghost"
@@ -70,23 +70,29 @@ export function EventHero({ onNavigateHome }: { onNavigateHome: () => void }) {
               <CalendarDays className="h-4 w-4" />
               Salon · Métiers · Orientation
             </p>
-            <h1 className="mt-4 text-balance font-display text-4xl font-bold leading-tight tracking-tight text-foreground sm:text-5xl">
+            <h1 className="mt-4 text-balance font-display text-[clamp(1.75rem,4.5vw,3rem)] leading-tight font-bold tracking-tight text-foreground">
               Des rencontres qui ouvrent le champ des possibles.
             </h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <p className="mt-4 max-w-2xl text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-muted-foreground">
               Salons étudiants en ligne ou en direct, découverte des métiers et échanges avec des bénévoles : apprenons aussi en nous rencontrant.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <a
                 href="#formats"
-                className={cn(buttonVariants({ size: 'lg' }))}
+                className={cn(
+                  buttonVariants({ size: 'lg' }),
+                  'w-full max-w-[360px] mx-auto sm:w-auto sm:min-w-[180px] min-h-12 rounded-xl px-6 py-3',
+                )}
               >
                 Découvrir les rencontres
                 <ArrowDown className="h-4 w-4" />
               </a>
               <a
                 href="#proposer"
-                className={cn(buttonVariants({ variant: 'outline', size: 'lg' }))}
+                className={cn(
+                  buttonVariants({ variant: 'outline', size: 'lg' }),
+                  'w-full max-w-[360px] mx-auto sm:w-auto sm:min-w-[180px] min-h-12 rounded-xl px-6 py-3',
+                )}
               >
                 Proposer un événement
                 <ArrowRight className="h-4 w-4" />
@@ -113,7 +119,7 @@ export function EventHero({ onNavigateHome }: { onNavigateHome: () => void }) {
               width={1200}
               height={675}
               decoding="sync"
-              className="w-full max-w-2xl object-contain"
+              className="mx-auto h-auto w-full max-w-[480px] object-contain"
             />
           </div>
         </div>
@@ -124,15 +130,15 @@ export function EventHero({ onNavigateHome }: { onNavigateHome: () => void }) {
 
 export function EventFormatCards() {
   return (
-    <section id="formats" className="scroll-mt-24 px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
-      <div className="mx-auto max-w-7xl">
+    <section id="formats" className="scroll-mt-24 px-[clamp(1rem,4vw,3.5rem)] py-16 lg:py-24">
+      <div className="mx-auto w-full max-w-7xl">
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div className="max-w-3xl">
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Apprendre autrement</p>
-            <h2 className="mt-3 text-balance font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            <h2 className="mt-3 text-balance font-display text-[clamp(1.35rem,3.2vw,2.25rem)] leading-snug font-bold tracking-tight text-foreground">
               Des formats pour apprendre, choisir et oser.
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+            <p className="mt-4 text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-muted-foreground">
               Voici les types de rencontres que bénévoles et partenaires peuvent proposer à la communauté.
             </p>
           </div>
@@ -147,7 +153,7 @@ export function EventFormatCards() {
         <FeedbackAlert tone="info" className="mt-8 border-[#BAE6FD] bg-[#E0F2FE] text-[#0369A1]">
           Les cartes présentent des formats possibles, pas des dates déjà confirmées. Les rendez-vous et leurs inscriptions seront annoncés par l’équipe Hiboss après validation des propositions.
         </FeedbackAlert>
-        <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-[clamp(1rem,2.5vw,2rem)]">
           {eventFormats.map(({ title, category, description, image, imageAlt, icon: Icon, formats, tint }, index) => (
             <motion.div
               key={title}
@@ -173,8 +179,8 @@ export function EventFormatCards() {
                     </span>
                     <span className="text-muted-foreground">{formats}</span>
                   </div>
-                  <h3 className="mt-4 font-display text-xl font-semibold text-foreground">{title}</h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">{description}</p>
+                  <h3 className="mt-4 font-display text-[clamp(1.1rem,2vw,1.35rem)] font-semibold text-foreground">{title}</h3>
+                  <p className="mt-2.5 text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-muted-foreground">{description}</p>
                   <a
                     href="#proposer"
                     className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#0369A1] hover:text-[#0C4A6E]"

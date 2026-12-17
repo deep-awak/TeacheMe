@@ -54,7 +54,7 @@ function AssessmentCard({
             <p className="text-xs font-semibold uppercase tracking-wide text-accent-foreground">
               {assessment.matiere} · {assessment.classeNom}
             </p>
-            <h4 className="mt-1 font-display text-lg font-semibold text-foreground">
+            <h4 className="mt-1 font-display text-[clamp(1.1rem,2vw,1.35rem)] font-semibold text-foreground">
               {assessment.titre}
             </h4>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -74,7 +74,7 @@ function AssessmentCard({
           </FeedbackAlert>
         ) : assessment.questions.length > 0 && isOpen ? (
           <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4">
-            <p className="text-sm leading-relaxed text-muted-foreground">{assessment.consigne}</p>
+            <p className="text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-muted-foreground">{assessment.consigne}</p>
             {assessment.questions.map((question, questionIndex) => (
               <fieldset key={questionIndex} className="space-y-2 rounded-xl border border-border p-4">
                 <legend className="px-1 text-sm font-semibold text-foreground">
@@ -98,7 +98,7 @@ function AssessmentCard({
                 ))}
               </fieldset>
             ))}
-            <Button type="submit" disabled={busy || answers.some((answer) => answer === null)}>
+            <Button type="submit" className="min-h-12 rounded-xl px-6 py-3" disabled={busy || answers.some((answer) => answer === null)}>
               {busy ? 'Envoi…' : 'Soumettre ma tentative'}
             </Button>
             <p className="text-xs text-muted-foreground">
@@ -145,7 +145,7 @@ export function ClassAssessmentsPanel() {
 
   return (
     <section className="space-y-3">
-      <h3 className="font-display text-lg font-semibold text-foreground">Examens planifiés</h3>
+      <h3 className="font-display text-[clamp(1.1rem,2vw,1.35rem)] font-semibold text-foreground">Examens planifiés</h3>
       {error && assessmentsQuery.data && (
         <FeedbackAlert tone="error">Actualisation impossible : {error}</FeedbackAlert>
       )}

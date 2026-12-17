@@ -13,7 +13,7 @@ export function CourseCatalogHeader({
 }) {
   return (
     <>
-      <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-4 border-b border-border bg-card px-4 py-3 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-4 overflow-x-clip border-b border-border bg-card px-[clamp(1rem,4vw,3.5rem)] py-3">
         <BrandMark />
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <Button type="button" variant="outline" size="sm" onClick={onBackHome}>
@@ -25,14 +25,14 @@ export function CourseCatalogHeader({
           </Button>
         </div>
       </header>
-      <section className="border-b border-border/60 bg-background px-5 py-10 pb-16 sm:px-8 lg:px-10 lg:py-14 lg:pb-20">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 lg:grid-cols-[1.08fr_0.92fr]">
+      <section className="border-b border-border/60 bg-background px-[clamp(1rem,4vw,3.5rem)] py-10 pb-16 lg:py-14 lg:pb-20">
+        <div className="mx-auto grid w-full max-w-7xl items-center gap-8 lg:grid-cols-[1.08fr_0.92fr]">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0284C7]">Bibliothèque Hiboss</p>
-            <h1 className="mt-3 text-balance font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+            <h1 className="mt-3 text-balance font-display text-[clamp(1.75rem,4.5vw,3rem)] leading-tight font-bold tracking-tight text-foreground">
               Tous les cours
             </h1>
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            <p className="mt-4 max-w-2xl text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-muted-foreground">
               Explorez les cours publics par classe ou matière, puis ouvrez une leçon pour apprendre à votre rythme.
             </p>
             <p className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#0369A1]">
@@ -47,7 +47,7 @@ export function CourseCatalogHeader({
               width={1200}
               height={675}
               fetchPriority="high"
-              className="w-full max-w-xl object-contain"
+              className="mx-auto h-auto w-full max-w-[480px] object-contain"
             />
           </div>
         </div>

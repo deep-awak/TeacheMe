@@ -88,10 +88,10 @@ export function AuthDialog(props: Props) {
 
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => { if (!nextOpen) props.onClose(); }}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl p-5 sm:max-w-lg sm:p-8">
+      <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl px-[clamp(1rem,4vw,3.5rem)] py-5 sm:max-w-lg sm:py-8">
         <DialogHeader>
           <p className="text-sm font-semibold text-primary">Bienvenue sur Hiboss</p>
-          <DialogTitle className="font-display text-2xl font-bold text-foreground">
+          <DialogTitle className="font-display text-[clamp(1.35rem,3.2vw,2.25rem)] leading-snug font-bold text-foreground">
             {title}
           </DialogTitle>
         </DialogHeader>
@@ -105,7 +105,7 @@ export function AuthDialog(props: Props) {
               <p className="font-semibold text-foreground">{googleProfile?.name}</p>
               <p className="text-xs text-muted-foreground">{googleProfile?.email}</p>
             </div>
-            <p className="text-sm leading-relaxed text-muted-foreground">
+            <p className="text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-muted-foreground">
               Google a vérifié votre adresse et vous avez autorisé Hiboss à créer votre espace de bibliothèque dans Drive. Complétez ces informations pour activer votre compte.
             </p>
 
@@ -115,6 +115,7 @@ export function AuthDialog(props: Props) {
                 type="text"
                 autoComplete="name"
                 required
+                className="h-auto py-3"
                 value={props.setupNomComplet}
                 onChange={(event) => props.onSetupNameChange(event.target.value)}
                 placeholder="Votre nom complet"
@@ -139,6 +140,7 @@ export function AuthDialog(props: Props) {
               <NativeSelect
                 id="auth-setup-class"
                 required
+                className="h-auto py-3"
                 value={props.setupClasseId}
                 disabled={classesLoading || classes.length === 0}
                 onChange={(event) => props.onSetupClassChange(event.target.value)}
@@ -177,7 +179,7 @@ export function AuthDialog(props: Props) {
               type="submit"
               size="lg"
               disabled={submitting || classesLoading || classes.length === 0}
-              className="w-full font-semibold"
+              className="h-auto w-full rounded-xl px-6 py-3 font-semibold"
             >
               {submitting ? 'Enregistrement...' : 'Créer mon compte'}
             </Button>
@@ -203,7 +205,7 @@ export function AuthDialog(props: Props) {
                   size="lg"
                   disabled={submitting}
                   onClick={props.onStartPendingGoogleSetup}
-                  className="w-full font-semibold"
+                  className="h-auto w-full rounded-xl px-6 py-3 font-semibold"
                 >
                   Créer un compte avec {googleProfile.email}
                 </Button>
@@ -213,7 +215,7 @@ export function AuthDialog(props: Props) {
                   size="lg"
                   disabled={submitting}
                   onClick={() => props.onGoogleAuth('register')}
-                  className="w-full gap-2.5 border-border bg-background font-semibold hover:bg-muted/60"
+                  className="h-auto w-full gap-2.5 rounded-xl border-border bg-background px-6 py-3 font-semibold hover:bg-muted/60"
                 >
                   <GoogleMark />
                   <span>{submitting ? 'Connexion Google en cours...' : 'Utiliser un autre compte Google'}</span>
@@ -227,7 +229,7 @@ export function AuthDialog(props: Props) {
                   size="lg"
                   disabled={submitting}
                   onClick={() => props.onGoogleAuth('register')}
-                  className="w-full gap-2.5 border-border bg-background font-semibold hover:bg-muted/60"
+                  className="h-auto w-full gap-2.5 rounded-xl border-border bg-background px-6 py-3 font-semibold hover:bg-muted/60"
                 >
                   <GoogleMark />
                   <span>{submitting ? 'Connexion Google en cours...' : 'Continuer avec Google'}</span>
@@ -259,7 +261,7 @@ export function AuthDialog(props: Props) {
                   size="lg"
                   disabled={submitting}
                   onClick={() => props.onGoogleAuth('login')}
-                  className="w-full gap-2.5 border-border bg-background font-semibold hover:bg-muted/60"
+                  className="h-auto w-full gap-2.5 rounded-xl border-border bg-background px-6 py-3 font-semibold hover:bg-muted/60"
                 >
                   <GoogleMark />
                   <span>{submitting ? 'Connexion Google en cours...' : 'Continuer avec Google'}</span>
@@ -281,6 +283,7 @@ export function AuthDialog(props: Props) {
                   type="text"
                   autoComplete="username email"
                   required
+                  className="h-auto py-3"
                   value={props.loginIdentifiant}
                   onChange={(event) => props.onLoginIdChange(event.target.value)}
                   placeholder="vous@gmail.com ou votre identifiant"
@@ -292,12 +295,13 @@ export function AuthDialog(props: Props) {
                   type="password"
                   autoComplete="current-password"
                   required
+                  className="h-auto py-3"
                   value={props.loginPassword}
                   onChange={(event) => props.onLoginPasswordChange(event.target.value)}
                   placeholder="Votre mot de passe"
                 />
               </FormField>
-              <Button type="submit" size="lg" disabled={submitting} className="w-full font-semibold">
+              <Button type="submit" size="lg" disabled={submitting} className="h-auto w-full rounded-xl px-6 py-3 font-semibold">
                 {submitting
                   ? 'Connexion en cours...'
                   : mode === 'first-login'

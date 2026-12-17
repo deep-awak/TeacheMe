@@ -50,7 +50,7 @@ export function HomePage({
         onOpenAuth={onOpenAuth}
       />
 
-      <div className="hidden lg:block">
+      <div className="hidden overflow-x-clip lg:block">
         <SiteHeader
           onNavigatePage={onNavigatePage}
           onNavigateSection={onNavigateSection}
@@ -68,15 +68,15 @@ export function HomePage({
 
         <div className="relative z-10 flex flex-col justify-between lg:min-h-[calc(100svh-76px)]">
           {/* Split Hero Content */}
-          <div className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-10 px-4 pt-10 pb-12 sm:px-8 sm:pt-14 sm:pb-14 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:px-10 lg:py-12">
+          <div className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-10 px-[clamp(1rem,4vw,3.5rem)] pt-10 pb-12 sm:pt-14 sm:pb-14 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:py-12">
             {/* Left Copy Column */}
             <div className="flex flex-col items-start text-left">
-              <h1 className="text-balance font-display text-[2.5rem] leading-[1.18] font-extrabold tracking-tight text-[#0F172A] sm:text-5xl sm:leading-[1.18] lg:text-[3.75rem]">
+              <h1 className="text-balance font-display text-[clamp(1.75rem,4.5vw,3rem)] leading-tight font-bold tracking-tight text-[#0F172A]">
                 <span className="block text-[#0F172A]">Andao</span>
                 <span className="mt-1 block text-[#0284C7]">hiboss ee!</span>
               </h1>
 
-              <p className="mt-7 max-w-lg text-base leading-[1.85] text-[#475569] sm:text-[1.0625rem]">
+              <p className="mt-7 max-w-lg text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-[#475569]">
                 <strong className="font-semibold text-[#0F172A]">
                   Fa ny fianarana lova tsara indrindra
                 </strong>
@@ -88,7 +88,7 @@ export function HomePage({
                   type="button"
                   size="lg"
                   onClick={() => onOpenAuth('register')}
-                  className="min-h-12 w-full rounded-xl bg-[#0284C7] px-7 text-sm font-semibold text-white shadow-[0_14px_30px_-10px_rgba(14,165,233,0.48)] transition-transform hover:-translate-y-0.5 hover:bg-[#0369A1] sm:w-auto"
+                  className="min-h-12 mx-auto w-full max-w-[360px] rounded-xl bg-[#0284C7] px-6 py-3 text-sm font-semibold text-white shadow-[0_14px_30px_-10px_rgba(14,165,233,0.48)] transition-transform hover:-translate-y-0.5 hover:bg-[#0369A1] sm:w-auto sm:min-w-[180px]"
                 >
                   Rejoindre Hiboss
                   <UsersRound className="h-4 w-4" />
@@ -98,7 +98,7 @@ export function HomePage({
                   variant="outline"
                   size="lg"
                   onClick={() => onNavigateSection('cours-publics')}
-                  className="min-h-12 w-full rounded-xl border-[#CBD5E1] bg-white px-6 text-sm font-semibold text-[#0F172A] hover:border-[#0EA5E9] hover:bg-[#F0F9FF] hover:text-[#0369A1] sm:w-auto"
+                  className="min-h-12 mx-auto w-full max-w-[360px] rounded-xl border-[#CBD5E1] bg-white px-6 py-3 text-sm font-semibold text-[#0F172A] hover:border-[#0EA5E9] hover:bg-[#F0F9FF] hover:text-[#0369A1] sm:w-auto sm:min-w-[180px]"
                 >
                   Explorer les cours
                   <PlayCircle className="h-4 w-4 text-[#0284C7]" />
@@ -124,7 +124,7 @@ export function HomePage({
                   decoding="sync"
                   fetchPriority="high"
                   onError={() => setHeroImgError(true)}
-                  className="relative z-10 mx-auto block h-auto w-full max-w-[440px] object-contain mix-blend-multiply select-none sm:max-w-[540px] lg:max-h-[56svh] lg:w-auto lg:max-w-[600px]"
+                  className="relative z-10 mx-auto block h-auto w-full max-w-[480px] object-contain mix-blend-multiply select-none"
                 />
               )}
             </div>
@@ -132,7 +132,7 @@ export function HomePage({
 
           {/* Full-Width Borderless Tinted Bottom Highlight Bar */}
           <div className="bg-[#F0F8FF]">
-            <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-6 px-4 py-7 text-center sm:px-8 sm:py-8 md:grid-cols-4 md:gap-8 lg:px-10">
+            <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-6 px-[clamp(1rem,4vw,3.5rem)] py-7 text-center sm:py-8 md:grid-cols-4 md:gap-8">
               {heroHighlights.map((item) => (
                 <div key={item.label} className="flex flex-col items-center justify-center">
                   <p className="font-display text-2xl font-extrabold tracking-tight text-[#0284C7] tabular-nums sm:text-[1.85rem]">

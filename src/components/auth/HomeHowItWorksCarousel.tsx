@@ -51,11 +51,11 @@ export function HomeHowItWorksCarousel() {
       id="fonctionnement"
       className="relative scroll-mt-20 overflow-hidden bg-white py-16 sm:py-20 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:py-24"
     >
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-8 lg:px-10">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-[clamp(1rem,4vw,3.5rem)]">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-6">
           {/* Left column: Editorial headline + minimalist student illustration */}
           <div className="flex flex-col items-start text-left lg:col-span-5">
-            <h2 className="text-balance font-display text-3xl font-bold leading-[1.16] tracking-tight text-[#0F172A] sm:text-4xl lg:text-[2.75rem]">
+            <h2 className="text-balance font-display text-[clamp(1.35rem,3.2vw,2.25rem)] leading-snug font-bold tracking-tight text-[#0F172A]">
               Comment fonctionne
               <span className="mt-1 block text-[#0284C7]">Hiboss ?</span>
             </h2>
@@ -139,7 +139,7 @@ export function HomeHowItWorksCarousel() {
                     <span className="min-w-0 flex-1">
                       <span
                         className={cn(
-                          'block font-display text-lg font-semibold leading-snug transition-colors sm:text-xl',
+                          'block font-display text-[clamp(1.1rem,2vw,1.35rem)] font-semibold leading-snug transition-colors',
                           isActive ? 'text-[#0284C7]' : 'text-[#0F172A] group-hover:text-[#0284C7]',
                         )}
                       >

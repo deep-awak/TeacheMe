@@ -105,7 +105,7 @@ export function OfficialLearningView({ program }: { program: OfficialProgram }) 
             <aside className="border-b border-border lg:border-b-0 lg:border-r">
                 <div className="border-b border-border p-4">
                     <p className="text-xs font-semibold uppercase tracking-wide text-primary">Mon parcours</p>
-                    <h3 className="mt-1 font-display text-lg font-semibold">{matiere}</h3>
+                    <h3 className="mt-1 font-display text-[clamp(1.1rem,2vw,1.35rem)] font-semibold">{matiere}</h3>
                 </div>
                 <div className="max-h-[500px] overflow-y-auto p-2">
                     {subjects.map((subject) => (
@@ -156,7 +156,7 @@ export function OfficialLearningView({ program }: { program: OfficialProgram }) 
                         <div className="flex flex-wrap items-end justify-between gap-3">
                             <div>
                                 <p className="text-xs font-semibold uppercase tracking-wide text-primary">{section.matiere}</p>
-                                <h2 className="mt-1 font-display text-2xl font-bold">{section.chapitre}</h2>
+                                <h2 className="mt-1 font-display text-[clamp(1.35rem,3.2vw,2.25rem)] leading-snug font-bold">{section.chapitre}</h2>
                                 <p className="mt-1 text-xs text-muted-foreground">
                                     Réussissez le quiz avec au moins 60 % pour gagner au minimum 20 XP et débloquer la suite.
                                 </p>
@@ -195,8 +195,8 @@ export function OfficialLearningView({ program }: { program: OfficialProgram }) 
 
                         <div className="mt-6 grid gap-5 md:grid-cols-[minmax(0,1fr)_280px]">
                             <div>
-                                <h3 className="font-display text-lg font-semibold">Explications</h3>
-                                <p className="mt-2 text-sm leading-7 text-muted-foreground">{section.resume}</p>
+                                <h3 className="font-display text-[clamp(1.1rem,2vw,1.35rem)] font-semibold">Explications</h3>
+                                <p className="mt-2 text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-muted-foreground">{section.resume}</p>
                                 <ul className="mt-4 space-y-2">
                                     {section.objectifs.map((objectif) => (
                                         <li key={objectif} className="flex gap-2 text-sm"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>{objectif}</span></li>
@@ -206,7 +206,7 @@ export function OfficialLearningView({ program }: { program: OfficialProgram }) 
                                 {annales.length > 0 && (
                                     <Card className="mt-6">
                                         <CardContent className="space-y-3 py-5">
-                                            <h3 className="font-semibold">Annales et corrigés Educmad — {section.matiere}</h3>
+                                            <h3 className="text-[clamp(1.1rem,2vw,1.35rem)] font-semibold">Annales et corrigés Educmad — {section.matiere}</h3>
                                             <ul className="space-y-2">
                                                 {annales.map((paper) => (
                                                     <li key={paper.url}>
@@ -248,7 +248,7 @@ export function OfficialLearningView({ program }: { program: OfficialProgram }) 
                                                 ))}
                                             </fieldset>
                                         ))}
-                                        <Button type="button" disabled={saving || !chapterProgress?.pretestPassed || quizAnswer === null} onClick={() => void submitQuiz()}>
+                                        <Button type="button" className="min-h-12 rounded-xl px-6 py-3" disabled={saving || !chapterProgress?.pretestPassed || quizAnswer === null} onClick={() => void submitQuiz()}>
                                             Valider le quiz
                                         </Button>
                                     </CardContent>
@@ -273,7 +273,7 @@ export function OfficialLearningView({ program }: { program: OfficialProgram }) 
                                                 </fieldset>
                                             ))}
                                         </div>
-                                        <Button type="button" className="mt-4 w-full" variant="outline" disabled={saving || pretestAnswer === null} onClick={() => void passPretest()}>
+                                        <Button type="button" className="mt-4 w-full min-h-12 rounded-xl px-6 py-3" variant="outline" disabled={saving || pretestAnswer === null} onClick={() => void passPretest()}>
                                             Valider le pré-test
                                         </Button>
                                     </CardContent>

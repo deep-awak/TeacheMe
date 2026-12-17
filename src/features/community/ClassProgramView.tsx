@@ -99,8 +99,8 @@ export function ClassProgramView() {
           </p>
           <div className="mt-1 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <CardTitle className="font-display text-xl font-bold">Programme scolaire</CardTitle>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <CardTitle className="font-display text-[clamp(1.35rem,3.2vw,2.25rem)] leading-snug font-bold">Programme scolaire</CardTitle>
+              <p className="mt-1 text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-muted-foreground">
                 Les leçons et ressources de l’année, partagées avec tous les groupes de la classe.
               </p>
             </div>
@@ -137,7 +137,7 @@ export function ClassProgramView() {
         <Card className="border-primary/20">
           <CardHeader>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Programme officiel · Madagascar</p>
-            <CardTitle className="mt-1 font-display text-xl">{publishedProgram.plan?.title ?? publishedProgram.classeNom}</CardTitle>
+            <CardTitle className="mt-1 font-display text-[clamp(1.1rem,2vw,1.35rem)] font-semibold">{publishedProgram.plan?.title ?? publishedProgram.classeNom}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <a
@@ -148,11 +148,11 @@ export function ClassProgramView() {
               <Download className="h-4 w-4" /> Télécharger le PDF officiel
             </a>
             {publishedProgram.plan && (
-              <div className="grid gap-3 lg:grid-cols-2">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-[clamp(1rem,2.5vw,2rem)]">
                 {publishedProgram.plan.sections.map((section) => (
                   <div key={section.id} className="rounded-lg border border-border p-4">
                     <p className="text-xs font-semibold uppercase tracking-wide text-primary">{section.matiere}</p>
-                    <h4 className="mt-1 font-display text-base font-semibold">{section.chapitre}</h4>
+                    <h4 className="mt-1 font-display text-[clamp(1.1rem,2vw,1.35rem)] font-semibold">{section.chapitre}</h4>
                     <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
                       {section.objectifs.slice(0, 3).map((objectif) => <li key={objectif}>{objectif}</li>)}
                     </ul>
@@ -179,7 +179,7 @@ export function ClassProgramView() {
             <p className="text-xs font-semibold uppercase tracking-wide text-accent-foreground">
               Comparaison internationale · France
             </p>
-            <p className="text-sm leading-relaxed text-muted-foreground">
+            <p className="text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-muted-foreground">
               Ces liens renvoient aux programmes publiés par Éduscol. Ils servent de comparaison et ne remplacent pas le programme officiel de Madagascar.
             </p>
             <ul className="space-y-2">
@@ -228,7 +228,7 @@ export function ClassProgramView() {
             : 'Les leçons, exercices et examens publiés par l’équipe pédagogique apparaîtront ici.'}
         />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-[clamp(1rem,2.5vw,2rem)]">
           {courses.map((course) => {
             const type = course.typeRessource ?? 'LECON';
             const Icon = typeIcons[type];
@@ -245,7 +245,7 @@ export function ClassProgramView() {
                         <span>·</span>
                         <span>{course.matiere}</span>
                       </div>
-                      <h4 className="mt-1 font-display text-lg font-semibold text-foreground">
+                      <h4 className="mt-1 font-display text-[clamp(1.1rem,2vw,1.35rem)] font-semibold text-foreground">
                         {course.titre}
                       </h4>
                       {course.chapitre && (
@@ -253,7 +253,7 @@ export function ClassProgramView() {
                       )}
                     </div>
                   </div>
-                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+                  <p className="whitespace-pre-wrap text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-muted-foreground">
                     {course.description}
                   </p>
                   {(course.videoId || course.youtubeSearchUrl) && (

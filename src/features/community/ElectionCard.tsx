@@ -42,7 +42,7 @@ export function ElectionCard({
           <p className="text-xs font-semibold uppercase tracking-wide text-accent-foreground">
             Élection du délégué · Groupe {election.groupOrdinal}
           </p>
-          <h3 className="mt-1 font-display font-semibold text-foreground">
+          <h3 className="mt-1 font-display text-[clamp(1.1rem,2vw,1.35rem)] font-semibold text-foreground">
             {isOpen
               ? 'L’urne virtuelle est ouverte'
               : election.status === 'EGALITE'
@@ -64,7 +64,7 @@ export function ElectionCard({
       </div>
 
       <CardContent className="space-y-3 py-5">
-        <p className="text-sm leading-relaxed text-muted-foreground">
+        <p className="text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-muted-foreground">
           Le groupe a atteint 25 élèves. Chaque membre du groupe dispose d’un bulletin secret. Les choix individuels ne sont jamais affichés.
         </p>
 
@@ -94,7 +94,7 @@ export function ElectionCard({
                 </label>
               ))}
             </fieldset>
-            <Button type="button" disabled={busy || !selectedCandidateId} onClick={() => onVote(election)}>
+            <Button type="button" className="min-h-12 rounded-xl px-6 py-3" disabled={busy || !selectedCandidateId} onClick={() => onVote(election)}>
               {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
               <span>Déposer mon bulletin secret</span>
             </Button>

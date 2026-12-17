@@ -42,7 +42,7 @@ export function CommunityPostCard({
         <UsersRound className="h-4 w-4 shrink-0 text-muted-foreground" aria-label="Publication visible dans toute la classe" />
       </div>
 
-      <p className="whitespace-pre-wrap px-5 py-4 text-sm leading-relaxed text-foreground">
+      <p className="whitespace-pre-wrap px-5 py-4 text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-foreground">
         {post.content}
       </p>
 

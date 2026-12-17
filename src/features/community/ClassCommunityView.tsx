@@ -76,12 +76,12 @@ export function ClassCommunityView() {
   const groupName = currentGroup ? `Groupe ${currentGroup.ordinal}` : 'Groupe à venir';
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto w-full max-w-4xl space-y-6 overflow-x-hidden">
       <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#0369A1] to-[#0EA5E9] p-6 text-white sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/75">
           Communauté de classe
         </p>
-        <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
+        <h2 className="mt-2 font-display text-[clamp(1.35rem,3.2vw,2.25rem)] leading-snug font-bold">
           Actualités · {community.classeNom}
         </h2>
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/90">
@@ -96,7 +96,7 @@ export function ClassCommunityView() {
             </span>
           )}
         </div>
-        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/80">
+        <p className="mt-4 max-w-2xl text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-white/80">
           Les actualités, le programme et les ressources sont propres à votre classe et partagés avec chacun de ses groupes.
         </p>
       </section>
@@ -129,7 +129,7 @@ export function ClassCommunityView() {
                       <ShieldCheck className="h-5 w-5" />
                     </span>
                     <div>
-                      <h3 className="text-sm font-semibold text-foreground">
+                      <h3 className="text-[clamp(1.1rem,2vw,1.35rem)] font-semibold text-foreground">
                         Publier pour le groupe {currentGroup.ordinal}
                       </h3>
                       <p className="text-xs text-muted-foreground">
@@ -155,6 +155,7 @@ export function ClassCommunityView() {
                     <Button
                       type="submit"
                       disabled={actions.busyAction === 'post' || postContent.trim().length < 2}
+                      className="min-h-12 rounded-xl px-6 py-3"
                     >
                       {actions.busyAction === 'post' ? (
                         <LoaderCircle className="h-4 w-4 animate-spin" />

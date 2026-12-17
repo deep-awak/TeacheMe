@@ -44,10 +44,10 @@ export function CourseCatalogPage(props: Props) {
   const hasFilters = Boolean(selectedClassId || selectedSubject || query.trim());
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen overflow-x-clip bg-background text-foreground">
       <CourseCatalogHeader courseCount={totalCount} onBackHome={onBackHome} onLogin={onLogin} />
-      <main className="px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
-        <div className="mx-auto max-w-7xl">
+      <main className="px-[clamp(1rem,4vw,3.5rem)] py-8 lg:py-10">
+        <div className="mx-auto w-full max-w-7xl">
           <Card className="shadow-[0_16px_45px_-36px_rgba(30,36,48,0.4)]">
             <CardContent className="space-y-4">
               <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
@@ -96,7 +96,7 @@ export function CourseCatalogPage(props: Props) {
             </CardContent>
           </Card>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-display text-xl font-semibold text-foreground">
+            <h2 className="font-display text-[clamp(1.35rem,3.2vw,2.25rem)] leading-snug font-bold text-foreground">
               {hasFilters ? `${totalCount} résultat${totalCount > 1 ? 's' : ''}` : 'Cours publics en accès libre'}
             </h2>
             {hasFilters && (

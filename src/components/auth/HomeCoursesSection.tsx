@@ -82,7 +82,7 @@ export function HomeCoursesSection({
   return (
     <section
       id="cours-publics"
-      className="relative scroll-mt-20 bg-[#F7FBFF] px-4 py-16 sm:px-8 sm:py-20 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-24"
+      className="relative scroll-mt-20 bg-[#F7FBFF] px-[clamp(1rem,4vw,3.5rem)] py-16 sm:py-20 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:py-24"
     >
       <div className="relative z-10 mx-auto w-full max-w-7xl">
         <div className="grid gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-center lg:gap-14">
@@ -91,12 +91,12 @@ export function HomeCoursesSection({
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0284C7]">
               Accès libre · Sans inscription
             </p>
-            <h2 className="mt-3 max-w-md text-balance font-display text-3xl font-bold leading-[1.16] tracking-tight text-[#0F172A] sm:text-4xl lg:text-[2.65rem]">
+            <h2 className="mt-3 max-w-md text-balance font-display text-[clamp(1.35rem,3.2vw,2.25rem)] leading-snug font-bold tracking-tight text-[#0F172A]">
               Des cours{' '}
               <span className="text-[#0284C7]">clairs et concrets</span>{' '}
               accessibles à tous
             </h2>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-[#475569] sm:text-base">
+            <p className="mt-4 max-w-md text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-[#475569]">
               Les cours sélectionnés et publiés par l’équipe Hiboss sont consultables gratuitement. Choisis une classe ou ouvre une fiche pour réviser dès maintenant.
             </p>
 
@@ -146,7 +146,7 @@ export function HomeCoursesSection({
                 type="button"
                 size="lg"
                 onClick={() => onNavigateSection('catalog')}
-                className="min-h-12 w-full rounded-xl bg-[#0284C7] px-6 font-semibold text-white hover:bg-[#0369A1] sm:w-auto"
+                className="min-h-12 mx-auto w-full max-w-[360px] rounded-xl bg-[#0284C7] px-6 py-3 font-semibold text-white hover:bg-[#0369A1] sm:w-auto sm:min-w-[180px]"
               >
                 Voir tous les cours
                 <ArrowRight className="h-4 w-4" />
@@ -157,7 +157,7 @@ export function HomeCoursesSection({
           {/* Right column: borderless 2x2 chromatic bento grid */}
           <div>
             {loading ? (
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-[clamp(1rem,2.5vw,2rem)]">
                 {[1, 2, 3, 4].map((n) => (
                   <div key={n} className="h-48 animate-pulse rounded-3xl bg-white" />
                 ))}
@@ -183,7 +183,7 @@ export function HomeCoursesSection({
                 </p>
               </div>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-[clamp(1rem,2.5vw,2rem)]">
                 {visiblePublicCourses.map((course, index) => {
                   const CourseIcon = resolveCourseIcon(course);
                   const theme = COURSE_THEMES[index % COURSE_THEMES.length];
@@ -218,7 +218,7 @@ export function HomeCoursesSection({
                         </div>
 
                         <div className="mt-6">
-                          <h3 className={`font-display text-lg font-bold leading-snug sm:text-[1.15rem] ${theme.title}`}>
+                          <h3 className={`font-display text-[clamp(1.1rem,2vw,1.35rem)] font-semibold leading-snug ${theme.title}`}>
                             {course.titre}
                           </h3>
                           <p className={`mt-2 line-clamp-2 text-sm leading-relaxed ${theme.desc}`}>

@@ -111,7 +111,7 @@ function EditorialIllustration({
   width,
   height,
   fallbackTitle,
-  maxWidthClass = 'max-w-[520px]',
+  maxWidthClass = 'max-w-[480px]',
 }: {
   src: string;
   alt: string;
@@ -208,7 +208,7 @@ export function HomeImpactSections({
       {/* 1. Événements & Rencontres en direct */}
       <section
         id="evenements"
-        className="relative scroll-mt-20 bg-white px-4 py-16 sm:px-8 sm:py-20 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-24"
+        className="relative scroll-mt-20 bg-white px-[clamp(1rem,4vw,3.5rem)] py-16 sm:py-20 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:py-24"
       >
         <div className="mx-auto w-full max-w-7xl">
           <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
@@ -216,11 +216,11 @@ export function HomeImpactSections({
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0284C7]">
                 Rencontres &amp; défis en direct
               </p>
-              <h2 className="mt-3 text-balance font-display text-3xl font-bold leading-[1.16] tracking-tight text-[#0F172A] sm:text-4xl lg:text-[2.6rem]">
+              <h2 className="mt-3 text-balance font-display text-[clamp(1.35rem,3.2vw,2.25rem)] leading-snug font-bold tracking-tight text-[#0F172A]">
                 Le savoir se vit{' '}
                 <span className="text-[#0284C7]">en équipe</span>
               </h2>
-              <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#475569] sm:text-base">
+              <p className="mt-4 max-w-lg text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-[#475569]">
                 Salons d’orientation, ateliers de méthodologie, préparation au BEPC et au Bac : connecte-toi en direct pour poser tes questions et t’inspirer des meilleurs parcours.
               </p>
               <p className="mt-3 text-xs font-semibold text-[#D97706]">
@@ -231,7 +231,7 @@ export function HomeImpactSections({
                   type="button"
                   size="lg"
                   onClick={() => onNavigateSection('evenements')}
-                  className="min-h-12 w-full rounded-xl bg-[#0284C7] font-semibold text-white hover:bg-[#0369A1] sm:w-auto"
+                  className="min-h-12 mx-auto w-full max-w-[360px] rounded-xl bg-[#0284C7] px-6 py-3 font-semibold text-white hover:bg-[#0369A1] sm:w-auto sm:min-w-[180px]"
                 >
                   Voir tous les événements
                   <ArrowRight className="h-4 w-4" />
@@ -241,7 +241,7 @@ export function HomeImpactSections({
                   variant="outline"
                   size="lg"
                   onClick={() => onNavigateSection('evenements')}
-                  className="min-h-12 w-full rounded-xl border-[#CBD5E1] bg-white font-semibold text-[#0F172A] hover:border-[#0284C7] hover:bg-[#F0F9FF] hover:text-[#0284C7] sm:w-auto"
+                  className="min-h-12 mx-auto w-full max-w-[360px] rounded-xl border-[#CBD5E1] bg-white px-6 py-3 font-semibold text-[#0F172A] hover:border-[#0284C7] hover:bg-[#F0F9FF] hover:text-[#0284C7] sm:w-auto sm:min-w-[180px]"
                 >
                   Proposer une rencontre
                   <CalendarDays className="h-4 w-4 text-[#0284C7]" />
@@ -255,7 +255,7 @@ export function HomeImpactSections({
               width={1063}
               height={738}
               fallbackTitle="Collaboration et ateliers en direct"
-              maxWidthClass="max-w-[560px]"
+              maxWidthClass="max-w-[480px]"
             />
           </div>
         </div>
@@ -264,7 +264,7 @@ export function HomeImpactSections({
       {/* 2. À propos & Culture Hiboss */}
       <section
         id="about"
-        className="relative scroll-mt-20 bg-[#F7FBFF] px-4 py-16 sm:px-8 sm:py-20 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-24"
+        className="relative scroll-mt-20 bg-[#F7FBFF] px-[clamp(1rem,4vw,3.5rem)] py-16 sm:py-20 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:py-24"
       >
         <div className="mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-2 lg:gap-14">
           <div className="order-2 lg:order-1">
@@ -274,7 +274,7 @@ export function HomeImpactSections({
               width={1040}
               height={812}
               fallbackTitle="Réussite scolaire collective"
-              maxWidthClass="max-w-[540px]"
+              maxWidthClass="max-w-[480px]"
             />
           </div>
 
@@ -282,14 +282,14 @@ export function HomeImpactSections({
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D97706]">
               Notre mission
             </p>
-            <h2 className="mt-3 text-balance font-display text-3xl font-bold leading-[1.16] tracking-tight text-[#0F172A] sm:text-4xl lg:text-[2.6rem]">
+            <h2 className="mt-3 text-balance font-display text-[clamp(1.35rem,3.2vw,2.25rem)] leading-snug font-bold tracking-tight text-[#0F172A]">
               Une communauté qui rend la révision{' '}
               <span className="text-[#0284C7]">motivante</span>
             </h2>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#475569] sm:text-base">
+            <p className="mt-4 max-w-xl text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-[#475569]">
               Hiboss s’inspire du cri d’encouragement malagasy « Andao hiboss ee! » pour donner à chaque collégien et lycéen envie d’ouvrir ses cahiers, de poser ses questions sans crainte et de progresser avec ses pairs.
             </p>
-            <p className="mt-3.5 max-w-xl text-sm leading-relaxed text-[#334155] sm:text-base">
+            <p className="mt-3.5 max-w-xl text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-[#334155]">
               <strong className="font-semibold text-[#0F172A]">
                 Fa ny fianarana lova tsara indrindra :
               </strong>{' '}
@@ -300,7 +300,7 @@ export function HomeImpactSections({
                 type="button"
                 size="lg"
                 onClick={() => onNavigateSection('fonctionnement')}
-                className="min-h-12 w-full rounded-xl bg-[#0284C7] font-semibold text-white hover:bg-[#0369A1] sm:w-auto"
+                className="min-h-12 mx-auto w-full max-w-[360px] rounded-xl bg-[#0284C7] px-6 py-3 font-semibold text-white hover:bg-[#0369A1] sm:w-auto sm:min-w-[180px]"
               >
                 Voir comment ça marche
                 <ArrowDown className="h-4 w-4" />
@@ -310,7 +310,7 @@ export function HomeImpactSections({
                 variant="outline"
                 size="lg"
                 onClick={() => onNavigatePage('actualites')}
-                className="min-h-12 w-full rounded-xl border-[#CBD5E1] bg-white font-semibold text-[#0F172A] hover:border-[#0284C7] hover:bg-[#F0F9FF] hover:text-[#0284C7] sm:w-auto"
+                className="min-h-12 mx-auto w-full max-w-[360px] rounded-xl border-[#CBD5E1] bg-white px-6 py-3 font-semibold text-[#0F172A] hover:border-[#0284C7] hover:bg-[#F0F9FF] hover:text-[#0284C7] sm:w-auto sm:min-w-[180px]"
               >
                 Actualités Hiboss
                 <Newspaper className="h-4 w-4 text-[#D97706]" />
@@ -323,18 +323,18 @@ export function HomeImpactSections({
       {/* 3. Agir avec Hiboss */}
       <section
         id="agir"
-        className="relative scroll-mt-20 bg-white px-4 py-16 sm:px-8 sm:py-20 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:px-10 lg:py-24"
+        className="relative scroll-mt-20 bg-white px-[clamp(1rem,4vw,3.5rem)] py-16 sm:py-20 lg:flex lg:min-h-[calc(100svh-76px)] lg:flex-col lg:justify-center lg:py-24"
       >
         <div className="mx-auto w-full max-w-7xl">
           <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0284C7]">
               Agir avec Hiboss
             </p>
-            <h2 className="mt-3 text-balance font-display text-3xl font-bold leading-[1.16] tracking-tight text-[#0F172A] sm:text-4xl lg:text-[2.6rem]">
+            <h2 className="mt-3 text-balance font-display text-[clamp(1.35rem,3.2vw,2.25rem)] leading-snug font-bold tracking-tight text-[#0F172A]">
               Tes connaissances peuvent{' '}
               <span className="text-[#0284C7]">inspirer une classe</span>
             </h2>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#475569] sm:text-base">
+            <p className="mt-4 max-w-xl text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-[#475569]">
               Enseignants, étudiants, anciens lycéens ou partenaires : partagez des cours, des conseils d’orientation ou du mentorat pour soutenir les jeunes de la 6ème à la Terminale.
             </p>
 
@@ -343,7 +343,7 @@ export function HomeImpactSections({
                 href="mailto:contact@hiboss.mg?subject=Agir%20avec%20Hiboss"
                 className={cn(
                   buttonVariants({ size: 'lg' }),
-                  'min-h-12 w-full rounded-xl bg-[#0284C7] font-semibold text-white hover:bg-[#0369A1] sm:w-auto',
+                  'min-h-12 mx-auto w-full max-w-[360px] rounded-xl bg-[#0284C7] px-6 py-3 font-semibold text-white hover:bg-[#0369A1] sm:w-auto sm:min-w-[180px]',
                 )}
               >
                 Participer maintenant
@@ -352,7 +352,7 @@ export function HomeImpactSections({
             </div>
           </div>
 
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+          <div className="mt-12 grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-[clamp(1rem,2.5vw,2rem)]">
             {CONTRIBUTION_ACTIONS.map(({ icon: Icon, kicker, title, text, action, cardClass, iconClass, kickerClass, href }) => (
               <article
                 key={title}
@@ -373,7 +373,7 @@ export function HomeImpactSections({
                   <span className={cn('mt-4 text-xs font-semibold', kickerClass)}>
                     {kicker}
                   </span>
-                  <h3 className="mt-2 font-display text-lg font-bold leading-snug text-[#0F172A] sm:text-xl">
+                  <h3 className="mt-2 font-display text-[clamp(1.1rem,2vw,1.35rem)] font-semibold leading-snug text-[#0F172A]">
                     {title}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#334155]">
@@ -397,13 +397,13 @@ export function HomeImpactSections({
       </section>
 
       {/* 4. Questions fréquentes */}
-      <section aria-label="Questions fréquentes" className="bg-[#F7FBFF] px-4 pt-16 pb-14 sm:px-8 sm:pt-20 sm:pb-16 lg:px-10 lg:pt-24 lg:pb-20">
+      <section aria-label="Questions fréquentes" className="bg-[#F7FBFF] px-[clamp(1rem,4vw,3.5rem)] pt-16 pb-14 sm:pt-20 sm:pb-16 lg:pt-24 lg:pb-20">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-12 lg:items-start lg:gap-14">
           <div className="text-left lg:col-span-5">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0284C7]">
               Encore des questions ?
             </p>
-            <h2 className="mt-3 text-balance font-display text-3xl font-bold leading-[1.18] tracking-tight text-[#0F172A] sm:text-4xl lg:text-[2.4rem]">
+            <h2 className="mt-3 text-balance font-display text-[clamp(1.35rem,3.2vw,2.25rem)] leading-snug font-bold tracking-tight text-[#0F172A]">
               Reste serein, on est toujours là pour toi.
             </h2>
 
@@ -445,7 +445,7 @@ export function HomeImpactSections({
                     >
                       <span
                         className={cn(
-                          'font-display text-[15px] font-semibold leading-snug sm:text-base',
+                          'font-display text-[clamp(1.1rem,2vw,1.35rem)] font-semibold leading-snug',
                           isOpen ? 'text-[#0284C7]' : 'text-[#0F172A]',
                         )}
                       >
@@ -588,7 +588,7 @@ export function HomeImpactSections({
       {/* 5. Contact & Final Community CTA Banner */}
       <section
         id="contact"
-        className="relative scroll-mt-20 bg-white px-4 py-14 sm:px-8 sm:py-16 lg:px-10 lg:py-20"
+        className="relative scroll-mt-20 bg-white px-[clamp(1rem,4vw,3.5rem)] py-14 sm:py-16 lg:py-20"
       >
         <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[#F0F7FF] px-6 py-14 sm:px-12 sm:py-16 lg:py-20">
           {/* Desktop floating portrait avatars around the centered CTA */}
@@ -681,10 +681,10 @@ export function HomeImpactSections({
               ))}
             </div>
 
-            <h2 className="text-balance font-display text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl lg:text-[2.35rem]">
+            <h2 className="text-balance font-display text-[clamp(1.35rem,3.2vw,2.25rem)] leading-snug font-bold tracking-tight text-[#0F172A]">
               Prêt à commencer ?
             </h2>
-            <p className="mt-4 text-sm leading-relaxed text-[#475569] sm:text-base">
+            <p className="mt-4 text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-[#475569]">
               Rejoins gratuitement des élèves et mentors de la 6ème à la Terminale pour réviser tes cours, partager tes fiches et progresser ensemble.
             </p>
             <div className="mt-7 flex justify-center">
@@ -692,7 +692,7 @@ export function HomeImpactSections({
                 type="button"
                 size="lg"
                 onClick={() => onOpenAuth('register')}
-                className="min-h-11 rounded-xl bg-[#0F172A] px-7 text-sm font-semibold text-white hover:bg-[#0284C7]"
+                className="min-h-11 rounded-xl bg-[#0F172A] px-6 py-3 text-sm font-semibold text-white hover:bg-[#0284C7]"
               >
                 <span>Rejoindre Hiboss</span>
                 <ArrowRight className="h-4 w-4" />

@@ -32,7 +32,7 @@ export function PublicationMedia({
           src={imageSources[imageKey]}
           alt={`Illustration : ${title}`}
           loading="lazy"
-          className="aspect-[16/9] w-full object-contain"
+          className="mx-auto h-auto w-full max-w-[480px] object-contain"
         />
       )}
       {videoId && (

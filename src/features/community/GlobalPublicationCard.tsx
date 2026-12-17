@@ -75,8 +75,8 @@ export function GlobalPublicationCard({
       </div>
 
       <div className="px-5 py-4">
-        <h3 className="font-display text-lg font-semibold text-foreground">{publication.titre}</h3>
-        <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+        <h3 className="font-display text-[clamp(1.1rem,2vw,1.35rem)] font-semibold text-foreground">{publication.titre}</h3>
+        <p className="mt-2 whitespace-pre-wrap text-[clamp(0.9rem,1.2vw,1.05rem)] leading-relaxed text-foreground">
           {publication.contenu}
         </p>
         <div className="mt-4">
@@ -110,6 +110,7 @@ export function GlobalPublicationCard({
                 variant={publication.isRegisteredForEvent ? 'outline' : 'default'}
                 disabled={busy || publication.isRegisteredForEvent}
                 onClick={() => void onParticipate(publication.id)}
+                className="min-h-12 rounded-xl px-6 py-3 text-sm"
               >
                 <CalendarDays className="h-4 w-4" />
                 <span>
@@ -173,7 +174,11 @@ export function GlobalPublicationCard({
               })}
             </fieldset>
             {!hasAnswered ? (
-              <Button type="submit" disabled={selectedAnswer === null || submittingAnswer || busy}>
+              <Button
+                type="submit"
+                disabled={selectedAnswer === null || submittingAnswer || busy}
+                className="min-h-12 rounded-xl px-6 py-3"
+              >
                 {submittingAnswer ? (
                   <LoaderCircle className="h-4 w-4 animate-spin" />
                 ) : (

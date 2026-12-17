@@ -369,7 +369,7 @@ export function MobileHomeCarousel({
               </div>
 
               {/* Zone de contenu — 35 % inférieurs */}
-              <div className="tm-story-content flex min-h-0 flex-1 flex-col justify-center px-6 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] text-left">
+              <div className="tm-story-content flex min-h-0 flex-1 flex-col justify-center px-[clamp(1rem,4vw,3.5rem)] pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] text-left">
                 <span className="inline-flex w-fit items-center rounded-full bg-[#E0F2FE] px-3 py-1 text-[10px] font-extrabold tracking-[0.14em] text-[#0284C7] uppercase">
                   {slide.badge}
                 </span>
@@ -393,7 +393,7 @@ export function MobileHomeCarousel({
                 <button
                   type="button"
                   onClick={() => handleCta(slide.id)}
-                  className="tm-story-cta mt-1 inline-flex w-full items-center justify-center gap-2 rounded-[14px] bg-[#0284C7] px-6 text-sm font-bold text-white shadow-[0_16px_30px_-12px_rgba(2,132,199,0.6)] transition duration-200 hover:bg-[#0369A1] focus-visible:ring-2 focus-visible:ring-[#0284C7] focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98]"
+                  className="tm-story-cta mt-1 inline-flex w-full max-w-[360px] items-center justify-center gap-2 rounded-[14px] bg-[#0284C7] px-6 text-sm font-bold text-white shadow-[0_16px_30px_-12px_rgba(2,132,199,0.6)] transition duration-200 hover:bg-[#0369A1] focus-visible:ring-2 focus-visible:ring-[#0284C7] focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98]"
                 >
                   {slide.cta}
                   <ArrowRight className="h-4 w-4" />

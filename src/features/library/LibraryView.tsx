@@ -378,7 +378,7 @@ export function LibraryView() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="w-full max-w-none space-y-5 overflow-x-hidden">
       <PageHeader
         title="Bibliothèque Drive"
         description="Organisez vos cours, exercices, livres et audios dans votre espace personnel sécurisé."
@@ -496,10 +496,10 @@ export function LibraryView() {
                     </button>
                   </div>
                   <div className="flex shrink-0 gap-2">
-                    <Button type="button" variant="outline" onClick={() => void handleModerate(resource, 'REJECT')}>
+                    <Button type="button" variant="outline" className="h-auto py-3 px-6 rounded-xl" onClick={() => void handleModerate(resource, 'REJECT')}>
                       Refuser
                     </Button>
-                    <Button type="button" onClick={() => void handleModerate(resource, 'APPROVE')}>
+                    <Button type="button" className="h-auto py-3 px-6 rounded-xl" onClick={() => void handleModerate(resource, 'APPROVE')}>
                       Approuver
                     </Button>
                   </div>
