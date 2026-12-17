@@ -4,7 +4,7 @@ import heroIllustrationHdImg from '@/assets/images/hero_illustration_hd_17973311
 import { Button } from '@/components/ui';
 import type { PublicPagesProps } from '@/components/auth/PublicPages';
 import { SiteHeader } from '@/components/auth/SiteHeader';
-import { MobileHomeExperience } from '@/components/auth/MobileHomeExperience';
+import { MobileHomeCarousel } from '@/components/auth/MobileHomeCarousel';
 import { HomeHowItWorksCarousel } from '@/components/auth/HomeHowItWorksCarousel';
 import { HomeCoursesSection } from '@/components/auth/HomeCoursesSection';
 import { HomeImpactSections } from '@/components/auth/HomeImpactSections';
@@ -45,14 +45,8 @@ export function HomePage({
 
   return (
     <>
-      <MobileHomeExperience
-        classes={classes}
-        courses={publicCourses}
-        selectedClassId={selectedClassId}
-        onSelectClass={setSelectedClassId}
-        onOpenCourse={onOpenCourse}
+      <MobileHomeCarousel
         onNavigatePage={onNavigatePage}
-        onNavigateSection={onNavigateSection}
         onOpenAuth={onOpenAuth}
       />
 

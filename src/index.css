@@ -230,3 +230,74 @@
     clip-path: inset(0% 0 0 0);
   }
 }
+
+/* ── Page d’accueil mobile : carrousel plein écran type « stories » ──────── */
+
+.tm-story-scroller {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+}
+
+.tm-story-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+/* Visuel immersif : 65 % supérieurs (58 % sur petits écrans) */
+.tm-story-photo {
+  height: 65%;
+}
+
+/* Zone de contenu : 35 % inférieurs */
+.tm-story-content {
+  gap: 0.75rem;
+}
+
+.tm-story-title {
+  font-size: 1.6rem;
+  line-height: 1.18;
+}
+
+.tm-story-text {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.tm-story-cta {
+  height: 3rem;
+}
+
+/* Écrans peu hauts (ex. iPhone SE) : tout tient sans scroll vertical */
+@media (max-height: 699px) {
+  .tm-story-photo {
+    height: 58%;
+  }
+
+  .tm-story-content {
+    gap: 0.5rem;
+  }
+
+  .tm-story-title {
+    font-size: 1.3rem;
+  }
+
+  .tm-story-text {
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+
+  .tm-story-cta {
+    height: 2.75rem;
+  }
+}
+
+@media (min-height: 860px) {
+  .tm-story-title {
+    font-size: 1.75rem;
+  }
+}
+
+/* Zéro scroll vertical sur la page pendant le carrousel */
+html.tm-story-scroll-lock {
+  overflow-y: hidden;
+}
