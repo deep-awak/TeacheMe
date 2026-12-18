@@ -430,16 +430,17 @@ export function HomeImpactSections({
           </div>
 
           {/* Right column: Tilted Smartphone over Soft Sky-Blue Circle */}
-          <div className="relative flex items-center justify-center py-6">
+          <div className="relative flex items-center justify-center py-12">
             <div
               aria-hidden="true"
-              className="h-[310px] w-[310px] rounded-full bg-gradient-to-br from-[#BAE6FD]/75 via-[#E0F2FE] to-[#F0F9FF] sm:h-[360px] sm:w-[360px]"
+              className="h-[340px] w-[340px] rounded-full bg-gradient-to-br from-[#BAE6FD]/75 via-[#E0F2FE] to-[#F0F9FF] sm:h-[400px] sm:w-[400px]"
             />
 
-            <div className="absolute w-[225px] -rotate-[12deg] rounded-[2.4rem] bg-[#0F172A] p-2.5 shadow-[0_30px_60px_-20px_rgba(15,23,42,0.45)] sm:w-[248px]">
-              <div className="overflow-hidden rounded-[1.85rem] bg-white">
-                {/* Mini phone status & header */}
-                <div className="bg-gradient-to-b from-[#E0F2FE] to-white px-4 pt-4 pb-3">
+            <div className="absolute aspect-[9/19] w-[220px] -rotate-[12deg] rounded-[2.6rem] bg-[#0F172A] p-2.5 shadow-[0_30px_60px_-20px_rgba(15,23,42,0.45)] sm:w-[238px]">
+              <div className="flex h-full flex-col overflow-hidden rounded-[2rem] bg-white">
+                {/* Smartphone top speaker / island */}
+                <div className="bg-gradient-to-b from-[#E0F2FE] to-white px-4 pt-2.5 pb-3">
+                  <div className="mx-auto mb-2.5 h-3.5 w-16 rounded-full bg-[#0F172A]" aria-hidden="true" />
                   <div className="flex items-center justify-between">
                     <span className="font-display text-xs font-extrabold text-[#0F172A]">Hiboss</span>
                     <span className="text-[10px] font-semibold text-[#0284C7]">6ème – Tle</span>
@@ -451,28 +452,38 @@ export function HomeImpactSections({
                       width={400}
                       height={300}
                       referrerPolicy="no-referrer"
-                      className="h-32 w-full object-cover object-top"
+                      className="h-36 w-full object-cover object-top"
                     />
                   </div>
                 </div>
 
-                <div className="space-y-2.5 px-4 pb-5 pt-1">
-                  <p className="font-display text-xs font-bold text-[#0F172A]">Tes révisions du jour</p>
-                  {[
-                    { subject: 'Mathématiques', pct: '84%', width: 'w-[84%]', color: 'bg-[#0284C7]' },
-                    { subject: 'Physique-Chimie', pct: '68%', width: 'w-[68%]', color: 'bg-[#F59E0B]' },
-                    { subject: 'Quiz BEPC / Bac', pct: '92%', width: 'w-[92%]', color: 'bg-[#10B981]' },
-                  ].map((bar) => (
-                    <div key={bar.subject} className="space-y-1">
-                      <div className="flex justify-between text-[10px] font-semibold text-[#475569]">
-                        <span>{bar.subject}</span>
-                        <span className="tabular-nums text-[#0F172A]">{bar.pct}</span>
+                <div className="flex flex-1 flex-col justify-between px-4 pb-3 pt-1">
+                  <div className="space-y-3">
+                    <p className="font-display text-xs font-bold text-[#0F172A]">Tes révisions du jour</p>
+                    {[
+                      { subject: 'Mathématiques', pct: '84%', width: 'w-[84%]', color: 'bg-[#0284C7]' },
+                      { subject: 'Physique-Chimie', pct: '68%', width: 'w-[68%]', color: 'bg-[#F59E0B]' },
+                      { subject: 'Quiz BEPC / Bac', pct: '92%', width: 'w-[92%]', color: 'bg-[#10B981]' },
+                    ].map((bar) => (
+                      <div key={bar.subject} className="space-y-1">
+                        <div className="flex justify-between text-[10px] font-semibold text-[#475569]">
+                          <span>{bar.subject}</span>
+                          <span className="tabular-nums text-[#0F172A]">{bar.pct}</span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
+                          <div className={cn('h-full rounded-full', bar.width, bar.color)} />
+                        </div>
                       </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
-                        <div className={cn('h-full rounded-full', bar.width, bar.color)} />
-                      </div>
+                    ))}
+                  </div>
+
+                  <div className="space-y-2.5 pt-3">
+                    <div className="rounded-xl bg-[#F0F9FF] px-3 py-2 text-left">
+                      <p className="text-[10px] font-bold text-[#0284C7]">Session en direct</p>
+                      <p className="text-[10px] text-[#475569]">Atelier Maths · 18h30</p>
                     </div>
-                  ))}
+                    <div className="mx-auto h-1 w-20 rounded-full bg-[#0F172A]/20" aria-hidden="true" />
+                  </div>
                 </div>
               </div>
             </div>

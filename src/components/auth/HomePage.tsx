@@ -1,6 +1,6 @@
 import { PlayCircle, Sparkles, UsersRound } from 'lucide-react';
 import { useState } from 'react';
-import heroStudentBeanbagImg from '@/assets/images/hero_student_beanbag_real_1797577566227.jpg';
+import heroStudentBeanbagImg from '@/assets/images/hero_student_beanbag_real.png';
 import { Button } from '@/components/ui';
 import type { PublicPagesProps } from '@/components/auth/PublicPages';
 import { SiteHeader } from '@/components/auth/SiteHeader';
@@ -68,7 +68,7 @@ export function HomePage({
 
         <div className="relative z-10 flex flex-col justify-between lg:min-h-[calc(100svh-76px)]">
           {/* Split Hero Content */}
-          <div className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-10 px-[clamp(1rem,4vw,3.5rem)] pt-10 pb-10 lg:grid-cols-[0.98fr_1.02fr] lg:gap-12 lg:py-10">
+          <div className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-10 px-[clamp(1rem,4vw,3.5rem)] pt-10 pb-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-10 lg:py-8">
             {/* Left Copy Column */}
             <div className="flex flex-col items-start text-left">
               <h1 className="text-balance font-display text-[clamp(2rem,4.4vw,3.5rem)] leading-[1.15] font-bold tracking-tight text-[#0F172A]">
@@ -106,19 +106,19 @@ export function HomePage({
               </div>
             </div>
 
-            {/* Right Hero Real Student Photography with Concentric Sky-Blue Rings */}
-            <div className="relative flex items-center justify-center py-4">
+            {/* Right Hero Transparent PNG Student Sitting Directly on Concentric Sky-Blue Circles */}
+            <div className="relative flex items-end justify-center pt-4">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute left-1/2 top-1/2 h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E0F2FE]/70"
+                className="pointer-events-none absolute left-1/2 top-[52%] h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E0F2FE]/80"
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute left-1/2 top-1/2 h-[350px] w-[350px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#BAE6FD]/65"
+                className="pointer-events-none absolute left-1/2 top-[52%] h-[345px] w-[345px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#BAE6FD]/85"
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-4 top-1/2 h-[260px] w-[260px] -translate-y-1/2 rounded-full bg-[#7DD3FC]/35"
+                className="pointer-events-none absolute left-1/2 top-[52%] h-[245px] w-[245px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#7DD3FC]/45"
               />
               {heroImgError ? (
                 <div className="relative z-10 flex aspect-[4/3] w-full max-w-[540px] flex-col items-center justify-center gap-3 rounded-[2.25rem] bg-[#F0F8FF] p-8 text-center">
@@ -127,17 +127,21 @@ export function HomePage({
                   <p className="text-sm text-[#475569]">Cours, quiz et entraide scolaire de la 6ème à la Terminale</p>
                 </div>
               ) : (
-                <div className="relative z-10 aspect-[4/3] w-full max-w-[540px] overflow-hidden rounded-[2.25rem] bg-[#E0F2FE] shadow-[0_26px_65px_-28px_rgba(2,132,199,0.34)]">
+                <div className="relative z-10 flex w-full max-w-[560px] flex-col items-center">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-1 left-[14%] right-[8%] h-7 rounded-full bg-[#0F172A]/14 blur-lg"
+                  />
                   <img
                     src={heroStudentBeanbagImg}
-                    alt="Étudiante souriante installée dans un pouf confortable avec son ordinateur portable pour réviser sur Hiboss"
-                    width={1200}
-                    height={900}
+                    alt="Étudiante souriante installée dans un pouf avec son ordinateur portable pour réviser sur Hiboss"
+                    width={988}
+                    height={746}
                     referrerPolicy="no-referrer"
                     decoding="sync"
                     fetchPriority="high"
                     onError={() => setHeroImgError(true)}
-                    className="h-full w-full object-cover object-center select-none"
+                    className="relative z-10 mx-auto block h-auto w-full object-contain select-none"
                   />
                 </div>
               )}
