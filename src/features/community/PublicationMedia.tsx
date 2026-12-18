@@ -1,8 +1,6 @@
 import type { PublicationImageKey } from '@/shared';
-import { publicAsset } from '@/lib/publicAsset';
-
-const storysetCollabImg = publicAsset('assets/images/storyset/storyset_online_collab_1796713492681.webp');
-const storysetContactImg = publicAsset('assets/images/storyset/storyset_contact_mentor_1796713494007.webp');
+import mobileEventsWorkshopImg from '@/assets/images/mobile_events_workshop_real_1797401870713.jpg';
+import mobileMentorSupportImg from '@/assets/images/mobile_mentor_support_real_1797401872329.jpg';
 
 export const publicationImageOptions: Array<{ value: PublicationImageKey; label: string }> = [
   { value: 'COLLABORATION', label: 'Échange et collaboration' },
@@ -10,8 +8,8 @@ export const publicationImageOptions: Array<{ value: PublicationImageKey; label:
 ];
 
 const imageSources: Record<PublicationImageKey, string> = {
-  COLLABORATION: storysetCollabImg,
-  ORIENTATION: storysetContactImg,
+  COLLABORATION: mobileEventsWorkshopImg,
+  ORIENTATION: mobileMentorSupportImg,
 };
 
 export function PublicationMedia({
@@ -28,12 +26,15 @@ export function PublicationMedia({
   return (
     <div className="space-y-3">
       {imageKey && (
-        <img
-          src={imageSources[imageKey]}
-          alt={`Illustration : ${title}`}
-          loading="lazy"
-          className="mx-auto h-auto w-full max-w-[480px] object-contain"
-        />
+        <div className="mx-auto aspect-[16/10] w-full max-w-[520px] overflow-hidden rounded-2xl bg-[#F8FAFC]">
+          <img
+            src={imageSources[imageKey]}
+            alt={title}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-cover"
+          />
+        </div>
       )}
       {videoId && (
         <div className="aspect-video overflow-hidden rounded-xl bg-[#1E2430]">

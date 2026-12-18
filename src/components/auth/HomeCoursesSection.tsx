@@ -146,10 +146,12 @@ export function HomeCoursesSection({
                 type="button"
                 size="lg"
                 onClick={() => onNavigateSection('catalog')}
-                className="min-h-12 mx-auto w-full max-w-[360px] rounded-xl bg-[#0284C7] px-6 py-3 font-semibold text-white hover:bg-[#0369A1] sm:w-auto sm:min-w-[180px]"
+                className="min-h-12 mx-auto w-full max-w-[360px] rounded-full bg-[#0284C7] px-7 py-3 font-semibold text-white shadow-[0_14px_30px_-10px_rgba(2,132,199,0.45)] hover:bg-[#0369A1] sm:w-auto sm:min-w-[190px]"
               >
-                Voir tous les cours
-                <ArrowRight className="h-4 w-4" />
+                <span>Voir tous les cours</span>
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20">
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </span>
               </Button>
             </div>
           </div>

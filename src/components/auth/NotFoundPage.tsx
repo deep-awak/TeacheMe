@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
-import notFoundCleaningImg from '@/assets/images/not_found_cleaning_editorial_1797336745906.jpg';
+import notFoundStudentImg from '@/assets/images/not_found_lost_student_real_1797577570042.jpg';
 
 function PointingHandLeft({ className }: { className?: string }) {
   return (
@@ -70,24 +70,26 @@ export function NotFoundPage({
 
         <div className="flex items-center justify-center lg:justify-end">
           {imgError ? (
-            <div className="flex aspect-[3/4] w-full max-w-[340px] flex-col items-center justify-center gap-3 rounded-3xl bg-[#F7FBFF] p-8 text-center">
+            <div className="flex aspect-[4/3] w-full max-w-[420px] flex-col items-center justify-center gap-3 rounded-3xl bg-[#F7FBFF] p-8 text-center">
               <Sparkles className="h-10 w-10 text-[#0284C7]" />
               <p className="font-display text-base font-bold text-[#0F172A]">
                 Page 404 introuvable
               </p>
             </div>
           ) : (
-            <img
-              src={notFoundCleaningImg}
-              alt="Illustration éditoriale d’une personne passant l’aspirateur pour nettoyer la page"
-              width={700}
-              height={1001}
-              loading="eager"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              onError={() => setImgError(true)}
-              className="block h-auto w-full max-w-[320px] object-contain mix-blend-multiply select-none sm:max-w-[360px] lg:max-w-[390px]"
-            />
+            <div className="aspect-[4/3] w-full max-w-[460px] overflow-hidden rounded-3xl bg-[#F8FAFC] shadow-[0_24px_55px_-30px_rgba(15,23,42,0.22)]">
+              <img
+                src={notFoundStudentImg}
+                alt="Étudiante souriante haussant les épaules devant un bureau épuré pour indiquer une page introuvable"
+                width={1200}
+                height={900}
+                loading="eager"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onError={() => setImgError(true)}
+                className="h-full w-full object-cover object-center select-none"
+              />
+            </div>
           )}
         </div>
       </div>

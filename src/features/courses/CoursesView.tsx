@@ -32,7 +32,9 @@ import {
   NativeSelect,
   buttonVariants,
 } from '@/components/ui';
-import { publicAsset } from '@/lib/publicAsset';
+import mathBlackboardImg from '@/assets/images/math_blackboard_students_real_1797577568987.jpg';
+import scienceLabImg from '@/assets/images/science_lab_students_real_1797577569504.jpg';
+import languagesLibraryImg from '@/assets/images/languages_library_books_real_1797577567401.jpg';
 
 type FilterTab = 'TOUT' | CourseResourceType;
 
@@ -55,12 +57,12 @@ const CONTENT_TILE_ACCENTS = [
 function resolveSubjectIllustration(course: Course): string {
   const haystack = `${course.matiere} ${course.illustration ?? ''}`.toLocaleLowerCase('fr');
   if (/math|kajy|calcul|geometr|algebre|equations|fractions/.test(haystack)) {
-    return publicAsset('assets/images/courses/course-math.webp');
+    return mathBlackboardImg;
   }
   if (/physique|chimie|svt|science|biolog|mouvement/.test(haystack)) {
-    return publicAsset('assets/images/courses/course-science.webp');
+    return scienceLabImg;
   }
-  return publicAsset('assets/images/courses/course-languages.webp');
+  return languagesLibraryImg;
 }
 
 function SubjectIcon({ subject, className }: { subject: string; className?: string }) {
@@ -100,9 +102,7 @@ function CourseCardThumbnail({ course }: { course: Course }) {
               setFailed(true);
             }
           }}
-          className={`h-full w-full ${
-            imgSrc === editorialSrc ? 'object-contain p-1' : 'object-cover'
-          }`}
+          className="h-full w-full object-cover"
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center bg-accent text-primary">

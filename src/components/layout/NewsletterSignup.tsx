@@ -36,10 +36,10 @@ export function NewsletterSignup() {
           type="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          placeholder="Votre email"
-          className="h-11 rounded-xl border-white/15 bg-white text-sm text-[#0F172A] placeholder:text-[#64748B] focus-visible:border-[#38BDF8] focus-visible:ring-[#38BDF8]/30"
+          placeholder="Votre adresse email"
+          className="h-11 rounded-xl border-white/15 bg-white/10 text-sm text-white placeholder:text-white/50 focus-visible:border-[#38BDF8] focus-visible:ring-[#38BDF8]/30"
         />
-        <Button type="submit" size="lg" className="w-full rounded-xl bg-[#0EA5E9] font-semibold uppercase tracking-wide text-white hover:bg-[#0284C7]">
+        <Button type="submit" size="lg" className="w-full rounded-xl bg-[#0284C7] font-semibold uppercase tracking-wide text-white hover:bg-[#0EA5E9]">
           S’abonner
         </Button>
       </form>

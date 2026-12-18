@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { HttpApiError } from '@/lib/httpClient';
-import { publicAsset } from '@/lib/publicAsset';
 import { queryKeys } from '@/lib/queryKeys';
 import type { PublicUser, StudySession } from '@/shared';
 import {
@@ -26,9 +25,8 @@ import {
   FeedbackAlert,
   ProfileAvatar,
 } from '@/components/ui';
-
-const storysetCollabImg = publicAsset('assets/images/storyset/storyset_online_collab_1796713492681.webp');
-const storysetAwardsImg = publicAsset('assets/images/storyset/storyset_news_awards_1796713495397.webp');
+import heroHibossStudentsImg from '@/assets/images/hero_hiboss_students_1797327542634.jpg';
+import mobileMissionCelebrateImg from '@/assets/images/mobile_mission_celebrate_real_1797401873321.jpg';
 
 type DashboardData = {
   totalStudents: number;
@@ -383,13 +381,16 @@ export function SuperadminDashboard() {
           </div>
 
           <div className="flex items-center justify-center">
-            <img
-              src={storysetCollabImg}
-              alt="Illustration de coordination et d’entraide scolaire sur Hiboss"
-              width={1200}
-              height={675}
-              className="w-full max-w-md object-contain"
-            />
+            <div className="aspect-[16/10] w-full max-w-md overflow-hidden rounded-2xl bg-[#F0F9FF] shadow-xs">
+              <img
+                src={heroHibossStudentsImg}
+                alt="Étudiants et coordination collaborant sur la plateforme Hiboss"
+                width={1200}
+                height={750}
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover"
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -623,11 +624,12 @@ export function SuperadminDashboard() {
           <Card className="rounded-3xl border-[#BAE6FD] bg-gradient-to-br from-[#E0F2FE] to-[#F0F9FF]">
             <CardContent className="flex items-center gap-3.5 p-5">
               <img
-                src={storysetAwardsImg}
-                alt="Illustration des activités et propositions Hiboss"
+                src={mobileMissionCelebrateImg}
+                alt="Élèves célébrant les activités et projets sur Hiboss"
                 width={120}
                 height={90}
-                className="h-16 w-20 shrink-0 object-contain"
+                referrerPolicy="no-referrer"
+                className="h-16 w-20 shrink-0 rounded-xl object-cover"
               />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-foreground">Propositions d’événements</p>

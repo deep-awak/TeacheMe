@@ -11,19 +11,17 @@ import {
 import { motion } from 'motion/react';
 import { Button, Card, CardContent, FeedbackAlert, buttonVariants } from '@/components/ui';
 import { cn } from 'cn';
-import { publicAsset } from '@/lib/publicAsset';
-
-const storysetCollabImg = publicAsset('assets/images/storyset/storyset_online_collab_1796713492681.webp');
-const storysetContactImg = publicAsset('assets/images/storyset/storyset_contact_mentor_1796713494007.webp');
-const storysetAwardsImg = publicAsset('assets/images/storyset/storyset_news_awards_1796713495397.webp');
+import mobileEventsWorkshopImg from '@/assets/images/mobile_events_workshop_real_1797401870713.jpg';
+import mobileMentorSupportImg from '@/assets/images/mobile_mentor_support_real_1797401872329.jpg';
+import mobileMissionCelebrateImg from '@/assets/images/mobile_mission_celebrate_real_1797401873321.jpg';
 
 const eventFormats = [
   {
     title: 'Salon des études et des formations',
     category: 'Orientation',
     description: 'Rencontrez des étudiants, des écoles et des organismes de formation pour mieux imaginer la suite de votre parcours.',
-    image: storysetCollabImg,
-    imageAlt: 'Illustration de jeunes échangeant autour de leurs études',
+    image: mobileEventsWorkshopImg,
+    imageAlt: 'Jeunes étudiants échangeant ensemble autour de leurs études lors d’un atelier',
     icon: GraduationCap,
     formats: 'En ligne ou en direct',
     tint: 'bg-[#E0F2FE] text-[#0284C7]',
@@ -32,8 +30,8 @@ const eventFormats = [
     title: 'À la découverte des métiers',
     category: 'Métiers',
     description: 'Posez vos questions à des professionnels bénévoles et découvrez leur quotidien, leurs compétences et leur parcours.',
-    image: storysetContactImg,
-    imageAlt: 'Illustration d’une rencontre à distance avec un mentor professionnel',
+    image: mobileMentorSupportImg,
+    imageAlt: 'Rencontre d’orientation et d’accompagnement avec un mentor professionnel',
     icon: BriefcaseBusiness,
     formats: 'En ligne, en direct ou hybride',
     tint: 'bg-[#EFF6FF] text-[#2563EB]',
@@ -42,8 +40,8 @@ const eventFormats = [
     title: 'Rencontre et atelier avec des bénévoles',
     category: 'Échanges',
     description: 'Participez à un atelier pratique, un échange de conseils ou une séance de questions-réponses avec la communauté.',
-    image: storysetAwardsImg,
-    imageAlt: 'Illustration de participants apprenant et célébrant ensemble',
+    image: mobileMissionCelebrateImg,
+    imageAlt: 'Participants célébrant et apprenant ensemble lors d’un atelier communautaire',
     icon: UsersRound,
     formats: 'En ligne ou en présentiel',
     tint: 'bg-[#ECFDF5] text-[#059669]',
@@ -113,14 +111,17 @@ export function EventHero({ onNavigateHome }: { onNavigateHome: () => void }) {
           </div>
 
           <div className="flex items-center justify-center">
-            <img
-              src={storysetCollabImg}
-              alt="Illustration de rencontres éducatives en ligne sur Hiboss"
-              width={1200}
-              height={675}
-              decoding="sync"
-              className="mx-auto h-auto w-full max-w-[480px] object-contain"
-            />
+            <div className="aspect-[4/3] w-full max-w-[500px] overflow-hidden rounded-3xl bg-[#F0F9FF] shadow-[0_24px_55px_-30px_rgba(2,132,199,0.28)]">
+              <img
+                src={mobileEventsWorkshopImg}
+                alt="Rencontres éducatives et ateliers collaboratifs sur Hiboss"
+                width={1200}
+                height={900}
+                decoding="sync"
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover object-center"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -163,12 +164,13 @@ export function EventFormatCards() {
               transition={{ duration: 0.35, delay: index * 0.07 }}
             >
               <Card className="group h-full gap-0 overflow-hidden rounded-3xl py-0 shadow-[0_20px_55px_-42px_rgba(30,36,48,0.4)] transition hover:-translate-y-1 hover:shadow-[0_28px_65px_-42px_rgba(30,36,48,0.45)]">
-                <div className="relative aspect-[16/10] overflow-hidden border-b border-border/60 bg-white">
+                <div className="relative aspect-[16/10] overflow-hidden border-b border-border/60 bg-[#F8FAFC]">
                   <img
                     src={image}
                     alt={imageAlt}
                     loading="lazy"
-                    className="h-full w-full object-contain p-2 transition duration-500 group-hover:scale-[1.03]"
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                   />
                 </div>
                 <CardContent className="p-6">

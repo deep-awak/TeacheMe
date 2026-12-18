@@ -3,14 +3,14 @@ import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Mail } from 'lucide-reac
 import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, buttonVariants } from '@/components/ui';
 import { cn } from 'cn';
 import type { PublicPage } from '@/types/navigation';
-import { publicAsset } from '@/lib/publicAsset';
-
-const storysetHeroImg = publicAsset('assets/images/storyset/storyset_hero_learning_1796713492241.webp');
-const storysetCollabImg = publicAsset('assets/images/storyset/storyset_online_collab_1796713492681.webp');
-const storysetContactImg = publicAsset('assets/images/storyset/storyset_contact_mentor_1796713494007.webp');
-const storysetScienceImg = publicAsset('assets/images/storyset/storyset_news_science_1796713494245.webp');
-const storysetMathImg = publicAsset('assets/images/storyset/storyset_news_math_1796713494161.webp');
-const storysetAwardsImg = publicAsset('assets/images/storyset/storyset_news_awards_1796713495397.webp');
+import heroHibossStudentsImg from '@/assets/images/hero_hiboss_students_1797327542634.jpg';
+import scienceLabImg from '@/assets/images/science_lab_students_real_1797577569504.jpg';
+import mathBlackboardImg from '@/assets/images/math_blackboard_students_real_1797577568987.jpg';
+import languagesLibraryImg from '@/assets/images/languages_library_books_real_1797577567401.jpg';
+import mobileEventsWorkshopImg from '@/assets/images/mobile_events_workshop_real_1797401870713.jpg';
+import mobileLoginStudentImg from '@/assets/images/mobile_login_student_hero_1797401872188.jpg';
+import mobileMissionCelebrateImg from '@/assets/images/mobile_mission_celebrate_real_1797401873321.jpg';
+import mobileMentorSupportImg from '@/assets/images/mobile_mentor_support_real_1797401872329.jpg';
 
 type NewsArticle = {
   id: string;
@@ -39,8 +39,8 @@ const HERO_LEAD: NewsArticle = {
     'La nouvelle version publique de Hiboss rassemble en un seul espace les cours accessibles sans compte, les fiches par classe et les sessions d’entraide en direct entre élèves et mentors.',
     'Chaque classe dispose désormais d’un parcours structuré pour préparer les devoirs et examens en équipe, partager ses résumés de cours et suivre sa progression semaine après semaine.',
   ],
-  image: storysetHeroImg,
-  imageAlt: 'Illustration d’élèves travaillant ensemble autour d’un ordinateur et de livres',
+  image: heroHibossStudentsImg,
+  imageAlt: 'Élèves souriants travaillant ensemble autour d’un ordinateur et de cahiers',
   actionLabel: 'Explorer les cours publics',
   targetPage: 'catalog',
 };
@@ -52,13 +52,13 @@ const HERO_SIDE: NewsArticle = {
   date: '1 décembre 2026',
   title: 'Ateliers pratiques de physique et chimie : les nouvelles fiches d’expériences sont en ligne.',
   excerpt:
-    'Protocoles guidés, schémas illustrés et exercices corrigés pour mieux comprendre les notions scientifiques abordées en classe.',
+    'Protocoles guidés, schémas détaillés et exercices corrigés pour mieux comprendre les notions scientifiques abordées en classe.',
   body: [
     'Pour accompagner les élèves au collège et au lycée, l’équipe pédagogique publie cette semaine une série d’activités expérimentales consacrées aux transformations chimiques, à la mécanique et à l’optique.',
     'Chaque fiche comprend les objectifs du chapitre, les étapes de manipulation expliquées simplement et une vidéo récapitulative consultable à tout moment.',
   ],
-  image: storysetScienceImg,
-  imageAlt: 'Illustration d’élèves réalisant une expérience scientifique avec verrerie et microscope',
+  image: scienceLabImg,
+  imageAlt: 'Élèves réalisant une expérience scientifique avec verrerie et microscope au laboratoire',
   actionLabel: 'Voir les cours de sciences',
   targetPage: 'catalog',
 };
@@ -76,8 +76,8 @@ const STRIP_ARTICLES: NewsArticle[] = [
       'Tout au long du mois, Hiboss propose des séries d’exercices collaboratifs en mathématiques afin d’encourager la recherche en équipe et l’explication entre pairs.',
       'Les participants peuvent comparer leurs méthodes de résolution et retrouver les corrigés commentés dans le catalogue public.',
     ],
-    image: storysetMathImg,
-    imageAlt: 'Illustration de deux élèves résolvant un exercice de géométrie au tableau',
+    image: mathBlackboardImg,
+    imageAlt: 'Deux élèves résolvant un exercice de géométrie ensemble devant le tableau',
     actionLabel: 'Découvrir les événements',
     targetPage: 'events',
   },
@@ -93,8 +93,8 @@ const STRIP_ARTICLES: NewsArticle[] = [
       'La bibliothèque Hiboss permet aux élèves inscrits de ranger leurs documents par dossiers thématiques et de retrouver instantanément leurs cours de mathématiques, français, langues ou sciences.',
       'La synchronisation optionnelle avec Google Drive personnel facilite également la sauvegarde et le partage contrôlé entre camarades de classe.',
     ],
-    image: publicAsset('assets/images/steps/step-2-explore.webp'),
-    imageAlt: 'Illustration d’élèves classant des livres, dossiers et documents pédagogiques',
+    image: languagesLibraryImg,
+    imageAlt: 'Élèves discutant et révisant autour de livres ouverts à la bibliothèque',
     actionLabel: 'Parcourir le catalogue',
     targetPage: 'catalog',
   },
@@ -110,8 +110,8 @@ const STRIP_ARTICLES: NewsArticle[] = [
       'Chaque semaine, des sessions en visio réunissent de petits groupes d’élèves autour d’un thème précis du programme scolaire.',
       'Les notes prises durant la séance restent accessibles après la rencontre pour permettre à chacun de réviser à son rythme.',
     ],
-    image: storysetCollabImg,
-    imageAlt: 'Illustration d’une mentore guidant des élèves lors d’une session collaborative en ligne',
+    image: mobileEventsWorkshopImg,
+    imageAlt: 'Mentor guidant des élèves lors d’un atelier collaboratif',
     actionLabel: 'Voir le calendrier d’événements',
     targetPage: 'events',
   },
@@ -130,8 +130,8 @@ const TOP_STORIES: NewsArticle[] = [
       'Hiboss simplifie la création de compte grâce à la connexion Google sécurisée. Seuls le nom, l’adresse email et la classe sélectionnée sont utilisés pour personnaliser votre espace.',
       'Vous pouvez consulter à tout moment le détail de nos engagements dans la page Politique de confidentialité.',
     ],
-    image: publicAsset('assets/images/steps/step-1-join.webp'),
-    imageAlt: 'Illustration de nouveaux élèves accueillis dans la communauté Hiboss',
+    image: mobileLoginStudentImg,
+    imageAlt: 'Étudiante souriante connectée à son espace Hiboss',
     actionLabel: 'Lire la politique de confidentialité',
     targetPage: 'confidentialite',
   },
@@ -147,8 +147,8 @@ const TOP_STORIES: NewsArticle[] = [
       'Le système de progression récompense chaque leçon complétée et chaque participation aux quiz d’entraînement sans compétition excessive.',
       'L’objectif reste d’encourager l’entraide régulière tout au long du trimestre.',
     ],
-    image: storysetAwardsImg,
-    imageAlt: 'Illustration d’élèves célébrant leurs résultats avec un trophée et des diplômes',
+    image: mobileMissionCelebrateImg,
+    imageAlt: 'Élèves célébrant leurs progrès après un trimestre de révisions',
     actionLabel: 'Découvrir la plateforme',
     targetPage: 'home',
   },
@@ -164,8 +164,8 @@ const TOP_STORIES: NewsArticle[] = [
       'Du CP à la Terminale, les cours publics mis en ligne par Hiboss offrent des explications claires, des vidéos pédagogiques et des exercices d’application.',
       'Aucun compte n’est requis pour consulter les ressources ouvertes à tous.',
     ],
-    image: storysetMathImg,
-    imageAlt: 'Illustration d’élèves révisant les mathématiques au tableau',
+    image: mathBlackboardImg,
+    imageAlt: 'Élèves révisant les mathématiques ensemble devant le tableau',
     actionLabel: 'Ouvrir les cours publics',
     targetPage: 'catalog',
   },
@@ -183,8 +183,8 @@ const SPOTLIGHT_ARTICLES: NewsArticle[] = [
       'Cette fin de mois met à l’honneur les élèves et tuteurs qui ont aidé leurs camarades à surmonter des notions difficiles en sciences, langues et mathématiques.',
       'Vous souhaitez animer un atelier ou partager un cours ? Contactez directement l’équipe Hiboss.',
     ],
-    image: storysetAwardsImg,
-    imageAlt: 'Illustration d’élèves célébrant la remise des certificats de réussite',
+    image: mobileMissionCelebrateImg,
+    imageAlt: 'Élèves réunis célébrant la réussite collective sur Hiboss',
     actionLabel: 'Voir les événements',
     targetPage: 'events',
   },
@@ -199,8 +199,8 @@ const SPOTLIGHT_ARTICLES: NewsArticle[] = [
       'Les ateliers d’orientation Hiboss donnent la parole à des professionnels et étudiants venus partager leur quotidien, leurs études et leurs conseils pratiques.',
       'Proposez un thème de rencontre directement depuis la page Événements.',
     ],
-    image: publicAsset('assets/images/courses/course-languages.webp'),
-    imageAlt: 'Illustration d’élèves explorant des livres et un globe terrestre ensemble',
+    image: languagesLibraryImg,
+    imageAlt: 'Élèves explorant des ouvrages ensemble à la bibliothèque',
     actionLabel: 'Proposer un atelier',
     targetPage: 'events',
   },
@@ -215,8 +215,8 @@ const SPOTLIGHT_ARTICLES: NewsArticle[] = [
       'Alterner lecture active, exercices courts et explication à un camarade améliore durablement la mémorisation.',
       'Retrouvez nos conseils et cours de méthodologie dans le catalogue public Hiboss.',
     ],
-    image: storysetContactImg,
-    imageAlt: 'Illustration d’une étudiante préparant ses révisions avec sa mentore',
+    image: mobileMentorSupportImg,
+    imageAlt: 'Étudiante préparant ses révisions accompagnée d’une mentore',
     actionLabel: 'Explorer les cours',
     targetPage: 'catalog',
   },
@@ -235,8 +235,8 @@ const FEATURED_ITEMS: NewsArticle[] = [
       'Organisée autour de petits groupes de niveau, cette journée d’activités scolaires a permis aux élèves de présenter leurs projets, d’échanger leurs méthodes de révision et de recevoir leurs attestations de participation.',
       'De nouveaux défis inter-classes seront annoncés très prochainement dans la rubrique Événements.',
     ],
-    image: storysetAwardsImg,
-    imageAlt: 'Illustration d’élèves célébrant leurs réussites après un concours scolaire',
+    image: mobileMissionCelebrateImg,
+    imageAlt: 'Élèves célébrant leurs résultats après un défi scolaire collaboratif',
     actionLabel: 'Découvrir les prochains événements',
     targetPage: 'events',
   },
@@ -252,8 +252,8 @@ const FEATURED_ITEMS: NewsArticle[] = [
       'Observer, formuler une hypothèse et vérifier ses mesures à plusieurs transforme un chapitre théorique en expérience mémorable.',
       'Retrouvez les supports de chimie, physique et SVT dans notre catalogue de cours ouverts.',
     ],
-    image: storysetScienceImg,
-    imageAlt: 'Illustration d’élèves en travaux pratiques au laboratoire scolaire',
+    image: scienceLabImg,
+    imageAlt: 'Élèves en travaux pratiques au laboratoire scolaire',
     actionLabel: 'Accéder aux cours publics',
     targetPage: 'catalog',
   },
@@ -336,8 +336,8 @@ export function NewsPage({
                   width={1200}
                   height={idx === 0 ? 675 : 900}
                   decoding="sync"
-                  fetchPriority={idx === 0 ? 'high' : 'auto'}
-                  className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                 />
               </div>
               <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
@@ -378,7 +378,8 @@ export function NewsPage({
                     height={600}
                     loading="lazy"
                     decoding="async"
-                    className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
                 </div>
                 <div className="flex flex-1 flex-col p-5">
@@ -449,7 +450,8 @@ export function NewsPage({
                     height={160}
                     loading="lazy"
                     decoding="async"
-                    className="h-20 w-24 shrink-0 object-contain transition-transform duration-300 group-hover:scale-105"
+                    referrerPolicy="no-referrer"
+                    className="h-20 w-24 shrink-0 rounded-xl object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                   <div className="min-w-0 flex-1">
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
@@ -481,10 +483,11 @@ export function NewsPage({
                     height={500}
                     loading="lazy"
                     decoding="async"
-                    className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
                 </div>
-                <div className="p-6 pt-2">
+                <div className="p-6 pt-4">
                   <h3 className="font-display text-lg font-bold leading-snug text-[#0F172A]">
                     {activeFeatured.title}
                   </h3>
@@ -560,7 +563,8 @@ export function NewsPage({
                 <img
                   src={selectedArticle.image}
                   alt={selectedArticle.imageAlt}
-                  className="h-full w-full object-contain p-2"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover"
                 />
               </div>
               <div className="p-6 sm:p-8">
